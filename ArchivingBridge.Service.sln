@@ -1,0 +1,108 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32616.157
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{1FABB2BC-153B-4A11-BD99-A84985373A19}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Persistence", "Persistence", "{4B4D8552-E22F-45A3-8812-B559370FE10A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "API+Runtime", "API+Runtime", "{F6C5F172-B040-4D33-8EDB-F9F11BDE179E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Adapters", "Adapters", "{55595C51-694A-4544-8578-0DFFA1F39AB7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Features", "Features", "{D738DBE9-8821-4D67-BDD9-018603695E0E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Persistence", "src\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj", "{53F4C435-C643-474F-BF9F-E18DDC4B2854}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Persistence.SqlServer", "src\ArchivingBridge.Persistence.SqlServer\ArchivingBridge.Persistence.SqlServer.csproj", "{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Shared", "src\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj", "{57DBA95A-2B53-409B-AFB9-7999D31BD310}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Contracts", "src\ArchivingBridge.Contracts\ArchivingBridge.Contracts.csproj", "{7E0F88EF-3436-476C-A92F-8061B859EB10}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.DataExport", "src\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj", "{37D84522-0D1A-4985-8546-E4957FB5AE7F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.DataImport", "src\ArchivingBridge.DataImport\ArchivingBridge.DataImport.csproj", "{62C268AD-A509-4136-A05D-4268799EFD25}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Service", "src\ArchivingBridge.Service\ArchivingBridge.Service.csproj", "{E3B5160F-8A0D-4AB1-801E-D636C72D917F}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.WebApi", "src\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj", "{540CCE19-0367-48D7-A960-8669010762F4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adpater.FileSystem", "src\ArchivingBridge.Adpater.FileSystem\ArchivingBridge.Adpater.FileSystem.csproj", "{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive", "src\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj", "{B793063A-A075-401C-AA04-5E7D4108075B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchvingBridge.Messaging", "src\ArchivingBridge.Messaging\ArchvingBridge.Messaging.csproj", "{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{53F4C435-C643-474F-BF9F-E18DDC4B2854}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53F4C435-C643-474F-BF9F-E18DDC4B2854}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53F4C435-C643-474F-BF9F-E18DDC4B2854}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53F4C435-C643-474F-BF9F-E18DDC4B2854}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{57DBA95A-2B53-409B-AFB9-7999D31BD310}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{57DBA95A-2B53-409B-AFB9-7999D31BD310}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{57DBA95A-2B53-409B-AFB9-7999D31BD310}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{57DBA95A-2B53-409B-AFB9-7999D31BD310}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E0F88EF-3436-476C-A92F-8061B859EB10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E0F88EF-3436-476C-A92F-8061B859EB10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E0F88EF-3436-476C-A92F-8061B859EB10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E0F88EF-3436-476C-A92F-8061B859EB10}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37D84522-0D1A-4985-8546-E4957FB5AE7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37D84522-0D1A-4985-8546-E4957FB5AE7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37D84522-0D1A-4985-8546-E4957FB5AE7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37D84522-0D1A-4985-8546-E4957FB5AE7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{62C268AD-A509-4136-A05D-4268799EFD25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62C268AD-A509-4136-A05D-4268799EFD25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62C268AD-A509-4136-A05D-4268799EFD25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62C268AD-A509-4136-A05D-4268799EFD25}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E3B5160F-8A0D-4AB1-801E-D636C72D917F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3B5160F-8A0D-4AB1-801E-D636C72D917F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3B5160F-8A0D-4AB1-801E-D636C72D917F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3B5160F-8A0D-4AB1-801E-D636C72D917F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{540CCE19-0367-48D7-A960-8669010762F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{540CCE19-0367-48D7-A960-8669010762F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{540CCE19-0367-48D7-A960-8669010762F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{540CCE19-0367-48D7-A960-8669010762F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B793063A-A075-401C-AA04-5E7D4108075B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B793063A-A075-401C-AA04-5E7D4108075B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B793063A-A075-401C-AA04-5E7D4108075B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B793063A-A075-401C-AA04-5E7D4108075B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{53F4C435-C643-474F-BF9F-E18DDC4B2854} = {4B4D8552-E22F-45A3-8812-B559370FE10A}
+		{8EB3DEFF-9C32-4211-AC44-A2DFA4A071CD} = {4B4D8552-E22F-45A3-8812-B559370FE10A}
+		{57DBA95A-2B53-409B-AFB9-7999D31BD310} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
+		{7E0F88EF-3436-476C-A92F-8061B859EB10} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
+		{37D84522-0D1A-4985-8546-E4957FB5AE7F} = {D738DBE9-8821-4D67-BDD9-018603695E0E}
+		{62C268AD-A509-4136-A05D-4268799EFD25} = {D738DBE9-8821-4D67-BDD9-018603695E0E}
+		{E3B5160F-8A0D-4AB1-801E-D636C72D917F} = {F6C5F172-B040-4D33-8EDB-F9F11BDE179E}
+		{540CCE19-0367-48D7-A960-8669010762F4} = {F6C5F172-B040-4D33-8EDB-F9F11BDE179E}
+		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
+		{B793063A-A075-401C-AA04-5E7D4108075B} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
+		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {29DC602B-BA0B-4742-B14A-9854B7C56A5B}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,32 @@
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+
+using System.ComponentModel.DataAnnotations;
+using Bosch.Foundation.Messaging.Shared.Model;
+using Newtonsoft.Json;
+
+namespace ArchivingBridge.Contracts.Model.Messaging;
+
+public class ArchivingExportRequestPayload : Payload
+{
+  [Required]
+  [JsonProperty("contentInfo")]
+  public ContentInfoItem ContentInfo { get; set; }
+}
+
+public class ContentInfoItem
+{
+  /// <summary>
+  /// Gets or sets the source description of the related archiving repo.
+  /// </summary>
+  /// <remarks>
+  /// Value will be sued to create and/or identify the root structure or entry point for each target archiving storage (e.g. directory structure, database table, ...)
+  /// </remarks>
+  [StringLength(100, ErrorMessage = GlobalConst.ErrorMessages.MaxValueLength)]
+  [Required]
+  [JsonProperty("source")]
+  public string Source { get; set; }
+
+  [Required]
+  [JsonProperty("metaInfoItems")]
+  public Dictionary<string, object> MetaInfoItems { get; set; }
+}

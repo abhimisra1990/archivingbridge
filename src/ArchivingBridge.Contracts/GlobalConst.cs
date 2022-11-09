@@ -1,0 +1,28 @@
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+
+namespace ArchivingBridge.Contracts;
+
+public static class GlobalConst
+{
+  internal static class ErrorMessages
+  {
+    public const string GuidValExpected = "Invalid content. Value is expected to be a string representation of a GUID.";
+    public const string MaxValueLength = "Maximum value length exceeded.";
+  }
+
+  public static class ValueDefaults
+  {
+    public const int GuidLength = 36;
+  }
+
+  public static class SupportedValues
+  {
+    public static Dictionary<string, string> MimeTypes = new Dictionary<string, string>() { { "zip", "application/zip" } };
+  }
+
+  public static class SupportedArchivingSystems
+  {
+    public const string ProductionArchive = "prod-archive";
+    public const string FileSystem = "filesystem";
+  }
+}
