@@ -300,9 +300,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         {
           lastDocId = docId;
 
-          //Get the file from production.archive
+          // Get the file from production.archive .
           var compId = String.Empty;
-          var file = GetFilefromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+          var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
 
           if (file != null)
           {
@@ -341,27 +341,21 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         //using (var impersonator = new MimicHandler())
         {
-          //if (!String.IsNullOrEmpty(_restOptions.Username) && !String.IsNullOrEmpty(_restOptions.Password))
-          //{
-          //  //string user, domain;
-          //  //SplitUserAndDomain(_restOptions.Username, out user, out domain);
-          //  //impersonator.Mimic(user, domain, _restOptions.Password, MimicHandler.LoginTypeEnum.NETWORK_CLEAR_TEXT_LOGIN);
-          //}
           if (_threadCulture != null)
           {
             Thread.CurrentThread.CurrentCulture = new CultureInfo(_threadCulture);
             Thread.CurrentThread.CurrentUICulture = new CultureInfo(_threadCulture);
           }
 
-          //Start the Import Process
+          // Start the Import Process.
           if (_restOptions.ImportPath.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
           {
-            //Zip Import
-            //Check if more than one file is selected
+            // Zip Import
+            // Check if more than one file is selected.
             if (CheckMultipleFilesSelected(_restOptions.ImportPath))
             {
-              //Multiple files select
-              List<string> selectedFiles = _restOptions.ImportPath.Split('|').ToList();
+              // Multiple files select
+              var selectedFiles = _restOptions.ImportPath.Split('|').ToList();
 
               foreach (var selectedFile in selectedFiles)
               {
@@ -370,13 +364,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             }
             else
             {
-              //Import only one file
+              // Import only one file.
               ProcessSingleZipFile(_restOptions.ImportPath);
             }
           }
           else
           {
-            //Import complete Directory structure, possible with zip-files
+            // Import complete Directory structure, possible with zip-files.
             ScanRootDirectory(_restOptions.ImportPath);
           }
         }
@@ -419,7 +413,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="e">The <see cref="RunWorkerCompletedEventArgs"/> instance containing the event data.</param>
     private void Workers_RunWorkerCompleted(object? sender, RunWorkerCompletedEventArgs e)
     {
-      //If no file is processed, show message
+      // If no file is processed, show message
       if (ProcessLogs.Count == 0)
       {
         if (OnInfoOccurred != null)
@@ -476,19 +470,19 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
       {
-        DirectoryInfo dir = new DirectoryInfo(targetPath);
-        if (!dir.Exists)
+        var directoryInfoTarget = new DirectoryInfo(targetPath);
+        if (!directoryInfoTarget.Exists)
         {
           var dirPath = Path.GetDirectoryName((targetPath));
-          //Directory doesn´t exist
-          //Create directory
+          // Directory doesn´t exist
+          // Create directory.
           if (dirPath != null) Directory.CreateDirectory(dirPath);
           File.Copy(log.Path, targetPath, true);
         }
       }
-      else  //No File, Folder Operation
+      else  // No File, Folder Operation
       {
-        //Copy Complete Folder
+        // Copy Complete Folder.
         CopyFolder(log.Path, targetPath);
       }
     }
@@ -525,18 +519,18 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           if (dirPath != null) Directory.CreateDirectory(dirPath);
           File.Copy(log.Path, targetPath, true);
 
-          //Delete the file
+          // Delete the file.
           if (DeleteZipFile(log.Path))
             log.Deleted = true;
         }
       }
-      else  //No File, Folder Operation
+      else // No File, Folder Operation.
       {
-        //Copy Complete Folder and the delete it
+        // Copy Complete Folder and the delete it.
         CopyFolder(log.Path, targetPath);
+        
         if (DeleteFolder(log.Path))
           log.Deleted = true;
-
       }
     }
 
@@ -547,19 +541,19 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="targetFolder">The target folder</param>
     private void CopyFolder(string sourceFolder, string targetFolder)
     {
-      var ds = new DirectoryInfo(sourceFolder);
+      var directoryInfoSource = new DirectoryInfo(sourceFolder);
 
       if (!Directory.Exists(targetFolder))
         Directory.CreateDirectory(targetFolder);
 
-      foreach (DirectoryInfo d in ds.GetDirectories())
+      foreach (var curDirectoryInfo in directoryInfoSource.GetDirectories())
       {
-        CopyFolder(d.FullName, targetFolder + DOUBLE_BACKSLASH + d.Name);
+        CopyFolder(curDirectoryInfo.FullName, targetFolder + DOUBLE_BACKSLASH + curDirectoryInfo.Name);
       }
 
-      foreach (FileInfo f in ds.GetFiles())
+      foreach (var curFileInfo in directoryInfoSource.GetFiles())
       {
-        f.CopyTo(targetFolder + DOUBLE_BACKSLASH + f.Name, true);
+        curFileInfo.CopyTo(targetFolder + DOUBLE_BACKSLASH + curFileInfo.Name, true);
       }
     }
 
@@ -573,7 +567,8 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         if (!String.IsNullOrEmpty(_restOptions.ProcessedPath))
         {
-          //Move the files
+          // Move the files.
+          // Move the files.
           if (_restOptions.DeleteFiles)
           {
             MoveAndDeleteFileFolder(log);
@@ -583,11 +578,11 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             MoveFileFolder((log));
           }
         }
-        else //NO ProcessPath is set
+        else // NO ProcessPath is set
         {
           if (_restOptions.DeleteFiles)
           {
-            //Delete files without copy
+            // Delete files without copy.
             DeleteFileFolder(log);
           }
         }
@@ -634,13 +629,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
+        
         if (OnDisplayErrorOccurred != null)
           OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
       }
     }
 
     /// <summary>
-    /// Scan a directory for importable files (recursiv call)
+    /// Scan a directory for importable files (recursive call)
     /// </summary>
     /// <param name="dir">Directory to scan</param>
     private void ScanDir(DirectoryInfo dir)
@@ -652,19 +648,19 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         try
         {
-          //Recursive Method for iterating through all subdirectories
+          // Recursive Method for iterating through all subdirectories
 
           foreach (var d in dir.GetDirectories())
           {
-            //Iterate through all directories
-            //Go one level deeper
+            // Iterate through all directories.
+            // Go one level deeper.
             ScanDir(d);
           }
 
           if (_workers is { CancellationPending: true })
             return;
 
-          //Process the currect directory
+          // Process the current directory.
           switch (CheckZipOrXml(dir))
           {
             case 0:
@@ -684,14 +680,16 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         {
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+          
           if (OnDisplayErrorOccurred != null)
             OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+          
           HasErrorOccurred = true;
         }
       }
       else
       {
-        _workers.CancelAsync();
+        _workers!.CancelAsync();
       }
     }
 
@@ -703,24 +701,24 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <returns>indicator for xml = 1, zip = 2 or nothing to process = 0</returns>
     private int CheckZipOrXml(DirectoryInfo dI)
     {
-      //Check directory for xml files or zip files and decide Operation XML or Operation ZIP is necessary
+      // Check directory for xml files or zip files and decide Operation XML or Operation ZIP is necessary
       var fileArray = dI.GetFiles();
       var fileList = fileArray.ToList();
 
-      //Check if there are XML files available
+      // Check if there are XML files available.
       var res = (from a in fileList
                  where a.Name.ToUpper().Contains(EXTENSION_XML)
                  select a);
 
       if (res.Any())
       {
-        //XML files available
-        //Check, if one of the XML files is a Result.xml
+        //X ML files available
+        // Check, if one of the XML files is a Result.xml .
         bool xmlFound = false;
 
         foreach (var file in dI.GetFiles("*" + EXTENSION_XML))
         {
-          if (ValidateResultXML(file))
+          if (ValidateResultXml(file))
           {
             //Valid Result.xml found
             xmlFound = true;
@@ -734,14 +732,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         }
       }
 
-      //Check for ZIP files
+      // Check for ZIP files.
       var resZip = (from a in fileList
                     where a.Name.ToUpper().Contains(EXTENSION_ZIP)
                     select a);
 
       if (resZip.Any())
       {
-        //Zip files available
+        // Zip files available
         return 2;
       }
 
@@ -753,9 +751,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// </summary>
     /// <param name="file">File to validate</param>
     /// <returns>true if it is a valid Result.xml</returns>
-    private bool ValidateResultXML(FileInfo file)
+    private bool ValidateResultXml(FileInfo file)
     {
-      //Validates the XML and check if it is a Result.xml file
+      // Validates the XML and check if it is a Result.xml file .
       var doc = new XmlDocument();
       doc.Load(file.FullName);
       var root = doc.DocumentElement;
@@ -791,9 +789,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// Extracts the Guide from the filename
     /// </summary>
-    /// <param name="filename">filename with original filnemae</param>
+    /// <param name="filename">filename with original filename</param>
     /// <returns>guid from filename</returns>
-    private string ExtractGuidfromFilename(string filename)
+    private string ExtractGuidFromFilename(string filename)
     {
       //Return the Guid from the complete Filename
       int pos = filename.LastIndexOf("_");
@@ -819,18 +817,18 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="dI">Directoy to process</param>
     private void ProcessXMLDir(DirectoryInfo dI)
     {
-      if (_workers.CancellationPending)
+      if (_workers is { CancellationPending: true })
         return;
 
       Profiler profiler = new Profiler(String.Format("ProcessXMLDir: {0}", dI.FullName));
 
-      //Process the directory with a existing Result.xml
-      bool checksumIdentical = false;
+      // Process the directory with a existing Result.xml .
+      var checksumIdentical = false;
 
       FileInfo? resultXmlFile = null;
-      List<FileInfo> binFiles = new List<FileInfo>();
+      var binFiles = new List<FileInfo>();
       FileInfo? checksumFile = null;
-      ProcessLog newProcLog = new ProcessLog();
+      var newProcLog = new ProcessLog();
       StreamReader? sreader = null;
       FileStream? binStream = null;
       FileStream? checksumstream = null;
@@ -840,30 +838,30 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         foreach (var file in dI.GetFiles())
         {
-          //Start ProcessLogging
+          // Start ProcessLogging
           newProcLog.Path = dI.FullName.Replace(DATA_PATH, BLANK);
 
           if (file.Extension.ToUpper() == EXTENSION_XML)
           {
             if (file.Name.ToUpper().EndsWith(META_EXTENSION) || file.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
             {
-              //Meta file --> Ignore
+              // Meta file --> Ignore
             }
             else
             {
-              //Check if it is as real result-file and no Bin file
-              if (CheckResultXMLFile(file, ref newProcLog))
+              // Check if it is as real result-file and no Bin file.
+              if (CheckResultXmlFile(file, ref newProcLog))
               {
                 resultXmlFile = file;
               }
               else
               {
-                //Bin file, add to list
+                // Bin file, add to list
                 binFiles.Add(file);
               }
             }
           }
-          else //Extension not XML
+          else // Extension not XML
           {
             if (file.Name.ToUpper() == _restOptions.ChecksumFileName.ToUpper())
             {
@@ -871,35 +869,35 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             }
             else
             {
-              //File is bin file
+              // File is bin file
               binFiles.Add(file);
             }
           }
         }
 
-        //All files collected
+        // All files collected.
 
-        //Check bin files and create hash
+        // Check bin files and create hash.
         if (binFiles.Count > 0)
         {
           profiler.Start("CreateHash");
           newProcLog.BinFilesFound = true;
           newProcLog.BinFilesCount = binFiles.Count;
 
-          //Generate Checksum and compare with checksum.txt
-          BinaryFileSigner bfs = new BinaryFileSigner();
-          Byte[]? inbuf = null;
+          // Generate Checksum and compare with checksum.txt .
+          var binaryFileSigner = new BinaryFileSigner();
+          Byte[]? inBuf = null;
 
           binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
-          //Iterate through all bin files and generate the hash
-          foreach (FileInfo fi in binFiles)
+          // Iterate through all bin files and generate the hash.
+          foreach (var fi in binFiles)
           {
-            inbuf = null;
+            inBuf = null;
             tempstream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-            inbuf = new byte[(int)tempstream.Length];
-            tempstream.Read(inbuf, 0, (int)tempstream.Length);
-            bfs.AddFiletoHash(inbuf);
+            inBuf = new byte[(int)tempstream.Length];
+            tempstream.Read(inBuf, 0, (int)tempstream.Length);
+            binaryFileSigner.AddFiletoHash(inBuf);
             tempstream.Close();
           }
 
@@ -909,21 +907,21 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           }
 
           Byte[]? binaryHash = null;
-          binaryHash = bfs.GetByteHash();
-          inbuf = null;
+          binaryHash = binaryFileSigner.GetByteHash();
+          inBuf = null;
 
-          //Open checksum.txt
+          // Open checksum.txt
           if (checksumFile != null)
           {
             checksumstream = new FileStream(checksumFile.FullName, FileMode.Open, FileAccess.Read);
-            inbuf = new byte[(int)checksumstream.Length];
-            checksumstream.Read(inbuf, 0, (int)checksumstream.Length);
+            inBuf = new byte[(int)checksumstream.Length];
+            checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
 
             checksumstream.Close();
             checksumstream.Dispose();
 
-            //Check if Hash of binaries are identical to checksum.txt
-            if (binaryHash.SequenceEqual(inbuf))
+            // Check if Hash of binaries are identical to checksum.txt .
+            if (binaryHash.SequenceEqual(inBuf))
             {
               checksumIdentical = true;
               newProcLog.ChecksumCorrect = true;
@@ -951,7 +949,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
             if (binFiles.Count > 0)
             {
-              Byte[]? binfile = null;
+              Byte[]? binFile = null;
 
               profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
               profiler.Start("OnRestoreBinary");
@@ -959,14 +957,15 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               foreach (var fi in binFiles)
               {
                 binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-                binfile = new byte[(int)binStream.Length];
-                binStream.Read(binfile, 0, (int)binStream.Length);
+                binFile = new byte[(int)binStream.Length];
+                binStream.Read(binFile, 0, (int)binStream.Length);
                 binStream.Close();
                 binStream.Dispose();
 
                 if (OnRestoreBinary != null)
-                  OnRestoreBinary(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidfromFilename(fi.Name), binfile, _restOptions));
+                  OnRestoreBinary(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
               }
+              
               profiler.Stop("OnRestoreBinary");
             }
 
@@ -1022,20 +1021,17 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+        
         HasErrorOccurred = true;
       }
       finally
       {
         profiler.Start("Finally");
 
-        if (sreader != null)
-          sreader.Dispose();
-        if (binStream != null)
-          binStream.Dispose();
-        if (checksumstream != null)
-          checksumstream.Dispose();
-        if (tempstream != null)
-          tempstream.Dispose();
+        sreader?.Dispose();
+        binStream?.Dispose();
+        checksumstream?.Dispose();
+        tempstream?.Dispose();
 
         ProcessLogs.Add(newProcLog);
         PostSingleFileProcessing(newProcLog);
@@ -1053,15 +1049,15 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="dI">Directory to process</param>
     private void ProcessZIPDir(DirectoryInfo dI)
     {
-      //Process the directory with zip-files
-      if (_workers.CancellationPending)
+      // Process the directory with zip-files.
+      if (_workers is { CancellationPending: true })
         return;
 
       foreach (var file in dI.GetFiles())
       {
         if (file.Extension.ToUpper() == EXTENSION_ZIP)
         {
-          //Zip-File Found, check if is ArchiveExport Zip-File
+          // Zip-File Found, check if is ArchiveExport Zip-File
           ProcessZipFile(file);
         }
       }
@@ -1077,7 +1073,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       if (_workers is { CancellationPending: true })
         return;
 
-      ProcessLog newProcLog = new ProcessLog
+      var newProcLog = new ProcessLog
       {
         Path = docId
       };
@@ -1089,8 +1085,8 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         resultXmlFile = new MemoryStream(file);
 
-        //Check if it is as real result-file
-        if (CheckResultXMLFile(resultXmlFile, ref newProcLog))
+        // Check if it is as real result-file.
+        if (CheckResultXmlFile(resultXmlFile, ref newProcLog))
         {
           if (newProcLog.SignatureCorrect)
           {
@@ -1109,13 +1105,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               scope.Complete();
 
               newProcLog.ImportSuccessfull = true;
-              _workers.ReportProgress(0);
+              _workers!.ReportProgress(0);
             }
 
           }
           else
           {
-            //Signature not correct, error
+            // Signature not correct, error
             if (OnErrorOccurred != null)
               OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
           }
@@ -1166,8 +1162,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         newProcLog.ImportSuccessfull = false;
         newProcLog.ExceptionOccured = true;
         newProcLog.ExceptionMessage = ex.Message;
+        
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+        
         HasErrorOccurred = true;
       }
       finally
@@ -1178,7 +1176,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           resultXmlFile.Dispose();
 
         ProcessLogs.Add(newProcLog);
-        _workers.ReportProgress(0);
+        _workers!.ReportProgress(0);
       }
     }
 
@@ -1198,12 +1196,12 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       // Send data to WCF-Services
 
       ZipEntry? resultXmlFile = null;
-      List<ZipEntry> binFiles = new List<ZipEntry>();
+      var binFiles = new List<ZipEntry>();
       ZipEntry? checksumFile = null;
-      bool checksumIdentical = false;
+      var checksumIdentical = false;
 
       Stream? binFileStream = null;
-      Stream? checksumstream = null;
+      Stream? checksumStream = null;
       Stream? binStream = null;
       StreamReader? sreader = null;
 
@@ -1212,43 +1210,43 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         Path = docId
       };
 
-      var mfile = new MemoryStream(file);
+      var memoryStream = new MemoryStream(file);
 
       try
       {
-        using (var importZipFile = new ZipFile(mfile))
+        using (var importZipFile = new ZipFile(memoryStream))
         {
           foreach (ZipEntry importZipEntry in importZipFile)
           {
             if (importZipEntry.IsDirectory)
               continue;
 
-            //Iterate flat through the Zip file, ignore folder system
-            //Meta check, checksum, Result, others Bin
+            // Iterate flat through the Zip file, ignore folder system.
+            // Meta check, checksum, Result, others Bin
             if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
             {
 
               if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
                   importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
               {
-                //Meta file --> Ignore
+                // Meta file --> Ignore
               }
               else
               {
-                //Check if result if not it´s a Bin-file
-                if (CheckResultXMLFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
+                // Check if result if not it´s a Bin-file.
+                if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
                 {
                   resultXmlFile = importZipEntry;
                   newProcLog.ResultXmlFound = true;
                 }
                 else
                 {
-                  //Bin file, add to list
+                  // Bin file, add to list
                   binFiles.Add(importZipEntry);
                 }
               }
             }
-            else //Extension not XML
+            else // Extension not XML
             {
               if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper())
               {
@@ -1256,7 +1254,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               }
               else
               {
-                //File is bin file
+                // File is bin file
                 binFiles.Add(importZipEntry);
               }
             }
@@ -1270,20 +1268,20 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             newProcLog.BinFilesFound = true;
             newProcLog.BinFilesCount = binFiles.Count;
 
-            //Generate Checksum and compare with checksum.txt
-            BinaryFileSigner bfs = new BinaryFileSigner();
-            Byte[]? inbuf = null;
+            // Generate Checksum and compare with checksum.txt .
+            var bfs = new BinaryFileSigner();
+            Byte[]? inBuf = null;
 
             binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
             foreach (ZipEntry zipEntrybinFile in binFiles)
             {
-              inbuf = null;
+              inBuf = null;
               binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
 
-              inbuf = new byte[(int)zipEntrybinFile.Size];
-              binFileStream.Read(inbuf, 0, (int)zipEntrybinFile.Size);
-              bfs.AddFiletoHash(inbuf);
+              inBuf = new byte[(int)zipEntrybinFile.Size];
+              binFileStream.Read(inBuf, 0, (int)zipEntrybinFile.Size);
+              bfs.AddFiletoHash(inBuf);
               binFileStream.Close();
               binFileStream.Dispose();
             }
@@ -1291,20 +1289,20 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             Byte[]? binaryHash = null;
             binaryHash = bfs.GetByteHash();
 
-            inbuf = null;
+            inBuf = null;
 
-            //Open checksum.txt
+            // Open checksum.txt .
             if (checksumFile != null)
             {
-              checksumstream = importZipFile.GetInputStream(checksumFile);
-              inbuf = new byte[(int)checksumFile.Size];
-              checksumstream.Read(inbuf, 0, (int)checksumFile.Size);
+              checksumStream = importZipFile.GetInputStream(checksumFile);
+              inBuf = new byte[(int)checksumFile.Size];
+              checksumStream.Read(inBuf, 0, (int)checksumFile.Size);
 
-              checksumstream.Close();
-              checksumstream.Dispose();
+              checksumStream.Close();
+              checksumStream.Dispose();
             }
 
-            if ((inbuf != null) && binaryHash.SequenceEqual(inbuf))
+            if ((inBuf != null) && binaryHash.SequenceEqual(inBuf))
             {
               checksumIdentical = true;
               newProcLog.ChecksumCorrect = true;
@@ -1333,14 +1331,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
                   if (binFile.IsDirectory == false)
                   {
                     binStream = importZipFile.GetInputStream(binFile);
-                    var binarray = new byte[(int)binFile.Size];
-                    binStream.Read(binarray, 0, (int)binFile.Size);
+                    var binArray = new byte[(int)binFile.Size];
+                    binStream.Read(binArray, 0, (int)binFile.Size);
                     binStream.Close();
                     binStream.Dispose();
 
                     if (OnRestoreBinary != null)
                       OnRestoreBinary(this,
-                        new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidfromFilename(binFile.Name), binarray,
+                        new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray,
                           _restOptions));
                   }
                 }
@@ -1398,24 +1396,21 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         newProcLog.ImportSuccessfull = false;
         newProcLog.ExceptionOccured = true;
         newProcLog.ExceptionMessage = ex.Message;
+
         if (OnErrorOccurred != null)
           OnErrorOccurred(this,
             new ErrorOccurredAventArgs<Exception>(
               new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+        
         HasErrorOccurred = true;
       }
       finally
       {
-        if (sreader != null)
-          sreader.Dispose();
-        if (binFileStream != null)
-          binFileStream.Dispose();
-        if (checksumstream != null)
-          checksumstream.Dispose();
-        if (binStream != null)
-          binStream.Dispose();
-        if (mfile != null)
-          mfile.Dispose();
+        sreader?.Dispose();
+        binFileStream?.Dispose();
+        checksumStream?.Dispose();
+        binStream?.Dispose();
+        memoryStream?.Dispose();
 
         ProcessLogs.Add(newProcLog);
         _workers?.ReportProgress(0);
@@ -1429,7 +1424,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="file">File to process</param>
     private void ProcessZipFile(FileInfo file)
     {
-      if (_workers.CancellationPending)
+      if ((_workers != null) && _workers.CancellationPending)
         return;
 
       var profiler = new Profiler($"ProcessZipFile: {file.Name}");
@@ -1438,7 +1433,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       // Check if it is a ArchiveExport Zip-file
       // Send data to WCF-Services
       ZipEntry? resultXmlFile = null;
-      List<ZipEntry> binFiles = new List<ZipEntry>();
+      var binFiles = new List<ZipEntry>();
       ZipEntry? checksumFile = null;
       bool checksumIdentical = false;
 
@@ -1464,30 +1459,31 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             if (importZipEntry.IsDirectory)
               continue;
 
-            //Iterate flat through the Zip file, ignore folder system
-            //Meta check, checksum, Result, others Bin
+            // Iterate flat through the Zip file, ignore folder system.
+            // Meta check, checksum, Result, others Bin
             if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
             {
-              if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) || importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
+              if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
+                  string.Equals(importZipEntry.Name.ToUpper(), _restOptions.MetaFileName.ToUpper(), StringComparison.Ordinal))
               {
-                //Meta file --> Ignore
+                // Meta file --> Ignore
               }
               else
               {
-                //Check if result if not it´s a Bin-file
-                if (CheckResultXMLFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
+                // Check if result if not it´s a Bin-file.
+                if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
                 {
                   resultXmlFile = importZipEntry;
                   newProcLog.ResultXmlFound = true;
                 }
                 else
                 {
-                  //Bin file, add to list
+                  // Bin file, add to list.
                   binFiles.Add(importZipEntry);
                 }
               }
             }
-            else //Extension not XML
+            else // Extension not XML.
             {
               if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper())
               {
@@ -1495,7 +1491,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               }
               else
               {
-                //File is bin file
+                // File is bin file.
                 binFiles.Add(importZipEntry);
               }
             }
@@ -1503,17 +1499,17 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
           profiler.Stop("Add files to zip");
 
-          //All files collected
+          // All files collected.
 
-          //Check bin files and create hash
+          // Check bin files and create hash.
           if (binFiles.Count > 0)
           {
             profiler.Start("CreateHash");
             newProcLog.BinFilesFound = true;
             newProcLog.BinFilesCount = binFiles.Count;
 
-            //Generate Checksum and compare with checksum.txt
-            BinaryFileSigner bfs = new BinaryFileSigner();
+            // Generate Checksum and compare with checksum.txt .
+            var bfs = new BinaryFileSigner();
             Byte[]? inbuf = null;
 
             binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
@@ -1529,12 +1525,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               binFileStream.Close();
               binFileStream.Dispose();
             }
+
             Byte[]? binaryHash = null;
             binaryHash = bfs.GetByteHash();
 
             inbuf = null;
 
-            //Open checksum.txt
+            // Open checksum.txt .
             if (checksumFile != null)
             {
               checksumstream = importZipFile.GetInputStream(checksumFile);
@@ -1558,7 +1555,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           {
             using (var scope = new TransactionScope())
             {
-              //Send XML to WCF
+              // Send XML to WCF.
               sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
               profiler.Start("OnRestorePart");
 
@@ -1569,24 +1566,22 @@ namespace ArchivingBridge.Adapter.RestoreHandler
               sreader.Close();
               sreader.Dispose();
 
-              //Send Binary Data to WCF if available
+              // Send Binary Data to WCF if available.
               if (binFiles.Count > 0)
               {
                 profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
                 profiler.Start("OnRestoreBinary");
-                foreach (var binFile in binFiles)
+                foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
                 {
-                  if (binFile.IsDirectory == false)
-                  {
-                    binStream = importZipFile.GetInputStream(binFile);
-                    var binArray = new byte[(int)binFile.Size];
-                    binStream.Read(binArray, 0, (int)binFile.Size);
-                    binStream.Close();
-                    binStream.Dispose();
+                  binStream = importZipFile.GetInputStream(binFile);
+                  var binArray = new byte[(int)binFile.Size];
+                  binStream.Read(binArray, 0, (int)binFile.Size);
+                  binStream.Close();
+                  binStream.Dispose();
 
-                    OnRestoreBinary?.Invoke(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidfromFilename(binFile.Name), binArray, _restOptions));
-                  }
+                  OnRestoreBinary?.Invoke(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray, _restOptions));
                 }
+
                 profiler.Stop("OnRestoreBinary");
               }
 
@@ -1642,6 +1637,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         newProcLog.ImportSuccessfull = false;
         newProcLog.ExceptionOccured = true;
         newProcLog.ExceptionMessage = ex.Message;
+        
         OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
         HasErrorOccurred = true;
       }
@@ -1649,14 +1645,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         profiler.Start("Finally");
 
-        if (sreader != null)
-          sreader.Dispose();
-        if (binFileStream != null)
-          binFileStream.Dispose();
-        if (checksumstream != null)
-          checksumstream.Dispose();
-        if (binStream != null)
-          binStream.Dispose();
+        sreader?.Dispose();
+        binFileStream?.Dispose();
+        checksumstream?.Dispose();
+        binStream?.Dispose();
 
         ProcessLogs.Add(newProcLog);
         PostSingleFileProcessing(newProcLog);
@@ -1675,10 +1667,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="file">FileInfo file to validate</param>
     /// <param name="procLog">prcoessLog for updating the status</param>
     /// <returns>true if it is a valid Result.xml</returns>
-    private bool CheckResultXMLFile(FileInfo file, ref ProcessLog procLog)
+    private bool CheckResultXmlFile(FileInfo file, ref ProcessLog procLog)
     {
-      //Validate if the file is a Result or a Meta file
-      XmlDocument doc = new XmlDocument();
+      // Validate if the file is a Result or a Meta file.
+      var doc = new XmlDocument();
 
       try
       {
@@ -1694,17 +1686,17 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
-        //File is Result Data file
+        // File is Result Data file.
         procLog.ResultXmlFound = true;
 
-        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE);
-        if (nodes != null && nodes.Count > 0)
+        var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        if (nodes is { Count: > 0 })
         {
-          _signature = nodes[0].InnerText;
+          _signature = nodes[0]!.InnerText;
           //Remove the Signature Node form XML
-          root.RemoveChild(nodes[0]);
+          root.RemoveChild(nodes[0]!);
 
-          //Create HashCode of XML-file and Compare with Signature in XML file
+          // Create HashCode of XML-file and Compare with Signature in XML file.
           string newHash = XmlDocumentSigner.Get(doc);
 
           if (newHash == _signature)
@@ -1712,6 +1704,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             procLog.SignatureCorrect = true;
             return true;
           }
+          
           procLog.SignatureCorrect = false;
           return true;
         }
@@ -1728,10 +1721,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// Validate if the file is a Result.xml
     /// </summary>
-    /// <param name="file">filestream to validate</param>
-    /// <param name="procLog">prcoessLog for updating the status</param>
+    /// <param name="file">file stream to validate</param>
+    /// <param name="procLog">processLog for updating the status</param>
     /// <returns>true if it is a valid Result.xml</returns>
-    private bool CheckResultXMLFile(Stream file, ref ProcessLog procLog)
+    private bool CheckResultXmlFile(Stream file, ref ProcessLog procLog)
     {
       //Validate if the file is a Result or a Meta file
       var doc = new XmlDocument();
@@ -1748,17 +1741,17 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       var root = doc.DocumentElement;
 
-      if (root != null && root.Name == XMLTAG_ARCHIVE_EXPORT)
+      if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
         //File is Result Data file
         procLog.ResultXmlFound = true;
 
-        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE);
-        if (nodes != null && nodes.Count > 0)
+        var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        if (nodes is { Count: > 0 })
         {
-          _signature = nodes[0].InnerText;
+          _signature = nodes[0]!.InnerText;
           //Remove the Signature Node form XML
-          root.RemoveChild(nodes[0]);
+          root.RemoveChild(nodes[0]!);
 
           string newHash = XmlDocumentSigner.Get(doc);
           if (newHash == _signature)
@@ -1770,7 +1763,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           return true;
         }
 
-        //NO Signature found
+        // NO Signature found.
         procLog.SignatureCorrect = false;
         return true;
       }
@@ -1785,13 +1778,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <returns>true if successfully</returns>
     private bool DeleteFolder(string path)
     {
-      //Deletes the complete folder
+      // Deletes the complete folder.
       try
       {
-        DirectoryInfo dI = new DirectoryInfo(path);
-        if (dI.Exists)
+        DirectoryInfo directoryInfo = new DirectoryInfo(path);
+        if (directoryInfo.Exists)
         {
-          dI.Delete(true);
+          directoryInfo.Delete(true);
           return true;
         }
       }
@@ -1840,9 +1833,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       if (input.Contains(DEVIDER_USERDOMAIN))
       {
-        string[] userinfo = input.Split(DEVIDER_USERDOMAIN.ToCharArray());
-        domain = userinfo[0];
-        user = userinfo[1];
+        var userInfo = input.Split(DEVIDER_USERDOMAIN.ToCharArray());
+        domain = userInfo[0];
+        user = userInfo[1];
       }
       else
       {
@@ -1858,27 +1851,27 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="archive">Name of the archive</param>
     /// <param name="docid">DocID to get</param>
     /// <returns>MemoryStream of the file</returns>
-    private byte[]? GetFilefromUrl(string url, string archive, string docid, ref string compId)
+    private byte[]? GetFileFromUrl(string url, string archive, string docid, ref string compId)
     {
       try
       {
         byte[] result;
-        byte[] buffer = new byte[4096];
+        var buffer = new byte[4096];
 
-        WebRequest wr = WebRequest.Create(String.Format(url, archive, docid));
+        var wr = WebRequest.Create(String.Format(url, archive, docid));
 
-        //Disable caching
-        HttpRequestCachePolicy noCachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
+        // Disable caching
+        var noCachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
         wr.CachePolicy = noCachePolicy;
 
-        using (WebResponse response = wr.GetResponse())
+        using (var response = wr.GetResponse())
         {
-          compId = response.Headers["X-compId"];
-          using (Stream responseStream = response.GetResponseStream())
+          compId = response.Headers["X-compId"]!;
+          using (var responseStream = response.GetResponseStream())
           {
-            using (MemoryStream memoryStream = new MemoryStream())
+            using (var memoryStream = new MemoryStream())
             {
-              int count = 0;
+              var count = 0;
               do
               {
                 if (responseStream != null)
@@ -1893,8 +1886,8 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             }
           }
         }
-        return result;
 
+        return result;
       }
       catch (Exception ex)
       {
@@ -1918,18 +1911,19 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         try
         {
-          FileInfo fI = new FileInfo(filePath);
+          var fileInfo = new FileInfo(filePath);
 
-          ProcessZipFile(fI);
+          ProcessZipFile(fileInfo);
         }
         catch (Exception ex)
         {
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
+
           if (OnDisplayErrorOccurred != null)
             OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
-          HasErrorOccurred = true;
 
+          HasErrorOccurred = true;
         }
       }
     }
@@ -1983,7 +1977,8 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// </summary>
     public void StopThread()
     {
-      _workers.CancelAsync();
+      if (_workers != null)
+        _workers.CancelAsync();
     }
 
     /// <summary>
@@ -1992,8 +1987,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="startDirectory">Path to the start directory</param>
     public void ScanRootDirectory(string startDirectory)
     {
-
-      if (_workers.CancellationPending)
+      if ((_workers != null) && _workers.CancellationPending)
         return;
 
       if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
@@ -2010,18 +2004,18 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           if (_workers.CancellationPending)
             return;
 
-          //Process the currect directory
+          // Process the current directory
           switch (CheckZipOrXml(dI))
           {
             case 0:
-              //Nothing to Process
+              // Nothing to Process
               break;
             case 1:
-              //XML to Process
+              // XML to Process
               ProcessXMLDir(dI);
               break;
             case 2:
-              //Zip to Process
+              // Zip to Process
               ProcessZIPDir(dI);
               break;
           }
@@ -2030,8 +2024,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         {
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
+          
           if (OnDisplayErrorOccurred != null)
             OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
+          
           HasErrorOccurred = true;
         }
       }
@@ -2048,10 +2044,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <returns>true if delete successfully</returns>
     public bool DeleteZipFile(string fileName)
     {
-      //Deletes a single Zip-File  
+      // Deletes a single Zip-File.  
       try
       {
-        FileInfo file = new FileInfo(fileName);
+        var file = new FileInfo(fileName);
         if (file.Exists && !file.IsReadOnly)
         {
           file.Delete();
@@ -2061,11 +2057,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       catch (Exception)
       {
         return false;
-
       }
 
       return false;
-
     }
 
     /// <summary>
@@ -2083,7 +2077,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
           // Get the file from production archive.
           var compId = String.Empty;
-          var file = GetFilefromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+          var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
 
           if (file != null)
           {
@@ -2112,6 +2106,6 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       }
     }
 
-    #endregion Public Methods
+#endregion Public Methods
   }
 }
