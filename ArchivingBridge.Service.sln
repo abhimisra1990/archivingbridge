@@ -35,9 +35,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Pro
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchvingBridge.Messaging", "src\ArchivingBridge.Messaging\ArchvingBridge.Messaging.csproj", "{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.RestoreHandler", "ArchivingBridge.Adapter.RestoreHandler\ArchivingBridge.Adapter.RestoreHandler.csproj", "{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.RestoreHandler", "src\ArchivingBridge.Adapter.RestoreHandler\ArchivingBridge.Adapter.RestoreHandler.csproj", "{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ZipFileHandler", "ArchivingBrdige.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ZipFileHandler", "src\ArchivingBrdige.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
