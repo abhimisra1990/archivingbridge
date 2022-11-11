@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OpCon.Diagnostics" Version="5.3.1" />
     <PackageReference Include="SharpZipLib" Version="1.4.0" />
   </ItemGroup>
 

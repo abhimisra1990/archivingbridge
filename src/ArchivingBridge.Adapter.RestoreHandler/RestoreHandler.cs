@@ -8,8 +8,8 @@ using System.Xml;
 using ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
 using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
 using ArchivingBridge.Adapter.RestoreHandler.Security;
+using ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
 
-using Bosch.OpCon.Diagnostics;
 using ICSharpCode.SharpZipLib.Zip;
 
 namespace ArchivingBridge.Adapter.RestoreHandler
