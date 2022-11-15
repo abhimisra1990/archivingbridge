@@ -7,6 +7,7 @@ using System.Text;
 using System.Xml;
 using ArchivingBridge.Adapter.RestoreHandler;
 using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using ArchivingBridge.Contracts.Model.Configuration;
 
 #if BundlingWithService
   using System.Security.AccessControl;
@@ -28,7 +29,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     private IxarAttributes _ixarAttributes;
     private List<string> _listCreatedDirectories;
-    private Dictionary<string, ArchivingItem> _uniquePartsList;
+    private Dictionary<string, ArchivingItem> _archivingItems;
     private List<string> _filesWithDuplicateNames;
     private List<Tuple<ZipMetadata, bool>> _bundledZipMetaDataList;
     private long _numberOfCreatedDirectories;
@@ -156,6 +157,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     #region Constructor(s)
 
+    public MetadataExtractor(ModuleConfig moduleConfig)
+    {
+
+    }
+
     /// <summary>Initializes a new instance of the <see cref="MetadataExtractor"/> class.</summary>
     /// <param name="dictConfigData">The dictionary configuration data.</param>
     /// <exception cref="MetadataExtractor">The directory {qualityDataDirectory}</exception>
@@ -190,7 +196,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       _bundleSize = int.Parse(_ixarAttributes.GetSettings(BundleSize));
 
-      _uniquePartsList = new Dictionary<string, ArchivingItem>();
+      _archivingItems = new Dictionary<string, ArchivingItem>();
 
       _filesWithDuplicateNames = new List<string>();
 
@@ -225,7 +231,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       InternalLogWriter.LogInstance.WriteLine("Step 2: Start to move files to cache.");
 
-      Console.WriteLine($"Start to move files from \"{directoryPath}\" to cache path \"{cachePath}\".");
+      InternalLogWriter.LogInstance.WriteLine($"Start to move files from \"{directoryPath}\" to cache path \"{cachePath}\".");
 
       if (!Directory.Exists(cachePath))
         Directory.CreateDirectory(cachePath);
@@ -234,7 +240,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       InternalLogWriter.LogInstance.WriteLine("Step 3: Finished moving files to cache.");
 
-      Console.WriteLine("Finished moving files to cache.");
+      InternalLogWriter.LogInstance.WriteLine("Finished moving files to cache.");
 
       //ImportWithServiceBaseMethods(directoryPath);
       ExtractRecursive(cachePath);
@@ -275,11 +281,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <summary>Extracts the files</summary>
     public void Extract()
     {
-      Console.WriteLine($"Start to create CI production archive compatible files from source directory \"{_qualityDataDirectory}\".");
+      InternalLogWriter.LogInstance.WriteLine($"Start to create CI production archive compatible files from source directory \"{_qualityDataDirectory}\".");
 
       Extract(_qualityDataDirectory);
 
-      Console.WriteLine($"Creation for directory \"{_qualityDataDirectory}\" finished.");
+      InternalLogWriter.LogInstance.WriteLine($"Creation for directory \"{_qualityDataDirectory}\" finished.");
     }
 
     #endregion Public Methods
@@ -669,11 +675,10 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       var message = "Preparing archive process comparison.";
       InternalLogWriter.LogInstance.WriteLine(message);
-      Console.WriteLine(message);
 
       try
       {
-        ciProdArchiveAccessor.RefreshUniquePartsLightTable(_uniquePartsList.Values);
+        ciProdArchiveAccessor.RefreshUniquePartsLightTable(_archivingItems.Values);
 
         var parserSuccessPath = _ixarAttributes.GetSettings(SettingsKeyQddDestinationRawdataSuccessful);
         var ciProcessSuccessPath = _ixarAttributes.GetSettings(SettingsKeyQddDestinationCiProcessSuccessful);
@@ -686,7 +691,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
           Directory.CreateDirectory(ciProcessSuccessPath);
 
         // Copy all files related to current bundle to CI process failed directory first.
-        foreach (var curUniquePart in _uniquePartsList.Values)
+        foreach (var curUniquePart in _archivingItems.Values)
         {
           var curFName = Path.Combine(parserSuccessPath, curUniquePart.ArchiveName);
 
@@ -705,7 +710,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         message = $"Waiting for CI production archive to process files within time out of {ciProdArchiveTimeOutMinutes} minutes.";
         InternalLogWriter.LogInstance.WriteLine($"Step 5: {message}");
-        Console.WriteLine(message);
 
         stopWatchTimeOut.Start();
 
@@ -714,7 +718,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         do
         {
           Thread.Sleep(5000);
-          failedUniqueParts = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedUniquePartsList(_uniquePartsList.Values));
+          failedUniqueParts = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedUniquePartsList(_archivingItems.Values));
 
         } while (failedUniqueParts.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
 
@@ -755,7 +759,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         successfullyFinished = !failedUniqueParts.Any();
 
-        _uniquePartsList.Clear();
+        _archivingItems.Clear();
 
         _printer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"));
       }
@@ -768,7 +772,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       message = $"CI production archive processing {(successfullyFinished ? "succeeded" : "failed")}. {(!successfullyFinished ? "\nSee details in result log file." : "")}";
       InternalLogWriter.LogInstance.WriteLine(message);
-      Console.WriteLine(message);
 
       return successfullyFinished;
     }
@@ -821,7 +824,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         _countCacheFiles++;
         if (_countCacheFiles % 2500 == 0)
-          Console.WriteLine($"{_countCacheFiles} files moved to cache.");
+          InternalLogWriter.LogInstance.WriteLine($"{_countCacheFiles} files moved to cache.");
       }
 
       if (!Directory.EnumerateFiles(sourcePath).Any())
@@ -852,7 +855,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       var progressStepCount = _bundleSize / 10;
       var zipArchives = Directory.GetFiles(directoryPath, "*.zip");
 
-      Console.WriteLine($"Found {zipArchives.Length} zip archives.");
+      InternalLogWriter.LogInstance.WriteLine($"Found {zipArchives.Length} zip archives.");
 
       var bundleArchiveCount = 0;
       _bundledZipMetaDataList.Clear();
@@ -871,7 +874,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         else
         {
           var executedSuccessfully = ExecuteParser(zipMetadata);
-          zipMetadata.ZipArchive.Dispose();
+          zipMetadata.ZipArchive?.Dispose();
 
           if (executedSuccessfully)
           {
@@ -882,8 +885,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         _countArchives++;
 
-        if (_countArchives % progressStepCount == 0)
-          Console.Write(".");
+        //if (_countArchives % progressStepCount == 0)
+        //  Console.Write(".");
 
         // If bundle size is reached or last zip archive was processed, check for CI production share consistency
         if ((bundleArchiveCount == _bundleSize) || (idx == (zipArchives.Length - 1)))
@@ -895,7 +898,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
           _bundledZipMetaDataList.Clear();
 
-          Console.WriteLine($"\n{_countArchives} zip archives processed.");
+          InternalLogWriter.LogInstance.WriteLine($"\n{_countArchives} zip archives processed.");
 
           if (idx == (zipArchives.Length - 1))
             ZipBundles(true);
@@ -994,7 +997,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         foreach (var currFile in Directory.GetFiles(destDir))
         {
-          Console.WriteLine($"Copying created file \"{new FileInfo(currFile).Name}\" to \"{ciInputShare}\".");
+          InternalLogWriter.LogInstance.WriteLine($"Copying created file \"{new FileInfo(currFile).Name}\" to \"{ciInputShare}\".");
           File.Copy(currFile, Path.Combine(ciInputShare, new FileInfo(currFile).Name), true);
 
           // Create corresponding empty ".log" file to show, that zip file can be processed. 
@@ -1151,7 +1154,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       var fileStream = File.Create(Path.Combine(destinationDirectory, "LOG"));
       fileStream.Close();
 
-      if (_uniquePartsList.ContainsKey(_ixarAttributes.GetAttribute(AttrUniquepartId)))
+      if (_archivingItems.ContainsKey(_ixarAttributes.GetAttribute(AttrUniquepartId)))
       {
         var destinationPathRawDataFailed = _ixarAttributes.GetSettings(SettingsKeyQddDestinationRawdataFailed);
         if (!Directory.Exists(destinationPathRawDataFailed))
@@ -1163,7 +1166,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       }
       else
       {
-        _uniquePartsList.Add(_ixarAttributes.GetAttribute(AttrUniquepartId),
+        _archivingItems.Add(_ixarAttributes.GetAttribute(AttrUniquepartId),
           new ArchivingItem(identifier: _ixarAttributes.GetAttribute(AttrUniquepartId), resultDate: DateTime.Parse(_ixarAttributes.GetAttribute(AttrResultDateUtc)), archiveName: oldArchiveName));
 
         return true;

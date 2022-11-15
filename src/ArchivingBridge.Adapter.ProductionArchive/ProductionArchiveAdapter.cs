@@ -12,4 +12,13 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     return true;
   }
+
+  #region Private Methods
+
+  private bool Export(ArchivingExportItem exportItem)
+  {
+    return false;
+  }
+
+  #endregion Private Methods
 }
