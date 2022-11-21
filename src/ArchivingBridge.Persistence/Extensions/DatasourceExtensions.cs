@@ -24,6 +24,9 @@ public static class DatasourceExtensions
     {
       serviceScope.ServiceProvider.GetRequiredService<ConfigSettingsDbContext>()
                   .Database.Migrate();
+
+      serviceScope.ServiceProvider.GetRequiredService<ExportBufferDbContext>()
+                  .Database.Migrate();
     }
 
   }
@@ -36,14 +39,17 @@ public static class DatasourceExtensions
     // "Default" will be used 
 
     var section = configuration.GetDatasourceSection().GetSection(DS_SECTION_DEFAULT);
-    var ds = section.Get<DatasourceInfo>();
+    var dsOpt = section.Get<DatasourceInfo>().GetOptions();
 
     services.AddConfigSettingsDatasource(opt =>
                                          {
-                                           opt.ConfigureDbContext = ds.GetOptions();
+                                           opt.ConfigureDbContext = dsOpt;
                                          });
 
-    //services.a
+    services.AddExportBufferDatasource(opt =>
+                                       {
+                                         opt.ConfigureDbContext = dsOpt;
+                                       });
   }
 
 
@@ -69,6 +75,8 @@ public static class DatasourceExtensions
   //  return entityTypeBuilder.ToTable(configuration.Name);
   //}
 
+
+  #region Datasource: ConfigSettings 
 
   /// <summary>
   /// Configures EF implementation of IConfigDataRepo.
@@ -98,17 +106,63 @@ public static class DatasourceExtensions
       services.AddDbContext<TContext>(options.ResolveDbContextOptions, ServiceLifetime.Transient, ServiceLifetime.Transient);
     else
       services.AddDbContext<TContext>(dbCtxBuilder =>
-      {
-        var configureDbContext = options.ConfigureDbContext;
-        if (configureDbContext == null)
-          return;
-        configureDbContext(dbCtxBuilder);
-      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
+                                      {
+                                        var configureDbContext = options.ConfigureDbContext;
+                                        if (configureDbContext == null)
+                                          return;
+                                        configureDbContext(dbCtxBuilder);
+                                      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
 
     services.AddTransient<IConfigSettingsDbContext, TContext>();
 
     return services;
   }
+
+  #endregion
+
+  #region Datasource: ExportBuffer 
+
+  /// <summary>
+  /// Configures EF implementation of IConfigDataRepo.
+  /// </summary>
+  /// <param name="services">The services.</param>
+  /// <param name="optionsAction">The store options action.</param>
+  /// <returns></returns>
+  public static IServiceCollection AddExportBufferDatasource(this IServiceCollection services, Action<ExportBufferOptions>? optionsAction = null)
+  {
+    return services.AddExportBufferDatasource<ExportBufferDbContext>(optionsAction);
+  }
+
+  /// <summary>
+  /// Configures EF implementation of IClientStore, IResourceStore, and ICorsPolicyService with IdentityServer.
+  /// </summary>
+  /// <typeparam name="TContext">The IConfigurationDbContext to use.</typeparam>
+  /// <param name="services">The services.</param>
+  /// <param name="optionsAction">The store options action.</param>
+  /// <returns></returns>
+  public static IServiceCollection AddExportBufferDatasource<TContext>(this IServiceCollection services, Action<ExportBufferOptions>? optionsAction = null) where TContext : DbContext, IExportBufferDbContext
+  {
+    var options = new ExportBufferOptions();
+    services.AddSingleton(options);
+    optionsAction?.Invoke(options);
+
+    if (options.ResolveDbContextOptions != null)
+      services.AddDbContext<TContext>(options.ResolveDbContextOptions, ServiceLifetime.Transient, ServiceLifetime.Transient);
+    else
+      services.AddDbContext<TContext>(dbCtxBuilder =>
+                                      {
+                                        var configureDbContext = options.ConfigureDbContext;
+                                        if (configureDbContext == null)
+                                          return;
+                                        configureDbContext(dbCtxBuilder);
+                                      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
+
+    services.AddTransient<IExportBufferDbContext, TContext>();
+
+    return services;
+  }
+
+  #endregion
 
   /// <summary>
   /// Sets a specific field value according to the provided target value.

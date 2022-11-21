@@ -9,6 +9,11 @@
 
   <ItemGroup>
     <Folder Include="Abstraction\Application\" />
+    <Folder Include="Queries\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR.Contracts" Version="1.0.1" />
   </ItemGroup>
 
   <ItemGroup>

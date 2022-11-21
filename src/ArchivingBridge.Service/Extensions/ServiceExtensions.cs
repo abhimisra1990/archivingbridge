@@ -1,5 +1,9 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Reflection;
+using Bosch.Nexeed.ArchivingBridge.DataExport;
+using MediatR;
+
 namespace ArchivingBridge.Service.Extensions;
 
 public static class ServiceExtensions
@@ -25,5 +29,10 @@ public static class ServiceExtensions
 
       app.UseSwaggerUI();
     }
+  }
+
+  public static void AddMediatRAssemblies(this IServiceCollection services)
+  {
+    services.AddMediatR(Assembly.GetExecutingAssembly(), typeof(ExportManager).Assembly);
   }
 }

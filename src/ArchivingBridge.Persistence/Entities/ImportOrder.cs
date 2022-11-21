@@ -1,4 +1,6 @@
-﻿namespace Bosch.Nexeed.ArchivingBridge.Entities
+﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+
+namespace Bosch.Nexeed.ArchivingBridge.Entities
 {
   public partial class ImportOrder
   {
@@ -8,6 +10,9 @@
     }
 
     public Guid Identifier { get; set; }
+
+    public Guid ConfigKey { get; set; }
+
     public DateTimeOffset OrderDate { get; set; }
     public short OrderState { get; set; }
     public DateTimeOffset LastChanged { get; set; }

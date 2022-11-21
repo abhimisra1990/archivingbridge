@@ -19,4 +19,8 @@
     <ProjectReference Include="..\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\Migrations\ExportBufferDb\" />
+  </ItemGroup>
+
 </Project>

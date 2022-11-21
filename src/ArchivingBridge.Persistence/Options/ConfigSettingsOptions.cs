@@ -1,7 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Nexeed.ArchivingBridge.Options;
-
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 
 public class ConfigSettingsOptions : DatasourceOptions

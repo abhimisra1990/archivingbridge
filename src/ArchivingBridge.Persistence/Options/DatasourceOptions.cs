@@ -2,7 +2,7 @@
 
 using Microsoft.EntityFrameworkCore;
 
-namespace Bosch.Nexeed.ArchivingBridge.Options;
+namespace Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 
 public class DatasourceOptions
 {

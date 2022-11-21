@@ -2,18 +2,22 @@
 
 using ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
+using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
 
-namespace ArchivingBridge.Service.Extensions;
+namespace Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 
 public static class ArchivingAdapterExtensions
 {
-  public static void AddSupportedArchiveSystemAdapters(this IServiceCollection services)
+  public static void AddArchivingSystemAdapters(this IServiceCollection services)
   {
-    services.AddTransient<ProductionArchiveAdapter>();
     //services.AddTransient<FilSystemAdapter>()
 
-    services.AddTransient<ArchiveAdapterResolver>(serviceProvider => key =>
+    services.AddProductionArchiveAdapter();
+    services.AddFileSystemAdapter();
+
+    services.AddTransient<ArchivingAdapterResolver>(serviceProvider => key =>
                                                                      {
                                                                        switch (key.ToLower())
                                                                        {

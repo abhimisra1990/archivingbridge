@@ -1,5 +1,5 @@
 ﻿
-namespace Bosch.Nexeed.ArchivingBridge.Entities
+namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities
 {
   public partial class ConfigSetting
   {

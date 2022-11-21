@@ -3,7 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 
-namespace ArchivingBridge.Contracts.Model.Configuration;
+namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 
 public class ModuleConfig
 {

@@ -13,7 +13,7 @@ public static class StartupExtensions
     return builder.AddApplicationPart(typeof(BaseController).Assembly);
   }
 
-  public static void AddFullApiVersioning(this IServiceCollection services)
+  public static IServiceCollection AddFullApiVersioning(this IServiceCollection services)
   {
     services.AddApiVersioning(o =>
                               {
@@ -25,7 +25,7 @@ public static class StartupExtensions
                                 o.UseApiBehavior = true;
                               });
 
-    services.AddVersionedApiExplorer(o =>
+    return services.AddVersionedApiExplorer(o =>
                                      {
                                        o.SubstituteApiVersionInUrl = true;
                                        o.GroupNameFormat = @"'v'VVV";

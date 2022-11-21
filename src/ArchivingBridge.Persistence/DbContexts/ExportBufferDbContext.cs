@@ -1,7 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Nexeed.ArchivingBridge.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,9 +15,12 @@ public class ExportBufferDbContext : ExportBufferDbContext<ExportBufferDbContext
 
 public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferDbContext where TContext : DbContext
 {
-  private ExportBufferOptions _options;
+  private readonly ExportBufferOptions _options;
+
   /// <inheritdoc />
   public DbSet<ExportBufferItem> ExportBuffer { get; set; }
+
+  public DbSet<ExportTransactionItem> ExportTransactions{ get; set; } = null!;
 
   /// <summary>
   /// Initializes a new instance of type <see cref="ExportBufferDbContext{TContext}" />.
@@ -35,37 +38,67 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     modelBuilder.Entity<ExportBufferItem>(entity =>
-                                      {
-                                        entity.HasKey(e => e.Identifier);
+                                          {
+                                            entity.HasKey(e => e.Identifier);
 
-                                        entity.ToTable(_options.ExportBufferData.Name);
+                                            entity.ToTable(_options.ExportBufferData.Name);
 
-                                        entity.Property(e => e.Identifier)
-                                              .HasColumnName("Identifier")
-                                              .HasDefaultValueSql("(newid())");
+                                            entity.Property(e => e.Identifier)
+                                                  .HasColumnName("Identifier")
+                                                  .HasDefaultValueSql("(newid())");
 
-                                        entity.Property(e => e.ConfigKey)
-                                              .HasColumnName("ConfigKey");
+                                            entity.Property(e => e.ConfigKey)
+                                                  .HasColumnName("ConfigKey");
 
-                                        entity.Property(e => e.ContentData)
-                                              .HasColumnName("ContentData");
+                                            entity.Property(e => e.ContentData)
+                                                  .HasColumnName("ContentData");
 
-                                        entity.Property(e => e.ContentId)
-                                              .HasMaxLength(80);
+                                            entity.Property(e => e.ContentId)
+                                                  .HasMaxLength(80);
 
-                                        entity.Property(e => e.ContentMetaInfo)
-                                              .HasColumnType("text");
+                                            entity.Property(e => e.ContentType)
+                                                  .HasMaxLength(40);
 
-                                        entity.Property(e => e.ContentHash)
-                                              .HasMaxLength(1024);
+                                            entity.Property(e => e.ContentMetaInfo)
+                                                  .HasColumnType("text");
 
-                                        entity.Property(e => e.LastChanged)
-                                              .HasDefaultValueSql("(getdate())");
+                                            entity.Property(e => e.ContentHash)
+                                                  .HasMaxLength(1024);
 
-                                        entity.Property(e => e.LastMessage)
-                                              .HasMaxLength(1024);
-                                      });
+                                            entity.Property(e => e.LastChanged)
+                                                  .HasDefaultValueSql("(getdate())");
+
+                                            entity.Property(e => e.LastMessage)
+                                                  .HasMaxLength(1024);
+
+
+                                          });
+
+    modelBuilder.Entity<ExportTransactionItem>(entity =>
+                                               {
+                                                 entity.HasKey(e => e.ExportItemId);
+
+                                                 entity.ToTable(_options.ExportTransactions.Name);
+
+                                                 entity.Property(e => e.ExportItemId)
+                                                       .ValueGeneratedNever();
+
+                                                 entity.Property(e => e.CreatedDate)
+                                                       .HasDefaultValueSql("(getdate())");
+
+                                                 entity.Property(e => e.InstanceId)
+                                                       .HasMaxLength(80);
+
+                                                 entity.HasOne(d => d.ExportItem)
+                                                       .WithOne(p => p.ExportTrxItem)
+                                                       .HasForeignKey<ExportTransactionItem>(d => d.ExportItemId)
+                                                       .OnDelete(DeleteBehavior.ClientSetNull)
+                                                       .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
+                                                 
+                                               });
+
     OnModelCreatingPartial(modelBuilder);
+
   }
 
   partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

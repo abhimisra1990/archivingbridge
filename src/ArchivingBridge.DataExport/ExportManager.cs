@@ -3,7 +3,7 @@
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
-using Bosch.Nexeed.ArchivingBridge.Model;
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
 using Exception = System.Exception;
 
@@ -14,11 +14,11 @@ public class ExportManager : IExportManager
   private readonly ILogger<ExportManager> _logger;
   private readonly IConfigDataRepo _configDataRepo;
   private readonly IExportMessageProvider _exportMessageProvider;
-  private readonly ArchiveAdapterResolver _adapterResolver;
+  private readonly ArchivingAdapterResolver _adapterResolver;
 
   private readonly Dictionary<Guid, IArchivingAdapter> _adapters = new();
 
-  public ExportManager(ILogger<ExportManager> logger, IConfigDataRepo configDataRepo, IExportMessageProvider exportMessageProvider, ArchiveAdapterResolver adapterResolver)
+  public ExportManager(ILogger<ExportManager> logger, IConfigDataRepo configDataRepo, IExportMessageProvider exportMessageProvider, ArchivingAdapterResolver adapterResolver)
   {
     _logger = logger;
     _configDataRepo = configDataRepo;
@@ -26,17 +26,31 @@ public class ExportManager : IExportManager
     _adapterResolver = adapterResolver;
   }
 
-  private void ArchivingItemProcessingRequested(object? sender, ArchivingExportItem e)
+  private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
     try
     {
-      // get appropriate target arch object & notify for processing
-      var succeeded = _adapters[e.ConfigKey].ProcessRequest(e);
+      Task.Run(() =>
+               {
+                 try
+                 {
+                   // get appropriate target arch object & notify for processing
+                   var succeeded = _adapters[e.ConfigKey].ProcessRequest(e);
+                   if (succeeded)
+                   {
+                     _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", e.Identifier, e.ConfigKey);
+                     return;
+                   }
 
-      // TODO: update state required / reasonable ?
-
-      if (succeeded)
-        return;
+                   // TODO: update state required / reasonable ?
+                 }
+                 catch (Exception ex)
+                 {
+                   _logger.LogError(ex, null);
+                 }
+                 _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", e.Identifier, e.ConfigKey);
+               }); 
+      
 
     }
     catch (Exception ex)
@@ -44,7 +58,7 @@ public class ExportManager : IExportManager
       _logger.LogError(ex, null);
     }
 
-    _logger.LogWarning("Failed to process new archiving message with ID {id} and related config kes {key} by configured target system adapter.", e.Identifier, e.ConfigKey);
+    
 
   }
 
@@ -75,10 +89,24 @@ public class ExportManager : IExportManager
                                     .GetAwaiter()
                                     .GetResult();
 
+      if (adapters == null || adapters.Count == 0)
+      {
+        _logger.LogWarning("Currently there are no archiving target system adapters configured. Archiving requests will not be processed.");
+        return true;
+      }
+
       foreach (var item in adapters)
       {
         var adapter = _adapterResolver.Invoke(item.AdapterType);
+
+        if (!adapter.Initialize(item))
+        {
+          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for client {client}", item.AdapterType, item.Identifier, item.Id);
+          return false;
+        }
+        
         _adapters.Add(item.Identifier, adapter);
+
       }
     }
     catch (Exception ex)

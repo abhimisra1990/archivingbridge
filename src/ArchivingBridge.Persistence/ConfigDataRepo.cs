@@ -1,11 +1,13 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Diagnostics.CodeAnalysis;
-using ArchivingBridge.Contracts.Model.Configuration;
+using AutoMapper;
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
@@ -13,7 +15,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDataRepo
 {
   /// <inheritdoc />
-  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, ITenantAccessor tenantAccessor) : base(logger, dbContext, tenantAccessor) { }
+  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, ITenantAccessor tenantAccessor, IMapper mapper ) : base(logger, dbContext, tenantAccessor, mapper) { }
 
   /// <inheritdoc />
   public Task<ModuleConfig> Read(Guid identifier)

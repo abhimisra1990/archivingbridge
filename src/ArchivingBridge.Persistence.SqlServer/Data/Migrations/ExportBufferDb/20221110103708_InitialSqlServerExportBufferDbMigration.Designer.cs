@@ -11,11 +11,10 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.ExportBufferDb
 {
     [DbContext(typeof(ExportBufferDbContext))]
-    [Migration("20221103162822_InitialSqlServerExportBufferDbMigration")]
+    [Migration("20221110103708_InitialSqlServerExportBufferDbMigration")]
     partial class InitialSqlServerExportBufferDbMigration
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,7 +26,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
 
-            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Entities.ExportBufferItem", b =>
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", b =>
                 {
                     b.Property<Guid>("Identifier")
                         .ValueGeneratedOnAdd()
@@ -58,7 +57,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.Property<string>("ContentMetaInfo")
+                    b.Property<string>("ContentType")
+                     .IsRequired()
+                     .HasMaxLength(40)
+                     .HasColumnType("nvarchar(80)");
+
+                  b.Property<string>("ContentMetaInfo")
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset>("LastChanged")
@@ -76,6 +80,42 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                     b.HasKey("Identifier");
 
                     b.ToTable("ABR_EXP_BUFFER", (string)null);
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", b =>
+                {
+                    b.Property<Guid>("ExportItemId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<string>("InstanceId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("ExportItemId");
+
+                    b.ToTable("ABR_EXP_TRANSACTIONS", (string)null);
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", b =>
+                {
+                    b.HasOne("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", "ExportItem")
+                        .WithOne("ExportTrxItem")
+                        .HasForeignKey("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", "ExportItemId")
+                        .IsRequired()
+                        .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
+
+                    b.Navigation("ExportItem");
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", b =>
+                {
+                    b.Navigation("ExportTrxItem");
                 });
 #pragma warning restore 612, 618
         }

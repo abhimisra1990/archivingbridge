@@ -29,7 +29,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Service", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.WebApi", "src\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj", "{540CCE19-0367-48D7-A960-8669010762F4}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adpater.FileSystem", "src\ArchivingBridge.Adpater.FileSystem\ArchivingBridge.Adpater.FileSystem.csproj", "{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.FileSystem", "src\ArchivingBridge.Adpater.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj", "{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive", "src\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj", "{B793063A-A075-401C-AA04-5E7D4108075B}"
 EndProject

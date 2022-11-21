@@ -2,6 +2,7 @@
 
 using Bosch.Nexeed.ArchivingBridge.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
 
@@ -70,10 +71,15 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
     {
       entity.HasKey(e => e.Identifier);
 
+     
       entity.ToTable(_options.ImportOrders.Name);
 
       entity.Property(e => e.Identifier)
             .ValueGeneratedNever();
+
+      entity.Property(e => e.ConfigKey)
+            .HasColumnName("ConfigKey");
+
 
       entity.Property(e => e.LastChanged)
             .HasDefaultValueSql("(getdate())");
