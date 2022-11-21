@@ -7,4 +7,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 public interface IExportBufferRepo
 {
   Task<ExportDataRecord> Acquire (Guid recordId, string? instanceId);
+
+  Task<bool> UpdateState(Guid recordId, short state, string? message);
 }

@@ -16,5 +16,5 @@ public class BufferItemStateUpdate : IRequest<bool>
   /// <remarks>
   /// TODO: Define all available states in an enum
   /// </remarks>
-  public ushort ArchivingState { get; set; }
+  public short ArchivingState { get; set; }
 }

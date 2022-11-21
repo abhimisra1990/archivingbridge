@@ -24,9 +24,21 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <inheritdoc />
-  public Task<ModuleConfig> Read(string moduleId)
+  public async Task<ModuleConfig> Read(string moduleId, string tenantId)
   {
-    throw new NotImplementedException();
+    var item = _dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
+
+    if (item == null) return null;
+
+    var mc = new ModuleConfig()
+    {
+      Identifier = item.Identifier,
+      AdapterType = item.AdapterType,
+      Id = item.ModuleId
+      // TODO: Read settings to dict!
+    };
+
+    return mc;
   }
 
   /// <inheritdoc />

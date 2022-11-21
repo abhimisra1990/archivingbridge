@@ -30,6 +30,23 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return null;
   }
 
+  /// <inheritdoc />
+  public async Task<bool> UpdateState(Guid recordId, short state, string? message)
+  {
+    var item = await _dbContext.ExportBuffer.FindAsync(recordId);
+
+    item.ArchivingState = state;
+
+    // TODO: Check state and set arch date if state is final!
+    item.LastMessage = message;
+    item.RetryCount = item.RetryCount++;
+
+    _dbContext.ExportBuffer.Update(item);
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    return res > 0;
+  }
+
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {

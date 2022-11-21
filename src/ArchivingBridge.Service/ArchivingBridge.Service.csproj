@@ -26,6 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Commands\Configuration\" />
     <Folder Include="Controllers\" />
     <Folder Include="Core\" />
     <Folder Include="Mapping\" />

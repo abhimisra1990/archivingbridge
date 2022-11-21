@@ -8,7 +8,7 @@ public interface IConfigDataRepo
 {
   Task<ModuleConfig?> Read(Guid identifier);
 
-  Task<ModuleConfig?> Read(string moduleId);
+  Task<ModuleConfig?> Read(string moduleId, string tenantId);
 
   Task<List<ModuleConfig?>> ReadAll();
 

@@ -1,7 +1,9 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -15,7 +17,7 @@ public class ConfigurationController : BaseController
   private readonly IConfigDataRepo _configStore;
 
   /// <inheritdoc />
-  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore) : base(logger)
+  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
   {
     _configStore = configStore;
   }
@@ -31,7 +33,7 @@ public class ConfigurationController : BaseController
   [HttpPut]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromBody] ModuleConfig settings)
   {
-    var cfg = await _configStore.Read(settings.Id);
+    var cfg = await _configStore.Read(settings.Id, TenantId);
     if (cfg == null)
       return await Create(settings);
 

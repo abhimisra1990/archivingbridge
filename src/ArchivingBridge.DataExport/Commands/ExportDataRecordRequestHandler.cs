@@ -8,15 +8,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
 
-public class ExportDataRecordRequestHandler : IRequestHandler<ExportDataRecordRequest, ExportDataRecord>
+public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandler<ExportDataRecordRequest, ExportDataRecord>
 {
-  private readonly ILogger<ExportDataRecordRequestHandler> _logger;
-  private readonly IExportBufferRepo _exportBufferRepo;
 
-  public ExportDataRecordRequestHandler(ILogger<ExportDataRecordRequestHandler> logger, IExportBufferRepo exportBufferRepo)
+  public ExportDataRecordRequestHandler(ILogger<ExportDataRecordRequestHandler> logger, IExportBufferRepo exportBufferRepo) : base(logger, exportBufferRepo)
   {
-    _logger = logger;
-    _exportBufferRepo = exportBufferRepo;
   }
 
   /// <inheritdoc />
