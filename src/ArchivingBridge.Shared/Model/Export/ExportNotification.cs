@@ -1,10 +1,8 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using MediatR;
-
 namespace Bosch.Nexeed.ArchivingBridge.Model.Export;
 
-public class ExportNotification : INotification
+public class ExportNotification
 {
   /// <summary>
   /// Gets or sets the identifier of the related export buffer DB record identifier.

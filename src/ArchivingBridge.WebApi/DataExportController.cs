@@ -15,12 +15,12 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
 public class DataExportController: BaseController
 {
-  private readonly ArchivingAdapterResolver _adapterResolver;
+  private readonly IExportManager _exportManager;
 
   /// <inheritdoc />
-  public DataExportController(ILogger<DataExportController> logger, ArchivingAdapterResolver adapterResolver, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
+  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
   {
-    _adapterResolver = adapterResolver;
+    _exportManager = exportManager;
   }
 
 
@@ -43,13 +43,11 @@ public class DataExportController: BaseController
       ModuleId = moduleId,
       TenantId = _tenantAccessor.TenantId
     });
-
-
-    var adapter = _adapterResolver.Invoke(cfg.AdapterType);
+    
 
     foreach (var bufferItem in bufferItems)
     {
-      var res = adapter.ProcessRequest(new ExportNotification()
+      _exportManager.Process (new ExportNotification()
       {
         Identifier = bufferItem,
         ConfigKey = cfg.Identifier

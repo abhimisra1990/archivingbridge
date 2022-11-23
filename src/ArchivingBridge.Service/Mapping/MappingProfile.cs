@@ -3,14 +3,13 @@
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
-using Microsoft.AspNetCore.Routing.Constraints;
 
-namespace ArchivingBridge.Service.Mapping;
+namespace Bosch.Nexeed.ArchivingBridge.Mapping;
 
 public class MappingProfile : Profile
 {
   /// <inheritdoc />
-  protected MappingProfile()
+  public MappingProfile() 
   {
     CreateMap<ExportBufferItem, ExportDataRecord>()
       .ForMember(dest => dest.Identifier, opt => opt.MapFrom(src => src.Identifier))

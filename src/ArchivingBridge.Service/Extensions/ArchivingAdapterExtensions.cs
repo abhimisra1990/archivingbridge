@@ -2,9 +2,12 @@
 
 using ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
+using Bosch.Nexeed.ArchivingBridge.DataExport;
+using Bosch.Nexeed.ArchivingBridge.Services;
 
 namespace Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 
@@ -17,20 +20,23 @@ public static class ArchivingAdapterExtensions
     services.AddProductionArchiveAdapter();
     services.AddFileSystemAdapter();
 
-    services.AddTransient<ArchivingAdapterResolver>(serviceProvider => key =>
-                                                                     {
-                                                                       switch (key.ToLower())
+    services.AddSingleton<ArchivingAdapterResolver>(serviceProvider => key =>
                                                                        {
-                                                                         case GlobalConst.SupportedArchivingSystems.ProductionArchive:
-                                                                           return serviceProvider.GetService<ProductionArchiveAdapter>();
-                                                                         case GlobalConst.SupportedArchivingSystems.FileSystem:
-                                                                           return null;// serviceProvider.GetService<ServiceB>();
+                                                                         switch (key.ToLower())
+                                                                         {
+                                                                           case GlobalConst.SupportedArchivingSystems.ProductionArchive:
+                                                                             return serviceProvider.GetService<ProductionArchiveAdapter>();
+                                                                           case GlobalConst.SupportedArchivingSystems.FileSystem:
+                                                                             return null;// serviceProvider.GetService<ServiceB>();
 
-                                                                         default:
-                                                                           throw new KeyNotFoundException(); // or maybe return null, up to you
-                                                                       }
-                                                                     });
+                                                                           default:
+                                                                             throw new KeyNotFoundException(); // or maybe return null, up to you
+                                                                         }
+                                                                       });
 
+    services.AddTransient<IExportMessageProvider, ExportMessageProvider>();
+    services.AddSingleton<IExportManager, ExportManager>();
+    
   }
 
 }

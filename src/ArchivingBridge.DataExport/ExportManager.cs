@@ -28,6 +28,11 @@ public class ExportManager : IExportManager
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
+    Process(e);
+  }
+
+  public void Process(ExportNotification exportNotification)
+  {
     try
     {
       Task.Run(() =>
@@ -35,10 +40,10 @@ public class ExportManager : IExportManager
                  try
                  {
                    // get appropriate target arch object & notify for processing
-                   var succeeded = _adapters[e.ConfigKey].ProcessRequest(e);
+                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
                    {
-                     _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", e.Identifier, e.ConfigKey);
+                     _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", exportNotification.Identifier, exportNotification.ConfigKey);
                      return;
                    }
 
@@ -48,18 +53,15 @@ public class ExportManager : IExportManager
                  {
                    _logger.LogError(ex, null);
                  }
-                 _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", e.Identifier, e.ConfigKey);
-               }); 
-      
+                 _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", exportNotification.Identifier, exportNotification.ConfigKey);
+               });
+
 
     }
     catch (Exception ex)
     {
       _logger.LogError(ex, null);
     }
-
-    
-
   }
 
   public bool Start()
@@ -101,7 +103,7 @@ public class ExportManager : IExportManager
 
         if (!adapter.Initialize(item))
         {
-          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for client {client}", item.AdapterType, item.Identifier, item.Id);
+          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for client {client}", item.AdapterType, item.Identifier, item.ModuleId);
           return false;
         }
         

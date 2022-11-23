@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using AutoMapper;
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -26,15 +27,20 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <inheritdoc />
   public async Task<ModuleConfig> Read(string moduleId, string tenantId)
   {
-    var item = _dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
+    var item = from m in _dbContext.ConfigSettings
+               where m.ModuleId.Equals(moduleId) && m.TenantId.Equals(Guid.Parse(tenantId))
+               select m;
+      //_dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
 
-    if (item == null) return null;
+    if (!item.Any()) return null;
+
+    var record = item.First();
 
     var mc = new ModuleConfig()
     {
-      Identifier = item.Identifier,
-      AdapterType = item.AdapterType,
-      Id = item.ModuleId
+      Identifier = record.Identifier,
+      AdapterType = record.AdapterType,
+      ModuleId = record.ModuleId
       // TODO: Read settings to dict!
     };
 
@@ -42,15 +48,30 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <inheritdoc />
-  public Task<List<ModuleConfig>> ReadAll()
+  public async Task<List<ModuleConfig>> ReadAll()
   {
-    throw new NotImplementedException();
+    if (!_dbContext.ConfigSettings.Any()) return new List<ModuleConfig>();
+
+    var res = new List<ModuleConfig>();
+    //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
+    foreach (var cs in (from m in _dbContext.ConfigSettings select m))
+    {
+      res.Add(new ModuleConfig()
+      {
+        Identifier = cs.Identifier,
+        AdapterType = cs.AdapterType,
+        ModuleId = cs.ModuleId,
+        Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
+      });
+    }
+
+    return res;
   }
 
   /// <inheritdoc />
   public async Task<Guid> Create(ModuleConfig config)
   {
-    var item = Get(config.Id);
+    var item = Get(config.ModuleId);
     if (item != null)
     {
       Update(item, config);

@@ -10,9 +10,9 @@ public class ModuleConfig
   public Guid Identifier { get; set; }
 
   [Required(AllowEmptyStrings = true)]
-  public string Id { get; set; }
+  public string ModuleId { get; set; }
 
   public string AdapterType { get; set; }
 
-  public Dictionary<string, JsonDocument> Settings { get; set; }
+  public Dictionary<string, JsonDocument>? Settings { get; set; }
 }

@@ -4,7 +4,8 @@
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Bosch.Nexeed.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+    <RootNamespace>Bosch.Nexeed.ArchivingBridge</RootNamespace>
+    <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,8 +29,8 @@
   <ItemGroup>
     <Folder Include="Commands\Configuration\" />
     <Folder Include="Controllers\" />
-    <Folder Include="Core\" />
     <Folder Include="Mapping\" />
+    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>

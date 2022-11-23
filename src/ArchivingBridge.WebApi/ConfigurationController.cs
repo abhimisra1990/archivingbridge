@@ -33,7 +33,7 @@ public class ConfigurationController : BaseController
   [HttpPut]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromBody] ModuleConfig settings)
   {
-    var cfg = await _configStore.Read(settings.Id, TenantId);
+    var cfg = await _configStore.Read(settings.ModuleId, TenantId);
     if (cfg == null)
       return await Create(settings);
 

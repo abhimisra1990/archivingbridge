@@ -1,0 +1,43 @@
+{
+  "config": {
+    "metaDataSchema": "",
+    "module": {
+      "url": "https://localhost/qd-archiving/{id}"
+    },
+    "adapter": {
+      "name": "prod-archive",
+      "exportWorkers": 1,
+      "targetDbReference": "nexeed-prod-archive",
+      "archiveId": "ZM",      
+      "exportSettings": {
+        "maxBundleSize": 1000
+        "tempDataPath": "", // Possibly volume-map required
+        "exportTimeout": "01:30:00"        
+      },
+      "importSettings": {
+        "verifyFiles": true,
+        "datasource": {
+          "url" : "http://RB-AC-ASxxxx.de:8080/archive?get&amp;Version=0045&amp;contRepo{0}&amp;docId={1}"
+          "parameters" : {
+            "Version": "0045",
+            "contRepo": "{contRepo}",
+            "docId": "{docId}"
+          }
+        }
+      }
+      "ixAttribSettings": {
+        "tableNamePattern": "T_NEXEED_QD_FeP_CP4", // TODO: clarify if fixed or dynamic definition!
+        "documentFormat": "application/x-zip-compressed",
+        "archivingDateExpression": "to_date(sysdate)",
+        "docIdType": "%s",
+        "archiveIdType": "%s",
+        "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"        
+      },
+      "cmdSettings": {
+        "docType": "application/x-zip-compressed",
+        "archiveId": "ZM"        
+      }
+
+    }
+  }
+}
