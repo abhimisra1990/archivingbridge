@@ -1,5 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Text.Json;
+using ArchivingBridge.Adapter.ZipFileHandler;
 using Microsoft.Extensions.DependencyInjection;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
@@ -15,6 +17,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly IMediator _mediator;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
   private readonly Queue<ExportNotification> _exportNotifications = new();
+  private MetadataExtractor _metadataExtractor;
   private bool _running;
 
   public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator)
@@ -39,9 +42,17 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <inheritdoc />
   public bool Initialize(ModuleConfig? config)
   {
-    _running = false;
+    if (config == null)
+    {
+      throw new ArgumentNullException(nameof(config));
+    }
 
-    // TODO: Add log output
+    _running = true;
+
+    _metadataExtractor = new MetadataExtractor(JsonDocument.Parse("{\r\n  \"config\": 1000}") /* config.Settings.FirstOrDefault().Value */);
+
+    _logger.LogInformation($"MetadataExtractor successfully initialized.");
+
     // TODO: Get Workers count from config
     int workers = 1;
 
@@ -52,7 +63,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     return true;
   }
-
 
   private void WorkfOffQueue()
   {
@@ -95,7 +105,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         return;
       }
 
-      // TODO: Start essential archiving process
+      _metadataExtractor.Extract(new [] { record });
     }
     catch (Exception ex)
     {

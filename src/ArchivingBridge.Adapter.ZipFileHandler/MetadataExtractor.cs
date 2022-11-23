@@ -1,20 +1,15 @@
 ﻿#region Using Directives
 
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
+using System.Text.Json;
 using System.Xml;
+
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
+
 using ArchivingBridge.Adapter.RestoreHandler;
 using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
-using ArchivingBridge.Contracts.Model.Configuration;
-
-#if BundlingWithService
-  using System.Security.AccessControl;
-  using Bosch.OpCon.MES.ArchivingControl;
-  using Bosch.OpCon.MES.ArchivingControl.Configuration;
-  using Bosch.OpCon.MES.ArchivingControl.Contract;
-#endif //BundlingWithService
 
 #endregion Using Directives
 
@@ -37,7 +32,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private ulong _countCacheFiles;
     private int _bundleSize;
     private Stopwatch _stopWatch;
-    private static string _qualityDataDirectory = string.Empty;
+    private static string _moduleSourceDirectory = string.Empty;
     private static string _ciInputShare = string.Empty;
 
     private static readonly object InternalLock = new object();
@@ -86,22 +81,20 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private const string SettingsKeyIxarArchiveName = "Ixar.ArchiveName";
     //private const string SettingsKeyIxarTableNameTOpcon = "Ixar.TableNameTOpcon";
     private const string SettingsKeyIxarTableNameUniquePartsParse = "Ixar.TableNameUniquePartsParse";
-    //private const string SettingsKeyIxarUniquePartsParseAddHours = "Ixar.UniquePartsParseAddHours";
     private const string SettingsKeyIxarConnectionString = "Ixar.ConnectionString";
     private const string SettingsKeyIxarTempDir = "Ixar.TempDir";
 
     private const string SettingsKeyCommandsDoctype = "COMMANDS.DOCTYPE";
-    private const string SettingsKeyCommandsRetentionPeriod = "COMMANDS.RETENTION_PERIOD";
     private const string SettingsKeyCommandsArchivid = "COMMANDS.ARCHIVID";
 
-    private const string SettingsKeyQddSource = "QualityDataDirectory.Source";
-    private const string SettingsKeyQddSourceCache = "QualityDataDirectory.SourceCache";
-    private const string SettingsKeyQddDestination = "QualityDataDirectory.Destination";
-    private const string SettingsKeyQddDestinationRawdataSuccessful = "QualityDataDirectory.Destination.RawData.Successful";
-    private const string SettingsKeyQddDestinationRawdataFailed = "QualityDataDirectory.Destination.RawData.Failed";
-    private const string SettingsKeyQddCiInputShare = "QualityDataDirectory.CiInputShare";
-    private const string SettingsKeyQddDestinationCiProcessSuccessful = "QualityDataDirectory.Destination.CiProcess.Successful";
-    private const string SettingsKeyQddDestinationCiProcessFailed = "QualityDataDirectory.Destination.CiProcess.Failed";
+    private const string SettingsKeyModuleSource = "QualityDataDirectory.Source";
+    private const string SettingsKeyModuleSourceCache = "QualityDataDirectory.SourceCache";
+    private const string SettingsKeyModuleDestination = "QualityDataDirectory.Destination";
+    private const string SettingsKeyModuleDestinationRawdataSuccessful = "QualityDataDirectory.Destination.RawData.Successful";
+    private const string SettingsKeyModuleDestinationRawdataFailed = "QualityDataDirectory.Destination.RawData.Failed";
+    private const string SettingsKeyModuleCiInputShare = "QualityDataDirectory.CiInputShare";
+    private const string SettingsKeyModuleDestinationCiProcessSuccessful = "QualityDataDirectory.Destination.CiProcess.Successful";
+    private const string SettingsKeyModuleDestinationCiProcessFailed = "QualityDataDirectory.Destination.CiProcess.Failed";
 
     private const string TestFName = "QdeTestFile1.tst";
     private const string TempArchiveFolder = "QdZipParserTempFolder";
@@ -113,53 +106,40 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private const string SettingsKeyLogDirectory = "Log.ExtractionResultDirectory";
     private const string SettingsKeyLogNamePrefix = "Log.ExtractionResultNamePrefix";
 
-#if BundlingWithService
-    // For Bundling with ArchivingService
-    private static readonly string IxarArchiveTempPath = AppSettings.GetValue<string>("IxarArchiveTempFolder", "T");
-    private static readonly int ArchivingOptionsZipBundlesMaxCount = AppSettings.GetValue<int>("ZipBundlesMaxCount");
-    private static readonly int ArchivingOptionsZipBundlesMaxSize = AppSettings.GetValue<int>("ZipBundlesMaxSize");
-    private static readonly string ArchivingOptionsZipBundlesTempPath = AppSettings.GetValue<string>("ZipBundlesTempPath");
-  
-    private static readonly string BundlingSystemName = AppSettings.GetValue<string>("BundlingSystemName");
-#endif //BundlingWithService
-
-    //private const string SettingsKeyQualityDataDirectory = "QualityDataDirectory.Source";
-
     #endregion Constants
-
-    #region Properties
-
-    ///// <summary>
-    ///// Gets or sets the current configuration.
-    ///// </summary>
-    //public static ConfigurationProvider Configuration => ConfigurationProvider.Instance;
-
-    ///// <summary>
-    ///// Gets or sets the archiving processes per data system.
-    ///// </summary>
-    ///// <remarks>
-    ///// The <see cref="Dictionary{TKey,TValue}"/>'s key represents the data system key where 
-    ///// the value is the list of all current archiving processes for the respective data system.
-    ///// </remarks>
-    //private static Dictionary<string, BlockingCollection<ArchivingProcess>> ProcessesList { get; } = new Dictionary<string, BlockingCollection<ArchivingProcess>>();
-
-    ///// <summary>
-    ///// Gets or sets the history (e.g. the status progression) to the archiving processes per data system.
-    ///// </summary>
-    ///// <remarks>
-    ///// The <see cref="Dictionary{TKey,TValue}"/>'s key represents the data system key where 
-    ///// the value is the list of all current archiving history elements (active and completed) 
-    ///// for the respective data system.
-    ///// </remarks>
-    //private static Dictionary<string, List<ArchivingHistoryElement>> ProcessesHistory { get; } = new Dictionary<string, List<ArchivingHistoryElement>>();
-
-    #endregion Properties
 
     #region Constructor(s)
 
-    public MetadataExtractor(ModuleConfig moduleConfig)
+    public MetadataExtractor(JsonDocument moduleConfigJson)
     {
+      InternalLogWriter.LogInstance.WriteLine();
+      InternalLogWriter.LogInstance.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"));
 
+      _ixarAttributes = new IxarAttributes(moduleConfigJson);
+
+      var workingTempDirectory = _ixarAttributes.GetSettings(SettingsKeyIxarTempDir);
+      if (!Directory.Exists(workingTempDirectory))
+        throw new ArgumentException($"The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not exist!");
+
+      if (!CanWriteToPath(workingTempDirectory))
+        throw new ArgumentException($"The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not allow write access.");
+
+      _ciInputShare = _ixarAttributes.GetSettings(SettingsKeyModuleCiInputShare);
+      if (!Directory.Exists(_ciInputShare))
+        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!");
+
+      if (!CanWriteToPath(_ciInputShare))
+        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.");
+
+      _listCreatedDirectories = new List<string>();
+
+      _bundleSize = int.Parse(_ixarAttributes.GetSettings(BundleSize));
+
+      _archivingItems = new Dictionary<string, ArchivingItem>();
+
+      _filesWithDuplicateNames = new List<string>();
+
+      _bundledZipMetaDataList = new List<Tuple<ZipMetadata, bool>>();
     }
 
     /// <summary>Initializes a new instance of the <see cref="MetadataExtractor"/> class.</summary>
@@ -170,26 +150,26 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       InternalLogWriter.LogInstance.WriteLine();
       InternalLogWriter.LogInstance.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"));
 
-      _qualityDataDirectory = dictConfigData[SettingsKeyQddSource];
-      if (!Directory.Exists(_qualityDataDirectory))
-        throw new ArgumentException($"The directory {_qualityDataDirectory} for the key {SettingsKeyQddSource} does not exist!");
+      _moduleSourceDirectory = dictConfigData[SettingsKeyModuleSource];
+      if (!Directory.Exists(_moduleSourceDirectory))
+        throw new ArgumentException($"The directory {_moduleSourceDirectory} for the key {SettingsKeyModuleSource} does not exist!");
 
       //if (new List<string>(Directory.EnumerateFiles(_qualityDataDirectory)).Count == 0)
       //  throw new ArgumentException($"The directory {_qualityDataDirectory} for the key {SettingsKeyQualityDataDirectory} is empty.");
 
-      var qualityDataDestDirectory = dictConfigData[SettingsKeyQddDestination];
+      var qualityDataDestDirectory = dictConfigData[SettingsKeyModuleDestination];
       if (!Directory.Exists(qualityDataDestDirectory))
-        throw new ArgumentException($"The directory {qualityDataDestDirectory} for the key {SettingsKeyQddDestination} does not exist!");
+        throw new ArgumentException($"The directory {qualityDataDestDirectory} for the key {SettingsKeyModuleDestination} does not exist!");
 
       if (!CanWriteToPath(qualityDataDestDirectory))
-        throw new ArgumentException($"The directory {qualityDataDestDirectory} for the key {SettingsKeyQddDestination} does not allow write access.");
+        throw new ArgumentException($"The directory {qualityDataDestDirectory} for the key {SettingsKeyModuleDestination} does not allow write access.");
 
-      _ciInputShare = dictConfigData[SettingsKeyQddCiInputShare];
+      _ciInputShare = dictConfigData[SettingsKeyModuleCiInputShare];
       if (!Directory.Exists(_ciInputShare))
-        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyQddCiInputShare} does not exist or access is denied!");
+        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!");
 
       if (!CanWriteToPath(_ciInputShare))
-        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyQddCiInputShare} does not allow write access.");
+        throw new ArgumentException($"The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.");
 
       _ixarAttributes = new IxarAttributes(dictConfigData);
       _listCreatedDirectories = new List<string>();
@@ -214,6 +194,54 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     #region Public Methods
 
+
+    public void Extract(IEnumerable<ExportDataRecord> exportDataRecordItems)
+    {
+      InternalLogWriter.LogInstance.WriteLine("Step 1: Extraction started:");
+
+      // Performance measurements
+      //var threadMeasure = new Thread(MeasureThroughput);
+      _countArchives = 0;
+      //threadMeasure.Start();
+
+      _stopWatch = new Stopwatch();
+      _stopWatch.Start();
+
+      InternalLogWriter.LogInstance.WriteLine("Step 2: Extracting archiving items.");
+
+      var archivingItems = new List<ArchivingItem>();
+
+      foreach (var exportDataRecordItem in exportDataRecordItems)
+      {
+        archivingItems.Add(new ArchivingItem(exportDataRecordItem));
+      }
+
+      ExtractMultiple(archivingItems);
+
+      //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
+
+      var ciProdArchiveAccessor = new CiProdArchiveHandler(_ixarAttributes.GetSettings(SettingsKeyIxarConnectionString))
+      {
+        IxarRestorePoint = _ixarAttributes.GetSettings(SettingsKeyIxarRestorePoint),
+        IxarArchiveName = _ixarAttributes.GetSettings(SettingsKeyIxarArchiveName),
+        TableNameUniquePartsParse = _ixarAttributes.GetSettings(SettingsKeyIxarTableNameUniquePartsParse),
+        TableNameTOpcon = ViewNameTNexeed,
+        DateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat) /*,
+        HoursAddUniquePartParse = hoursAddUpp */
+      };
+
+      if (_ixarAttributes.GetSettings(SettingsKeyIxarVerifyArchiveFiles).ToUpper() == "TRUE")
+        VerifyArchiveFiles(ciProdArchiveAccessor);
+      _stopWatch.Stop();
+
+      Thread.Sleep(250);
+      LogMeasurement();
+
+      InternalLogWriter.LogInstance.WriteLine("Step 4: Extraction finished.");
+
+      _countArchives = 0;
+    }
+
     /// <summary>Extracts the specified directory path.</summary>
     /// <param name="directoryPath">The directory path.</param>
     public void Extract(string directoryPath)
@@ -227,7 +255,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       _stopWatch = new Stopwatch();
       _stopWatch.Start();
-      var cachePath = _ixarAttributes.GetSettings(SettingsKeyQddSourceCache);
+      var cachePath = _ixarAttributes.GetSettings(SettingsKeyModuleSourceCache);
 
       InternalLogWriter.LogInstance.WriteLine("Step 2: Start to move files to cache.");
 
@@ -278,19 +306,121 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       _countArchives = 0;
     }
 
-    /// <summary>Extracts the files</summary>
-    public void Extract()
+    ///// <summary>Extracts the files</summary>
+    //public void Extract()
+    //{
+    //  InternalLogWriter.LogInstance.WriteLine($"Start to create CI production archive compatible files from source directory \"{_qualityDataDirectory}\".");
+
+    //  Extract(_qualityDataDirectory);
+
+    //  InternalLogWriter.LogInstance.WriteLine($"Creation for directory \"{_qualityDataDirectory}\" finished.");
+    //}
+
+    protected void ExtractMultiple(IList<ArchivingItem> archivingItems)
     {
-      InternalLogWriter.LogInstance.WriteLine($"Start to create CI production archive compatible files from source directory \"{_qualityDataDirectory}\".");
+      var verifiedArchivingItems = new List<ArchivingItem>();
+      var progressStepCount = _bundleSize / 10;
 
-      Extract(_qualityDataDirectory);
+      InternalLogWriter.LogInstance.WriteLine($"Preparing {archivingItems.Count} zip archives to export to production archive.");
 
-      InternalLogWriter.LogInstance.WriteLine($"Creation for directory \"{_qualityDataDirectory}\" finished.");
+      var bundleArchiveCount = 0;
+      _bundledZipMetaDataList.Clear();
+
+      for (var idx = 0; idx < archivingItems.Count; idx++)
+      {
+        var archiveName = archivingItems[idx].ArchiveName;
+        var zipMetadata = new ZipMetadata(archiveName, archivingItems[idx].ZipContent!);
+        if (!zipMetadata.IsSuccessfullyCreated())
+        {
+          zipMetadata.ZipArchive?.Dispose();
+
+          InternalLogWriter.LogInstance.WriteLine($"Invalid archive {archiveName} or no xml file found in archive!");
+          HandleError(zipMetadata);
+        }
+        else
+        {
+          var executedSuccessfully = ExecuteParser(zipMetadata);
+          zipMetadata.ZipArchive?.Dispose();
+
+          if (executedSuccessfully)
+          {
+            verifiedArchivingItems.Add(archivingItems[idx]);
+
+            _bundledZipMetaDataList.Add(new Tuple<ZipMetadata, bool>(zipMetadata, executedSuccessfully));
+            bundleArchiveCount++;
+          }
+        }
+
+        _countArchives++;
+
+        //if (_countArchives % progressStepCount == 0)
+        //  Console.Write(".");
+
+        // If bundle size is reached or last zip archive was processed, check for CI production share consistency
+        if ((bundleArchiveCount == _bundleSize) || (idx == (archivingItems.Count - 1)))
+        {
+          bundleArchiveCount = 0;
+
+          foreach (var currBundledZipMetaData in _bundledZipMetaDataList)
+            MoveSourceToCategoryDirectories(currBundledZipMetaData.Item1, currBundledZipMetaData.Item2);
+
+          _bundledZipMetaDataList.Clear();
+
+          InternalLogWriter.LogInstance.WriteLine($"\n{_countArchives} zip archives processed.");
+
+          if (idx == (archivingItems.Count - 1))
+            ZipBundles(true);
+
+          ExtractToCiInputShare(verifiedArchivingItems, _ixarAttributes.GetSettings(SettingsKeyModuleCiInputShare));
+
+          //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
+
+          var ciProdArchiveAccessor = new CiProdArchiveHandler(_ixarAttributes.GetSettings(SettingsKeyIxarConnectionString))
+          {
+            IxarRestorePoint = _ixarAttributes.GetSettings(SettingsKeyIxarRestorePoint),
+            IxarArchiveName = _ixarAttributes.GetSettings(SettingsKeyIxarArchiveName),
+            TableNameUniquePartsParse = _ixarAttributes.GetSettings(SettingsKeyIxarTableNameUniquePartsParse),
+            TableNameTOpcon = ViewNameTNexeed,
+            DateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat) /*,
+            HoursAddUniquePartParse = hoursAddUpp */
+          };
+
+          if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor))
+            InternalLogWriter.LogInstance.WriteLine("Step 6: Not all parts could be archived.");
+          else
+            InternalLogWriter.LogInstance.WriteLine("Step 6: Archiving process successfully finished.");
+        }
+      }
     }
 
     #endregion Public Methods
 
     #region Protected Methods
+
+    protected void ExtractToCiInputShare(IList<ArchivingItem> verifiedArchivingItems, string ciInputShare)
+    {
+      foreach (var currArchivingItem in verifiedArchivingItems)
+      {
+        InternalLogWriter.LogInstance.WriteLine($"Extracting zip file \"{currArchivingItem.ArchiveName}\" to \"{ciInputShare}\".");
+
+        try
+        {
+          var zipFileStream = File.Create(Path.Combine(ciInputShare, $"{currArchivingItem.ArchiveName}.zip"));
+          zipFileStream.Write(currArchivingItem.ZipContent);
+          zipFileStream.Flush();
+
+          // Create corresponding empty ".log" file to show, that zip file can be processed. 
+          var streamWriterLog = File.CreateText(Path.Combine(ciInputShare, string.Concat(Path.GetFileNameWithoutExtension(currArchivingItem.ArchiveName), ".log")));
+          streamWriterLog.Close();
+        }
+        catch (Exception exc)
+        {
+          InternalLogWriter.LogInstance.WriteLine(
+            $"Could not extract zip file \"{currArchivingItem.ArchiveName}.zip\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+          throw;
+        }
+      }
+    }
 
     ///// <summary>Measures the throughput.</summary>
     //protected void MeasureThroughput()
@@ -313,353 +443,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       InternalLogWriter.LogInstance.WriteLine($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec");
     }
 
-    //#region Import With Service Base Methods
-
-    ///// <summary>Imports zip archive using the service base methods.</summary>
-    ///// <param name="directoryPath">The directory path.</param>
-    //protected void ImportWithServiceBaseMethods(string directoryPath)
-    //{
-    //  var archivingOptions = new ArchivingOptions
-    //  {
-    //    Compress = true,
-    //    ExcludeBinaryData = false,
-    //    ExcludeMetaData = false,
-    //    ExportFolderStructure = directoryPath,
-    //    FlatFolder = false,
-    //    TestMode = true,
-    //    ZipBundles = true,
-    //    ZipBundlesMaxCount = 1000,
-    //    ZipBundlesMaxSize = 100,
-    //    ZipBundlesTempPath = _ixarAttributes.GetSettings(SettingsKeyIxarTempDir),
-    //    ZipNameIdentifierOnly = false
-    //  };
-
-    //  try
-    //  {
-    //    if (!Directory.Exists(archivingOptions.ZipBundlesTempPath))
-    //    {
-    //      Directory.CreateDirectory(archivingOptions.ZipBundlesTempPath);
-    //      Thread.Sleep(1000);
-    //    }
-    //  }
-    //  catch (Exception exc)
-    //  {
-    //    InternalLogWriter.LogInstance.WriteLine($"Could not create temporary zip bundle folder \"{archivingOptions.ZipBundlesTempPath}\" - \"{exc.Message}\".");
-    //    throw;
-    //  }
-
-    //  DataServicesManager.Instance.Initialize();
-
-    //  var name = Guid.NewGuid().ToString();
-    //  var systemKey = _ixarAttributes.GetSettings(SettingsKeyIxarExportSystemKey);
-    //  var archivingState = StartBackupProcess(systemKey, archivingOptions, name);
-    //  if (archivingState.Running)
-    //  {
-    //    // Wait for backup process completion
-    //    while (!ProcessesList[systemKey].IsCompleted)
-    //    {
-    //      Thread.Sleep(5000);
-    //    }
-    //  }
-    //}
-
-    //private void ImportWithService(string directoryPath)
-    //{
-    //  var acsWrapper = new ArchivingControlServiceWrapper();
-
-    //  acsWrapper.BackupClient.Options.ExportFolderStructure = directoryPath;
-    //  acsWrapper.BackupClient.Options.ExcludeBinaryData = false;
-    //  acsWrapper.BackupClient.Options.ExcludeMetaData = false;
-    //  acsWrapper.BackupClient.Options.TestMode = true;
-    //  acsWrapper.BackupClient.Options.ZipBundles = true;
-    //  acsWrapper.BackupClient.Options.ZipBundlesMaxCount = 1000;
-    //  acsWrapper.BackupClient.Options.ZipBundlesMaxSize = 100;
-    //  acsWrapper.BackupClient.Options.ZipBundlesTempPath = Path.Combine(Path.GetTempPath(), TempArchiveFolder);
-    //  acsWrapper.BackupClient.Options.ZipNameIdentifierOnly = false;
-
-    //  var archivingState = acsWrapper.BackupClient.Start(_ixarAttributes.GetSettings(SettingsKeyIxarExportSystemKey));
-    //  if (archivingState.Running)
-    //  {
-    //    //
-    //  }
-    //}
-
-    //protected static void LoadConfiguration()
-    //{
-    //  //Get the path to the configuraiton file as configured
-    //  var configFile = ConfigurationProvider.GetConfigurationFilePath();
-
-    //  //Load the configuration from the currently validated file
-    //  Configuration.Load(configFile);
-    //}
-
-    ///// <summary>
-    ///// Starts a new archiving process to backup data for the provided system.
-    ///// </summary>
-    ///// <param name="systemKey">The data system key.</param>
-    ///// <param name="options">The archiving options.</param>
-    ///// <param name="name">The optional name of the archiving process name.</param>
-    ///// <returns>Returns the current <see cref="ArchivingState"/> representing the process initialization and start.</returns>
-    ///// <exception cref="ArgumentNullException">
-    ///// Occurs if any of the provided arguments is <c>null</c>.
-    ///// </exception>
-    ///// <exception cref="ArgumentException">
-    ///// Occurs if the provided system key is not configured.
-    ///// </exception>
-    ///// <exception cref="ArchivingException">
-    ///// Occurs if the maximum of running archiving processes has exceeded for the current system 
-    ///// or if the process event could not be initialized and started.
-    ///// </exception>
-    ///// <exception cref="Exception">
-    ///// Occurs if the archiving process initialization or start throws an unexpected exception type.
-    ///// </exception>
-    //protected ArchivingState StartBackupProcess(string systemKey, ArchivingOptions options, string name)
-    //{
-    //  if (systemKey == null)
-    //    throw new ArgumentNullException("systemKey");
-    //  if (options == null)
-    //    throw new ArgumentNullException("options");
-
-    //  //LoadConfiguration();
-    //  Configuration.Load(@"config\ArchivingControl.Config.xml");
-
-    //  if (options.ZipBundles)
-    //  {
-    //    using (var impersonator = new MimicHandler())
-    //    {
-    //      var target = Configuration.GetDataSystemByKey(systemKey).Targets[0];
-
-    //      // Requires to authenticate with another user/password?
-    //      if (target.RequiresAuthentication)
-    //      {
-    //        // Impersonate the user account as configured
-    //        ArchivingHandler.SplitUserAndDomain(target.User, out var user, out var domain);
-    //        impersonator.Mimic(user, domain, target.Password, MimicHandler.LoginTypeEnum.NEW_CREDENTIALS_LOGIN);
-    //      }
-
-    //      new Bundling().CleanUpPossibleBrokenBundlingOperations(systemKey, options);
-    //    }
-    //  }
-
-    //  // Get the data system configuration for the current provided key
-    //  var dataSystem = Configuration.GetDataSystemByKey(systemKey);
-    //  if (dataSystem == null)
-    //    throw new ArgumentException($"The provided data system [ {systemKey} ] could not be found in the current configuration.");
-
-    //  // Make sure if there is no processes list existing to add one
-    //  if (!ProcessesList.ContainsKey(systemKey))
-    //  {
-    //    //Add a new data system entry to the actual PROCESS collection
-    //    ProcessesList.Add(systemKey, new BlockingCollection<ArchivingProcess>(MaxProcesses));
-    //  }
-
-    //  // Make sure that there is a history list existing for the current system
-    //  if (!ProcessesHistory.ContainsKey(systemKey))
-    //  {
-    //    // Add a new data system entry to the HISTORY for current and past processes
-    //    ProcessesHistory.Add(systemKey, new List<ArchivingHistoryElement>());
-    //  }
-
-    //  // Get the current processes list and validate the maximum
-    //  var processes = ProcessesList[systemKey];
-
-    //  if (processes.Count == MaxProcesses)
-    //  {
-    //    //Check if all parts are archived but the process has not ended
-    //    //if yes, cancel all processes and delete ArchivingProcess
-    //    if (processes.ElementAt(0).Parts.Count <= 0)
-    //    {
-    //      InternalLogWriter.LogInstance.WriteLine("Try to cancel processes.");
-
-    //      // No parts existing in list, but process has not ended
-    //      // Cancel the Process
-    //      processes.ElementAt(0).Cancel();
-    //      processes.Take();
-    //    }
-    //    else
-    //    {
-    //      var msg = $"The maximum number [ {MaxProcesses} ] of allowed archiving (backup / restore) processes for the current data system [ {systemKey} ] is reached. Process will not be started.";
-
-    //      // EventTracer.Warning(TRACE_CATEGORY, msg);
-    //      throw new ArchivingException(ArchivingResultCode.ERR_MAXPROCESSES, msg);
-    //    }
-    //  }
-
-    //  // Create a new global unique identifier for the current archiving process
-    //  var processId = Guid.NewGuid();
-
-    //  // Generate a unique name for the new archiving process
-    //  var processName = string.IsNullOrEmpty(name) ? $"Archiving Process '{processId}'[System: {systemKey} ]" : name;
-
-    //  // Instantiate a new archiving process instance
-
-    //  InternalLogWriter.LogInstance.WriteLine("Starting new archiving process.");
-
-    //  var process = new ArchivingProcess(dataSystem, processName, processId)
-    //  {
-    //    // Set the number of worker threads expected (used maximum)
-    //    ThreadsUsed = Configuration.WorkerThreads
-    //  };
-
-    //  // Attach to the events of the new process
-    //  process.Completed += (ArchivingProcess_Completed);
-    //  process.StatusUpdated += (ArchivingProcess_StatusUpdated);
-
-    //  try
-    //  {
-    //    // Start a new backup process and return the result
-    //    var state = process.Start(ArchivingType.Backup, options);
-
-    //    // Add the process to the current processes list and create a new history entry
-    //    processes.Add(process);
-    //    ProcessesHistory[systemKey].Add(new ArchivingHistoryElement
-    //    { ProcessIdentifier = process.Identifier, Status = state });
-
-    //    return state;
-    //  }
-    //  catch (ArchivingException aExc)
-    //  {
-    //    InternalLogWriter.LogInstance.WriteLine($"An archiving error occured while exporting data to CI - \"{aExc.Message}\".");
-    //    throw;
-    //  }
-    //  catch (Exception exc)
-    //  {
-    //    InternalLogWriter.LogInstance.WriteLine($"An error occured while exporting data to CI - \"{exc.Message}\".");
-    //    throw;
-    //  }
-    //}
-
-    ///// <summary>
-    ///// Handles the <see cref="ArchivingProcess.StatusUpdated"/> event.
-    ///// </summary>
-    ///// <param name="sender">Sender object.</param>
-    ///// <param name="e">Status indicating argument.</param>
-    //protected void ArchivingProcess_StatusUpdated(object sender, GenericEventArgs<ArchivingState> e)
-    //{
-    //  if (!(sender is ArchivingProcess))
-    //    return;
-
-    //  try
-    //  {
-    //    var process = (ArchivingProcess)sender;
-
-    //    // Get the history element for the current process.
-    //    var history = GetSpecificHistory(process.Parent.Key, process.Identifier);
-
-    //    // Synchronize the access to this history element by locking the local member.
-    //    lock (InternalLock)
-    //    {
-    //      if (history != null)
-    //      {
-    //        // Set the new process status.
-    //        history.Status = e.Data;
-    //      }
-    //    }
-    //  }
-    //  catch (Exception exc)
-    //  {
-    //    InternalLogWriter.LogInstance.WriteLine($"An exception occurred inside the internal archive status update method - \"{exc.Message}\"");
-    //  }
-    //}
-
-    ///// <summary>
-    ///// Handles the <see cref="ArchivingProcess.Completed"/> event.
-    ///// </summary>
-    ///// <param name="sender">Sender object.</param>
-    ///// <param name="e">Event arguments.</param>
-    //protected void ArchivingProcess_Completed(object sender, EventArgs e)
-    //{
-    //  if (!(sender is ArchivingProcess))
-    //    return;
-
-    //  var process = (ArchivingProcess)sender;
-    //  var dataSystem = process.Parent.Key;
-
-    //  var options = (ArchivingOptions)process.Options;
-
-    //  if (options.ZipBundles)
-    //  {
-    //    using (var impersonator = new MimicHandler())
-    //    {
-    //      var target = ConfigurationProvider.Instance.GetDataSystemByKey(dataSystem).Targets[0];
-
-    //      // Requires to authenticate with another user / password ?
-    //      if (target.RequiresAuthentication)
-    //      {
-    //        // Impersonate the user account as configured
-    //        ArchivingHandler.SplitUserAndDomain(target.User, out var user, out var domain);
-    //        impersonator.Mimic(user, domain, target.Password, MimicHandler.LoginTypeEnum.NEW_CREDENTIALS_LOGIN);
-    //      }
-
-    //      new Bundling().BundleArchives(dataSystem, options);
-    //    }
-    //  }
-
-    //  try
-    //  {
-    //    // Sleep for some time to ensure the final status has been updated 
-    //    // in the StatusUpdated event handler for the current archiving process
-    //    Thread.Sleep(800);
-
-    //    // Unassign all currently attached events
-    //    process.Completed -= (ArchivingProcess_Completed);
-    //    process.StatusUpdated -= (ArchivingProcess_StatusUpdated);
-
-    //    // Get the history element for the current process
-    //    var history = GetSpecificHistory(dataSystem, process.Identifier);
-    //    // Synchronize the access to this history element by locking it
-    //    lock (InternalLock)
-    //    {
-    //      if (history != null)
-    //      {
-    //        // Log the current status of the got history object
-    //        var result = history.Status.Result;
-    //        if (result != null)
-    //        {
-    //          InternalLogWriter.LogInstance.WriteLine(
-    //            $"The current archiving process [ {process.Name} ] has been completed.\nResult: {result.ResultCode}\nDescription: {result.Description}\nTime started: {history.Status.TimeStarted}\nTime finished: {result.TimeFinished}");
-    //        }
-
-    //        // Set the new process completed state
-    //        history.Completed = true;
-    //      }
-    //    }
-    //  }
-    //  catch (Exception ex)
-    //  {
-    //    InternalLogWriter.LogInstance.WriteLine($"An exception occurred inside the internal archive process - \"{ex.Message}\"");
-    //  }
-    //  finally
-    //  {
-    //    // Remove the process from the current list
-    //    if (ProcessesList.ContainsKey(dataSystem))
-    //      ProcessesList[dataSystem].TryTake(out process);
-    //  }
-
-    //  InternalLogWriter.LogInstance.WriteLine("Internal archive process completed.");
-    //}
-
-    ///// <summary>
-    ///// Retrieves the history element for the specified process of the provided system.
-    ///// </summary>
-    ///// <param name="systemKey">The data system key.</param>
-    ///// <param name="processId">The process identifier of the provided data system.</param>
-    ///// <returns>Returns the respective <see cref="ArchivingHistoryElement"/> for the provided criteria; otherwise, <c>null</c>.</returns>
-    //protected ArchivingHistoryElement GetSpecificHistory(string systemKey, Guid processId)
-    //{
-    //  if (ProcessesHistory.ContainsKey(systemKey))
-    //  {
-    //    var history = ProcessesHistory[systemKey];
-    //    foreach (var element in history)
-    //    {
-    //      if (element.ProcessIdentifier == processId)
-    //        return element;
-    //    }
-    //  }
-
-    //  return null;
-    //}
-
     /// <summary>Verifies if the archive process successfully finished.</summary>
     /// <param name="ciProdArchiveAccessor">The ci product archive accessor.</param>
     /// <returns><c>true</c> if the archive process successfully finished; otherwise <c>false</c></returns>
@@ -680,9 +463,9 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       {
         ciProdArchiveAccessor.RefreshUniquePartsLightTable(_archivingItems.Values);
 
-        var parserSuccessPath = _ixarAttributes.GetSettings(SettingsKeyQddDestinationRawdataSuccessful);
-        var ciProcessSuccessPath = _ixarAttributes.GetSettings(SettingsKeyQddDestinationCiProcessSuccessful);
-        var ciProcessFailedPath = _ixarAttributes.GetSettings(SettingsKeyQddDestinationCiProcessFailed);
+        var parserSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationRawdataSuccessful);
+        var ciProcessSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessSuccessful);
+        var ciProcessFailedPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessFailed);
 
         if (!Directory.Exists(ciProcessFailedPath))
           Directory.CreateDirectory(ciProcessFailedPath);
@@ -713,7 +496,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         stopWatchTimeOut.Start();
 
-        List<ArchivingItem> failedUniqueParts = null;
+        List<ArchivingItem>? failedUniqueParts = null;
 
         do
         {
@@ -832,7 +615,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         try
         {
           // Delete every directory, except for the root one.
-          if (!sourcePath.Equals(_ixarAttributes.GetSettings(SettingsKeyQddSource)))
+          if (!sourcePath.Equals(_ixarAttributes.GetSettings(SettingsKeyModuleSource)))
             Directory.Delete(sourcePath);
         }
         catch (Exception exc)
@@ -949,7 +732,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="wasSuccessful">if set to <c>true</c> previous steps were successful.</param>
     protected void MoveSourceToCategoryDirectories(ZipMetadata zipMetadata, bool wasSuccessful)
     {
-      var destinationSettingsKey = wasSuccessful ? SettingsKeyQddDestinationRawdataSuccessful : SettingsKeyQddDestinationRawdataFailed;
+      var destinationSettingsKey = wasSuccessful ? SettingsKeyModuleDestinationRawdataSuccessful : SettingsKeyModuleDestinationRawdataFailed;
 
       var zipPath = zipMetadata.ZipPath;
       if (string.IsNullOrEmpty(zipPath) || (zipPath.Length > 255))
@@ -958,7 +741,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         return;
       }
 
-      var rootSourceDirectory = _ixarAttributes.GetSettings(SettingsKeyQddSourceCache);
+      var rootSourceDirectory = _ixarAttributes.GetSettings(SettingsKeyModuleSourceCache);
 
       var nestedDirectoryPath = Path.GetDirectoryName(zipPath)?.TrimEnd(Path.PathSeparator).Substring(Path.GetFullPath(rootSourceDirectory).Length);
       nestedDirectoryPath = nestedDirectoryPath?.TrimStart(Path.PathSeparator);
@@ -975,7 +758,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       if (!Directory.Exists(destinationPathRawDataDir))
         Directory.CreateDirectory(destinationPathRawDataDir);
 
-      zipMetadata.ZipArchive.Dispose();
+      zipMetadata.ZipArchive!.Dispose();
 
       var destinationDirectory = Path.Combine(destinationPathRawData, nestedDirectoryPath ?? string.Empty, archiveName);
 
@@ -985,8 +768,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <summary>Copies the destination folder files to ci input share.</summary>
     protected void CopyDestinationFolderToCiInputShare()
     {
-      var destDir = _ixarAttributes.GetSettings(SettingsKeyQddDestination);
-      var ciInputShare = _ixarAttributes.GetSettings(SettingsKeyQddCiInputShare);
+      var destDir = _ixarAttributes.GetSettings(SettingsKeyModuleDestination);
+      var ciInputShare = _ixarAttributes.GetSettings(SettingsKeyModuleCiInputShare);
 
       try
       {
@@ -1055,7 +838,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     {
       _ixarAttributes.ClearDynamicData();
 
-      _ixarAttributes.CommandsComp = string.Format("{0}.zip ZIP {0}.zip", Path.GetFileNameWithoutExtension(zipMetadata.XmlFileEntry.Name).Replace(' ', '_'));
+      _ixarAttributes.CommandsComp = string.Format("{0}.zip ZIP {0}.zip", Path.GetFileNameWithoutExtension(zipMetadata.XmlFileEntry!.Name).Replace(' ', '_'));
       //_ixarAttributes.CommandsComp = string.Format("{0} XML {0}", zipMetadata.XmlFileEntry.Name);
 
       var extractFields = GetExtractFields();
@@ -1081,7 +864,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         RenameZipEntry(zipMetadata, zipMetadata.XmlFileEntry.FullName, zipMetadata.XmlFileEntry.FullName.Replace(' ', '_'));
       }
 
-      zipMetadata.ZipArchive.Dispose();
+      zipMetadata.ZipArchive!.Dispose();
 
       return true;
     }
@@ -1125,7 +908,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       if (archivePath == null)
         throw new ArgumentNullException(nameof(archivePath));
 
-      var destinationPath = _ixarAttributes.GetSettings(SettingsKeyQddDestination);
+      var destinationPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestination);
       var oldArchiveName = Path.GetFileName(archivePath);
       var archiveName = oldArchiveName.Replace(' ', '_');
 
@@ -1156,7 +939,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       if (_archivingItems.ContainsKey(_ixarAttributes.GetAttribute(AttrUniquepartId)))
       {
-        var destinationPathRawDataFailed = _ixarAttributes.GetSettings(SettingsKeyQddDestinationRawdataFailed);
+        var destinationPathRawDataFailed = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationRawdataFailed);
         if (!Directory.Exists(destinationPathRawDataFailed))
           Directory.CreateDirectory(destinationPathRawDataFailed);
 
@@ -1230,52 +1013,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     #region BUNDLING
 
-#if BundlingWithService
-
-    protected void ZipBundlesWithService(bool skipCondition = false)
-    {
-      if (!skipCondition && _numberOfCreatedDirectories % ArchivingOptionsZipBundlesMaxCount != 0)
-        return;
-
-      CopyFilesFromDestinationToBundling();
-      ZipBundleWithArchivingService();
-    }
-
-    protected void CopyFilesFromDestinationToBundling()
-    {
-      string afterExtractionDirectory = _ixarAttributes.GetSettings(SettingsKeyQddDestination);
-
-      //string bundleTempDirectory = _ixarAttributes.GetSettings(SETTINGS_KEY_QDD_DESTINATION_ZIP_BUNDLES);
-      string bundleTempDirectory = Path.Combine(ArchivingOptionsZipBundlesTempPath, IxarArchiveTempPath);
-
-      string[] partsToBundle = Directory.GetFileSystemEntries(afterExtractionDirectory);
-
-      Directory.CreateDirectory(bundleTempDirectory);
-
-      foreach (string part in partsToBundle)
-      {
-        string filename = Path.GetFileName(part);
-        Directory.Move(part, Path.Combine(bundleTempDirectory, filename));
-      }
-    }
-
-    protected void ZipBundleWithArchivingService()
-    {
-      string configFilePath = ConfigurationProvider.GetConfigurationFilePath();
-      ConfigurationProvider.Instance.Load(configFilePath);
-
-      ArchivingOptions options = new ArchivingOptions();
-      options.ZipBundles = true;
-      options.ZipBundlesMaxCount = ArchivingOptionsZipBundlesMaxCount;
-      options.ZipBundlesMaxSize = ArchivingOptionsZipBundlesMaxSize;
-      options.ZipBundlesTempPath = ArchivingOptionsZipBundlesTempPath;
-
-      Bundling bundling = new Bundling();
-      bundling.CleanUpPossibleBrokenBundlingOperations(BundlingSystemName, options);
-    }
-
-#else
-
     /// <summary>Zips the bundles.</summary>
     /// <param name="skipCondition">if set to <c>true</c> skip condition.</param>
     protected void ZipBundles(bool skipCondition = false)
@@ -1294,7 +1031,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         uuid += character;
       }
 
-      var bundleDirectory = _ixarAttributes.GetSettings(SettingsKeyQddDestination);
+      var bundleDirectory = _ixarAttributes.GetSettings(SettingsKeyModuleDestination);
       var bundlePath = Path.Combine(bundleDirectory, $"{bundleDatabaseTable}_{uuid}");
 
       if (!Directory.Exists(bundlePath))
@@ -1362,8 +1099,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       foreach (var currentFile in files)
         currentFile.Delete();
     }
-
-#endif //BundlingWithService
 
     #endregion BUNDLING
 
@@ -1472,6 +1207,20 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       #region Constructor(s)
 
+      /// <summary>
+      /// Initializes a new instance of the <see cref="IxarAttributes" /> class.
+      /// </summary>
+      /// <param name="moduleConfigJson">The module configuration json.</param>
+      public IxarAttributes(JsonDocument moduleConfigJson)
+      {
+        _dictDynamicData = new Dictionary<string, string>();
+        _dictConfigData = new Dictionary<string, string>();
+
+        FillConfigDataFromModuleConfig(moduleConfigJson);
+
+        FillConfigDataForTesting();
+      }
+
       /// <summary>Initializes a new instance of the <see cref="IxarAttributes"/> class.</summary>
       /// <param name="dictConfigData">The dictionary configuration data.</param>
       public IxarAttributes(Dictionary<string, string> dictConfigData)
@@ -1515,6 +1264,48 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       }
 
       #endregion Public Methods
+
+
+      #region Private Methods
+
+      private void FillConfigDataFromModuleConfig(JsonDocument moduleConfigJson)
+      {
+        var value = moduleConfigJson;
+      }
+
+      private void FillConfigDataForTesting()
+      {
+        _dictConfigData.Add(SettingsKeyIxattrDatabaselink, "T_NEXEED_TEST");
+        _dictConfigData.Add(SettingsKeyIxattrDocformat, "application/x-zip-compressed");
+        _dictConfigData.Add(SettingsKeyIxattrArchdate, "to_date(sysdate)");
+        _dictConfigData.Add(SettingsKeyIxattrDocid, "%s");
+        _dictConfigData.Add(SettingsKeyIxattrArchivid, "%s");
+        _dictConfigData.Add(SettingsKeyIxattrDatetimeformat, "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
+
+        _dictConfigData.Add(SettingsKeyIxarCiProdArchiveTimeOutMinutes, "2880");
+        _dictConfigData.Add(SettingsKeyIxarVerifyArchiveFiles, "true");
+        _dictConfigData.Add(SettingsKeyIxarExportSystemKey, "Export1");
+        _dictConfigData.Add(SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
+        _dictConfigData.Add(SettingsKeyIxarArchiveName, "ZM");
+        _dictConfigData.Add(SettingsKeyIxarTableNameUniquePartsParse, "UNIQUEPARTS_PARSE");
+        _dictConfigData.Add(SettingsKeyIxarConnectionString, "Data Source=ATMO1ORA12.de.bosch.com:1521/NEXEED;Persist Security Info=True;User Id=ARCHIVE_RBEM;Password=Caro11RBEM;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true");
+        _dictConfigData.Add(SettingsKeyIxarTempDir, @"C:\Temp\ArchivingBridgeTest\WorkingTmpDir");
+
+        _dictConfigData.Add(SettingsKeyCommandsDoctype, "application/x-zip-compressed");
+        //_dictConfigData.Add(SettingsKeyCommandsRetentionPeriod, ""); <-- Should not be used as it limits the time an archive document is available in prod. archive.
+        _dictConfigData.Add(SettingsKeyCommandsArchivid, "ZM");
+
+        _dictConfigData.Add(SettingsKeyModuleSource, @"C:\Temp\ArchivingBridgeTest\Source");
+        _dictConfigData.Add(SettingsKeyModuleSourceCache, @"C:\Temp\ArchivingBridgeTest\SourceCache");
+        _dictConfigData.Add(SettingsKeyModuleDestination, @"C:\Temp\ArchivingBridgeTest\Destination");
+        _dictConfigData.Add(SettingsKeyModuleDestinationRawdataSuccessful, @"C:\Temp\ArchivingBridgeTest\Result\successful");
+        _dictConfigData.Add(SettingsKeyModuleDestinationRawdataFailed, @"C:\Temp\ArchivingBridgeTest\Result\failed");
+        _dictConfigData.Add(SettingsKeyModuleCiInputShare, @"C:\Temp\ArchivingBridgeTest\CiInputShare");
+
+        _dictConfigData.Add(BundleSize, "5000");
+      }
+
+      #endregion Private Methods
     }
   }
 }
