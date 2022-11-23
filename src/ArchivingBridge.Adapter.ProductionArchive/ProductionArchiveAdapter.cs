@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Microsoft.Extensions.DependencyInjection;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -13,15 +12,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 public class ProductionArchiveAdapter : IArchivingAdapter
 {
   private readonly IMediator _mediator;
+  private readonly ILoggerFactory _loggerFactory;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
   private readonly Queue<ExportNotification> _exportNotifications = new();
   private bool _running;
+  private readonly List<Task> _workers = new();
 
-  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator)
+  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
   {
     _logger = logger;
     _mediator = mediator;
-
+    _loggerFactory = loggerFactory;
+    this.Initialize(null);
   }
 
   /// <inheritdoc />
@@ -34,12 +36,20 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     return true;
   }
-
   
   /// <inheritdoc />
   public bool Initialize(ModuleConfig? config)
   {
-    _running = false;
+    if (_running)
+    {
+      _running = false;
+      // TODO: Check if timeout needs to be a configurable value. 10 secs enough?
+      Task.WaitAll(_workers.ToArray(), TimeSpan.FromSeconds(10));
+      _workers.Clear();
+    }
+    
+
+    _running = true;
 
     // TODO: Add log output
     // TODO: Get Workers count from config
@@ -47,14 +57,13 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     for (int i = 0; i < workers; i++)
     {
-      Task.Run(WorkfOffQueue);
+      _workers.Add(Task.Run(WorkOffQueue));
     }
 
     return true;
   }
 
-
-  private void WorkfOffQueue()
+  private void WorkOffQueue()
   {
     while (_running)
     {
