@@ -51,7 +51,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     _running = true;
 
-    // TODO: Add log output
     // TODO: Get Workers count from config
     int workers = 1;
 
@@ -104,7 +103,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         return;
       }
 
-      // TODO: Start essential archiving process
     }
     catch (Exception ex)
     {

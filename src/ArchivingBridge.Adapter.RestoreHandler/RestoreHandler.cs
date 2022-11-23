@@ -528,7 +528,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         // Copy Complete Folder and the delete it.
         CopyFolder(log.Path, targetPath);
-        
+
         if (DeleteFolder(log.Path))
           log.Deleted = true;
       }
@@ -629,7 +629,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       {
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
-        
+
         if (OnDisplayErrorOccurred != null)
           OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
       }
@@ -680,10 +680,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         {
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
-          
+
           if (OnDisplayErrorOccurred != null)
             OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
-          
+
           HasErrorOccurred = true;
         }
       }
@@ -965,13 +965,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
                 if (OnRestoreBinary != null)
                   OnRestoreBinary(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
               }
-              
+
               profiler.Stop("OnRestoreBinary");
             }
 
             scope.Complete();
             newProcLog.ImportSuccessfull = true;
-            _workers.ReportProgress(0);
+            _workers!.ReportProgress(0);
           }
         }
       }
@@ -1021,7 +1021,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-        
+
         HasErrorOccurred = true;
       }
       finally
@@ -1035,7 +1035,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
         ProcessLogs.Add(newProcLog);
         PostSingleFileProcessing(newProcLog);
-        _workers.ReportProgress(0);
+        _workers!.ReportProgress(0);
 
         profiler.Stop("Finally");
 
@@ -1162,10 +1162,10 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         newProcLog.ImportSuccessfull = false;
         newProcLog.ExceptionOccured = true;
         newProcLog.ExceptionMessage = ex.Message;
-        
+
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-        
+
         HasErrorOccurred = true;
       }
       finally
@@ -1401,7 +1401,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
           OnErrorOccurred(this,
             new ErrorOccurredAventArgs<Exception>(
               new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-        
+
         HasErrorOccurred = true;
       }
       finally
@@ -1637,7 +1637,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         newProcLog.ImportSuccessfull = false;
         newProcLog.ExceptionOccured = true;
         newProcLog.ExceptionMessage = ex.Message;
-        
+
         OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
         HasErrorOccurred = true;
       }
@@ -1704,7 +1704,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             procLog.SignatureCorrect = true;
             return true;
           }
-          
+
           procLog.SignatureCorrect = false;
           return true;
         }
@@ -1987,7 +1987,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="startDirectory">Path to the start directory</param>
     public void ScanRootDirectory(string startDirectory)
     {
-      if ((_workers != null) && _workers.CancellationPending)
+      if (_workers is { CancellationPending: true })
         return;
 
       if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
@@ -2001,7 +2001,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
             ScanDir(dir);
           }
 
-          if (_workers.CancellationPending)
+          if (_workers is { CancellationPending: true })
             return;
 
           // Process the current directory
@@ -2024,16 +2024,16 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         {
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-          
+
           if (OnDisplayErrorOccurred != null)
             OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-          
+
           HasErrorOccurred = true;
         }
       }
       else
       {
-        _workers.CancelAsync();
+        _workers!.CancelAsync();
       }
     }
 
@@ -2071,7 +2071,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        foreach (var docId in _listDocId)
+        foreach (var docId in _listDocId!)
         {
           lastDocId = docId;
 
@@ -2106,6 +2106,6 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       }
     }
 
-#endregion Public Methods
+    #endregion Public Methods
   }
 }
