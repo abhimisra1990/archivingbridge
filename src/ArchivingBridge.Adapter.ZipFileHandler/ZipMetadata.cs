@@ -46,13 +46,13 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       InitZipMetadata(archiveName, new MemoryStream(zipData));
     }
 
-    /// <summary>Initializes a new instance of the <see cref="ZipMetadata"/> class.</summary>
-    /// <param name="zipPath">The zip path.</param>
-    public ZipMetadata(string zipPath)
-    {
-      ZipPath = zipPath;
-      InitZipMetadata();
-    }
+    ///// <summary>Initializes a new instance of the <see cref="ZipMetadata"/> class.</summary>
+    ///// <param name="zipPath">The zip path.</param>
+    //public ZipMetadata(string zipPath)
+    //{
+    //  ZipPath = zipPath;
+    //  InitZipMetadata();
+    //}
 
     #endregion Contructor(s)
 
@@ -66,13 +66,13 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       return ((ZipArchive != null) && (XmlFileEntry != null));
     }
 
-    /// <summary>Res the open zip archive for read.</summary>
-    public void ReOpenZipForRead()
-    {
-      ZipArchive?.Dispose();
+    ///// <summary>Res the open zip archive for read.</summary>
+    //public void ReOpenZipForRead()
+    //{
+    //  ZipArchive?.Dispose();
 
-      InitZipMetadata();
-    }
+    //  InitZipMetadata();
+    //}
 
     #endregion Public Methods
 

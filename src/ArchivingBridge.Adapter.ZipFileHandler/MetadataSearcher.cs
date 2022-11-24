@@ -107,7 +107,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       threadMeasure.Start();
       _stopWatch = new Stopwatch();
       _stopWatch.Start();
-      SearchRecursive(directoryPath, filter);
+      //SearchRecursive(directoryPath, filter);
       _stopWatch.Stop();
       Thread.Sleep(250);
       LogMeasurement();
@@ -168,36 +168,36 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       InternalLogWriter.LogInstance.WriteLine($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec");
     }
 
-    /// <summary>Searches the recursive.</summary>
-    /// <param name="directoryPath">The directory path.</param>
-    /// <param name="filter">The filter.</param>
-    private void SearchRecursive(string directoryPath, MetadataFilter filter)
-    {
-      var childDirectories = Directory.GetDirectories(directoryPath);
-      foreach (var child in childDirectories)
-      {
-        SearchRecursive(child, filter);
-      }
+    ///// <summary>Searches the recursive.</summary>
+    ///// <param name="directoryPath">The directory path.</param>
+    ///// <param name="filter">The filter.</param>
+    //private void SearchRecursive(string directoryPath, MetadataFilter filter)
+    //{
+    //  var childDirectories = Directory.GetDirectories(directoryPath);
+    //  foreach (var child in childDirectories)
+    //  {
+    //    SearchRecursive(child, filter);
+    //  }
 
-      var zipArchives = Directory.GetFiles(directoryPath, "*.zip");
+    //  var zipArchives = Directory.GetFiles(directoryPath, "*.zip");
 
-      foreach (var archivePath in zipArchives)
-      {
-        var zipMetadata = new ZipMetadata(archivePath);
-        if (!zipMetadata.IsSuccessfullyCreated())
-        {
-          zipMetadata.ZipArchive?.Dispose();
-          InternalLogWriter.LogInstance.WriteLine($"Can not read archive {archivePath} or no xml file found in archive!");
-        }
-        else
-        {
-          ExecuteParser(filter, zipMetadata);
-          zipMetadata.ZipArchive.Dispose();
-        }
+    //  foreach (var archivePath in zipArchives)
+    //  {
+    //    var zipMetadata = new ZipMetadata(archivePath);
+    //    if (!zipMetadata.IsSuccessfullyCreated())
+    //    {
+    //      zipMetadata.ZipArchive?.Dispose();
+    //      InternalLogWriter.LogInstance.WriteLine($"Can not read archive {archivePath} or no xml file found in archive!");
+    //    }
+    //    else
+    //    {
+    //      ExecuteParser(filter, zipMetadata);
+    //      zipMetadata.ZipArchive.Dispose();
+    //    }
 
-        _countArchives++;
-      }
-    }
+    //    _countArchives++;
+    //  }
+    //}
 
     /// <summary>Executes the parser.</summary>
     /// <param name="filter">The filter.</param>

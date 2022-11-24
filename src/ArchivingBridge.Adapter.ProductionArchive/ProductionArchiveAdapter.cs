@@ -1,11 +1,13 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -15,6 +17,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly ILoggerFactory _loggerFactory;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
   private readonly Queue<ExportNotification> _exportNotifications = new();
+  private MetadataExtractor _metadataExtractor;
   private bool _running;
   private readonly List<Task> _workers = new();
 
@@ -50,6 +53,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     
 
     _running = true;
+
+    _metadataExtractor = new MetadataExtractor(JsonDocument.Parse("{\r\n  \"config\": 1000}") /* config.Settings.FirstOrDefault().Value */, _logger);
+
+    _logger.LogInformation($"MetadataExtractor successfully initialized.");
 
     // TODO: Get Workers count from config
     int workers = 1;
@@ -103,6 +110,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         return;
       }
 
+      _metadataExtractor.Extract(new[] { record });
     }
     catch (Exception ex)
     {
