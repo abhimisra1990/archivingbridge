@@ -15,6 +15,14 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <value>The zip archive.</value>
     public ZipArchive? ZipArchive { get; private set; }
 
+    /// <summary>
+    /// Gets the zip data.
+    /// </summary>
+    /// <value>
+    /// The zip data.
+    /// </value>
+    public byte[] ZipData { get; }
+
     /// <summary>Gets the XML file entry.</summary>
     /// <value>The XML file entry.</value>
     public ZipArchiveEntry? XmlFileEntry { get; private set; }
@@ -43,6 +51,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     public ZipMetadata(string archiveName, byte[] zipData)
     {
       ArchiveName = archiveName;
+      ZipData = zipData;
       InitZipMetadata(archiveName, new MemoryStream(zipData));
     }
 

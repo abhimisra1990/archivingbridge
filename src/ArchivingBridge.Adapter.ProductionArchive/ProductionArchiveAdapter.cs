@@ -20,6 +20,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private MetadataExtractor _metadataExtractor;
   private bool _running;
   private readonly List<Task> _workers = new();
+  private readonly List<ExportDataRecord> _records = new();
 
   public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
   {
@@ -50,10 +51,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       Task.WaitAll(_workers.ToArray(), TimeSpan.FromSeconds(10));
       _workers.Clear();
     }
-    
 
     _running = true;
 
+    // TODO: Use provided configuration instead of test config.
     _metadataExtractor = new MetadataExtractor(JsonDocument.Parse("{\r\n  \"config\": 1000}") /* config.Settings.FirstOrDefault().Value */, _logger);
 
     _logger.LogInformation($"MetadataExtractor successfully initialized.");
@@ -75,6 +76,16 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       if (_exportNotifications.Count == 0)
       {
+        ExportDataRecord[] records;
+
+        lock (_records)
+        {
+          records = new ExportDataRecord[_records.Count];
+          _records.CopyTo(records);
+          _records.Clear();
+        }
+
+        ProcessRecords(records);
         Thread.Sleep(500);
         continue;
       }
@@ -85,19 +96,19 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         item = _exportNotifications.Dequeue();
       }
       
-      ProcessItem(item);
+      CollectItem(item);
     }
 
     _logger.LogInformation("Archiving queue processing stopped!");
   }
 
-  private async void ProcessItem(ExportNotification? item)
+  private async void CollectItem(ExportNotification? item)
   {
     if (item == null) return;
 
     try
     {
-      var record = await _mediator.Send(new ExportDataRecordRequest()
+      var record = await _mediator.Send(new ExportDataRecordRequest
       {
         RecordIdentifier = item.Identifier,
         InstanceId = "Default" // Add current POD name/Identifier here
@@ -110,7 +121,26 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         return;
       }
 
-      _metadataExtractor.Extract(new[] { record });
+      lock (_records)
+      {
+        _records.Add(record);
+      }
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+      throw;
+    }
+  }
+
+  private void ProcessRecords(IEnumerable<ExportDataRecord> records)
+  {
+    var exportRecords = records as ExportDataRecord[] ?? records.ToArray();
+    if (!exportRecords.Any()) return;
+
+    try
+    {
+      _metadataExtractor.Extract(exportRecords);
     }
     catch (Exception ex)
     {

@@ -88,7 +88,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// </summary>
     /// <param name="exportDataRecord">The export buffer item.</param>
     public ArchivingItem(ExportDataRecord exportDataRecord)
-    : this(exportDataRecord.Identifier.ToString(), exportDataRecord.ArchivingDate?.DateTime, Guid.NewGuid().ToString())
+    : this(exportDataRecord.Identifier.ToString(), exportDataRecord.ArchivingDate?.DateTime, $"{Guid.NewGuid().ToString()}.zip")
     {
       ZipContent = exportDataRecord.ContentData;
       ConfigKey = exportDataRecord.ConfigKey;

@@ -767,7 +767,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       if (!resultInitIxar)
         return false;
 
-      var resultDirectoryCreation = CreateAdditionalArchiveFiles(zipMetadata.ZipArchive!, zipMetadata.ArchiveName);
+      var resultDirectoryCreation = CreateAdditionalArchiveFiles(zipMetadata);
       _numberOfCreatedDirectories++;
 
       if (resultDirectoryCreation)
@@ -839,8 +839,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     {
       _ixarAttributes.ClearDynamicData();
 
-      _ixarAttributes.CommandsComp = string.Format("{0}.zip ZIP {0}.zip", Path.GetFileNameWithoutExtension(zipMetadata.XmlFileEntry!.Name).Replace(' ', '_'));
-      //_ixarAttributes.CommandsComp = string.Format("{0} XML {0}", zipMetadata.XmlFileEntry.Name);
+      _ixarAttributes.CommandsComp = $"{Path.GetFileNameWithoutExtension(zipMetadata.XmlFileEntry!.Name).Replace(' ', '_')}.zip ZIP {zipMetadata.ArchiveName}";
+      //_ixarAttributes.CommandsComp = string.Format("{0}.zip ZIP {0}.zip", Path.GetFileNameWithoutExtension(zipMetadata.XmlFileEntry!.Name).Replace(' ', '_'));
 
       var extractFields = GetExtractFields();
 
@@ -900,9 +900,9 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       return extractFields;
     }
 
-    protected bool CreateAdditionalArchiveFiles(ZipArchive zipArchive, string archiveName)
+    protected bool CreateAdditionalArchiveFiles(ZipMetadata zipMetadata)
     {
-      var archiveNameWithoutExtension = Path.GetFileNameWithoutExtension(archiveName);
+      var archiveNameWithoutExtension = Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName);
 
       var destinationDirectory = Path.Combine(_workingPath, archiveNameWithoutExtension);
       if (Directory.Exists(destinationDirectory))
@@ -913,11 +913,15 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       Directory.CreateDirectory(destinationDirectory);
 
-      //var newZipPath = Path.Combine(destinationDirectory, archiveName);
-      foreach (var entry in zipArchive.Entries)
-      {
-        entry.ExtractToFile(Path.Combine(destinationDirectory, entry.Name));
-      }
+      var newZipPath = Path.Combine(destinationDirectory, zipMetadata.ArchiveName);
+      var stream = File.Create(newZipPath);
+      stream.Write(zipMetadata.ZipData);
+      stream.Close();
+
+      //foreach (var entry in zipArchive.Entries)
+      //{
+      //  entry.ExtractToFile(Path.Combine(destinationDirectory, entry.Name));
+      //}
 
       _listCreatedDirectories.Add(destinationDirectory);
 
@@ -942,8 +946,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       //}
       //else
       //{
-        _archivingItems.Add(_ixarAttributes.GetAttribute(AttrUniquepartId), new ArchivingItem(identifier: _ixarAttributes.GetAttribute(AttrUniquepartId),
-          resultDate: DateTime.Parse(_ixarAttributes.GetAttribute(AttrResultDateUtc)), archiveName));
+        _archivingItems.Add(Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName), new ArchivingItem(identifier: _ixarAttributes.GetAttribute(AttrUniquepartId),
+          resultDate: DateTime.Parse(_ixarAttributes.GetAttribute(AttrResultDateUtc)), zipMetadata.ArchiveName));
 
         return true;
       //}
@@ -1178,10 +1182,10 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       }
 
       if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrOrderId)))
-        builder.AppendLine("ATTRIBUTES {ixarDatabaseLink}|ORDER_ID|1|{_ixarAttributes.GetAttribute(AttrOrderId)}|");
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|ORDER_ID|1|{_ixarAttributes.GetAttribute(AttrOrderId)}|");
 
       if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrPartAttribute)))
-        builder.AppendLine("ATTRIBUTES {ixarDatabaseLink}|PART_ATTRIBUTE|1|{_ixarAttributes.GetAttribute(AttrPartAttribute)}|");
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PART_ATTRIBUTE|1|{_ixarAttributes.GetAttribute(AttrPartAttribute)}|");
 
       if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrTypeNumber)))
         builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|TYPE_NUMBER|1|{_ixarAttributes.GetAttribute(AttrTypeNumber)}|");
