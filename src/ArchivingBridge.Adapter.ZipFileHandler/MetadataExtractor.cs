@@ -36,6 +36,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private static string _moduleSourceDirectory = string.Empty;
     private static string _ciInputShare = string.Empty;
     private string _workingPath = string.Empty;
+    private string _identifierColumnName = String.Empty;
 
     private static readonly object InternalLock = new object();
 
@@ -154,6 +155,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       WorkingDirName = $"wd_{Guid.NewGuid():N}";
 
       _workingPath = Path.Combine(workingTempDirectory, WorkingDirName);
+
+      _identifierColumnName = "UNIQUEPART_ID";
     }
 
     /// <summary>Initializes a new instance of the <see cref="MetadataExtractor"/> class.</summary>
@@ -393,11 +396,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
           //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
 
-          var ciProdArchiveAccessor = new CiProdArchiveHandler(_ixarAttributes.GetSettings(SettingsKeyIxarConnectionString))
+          var ciProdArchiveAccessor = new CiProdArchiveHandler(_ixarAttributes.GetSettings(SettingsKeyIxarConnectionString), _identifierColumnName)
           {
             IxarRestorePoint = _ixarAttributes.GetSettings(SettingsKeyIxarRestorePoint),
             IxarArchiveName = _ixarAttributes.GetSettings(SettingsKeyIxarArchiveName),
-            TableNameUniquePartsParse = _ixarAttributes.GetSettings(SettingsKeyIxarTableNameUniquePartsParse),
+            //TableNameUniquePartsParse = _ixarAttributes.GetSettings(SettingsKeyIxarTableNameUniquePartsParse),
             TableNameTOpcon = ViewNameTNexeed,
             DateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat) /*,
             HoursAddUniquePartParse = hoursAddUpp */
@@ -499,91 +502,88 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       var message = "Preparing archive process comparison.";
       InternalLogWriter.LogInstance.WriteLine(message);
 
-      // TODO: Implement CI and buffer db access by using new structure.
-      return true;
-
       try
       {
-        ciProdArchiveAccessor.RefreshUniquePartsLightTable(_archivingItems.Values);
+        //ciProdArchiveAccessor.RefreshUniquePartsLightTable(_archivingItems.Values);
 
-        var parserSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationRawdataSuccessful);
-        var ciProcessSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessSuccessful);
-        var ciProcessFailedPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessFailed);
+        //var parserSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationRawdataSuccessful);
+        //var ciProcessSuccessPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessSuccessful);
+        //var ciProcessFailedPath = _ixarAttributes.GetSettings(SettingsKeyModuleDestinationCiProcessFailed);
 
-        if (!Directory.Exists(ciProcessFailedPath))
-          Directory.CreateDirectory(ciProcessFailedPath);
+        //if (!Directory.Exists(ciProcessFailedPath))
+        //  Directory.CreateDirectory(ciProcessFailedPath);
 
-        if (!Directory.Exists(ciProcessSuccessPath))
-          Directory.CreateDirectory(ciProcessSuccessPath);
+        //if (!Directory.Exists(ciProcessSuccessPath))
+        //  Directory.CreateDirectory(ciProcessSuccessPath);
 
-        // Copy all files related to current bundle to CI process failed directory first.
-        foreach (var curUniquePart in _archivingItems.Values)
-        {
-          var curFName = Path.Combine(parserSuccessPath, curUniquePart.ArchiveName);
+        //// Copy all files related to current bundle to CI process failed directory first.
+        //foreach (var curArchivingItem in _archivingItems.Values)
+        //{
+        //  var curFName = Path.Combine(parserSuccessPath, curArchivingItem.ArchiveName);
 
-          try
-          {
-            // Copy files to CI process failed directory.
-            if (File.Exists(curFName))
-              File.Copy(curFName, Path.Combine(ciProcessFailedPath, new FileInfo(curFName).Name), true);
-          }
-          catch (Exception exc)
-          {
-            InternalLogWriter.LogInstance.WriteLine($"Error copying parser success files to CI process failed directory: \"{exc.Message}\".");
-            throw;
-          }
-        }
+        //  try
+        //  {
+        //    // Copy files to CI process failed directory.
+        //    if (File.Exists(curFName))
+        //      File.Copy(curFName, Path.Combine(ciProcessFailedPath, new FileInfo(curFName).Name), true);
+        //  }
+        //  catch (Exception exc)
+        //  {
+        //    InternalLogWriter.LogInstance.WriteLine($"Error copying parser success files to CI process failed directory: \"{exc.Message}\".");
+        //    throw;
+        //  }
+        //}
 
         message = $"Waiting for CI production archive to process files within time out of {ciProdArchiveTimeOutMinutes} minutes.";
         InternalLogWriter.LogInstance.WriteLine($"Step 5: {message}");
 
         stopWatchTimeOut.Start();
 
-        List<ArchivingItem>? failedUniqueParts = null;
+        List<ArchivingItem>? failedArchivingItems;
 
         do
         {
           Thread.Sleep(5000);
-          failedUniqueParts = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedUniquePartsList(_archivingItems.Values));
+          failedArchivingItems = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedArchivingItems(_archivingItems.Values, ciProdArchiveAccessor.IdentifierColumnName));
 
-        } while (failedUniqueParts.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
+        } while (failedArchivingItems.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
 
         stopWatchTimeOut.Stop();
 
-        var succeededFiles = new List<FileInfo>(new DirectoryInfo(ciProcessFailedPath).GetFiles());
-        var succeededFileNames = new List<string>(from sfn in succeededFiles select sfn.Name);
+        //var succeededFiles = new List<FileInfo>(new DirectoryInfo(ciProcessFailedPath).GetFiles());
+        //var succeededFileNames = new List<string>(from sfn in succeededFiles select sfn.Name);
 
-        if (failedUniqueParts.Any())
+        if (failedArchivingItems.Any())
         {
-          //_printer.WriteLine("The following parts have not been imported successfully:");
+          InternalLogWriter.LogInstance.WriteLine("The following parts have not been imported successfully:");
 
-          foreach (var currFailedPart in failedUniqueParts)
+          foreach (var curFailedArchivingItem in failedArchivingItems)
           {
-            //_printer.WriteLine($"Identifier: {currFailedPart.Identifier}," +
-            //                   $"ResultDate: {currFailedPart.ResultDate}, ArchiveName: {currFailedPart.ArchiveName}");
+            InternalLogWriter.LogInstance.WriteLine($"Identifier: {curFailedArchivingItem.Identifier}," +
+                                                    $"ResultDate: {curFailedArchivingItem.ResultDate}, ArchiveName: {curFailedArchivingItem.ArchiveName}");
 
-            var failedArchiveName = new FileInfo(currFailedPart.ArchiveName).Name;
+            var failedArchiveName = new FileInfo(curFailedArchivingItem.ArchiveName).Name;
 
-            if (succeededFileNames.Contains(failedArchiveName))
-              succeededFileNames.Remove(failedArchiveName);
+            //if (succeededFileNames.Contains(failedArchiveName))
+            //  succeededFileNames.Remove(failedArchiveName);
           }
         }
 
-        foreach (var currSucceededFileName in succeededFileNames)
-        {
-          try
-          {
-            // Move succeeded files to CI process success directory.
-            File.Move(Path.Combine(ciProcessFailedPath, currSucceededFileName), Path.Combine(ciProcessSuccessPath, currSucceededFileName));
-          }
-          catch (Exception exc)
-          {
-            InternalLogWriter.LogInstance.WriteLine($"Error moving CI process failed to success directory: \"{exc.Message}\".");
-            throw;
-          }
-        }
+        //foreach (var currSucceededFileName in succeededFileNames)
+        //{
+        //  try
+        //  {
+        //    // Move succeeded files to CI process success directory.
+        //    File.Move(Path.Combine(ciProcessFailedPath, currSucceededFileName), Path.Combine(ciProcessSuccessPath, currSucceededFileName));
+        //  }
+        //  catch (Exception exc)
+        //  {
+        //    InternalLogWriter.LogInstance.WriteLine($"Error moving CI process failed to success directory: \"{exc.Message}\".");
+        //    throw;
+        //  }
+        //}
 
-        successfullyFinished = !failedUniqueParts.Any();
+        successfullyFinished = !failedArchivingItems.Any();
 
         _archivingItems.Clear();
 
@@ -1361,7 +1361,9 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         _dictConfigData.Add(SettingsKeyModuleDestination, @"C:\Temp\ArchivingBridgeTest\Destination");
         _dictConfigData.Add(SettingsKeyModuleDestinationRawdataSuccessful, @"C:\Temp\ArchivingBridgeTest\Result\successful");
         _dictConfigData.Add(SettingsKeyModuleDestinationRawdataFailed, @"C:\Temp\ArchivingBridgeTest\Result\failed");
-        _dictConfigData.Add(SettingsKeyModuleCiInputShare, @"C:\Temp\ArchivingBridgeTest\CiInputShare");
+        _dictConfigData.Add(SettingsKeyModuleCiInputShare, @"\\rb-arc-ps-q01.de.bosch.com\Opcon_test_zip");
+          
+        //_dictConfigData.Add(SettingsKeyModuleCiInputShare, @"C:\Temp\ArchivingBridgeTest\CiInputShare");
 
         _dictConfigData.Add(BundleSize, "5000");
         _dictConfigData.Add(BundleProductPrefix, "Qd_FeP_Cp4");

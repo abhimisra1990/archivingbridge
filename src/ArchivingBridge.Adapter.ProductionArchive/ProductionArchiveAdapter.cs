@@ -85,7 +85,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
           _records.Clear();
         }
 
-        ProcessRecords(records);
+        Task.Run(() => ProcessRecords(records));
         Thread.Sleep(500);
         continue;
       }
