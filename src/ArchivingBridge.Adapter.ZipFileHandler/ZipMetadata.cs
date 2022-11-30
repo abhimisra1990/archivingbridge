@@ -1,5 +1,6 @@
 ﻿#region Using Directives
 
+using Microsoft.Extensions.Logging;
 using System.IO.Compression;
 
 #endregion Using Directives
@@ -9,6 +10,12 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
   /// <summary>Class <see cref="ZipMetadata"/> implements a zip meta data container class.</summary>
   public class ZipMetadata
   {
+    #region Private Variables
+
+    private ILogger _logger;
+
+    #endregion Private Variables
+
     #region Public Properties
 
     /// <summary>Gets the zip archive.</summary>
@@ -44,24 +51,18 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     #region Contructor(s)
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ZipMetadata"/> class.
+    /// Initializes a new instance of the <see cref="ZipMetadata" /> class.
     /// </summary>
+    /// <param name="logger">The logger.</param>
     /// <param name="archiveName">Name of the archive.</param>
     /// <param name="zipData">The zip data.</param>
-    public ZipMetadata(string archiveName, byte[] zipData)
+    public ZipMetadata(ILogger logger, string archiveName, byte[] zipData)
     {
+      _logger = logger;
       ArchiveName = archiveName;
       ZipData = zipData;
       InitZipMetadata(archiveName, new MemoryStream(zipData));
     }
-
-    ///// <summary>Initializes a new instance of the <see cref="ZipMetadata"/> class.</summary>
-    ///// <param name="zipPath">The zip path.</param>
-    //public ZipMetadata(string zipPath)
-    //{
-    //  ZipPath = zipPath;
-    //  InitZipMetadata();
-    //}
 
     #endregion Contructor(s)
 
@@ -111,36 +112,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       }
 
       if (XmlFileEntry == null)
-        InternalLogWriter.LogInstance.WriteLine($"!!!!! No XML found in archive {archiveName} !!!!!");
-    }
-
-    /// <summary>Initializes the zip metadata.</summary>
-    private void InitZipMetadata()
-    {
-      ZipArchive = ZipFile.OpenRead(ZipPath);
-
-      var archiveName = Path.GetFileNameWithoutExtension(ZipPath);
-      var nameOfSearchedFile = archiveName + ".xml";
-
-      foreach (var entry in ZipArchive.Entries)
-      {
-        if (entry.Name.Equals(nameOfSearchedFile, StringComparison.OrdinalIgnoreCase))
-        {
-          XmlFileEntry = entry;
-          return;
-        }
-      }
-
-      foreach (var entry in ZipArchive.Entries)
-      {
-        if (!entry.Name.EndsWith(".xml") || entry.Name.EndsWith("META.xml") || entry.Name.Equals("Teilinfo.xml"))
-          continue;
-
-        XmlFileEntry = entry;
-      }
-
-      if (XmlFileEntry == null)
-        InternalLogWriter.LogInstance.WriteLine($"!!!!! No XML found in archive {archiveName} !!!!!");
+        _logger.LogWarning($"No XML found in archive {archiveName}.");
     }
 
     #endregion Private Methods

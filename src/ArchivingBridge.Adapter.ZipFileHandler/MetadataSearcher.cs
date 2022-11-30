@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Xml;
 
+using Microsoft.Extensions.Logging;
+
 #endregion Using Directives
 
 namespace ArchivingBridge.Adapter.ZipFileHandler
@@ -31,26 +33,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private Stopwatch _stopWatch;
     private static string _qualityDataDirectory = string.Empty;
 
-    private readonly InternalLogWriter _printer;
     private List<string> _resultsDirectories;
 
     #endregion Private Var(s)
 
-    /// <summary>
-    /// Gets the log writer.
-    /// </summary>
-    /// <value>
-    /// The log writer.
-    /// </value>
-    internal InternalLogWriter InternalLogWriter => InternalLogWriter.LogInstance;
-
-    /// <summary>
-    /// Gets the log printer.
-    /// </summary>
-    /// <value>
-    /// The log printer.
-    /// </value>
-    internal InternalLogWriter LogPrinter => _printer;
+    private ILogger _logger;
 
     #region Constructor(s)
 
@@ -58,10 +45,10 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="dictConfigData">The dictionary configuration data.</param>
     /// <param name="configFileNameSearch">The config file name search.</param>
     /// <exception cref="ArgumentException"></exception>
-    public MetadataSearcher(Dictionary<string, string> dictConfigData, string configFileNameSearch)
+    public MetadataSearcher(ILogger logger, Dictionary<string, string> dictConfigData, string configFileNameSearch)
     {
-      InternalLogWriter.LogInstance.WriteLine();
-      InternalLogWriter.LogInstance.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"));
+      _logger = logger;
+      _logger.LogInformation($"Starting metadata at {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       _qualityDataDirectory = dictConfigData[SettingsKeyQualityDataDirectory];
       if (!Directory.Exists(_qualityDataDirectory))
@@ -78,13 +65,6 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         throw new ArgumentException($"The directory {keyResultsDirectory} for the key {SettingsKeyResultsDirectory} does not allow write access.");
 
       _configFileNameSearch = configFileNameSearch;
-
-      _printer = new InternalLogWriter(false);
-      _printer.SetLogFilePath(dictConfigData[SettingsKeyResultsDirectory]);
-      _printer.SetLogFileNamePrefix(dictConfigData[SettingsKeyResultsNamePrefix]);
-      _printer.WriteLogFNameInfoToConsole("results");
-      _printer.WriteLine();
-      _printer.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"));
     }
 
     #endregion Constructor(s)
@@ -99,7 +79,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     {
       _resultsDirectories = new List<string>();
 
-      InternalLogWriter.LogInstance.WriteLine("Search started:");
+      _logger.LogInformation("Search started:");
 
       // Performance measurements
       var threadMeasure = new Thread(MeasureThroughput);
@@ -113,7 +93,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       LogMeasurement();
       _countArchives = 0;
 
-      InternalLogWriter.LogInstance.WriteLine("Search finished.");
+      _logger.LogInformation("Search finished.");
 
       return _resultsDirectories;
     }
@@ -141,7 +121,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         while (reader.ReadToFollowing("parameter"))
         {
           filter.AddFilterParameter(reader["tag"], reader["attribute"], reader["value"]);
-          _printer.WriteLine($"Parameter> Tag: {reader["tag"]}; Attribute: {reader["attribute"]}; Value: {reader["value"]};");
+          _logger.LogDebug($"Parameter> Tag: {reader["tag"]}; Attribute: {reader["attribute"]}; Value: {reader["value"]};");
         }
       }
 
@@ -165,7 +145,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       // Calculate throughput
       var elapsedMilliseconds = _stopWatch.ElapsedMilliseconds;
       var archivesPerTime = (_countArchives / ((double)elapsedMilliseconds / 1000));
-      InternalLogWriter.LogInstance.WriteLine($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec");
+      _logger.LogInformation($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec.");
     }
 
     ///// <summary>Searches the recursive.</summary>
@@ -223,7 +203,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
             {
               successful = true;
               _resultsDirectories.Add(zipMetadata.ZipPath);
-              _printer.WriteLine($"Archive matches filter. Name: {zipMetadata.XmlFileEntry.Name}, Path: {zipMetadata.ZipPath}");
+              _logger.LogInformation($"Archive matches filter. Name: {zipMetadata.XmlFileEntry.Name}, Path: {zipMetadata.ZipPath}");
             }
           }
         }
@@ -247,12 +227,12 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
           var tagExists = reader.ReadToFollowing(tagFilter.Key);
           if (!tagExists)
           {
-            _printer.WriteLine($"Extraction Failed! Tag {tagFilter.Key} does not exist in {zipMetadata.ZipPath}");
+            _logger.LogError($"Extraction Failed! Tag {tagFilter.Key} does not exist in {zipMetadata.ZipPath}");
             return false;
           }
 
           foreach (var attributeName in tagFilter.Value)
-            _printer.WriteLine($"Attribute: {attributeName}, Value: {reader[attributeName]}");
+            _logger.LogDebug($"Attribute: {attributeName}, Value: {reader[attributeName]}");
         }
       }
 

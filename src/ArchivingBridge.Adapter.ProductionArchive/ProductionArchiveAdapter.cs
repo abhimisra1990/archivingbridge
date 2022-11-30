@@ -27,7 +27,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     _logger = logger;
     _mediator = mediator;
     _loggerFactory = loggerFactory;
-    this.Initialize(null);
   }
 
   /// <inheritdoc />
@@ -54,8 +53,20 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     _running = true;
 
-    // TODO: Use provided configuration instead of test config.
-    _metadataExtractor = new MetadataExtractor(JsonDocument.Parse("{\r\n  \"config\": 1000}") /* config.Settings.FirstOrDefault().Value */, _logger);
+    JsonDocument? configDocument = null;
+
+    if (config?.Settings?.Count > 0)
+    {
+      configDocument = config.Settings.FirstOrDefault().Value;
+    }
+    else
+    {
+      const string message = "A corresponding module configuration was not provided.";
+      _logger.LogError(message);
+      throw new ArgumentException(message, nameof(config));
+    }
+
+    _metadataExtractor = new MetadataExtractor(configDocument, _logger);
 
     _logger.LogInformation($"MetadataExtractor successfully initialized.");
 

@@ -1,12 +1,12 @@
 ﻿using System.Data;
-using System.Diagnostics;
 using System.Text;
-
-using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
-using ArchivingBridge.Adapter.RestoreHandler.Logging;
+using Microsoft.Extensions.Logging;
 
 using Bosch.OpCon.DataServices.Oracle;
+
 using Oracle.ManagedDataAccess.Client;
+
+using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
 
 namespace ArchivingBridge.Adapter.RestoreHandler
 {
@@ -45,9 +45,9 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
     private const string InsertEntryIntoUniquePartsLightTable = "INSERT INTO {0} (UNIQUEPART_ID, RESULT_DATE, ARCHIVE_DATE) VALUES (:UniquePartId, TO_TIMESTAMP_TZ(:ResultDate, :TimeFormatResultDate), TO_TIMESTAMP_TZ(:ArchDate, :TimeFormatArchDate))";
 
-    private const string SelectMissingIdInProdArchiveTable = "SELECT * FROM {0} WHERE (ARCHIVID = :ArchiveId) " + 
-                                                               "AND (top.{1} IS NULL) AND (top.RESULT_DATE IS NULL) " +
-                                                               "AND top.{1} IN ({2})";
+    private const string SelectMissingIdInProdArchiveTable = "SELECT * FROM {0} tnx WHERE (tnx.ARCHIVID = :ArchiveId) " +
+                                                               "AND (tnx.{1} IS NULL) AND (tnx.RESULT_DATE IS NULL) " +
+                                                               "AND tnx.{1} IN ({2})";
 
     private const string SelectMissingUpIdInProdArchiveTable = "SELECT upa.UNIQUEPART_ID, upa.RESULT_DATE FROM UNIQUEPARTS_PARSE upa " +
                                                                "LEFT OUTER JOIN {0} top ON (sys_extract_utc(upa.RESULT_DATE) = sys_extract_utc(top.RESULT_DATE)) " +
@@ -57,12 +57,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
     #region Private Var(s)
 
+    private ILogger _logger;
+
     private string _signature;
 
     private string _ixarRestorePoint;
     private string _ixarArchiveName;
     private string _tableNameUniquePartsParse;
-    private string _tableNameTOpcon;
+    private string _tableNameTNexeed;
     private string _dateTimeFormat;
 
     private string _connectionString;
@@ -87,14 +89,6 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       set => _ixarArchiveName = value;
     }
 
-    ///// <summary>Gets or sets the table name unique parts parse.</summary>
-    ///// <value>The table name unique parts parse.</value>
-    //public string TableNameUniquePartsParse
-    //{
-    //  get => _tableNameUniquePartsParse;
-    //  set => _tableNameUniquePartsParse = value;
-    //}
-
     /// <summary>
     /// Gets or sets the name of the identifier column.
     /// </summary>
@@ -103,12 +97,16 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// </value>
     public string IdentifierColumnName { get; set; }
 
-    /// <summary>Gets or sets the table name t opcon.</summary>
-    /// <value>The table name t opcon.</value>
-    public string TableNameTOpcon
+    /// <summary>
+    /// Gets or sets the t-nexeed table name.
+    /// </summary>
+    /// <value>
+    /// The t-nexeed table name.
+    /// </value>
+    public string TableNameTNexeed
     {
-      get => _tableNameTOpcon;
-      set => _tableNameTOpcon = value;
+      get => _tableNameTNexeed;
+      set => _tableNameTNexeed = value;
     }
 
     /// <summary>Gets or sets the date time format.</summary>
@@ -126,10 +124,13 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// Initializes a new instance of the <see cref="CiProdArchiveHandler" /> class.
     /// </summary>
+    /// <param name="logger">The logger.</param>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="identifierColumnName">Name of the identifier column.</param>
-    public CiProdArchiveHandler(string connectionString, string identifierColumnName)
+    public CiProdArchiveHandler(ILogger logger, string connectionString, string identifierColumnName)
     {
+      _logger = logger;
+
       _connectionString = connectionString;
 
       IdentifierColumnName = identifierColumnName;
@@ -148,32 +149,6 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     #endregion Properties
 
     #region Public Methods
-
-    /// <summary>Refreshes the unique parts light table.</summary>
-    /// <param name="uniquePartsData">The unique parts data.</param>
-    public void RefreshUniquePartsLightTable(IEnumerable<ArchivingItem> uniquePartsData)
-    {
-      try
-      {
-        FillUniquePartsLightTable(_connectionString, uniquePartsData);
-
-#if BulkInsertTest
-        var testList = new List<ArchivingItem>();
-
-        for (var idx = 0; idx < 50000; idx++)
-          testList.Add(new ArchivingItem { UniquePartId = Guid.NewGuid().ToString(), ResultDate = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss zzz"), ArchiveName = $"Test{idx}.zip"});
-
-        LogWriter.LogInstance.WriteLine($"Before Bulk Insert: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}");
-        FillUniquePartsLightTable(_connectionString, testList);
-        LogWriter.LogInstance.WriteLine($"After Bulk Insert: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}");
-#endif // BulkInsertTest
-      }
-      catch (Exception exc)
-      {
-        LogWriter.LogInstance.WriteLine($"An error occured when refreshing the unique parts light table - \"{exc.Message}\".");
-        throw;
-      }
-    }
 
     /// <summary>
     /// Gets the failed archiving items.
@@ -245,7 +220,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
         restoreHandler.OnErrorOccurred += (sender, args) =>
         {
-          LogWriter.LogInstance.WriteLine($"An exception occured while verifying archive file with doc id \"{args.DocId}\" - \"{args.Exception}\".");
+          _logger.LogError($"An exception occured while verifying archive file with doc id \"{args.DocId}\" - \"{args.Exception}\".");
           success = false;
         };
 
@@ -253,7 +228,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception exc)
       {
-        LogWriter.LogInstance.WriteLine($"An exception occured while verifying archive files - \"{exc.Message}\".");
+        _logger.LogError($"An exception occured while verifying archive files - \"{exc.Message}\".");
         // OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
         success = false;
       }
@@ -294,7 +269,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
       using (var conn = new OracleConnection(connectionString))
       {
         var selectStatement = String.Format(SelectMissingIdInProdArchiveTable,
-          _tableNameTOpcon.Replace(";", ""), IdentifierColumnName.Replace(";", ""), inValueString);
+          _tableNameTNexeed.Replace(";", ""), IdentifierColumnName.Replace(";", ""), inValueString);
 
         var cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, selectStatement, CommandType.Text, true);
         cmd.BindByName = true;
@@ -305,90 +280,6 @@ namespace ArchivingBridge.Adapter.RestoreHandler
         var res = OracleAPIHelper.ExecuteDataSet(adapter);
 
         return res;
-      }
-    }
-
-    /// <summary>Fills the unique parts light table.</summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <param name="archivingItems">The unique parts data.</param>
-    /// <exception cref="ArgumentNullException">connectionString</exception>
-    protected void FillUniquePartsLightTable(string connectionString, IEnumerable<ArchivingItem> archivingItems)
-    {
-      #region Check arguments
-
-      if (connectionString == null)
-        throw new ArgumentNullException("connectionString");
-
-      #endregion Check arguments
-
-      using (var conn = new OracleConnection(connectionString))
-      {
-        #region Empty Table UniquePartsParse
-
-        var stopWatch = new Stopwatch();
-
-        LogWriter.LogInstance.WriteLine($"Empty table UniqueParts_Parse.");
-
-        stopWatch.Start();
-
-        var deleteStatement = String.Format(DeleteFromUniquePartsLightTable, _tableNameUniquePartsParse.Replace(";", ""));
-
-        var cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, deleteStatement, CommandType.Text, true);
-        cmd.BindByName = true;
-
-        var adapter = new OracleDataAdapter(cmd);
-        var res = OracleAPIHelper.ExecuteDataSet(adapter);
-        stopWatch.Stop();
-
-        LogWriter.LogInstance.WriteLine($"Table UniqueParts_Parse emptied within {stopWatch.Elapsed.ToString()}.");
-
-        stopWatch.Reset();
-
-        #endregion Empty Table UniquePartsParse
-
-        #region Bulk Insert Into Table UniquePartsParse
-
-        LogWriter.LogInstance.WriteLine($"Insert values into table UniqueParts_Parse.");
-
-        stopWatch.Start();
-
-        var insertStatement = String.Format(InsertEntryIntoUniquePartsLightTable, _tableNameUniquePartsParse.Replace(";", ""));
-
-        cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, insertStatement, CommandType.Text, true);
-        cmd.BindByName = true;
-
-        var uniquePartIdParam = OracleAPIHelper.AddInParameter(cmd, "UniquePartId", DbType.String, 0, DBNull.Value);
-        var resultDateParam = OracleAPIHelper.AddInParameter(cmd, "ResultDate", DbType.String, 0, DBNull.Value);
-        var timeFormatResultDate = OracleAPIHelper.AddInParameter(cmd, "TimeFormatResultDate", DbType.String, 0, DBNull.Value);
-        var archDate = OracleAPIHelper.AddInParameter(cmd, "ArchDate", DbType.String, 0, DBNull.Value);
-        var timeFormatArchDate = OracleAPIHelper.AddInParameter(cmd, "TimeFormatArchDate", DbType.String, 0, DBNull.Value);
-
-        var archivingItemIds = new List<string>();
-        var resultDates = new List<string>();
-        var archDates = new List<string>();
-        var timeFormats = new List<string>();
-
-        foreach (var curArchivingItem in archivingItems)
-        {
-          archivingItemIds.Add(curArchivingItem.Identifier);
-          resultDates.Add(curArchivingItem.ResultDate.Replace('T', ' '));
-          archDates.Add(DateTime.Today.ToString("yyyy-MM-dd"));
-          timeFormats.Add(_dateTimeFormat);
-        }
-
-        uniquePartIdParam.Value = archivingItemIds.ToArray();
-        resultDateParam.Value = resultDates.ToArray();
-        timeFormatResultDate.Value = timeFormats.ToArray();
-        archDate.Value = archDates.ToArray();
-        timeFormatArchDate.Value = timeFormats.ToArray();
-
-        cmd.ArrayBindCount = archivingItemIds.Count;
-
-        stopWatch.Stop();
-
-        LogWriter.LogInstance.WriteLine($"Step 4: Values into table UniqueParts_Parse were inserted within {stopWatch.Elapsed.ToString()}.");
-
-        #endregion Bulk Insert Into Table UniquePartsParse
       }
     }
 
@@ -407,7 +298,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       using (var conn = new OracleConnection(connectionString))
       {
-        var selectStatement = String.Format(SelectProdArchiveTableContent, _tableNameTOpcon.Replace(";", ""));
+        var selectStatement = String.Format(SelectProdArchiveTableContent, _tableNameTNexeed.Replace(";", ""));
 
         var cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, selectStatement, CommandType.Text, true);
         cmd.BindByName = true;
