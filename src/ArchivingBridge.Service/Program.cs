@@ -1,10 +1,9 @@
 ﻿using ArchivingBridge.Service.Extensions;
 using Bosch.Foundation.ErrorHandling;
+using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Tenant;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
-using Bosch.Nexeed.ArchivingBridge.DataExport;
 using Bosch.Nexeed.ArchivingBridge.Mapping;
 using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
@@ -54,6 +53,12 @@ builder.Services.AddControllers()
 
 builder.Services.AddTenantManagement();
 
+// ### Add Auth(z)
+//builder.Services.AddOpenIdAuthentication(configuration);
+//builder.Services.AddAclAuthorization();
+//builder.Services.AddMacmaAuthorization(configuration);
+builder.Services.AddFoundationHealth();
+
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -62,6 +67,7 @@ builder.Services.AddSwaggerGen();
 
 // API Versioning
 builder.Services.AddFullApiVersioning();
+
 
 
 
@@ -80,16 +86,24 @@ builder.Services.AddHostedService<ExportService>();
 
 var app = builder.Build();
 
+app.UseRouting();
+
+//app.UseAuthorization();
+app.UseFoundationHealthEndpoint();
+
+
 // Setup error handling
 app.UseMiddleware<ErrorResponseMiddleware>();
 app.UseDefaultExceptionHandlers();
+
+app.UseRouting();
 
 // Configure the HTTP request pipeline.
 app.SetupSwagger();
 
 app.UseHttpsRedirection();
 
-//app.UseAuthorization();
+
 
 app.UseTenantMiddleware();
 

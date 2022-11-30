@@ -8,5 +8,5 @@ public interface IExportBufferRepo
 {
   Task<ExportDataRecord> Acquire (Guid recordId, string? instanceId);
 
-  Task<bool> UpdateState(Guid recordId, short state, string? message);
+  Task<bool> UpdateState(Guid recordId, ExportState state, string? message);
 }

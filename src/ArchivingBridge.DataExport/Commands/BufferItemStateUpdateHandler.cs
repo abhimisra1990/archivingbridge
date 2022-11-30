@@ -17,11 +17,11 @@ public class BufferItemStateUpdateHandler : CommandHandlerBase, IRequestHandler<
   {
     try
     {
-      var res = _exportBufferRepo.UpdateState(request.Identifier, request.ArchivingState, request.Message);
+      var res = await _exportBufferRepo.UpdateState(request.Identifier, request.ArchivingState, request.Message);
       
       // TODO: Log Debug Message ?
 
-      return true;
+      return res;
     }
     catch (Exception ex)
     {

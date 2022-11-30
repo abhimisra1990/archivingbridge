@@ -31,15 +31,25 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<bool> UpdateState(Guid recordId, short state, string? message)
+  public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message)
   {
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
-    item.ArchivingState = state;
+    item.ArchivingState = (short)state;
+    item.LastChanged = DateTimeOffset.Now;
 
     // TODO: Check state and set arch date if state is final!
-    item.LastMessage = message;
-    item.RetryCount = item.RetryCount++;
+    if (state == ExportState.Failed)
+    {
+      item.LastMessage = message;
+      item.RetryCount = item.RetryCount++;
+    }
+
+    if (state == ExportState.Committed)
+    {
+      item.ArchivingDate = DateTimeOffset.Now;
+      // TODO: Check if related "transaction record" should be removed here
+    }
 
     _dbContext.ExportBuffer.Update(item);
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);

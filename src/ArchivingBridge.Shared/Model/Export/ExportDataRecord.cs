@@ -11,7 +11,7 @@ public class ExportDataRecord
   public string? ContentMetaInfo { get; set; }
   public string ContentType { get; set; }
   public string? ContentHash { get; set; }
-  public ushort ArchivingState { get; set; }
+  public short ArchivingState { get; set; }
   public DateTimeOffset? ArchivingDate { get; set; }
   public DateTimeOffset? LastChanged { get; set; }
   public short? RetryCount { get; set; }
