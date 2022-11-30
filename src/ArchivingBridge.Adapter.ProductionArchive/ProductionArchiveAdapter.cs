@@ -1,11 +1,13 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -15,15 +17,16 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly ILoggerFactory _loggerFactory;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
   private readonly Queue<ExportNotification> _exportNotifications = new();
+  private MetadataExtractor _metadataExtractor;
   private bool _running;
   private readonly List<Task> _workers = new();
+  private readonly List<ExportDataRecord> _records = new();
 
   public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
   {
     _logger = logger;
     _mediator = mediator;
     _loggerFactory = loggerFactory;
-    this.Initialize(null);
   }
 
   /// <inheritdoc />
@@ -47,9 +50,25 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       Task.WaitAll(_workers.ToArray(), TimeSpan.FromSeconds(10));
       _workers.Clear();
     }
-    
 
     _running = true;
+
+    JsonDocument? configDocument = null;
+
+    if (config?.Settings?.Count > 0)
+    {
+      configDocument = config.Settings.FirstOrDefault().Value;
+    }
+    else
+    {
+      const string message = "A corresponding module configuration was not provided.";
+      _logger.LogError(message);
+      throw new ArgumentException(message, nameof(config));
+    }
+
+    _metadataExtractor = new MetadataExtractor(configDocument, _logger);
+
+    _logger.LogInformation($"MetadataExtractor successfully initialized.");
 
     // TODO: Get Workers count from config
     int workers = 1;
@@ -68,6 +87,16 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       if (_exportNotifications.Count == 0)
       {
+        ExportDataRecord[] records;
+
+        lock (_records)
+        {
+          records = new ExportDataRecord[_records.Count];
+          _records.CopyTo(records);
+          _records.Clear();
+        }
+
+        Task.Run(() => ProcessRecords(records));
         Thread.Sleep(500);
         continue;
       }
@@ -78,19 +107,19 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         item = _exportNotifications.Dequeue();
       }
       
-      ProcessItem(item);
+      CollectItem(item);
     }
 
     _logger.LogInformation("Archiving queue processing stopped!");
   }
 
-  private async void ProcessItem(ExportNotification? item)
+  private async void CollectItem(ExportNotification? item)
   {
     if (item == null) return;
 
     try
     {
-      var record = await _mediator.Send(new ExportDataRecordRequest()
+      var record = await _mediator.Send(new ExportDataRecordRequest
       {
         RecordIdentifier = item.Identifier,
         InstanceId = "Default" // Add current POD name/Identifier here
@@ -103,6 +132,26 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         return;
       }
 
+      lock (_records)
+      {
+        _records.Add(record);
+      }
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+      throw;
+    }
+  }
+
+  private void ProcessRecords(IEnumerable<ExportDataRecord> records)
+  {
+    var exportRecords = records as ExportDataRecord[] ?? records.ToArray();
+    if (!exportRecords.Any()) return;
+
+    try
+    {
+      _metadataExtractor.Extract(exportRecords);
     }
     catch (Exception ex)
     {

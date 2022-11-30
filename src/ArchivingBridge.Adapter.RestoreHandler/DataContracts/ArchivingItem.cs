@@ -18,7 +18,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler.DataContracts
 
     /// <summary>Gets or sets the result date.</summary>
     /// <value>The result date.</value>
-    public string ResultDate { get; set; }
+    public string? ResultDate { get; set; }
 
     /// <summary>Gets the result date as <see cref="DateTime"/>.</summary>
     /// <value>The result date as <see cref="DateTime"/>.</value>
@@ -58,10 +58,15 @@ namespace ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// <param name="identifier">The identifier.</param>
     /// <param name="resultDate">The result date.</param>
     /// <param name="archiveName">Name of the archive.</param>
-    public ArchivingItem(string identifier, DateTime resultDate, string archiveName)
+    public ArchivingItem(string identifier, DateTime? resultDate, string archiveName)
     {
       Identifier = identifier;
-      ResultDate = resultDate.ToString(CultureInfo.InvariantCulture);
+
+      if (resultDate.HasValue)
+      {
+        ResultDate = resultDate.Value.ToString(CultureInfo.InvariantCulture);
+      }
+
       ArchiveName = archiveName;
     }
 
@@ -83,7 +88,7 @@ namespace ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// </summary>
     /// <param name="exportDataRecord">The export buffer item.</param>
     public ArchivingItem(ExportDataRecord exportDataRecord)
-    : this(exportDataRecord.Identifier.ToString(), exportDataRecord.ArchivingDate!.Value.DateTime, Guid.NewGuid().ToString())
+    : this(exportDataRecord.Identifier.ToString(), exportDataRecord.ArchivingDate?.DateTime, $"{Guid.NewGuid().ToString()}.zip")
     {
       ZipContent = exportDataRecord.ContentData;
       ConfigKey = exportDataRecord.ConfigKey;
