@@ -88,6 +88,8 @@ var app = builder.Build();
 
 app.UseRouting();
 
+app.UseTenantMiddleware();
+
 //app.UseAuthorization();
 app.UseFoundationHealthEndpoint();
 

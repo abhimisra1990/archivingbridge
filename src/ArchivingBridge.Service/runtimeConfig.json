@@ -17,21 +17,22 @@
       "importSettings": {
         "verifyFiles": true,
         "datasource": {
-          "url" : "http://RB-AC-ASxxxx.de:8080/archive?get&amp;Version=0045&amp;contRepo{0}&amp;docId={1}",
+          "url" : "http://RB-AC-ASxxxx.de:8080/archive?get&amp;Version=0045&amp;contRep{0}&amp;docId={1}",
           "parameters" : {
             "Version": "0045",
-            "contRepo": "{contRepo}",
+            "contRep": "{contRep}",
             "docId": "{docId}"
           }
         }
       },
       "ixAttribSettings": {
+        "accessTableNamePattern": null,
         "tableNamePattern": "T_NEXEED_QD_FeP_CP4", // TODO: clarify if fixed or dynamic definition!
         "documentFormat": "application/x-zip-compressed",
         "archivingDateExpression": "to_date(sysdate)",
         "docIdType": "%s",
         "archiveIdType": "%s",
-        "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"        
+        "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"
       },
       "cmdSettings": {
         "docType": "application/x-zip-compressed",

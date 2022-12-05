@@ -9,6 +9,8 @@
 
   <ItemGroup>
     <Folder Include="Abstraction\Application\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Configuration\" />
     <Folder Include="Queries\" />
   </ItemGroup>
 

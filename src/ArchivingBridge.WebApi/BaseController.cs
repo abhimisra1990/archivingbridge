@@ -12,8 +12,7 @@ public abstract class BaseController : Microsoft.AspNetCore.Mvc.Controller
   protected readonly IMediator _mediator;
   protected readonly ITenantAccessor _tenantAccessor;
 
-  /// <inheritdoc />
-  public string TenantId { get; set; }
+  public string TenantId => _tenantAccessor.TenantId;
 
   protected BaseController(ILogger logger, IMediator mediator, ITenantAccessor tenantAccessor)
   {

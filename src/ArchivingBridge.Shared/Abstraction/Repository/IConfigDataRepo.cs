@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 
 namespace Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -10,17 +11,19 @@ public interface IConfigDataRepo
 
   Task<ModuleConfig?> Read(string moduleId, string tenantId);
 
+  Task<JsonDocument?> ReadSection (Guid identifier, string section);
+
   Task<List<ModuleConfig?>> ReadAll();
 
-  Task<Guid> Create(ModuleConfig config);
+  Task<Guid> Create(ModuleConfig config, string tenantId);
 
-  Task Update(ModuleConfig config);
+  Task<bool> Update(ModuleConfig config, string tenantId);
 
-  Task Delete(Guid identifier);
+  Task<bool> Delete(Guid identifier);
 
-  Task Delete(string moduleId);
+  Task<bool> Delete(string moduleId, string tenantId);
 
-  Task UpdateSetting(string moduleId, string key, object content);
+  Task<bool> UpdateSetting(Guid identifier, string section, JsonDocument content);
 
-  Task DeleteSetting(string moduleId, string key);
+  Task<bool> DeleteSetting(string moduleId, string key, string tenantId);
 }

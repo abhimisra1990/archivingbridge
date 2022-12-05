@@ -2,6 +2,7 @@
 
 using System.Reflection;
 using Bosch.Foundation.Database.EfHelpers;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Configuration;
@@ -33,6 +34,9 @@ public static class DatasourceExtensions
 
   public static void AddDatasources(this IServiceCollection services, IConfiguration configuration)
   {
+    // Adde generic conn-string accessor
+    services.AddSingleton<IDatasourceConfig, DatasourceConfigProvider>();
+
     // Note:
     // For the case the module is being cut into different parts/services (e.g. import & export services, or different adapter services)
     // the specific datasource name to use needs to be configured explicitly.

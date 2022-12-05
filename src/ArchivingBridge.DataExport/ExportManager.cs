@@ -103,7 +103,7 @@ public class ExportManager : IExportManager
 
         if (!adapter.Initialize(item))
         {
-          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for client {client}", item.AdapterType, item.Identifier, item.ModuleId);
+          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
           return false;
         }
         

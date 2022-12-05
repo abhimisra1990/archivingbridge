@@ -1,12 +1,9 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using AutoMapper;
-using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.Extensions.Logging;
@@ -16,43 +13,40 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDataRepo
 {
   /// <inheritdoc />
-  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, ITenantAccessor tenantAccessor, IMapper mapper ) : base(logger, dbContext, tenantAccessor, mapper) { }
+  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext,IMapper mapper ) : base(logger, dbContext, mapper) { }
+
+  #region IConfigDataRepo Members
 
   /// <inheritdoc />
-  public Task<ModuleConfig> Read(Guid identifier)
+  public async Task<ModuleConfig?> Read(Guid identifier)
   {
-    throw new NotImplementedException();
+    var item = await _dbContext.ConfigSettings.FindAsync(identifier);
+    if (item == null) return null;
+
+    return MapRecord(item);
   }
 
   /// <inheritdoc />
-  public async Task<ModuleConfig> Read(string moduleId, string tenantId)
+  public async Task<ModuleConfig?> Read(string moduleId, string tenantId)
   {
     var item = from m in _dbContext.ConfigSettings
                where m.ModuleId.Equals(moduleId) && m.TenantId.Equals(Guid.Parse(tenantId))
                select m;
-      //_dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
+    //_dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
 
     if (!item.Any()) return null;
 
     var record = item.First();
 
-    var mc = new ModuleConfig()
-    {
-      Identifier = record.Identifier,
-      AdapterType = record.AdapterType,
-      ModuleId = record.ModuleId
-      // TODO: Read settings to dict!
-    };
-
-    return mc;
+    return MapRecord(record);
   }
 
   /// <inheritdoc />
-  public async Task<List<ModuleConfig>> ReadAll()
+  public async Task<List<ModuleConfig?>> ReadAll()
   {
-    if (!_dbContext.ConfigSettings.Any()) return new List<ModuleConfig>();
+    if (!_dbContext.ConfigSettings.Any()) return new List<ModuleConfig?>();
 
-    var res = new List<ModuleConfig>();
+    var res = new List<ModuleConfig?>();
     //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
     foreach (var cs in (from m in _dbContext.ConfigSettings select m))
     {
@@ -69,59 +63,122 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <inheritdoc />
-  public async Task<Guid> Create(ModuleConfig config)
+  public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
-    var item = Get(config.ModuleId);
+    var item = Get(config.ModuleId, tenantId);
     if (item != null)
     {
-      Update(item, config);
-
-      return item.Identifier;
+      // Note: return 0 guid to indicate, that record already exists!
+      // (TODO: Replace with appropriate exception)
+      return Guid.Empty;
     }
 
-    item = new ConfigSetting() { Identifier = Guid.NewGuid(), AdapterType = config.AdapterType, ConfigData = System.Text.Json.JsonSerializer.Serialize(config.Settings) };
+    if (config.Identifier == Guid.Empty)
+      config.Identifier = Guid.NewGuid();
+
+    item = new ConfigSetting
+    {
+      Identifier = config.Identifier, 
+      TenantId = Guid.Parse(tenantId),
+      ModuleId = config.ModuleId, 
+      AdapterType = config.AdapterType, 
+      ConfigData = JsonSerializer.Serialize(config.Settings)
+
+    };
 
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
-
+    await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     return res.Entity.Identifier;
   }
 
   /// <inheritdoc />
-  public Task Update(ModuleConfig config)
+  public async Task<bool> Update(ModuleConfig config, string tenantId)
   {
-    throw new NotImplementedException();
+    var item = Get(config.ModuleId, tenantId);
+    if (item == null)
+    {
+      return false;
+    }
+
+    Update(item, config);
+    await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    return true;
   }
 
   /// <inheritdoc />
-  public Task Delete(Guid identifier)
+  public async Task<bool> Delete(Guid identifier)
   {
-    throw new NotImplementedException();
+    var res = await _dbContext.ConfigSettings.FindAsync(identifier);
+    if (res == null) return false;
+
+    await Delete(res);
+
+    return true;
   }
 
   /// <inheritdoc />
-  public Task Delete(string moduleId)
+  public async Task<bool> Delete(string moduleId, string tenantId)
   {
-    throw new NotImplementedException();
+    var item = Get(moduleId, tenantId);
+    if (item == null) return false;
+
+
+    await Delete(item);
+
+    return true;
   }
 
   /// <inheritdoc />
-  public Task UpdateSetting(string moduleId, string key, object content)
+  public async Task<bool> UpdateSetting(Guid identifier, string section, JsonDocument content)
   {
-    throw new NotImplementedException();
+    var item = await _dbContext.ConfigSettings.FindAsync(identifier);
+    if (item == null) return false;
+
+    Dictionary<string, JsonDocument> modSettings;
+    if (!string.IsNullOrWhiteSpace(item.ConfigData))
+      modSettings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+    else
+    {
+      modSettings = new Dictionary<string, JsonDocument>();
+    }
+
+    modSettings[section] = content;
+
+    item.ConfigData = JsonSerializer.Serialize(modSettings);
+    _dbContext.ConfigSettings.Update(item);
+
+    await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    return true;
   }
 
   /// <inheritdoc />
-  public Task DeleteSetting(string moduleId, string key)
+  public Task<bool> DeleteSetting(string moduleId, string key, string tenantId)
   {
     throw new NotImplementedException();
   }
 
-
-  private ConfigSetting? Get(string moduleId)
+  public async Task<JsonDocument?> ReadSection(Guid identifier, string section)
   {
-    return _dbContext.ConfigSettings.FirstOrDefault(c => c.ModuleId.Equals(moduleId) && c.TenantId.Equals(_tenantAccessor.TenantId));
+    var item = await _dbContext.ConfigSettings.FindAsync(identifier);
+    if (item == null) return null;
+
+    var res = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+    if (res == null) return null;
+
+    return res[section];
+  }
+
+  #endregion
+
+
+  private ConfigSetting? Get(string moduleId, string tenantId)
+  {
+    
+    return _dbContext.ConfigSettings.FirstOrDefault(c => c.ModuleId.Equals(moduleId) && c.TenantId.Equals(Guid.Parse(tenantId)));
   }
 
   public void Update(ConfigSetting item, ModuleConfig newItem)
@@ -129,5 +186,26 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = System.Text.Json.JsonSerializer.Serialize(newItem.Settings);
     _dbContext.ConfigSettings.Update(item);
+
+    
+  }
+
+  private async Task Delete(ConfigSetting item)
+  {
+    _dbContext.ConfigSettings.Remove(item);
+    await _dbContext.SaveChangesAsync(CancellationToken.None);
+  }
+
+  private static ModuleConfig? MapRecord(ConfigSetting record)
+  {
+    var mc = new ModuleConfig
+    {
+      Identifier = record.Identifier,
+      AdapterType = record.AdapterType,
+      ModuleId = record.ModuleId,
+      Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData)
+    };
+
+    return mc;
   }
 }

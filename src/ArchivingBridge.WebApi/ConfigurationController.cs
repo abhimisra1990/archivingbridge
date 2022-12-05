@@ -1,5 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Data.Common;
+using System.Text.Json;
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -25,20 +27,70 @@ public class ConfigurationController : BaseController
   [HttpPost]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
-    var res = await _configStore.Create(settings);
+      var res = await _configStore.Create(settings, TenantId);
+      if (res == Guid.Empty)
+        return Conflict($"Configuration for module [ {settings.ModuleId} ] already exists.");
 
-    return Ok(res);
+      // TODO: Create extension method
+      return Created(new Uri($"{Request.Scheme}://{Request.Host}{Request.Path}/"), res);
   }
 
-  [HttpPut]
-  public async Task<ActionResult<Guid>> CreateOrUpdate([FromBody] ModuleConfig settings)
+  [HttpPut("{identifier}")]
+  public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
-    var cfg = await _configStore.Read(settings.ModuleId, TenantId);
+    settings.Identifier = identifier;
+
+    var cfg = await _configStore.Read(identifier);
+
     if (cfg == null)
       return await Create(settings);
 
-    await _configStore.Update(settings);
+    await _configStore.Update(settings, TenantId);
 
-    return Ok();
+    return Ok(settings.Identifier);
   }
+
+  [HttpPut("{identifier}/{section}")]
+  public async Task<ActionResult> UpdateSection([FromRoute] Guid identifier, [FromRoute] string section, [FromBody] JsonDocument content)
+  {
+    // TODO: validate section!!
+
+    var res = await _configStore.UpdateSetting(identifier, section, content);
+    if (res)
+      return Ok();
+
+    return BadRequest();
+  }
+
+  [HttpGet("{identifier}")]
+  public async Task<ActionResult> Read([FromRoute] Guid identifier)
+  {
+    var res = await _configStore.Read(identifier);
+    if (res != null)
+      return Ok(res);
+
+    return NotFound(identifier);
+  }
+
+  [HttpGet("{identifier}/{section}")]
+  public async Task<ActionResult> Read([FromRoute] Guid identifier, [FromRoute] string section)
+  {
+    // TODO: validate section!!
+    var res = await _configStore.ReadSection(identifier, section);
+    if (res != null)
+      return Ok(res);
+
+    return NotFound(identifier);
+  }
+
+  [HttpDelete("{identifier}")]
+  public async Task<ActionResult> Delete([FromRoute] Guid identifier)
+  {
+    var res = await _configStore.Delete(identifier);
+    if (res)
+      return Ok(res);
+
+    return NotFound(identifier);
+  }
+
 }

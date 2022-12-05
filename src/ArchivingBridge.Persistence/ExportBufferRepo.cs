@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBufferRepo
 {
   /// <inheritdoc />
-  public ExportBufferRepo(ILogger<ExportBufferRepo> logger, IExportBufferDbContext dbContext, ITenantAccessor tenantAccessor, IMapper mapper) : base(logger, dbContext, tenantAccessor, mapper) { }
+  public ExportBufferRepo(ILogger<ExportBufferRepo> logger, IExportBufferDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
 
   /// <inheritdoc />
   public async Task<ExportDataRecord> Acquire(Guid recordId, string? instanceId)
