@@ -8,6 +8,8 @@ using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Configuration;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -15,6 +17,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 {
   private readonly IMediator _mediator;
   private readonly ILoggerFactory _loggerFactory;
+  private readonly IDatasourceConfig _dsConfig;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
   private readonly Queue<ExportNotification> _exportNotifications = new();
   private MetadataExtractor _metadataExtractor;
@@ -22,11 +25,12 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly List<Task> _workers = new();
   private readonly List<ExportDataRecord> _records = new();
 
-  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
+  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory, IDatasourceConfig dsConfig)
   {
     _logger = logger;
     _mediator = mediator;
     _loggerFactory = loggerFactory;
+    _dsConfig = dsConfig;
   }
 
   /// <inheritdoc />
@@ -50,6 +54,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       Task.WaitAll(_workers.ToArray(), TimeSpan.FromSeconds(10));
       _workers.Clear();
     }
+
+    // TODO: Use "real" config from DB from now on!
+    var cfg = config.GetProdArchiveConfig();
+    
 
     _running = true;
 
