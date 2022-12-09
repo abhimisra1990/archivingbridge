@@ -5,7 +5,7 @@ using System.IO.Compression;
 
 #endregion Using Directives
 
-namespace ArchivingBridge.Adapter.ZipFileHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 {
   /// <summary>Class <see cref="ZipMetadata"/> implements a zip meta data container class.</summary>
   public class ZipMetadata
@@ -92,7 +92,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     {
       ZipArchive = new ZipArchive(stream);
 
-      var nameOfSearchedFile = $"{archiveName}.xml";
+      var nameOfSearchedFile = $"{archiveName.Remove(archiveName.Length - 4, 4)}.xml";
 
       foreach (var entry in ZipArchive.Entries)
       {

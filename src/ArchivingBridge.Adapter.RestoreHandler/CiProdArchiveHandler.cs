@@ -6,9 +6,12 @@ using Bosch.OpCon.DataServices.Oracle;
 
 using Oracle.ManagedDataAccess.Client;
 
-using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using System.Globalization;
+using System;
+using System.Diagnostics;
 
-namespace ArchivingBridge.Adapter.RestoreHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
   public class CiProdArchiveHandler
   {
@@ -45,9 +48,30 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
     private const string InsertEntryIntoUniquePartsLightTable = "INSERT INTO {0} (UNIQUEPART_ID, RESULT_DATE, ARCHIVE_DATE) VALUES (:UniquePartId, TO_TIMESTAMP_TZ(:ResultDate, :TimeFormatResultDate), TO_TIMESTAMP_TZ(:ArchDate, :TimeFormatArchDate))";
 
-    private const string SelectMissingIdInProdArchiveTable = "SELECT * FROM {0} tnx WHERE (tnx.ARCHIVID = :ArchiveId) " +
-                                                               "AND (tnx.{1} IS NULL) AND (tnx.RESULT_DATE IS NULL) " +
-                                                               "AND tnx.{1} IN ({2})";
+    // Example:
+    //SELECT * FROM ERC_DATA.T_NEXEED_TEST tnx WHERE tnx.DOCID NOT IN
+    //  (SELECT tnx2.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx2 WHERE (tnx2.ARCHIVID = :ArchiveId) AND (tnx2.UNIQUEPART_ID, tnx2.PROGRESS_DATE) IN
+    //    (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
+    //    ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM'))))
+    //  AND (tnx.UNIQUEPART_ID IN ('hup2', 'hup1'))
+    private const string SelectMissingIdsInProdArchiveTable = "SELECT * FROM {0} tnx WHERE tnx.DOCID NOT IN (" +
+                                                             "SELECT tnx2.DOCID FROM {0} tnx2 " +
+                                                              "WHERE (tnx2.ARCHIVID = :ArchiveId) " +
+                                                                "AND (tnx2.{1}, tnx2.{2}) IN ({3})) " +
+                                                                "AND (tnx.{1} IN ({4}))";
+
+    // Example:
+    //SELECT tnx.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID, tnx.PROGRESS_DATE) IN
+    //   (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
+    //   ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')))
+    private const string SelectExistingIdsInProdArchiveTable = "SELECT tnx.DOCID FROM {0} tnx " +
+                                                               "WHERE (tnx.ARCHIVID = :ArchiveId) " +
+                                                               "AND (tnx.{1}, tnx.{2}) IN ({3})";
+
+
+    // Example: SELECT * FROM T_NEXEED_QD_CP4 tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID = 'hup2') AND (sys_extract_utc(tnx.PROGRESS_DATE) = sys_extract_utc('2021-11-01 09:24:01.000000 +00:00'))
+    private const string SelectExistingIdInProdArchiveTable = "SELECT * FROM {0} tnx WHERE (tnx.ARCHIVID = :ArchiveId) " +
+                                                              "AND (tnx.{1} = {2}) AND (sys_extract_utc(tnx.{3}) = sys_extract_utc(({4}))";
 
     private const string SelectMissingUpIdInProdArchiveTable = "SELECT upa.UNIQUEPART_ID, upa.RESULT_DATE FROM UNIQUEPARTS_PARSE upa " +
                                                                "LEFT OUTER JOIN {0} top ON (sys_extract_utc(upa.RESULT_DATE) = sys_extract_utc(top.RESULT_DATE)) " +
@@ -98,6 +122,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     public string IdentifierColumnName { get; set; }
 
     /// <summary>
+    /// Gets or sets the name of the date column.
+    /// </summary>
+    /// <value>
+    /// The name of the date column.
+    /// </value>
+    public string DateColumnName { get; set; }
+
+    /// <summary>
     /// Gets or sets the t-nexeed table name.
     /// </summary>
     /// <value>
@@ -127,13 +159,15 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// <param name="logger">The logger.</param>
     /// <param name="connectionString">The connection string.</param>
     /// <param name="identifierColumnName">Name of the identifier column.</param>
-    public CiProdArchiveHandler(ILogger logger, string connectionString, string identifierColumnName)
+    /// <param name="dateColumnName">Name of the date column.</param>
+    public CiProdArchiveHandler(ILogger logger, string connectionString, string identifierColumnName, string dateColumnName)
     {
       _logger = logger;
 
       _connectionString = connectionString;
 
       IdentifierColumnName = identifierColumnName;
+      DateColumnName = dateColumnName;
 
       RestoreOptions = new RestoreOptions { MetaFileName = "Teilinfo.xml", ChecksumFileName = "checksum.txt" };
     }
@@ -159,6 +193,23 @@ namespace ArchivingBridge.Adapter.RestoreHandler
     /// the failed archiving items
     /// </returns>
     public IEnumerable<ArchivingItem> GetFailedArchivingItems(IEnumerable<ArchivingItem> archivingItems, string idColumnName)
+    {
+      var archivingItemsList = archivingItems.ToList();
+
+      var failedArchivingItems = GetArchivingItemsNotImported(_connectionString, archivingItemsList);
+      
+      return failedArchivingItems;
+    }
+
+    /// <summary>
+    /// Gets the failed archiving items.
+    /// </summary>
+    /// <param name="archivingItems">The archiving items.</param>
+    /// <param name="idColumnName">Name of the identifier column, e.g.: "UNIQUEPART_ID".</param>
+    /// <returns>
+    /// the failed archiving items
+    /// </returns>
+    public IEnumerable<ArchivingItem> GetFailedArchivingItemsLegacy(IEnumerable<ArchivingItem> archivingItems, string idColumnName)
     {
       var failedArchivingItems = new List<ArchivingItem>();
 
@@ -240,12 +291,14 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
     #region Protected Methods
 
-    /// <summary>Gets the unique parts not imported result.</summary>
+
+    /// <summary>Gets the archiving items not imported successfully yet.</summary>
     /// <param name="connectionString">The connection string.</param>
-    /// <param name="archivingItems">The unique parts data.</param>
-    /// <returns>the unique parts not imported result set</returns>
+    /// <param name="archivingItems">The archiving items.</param>
+    /// <returns>the archiving items not imported successfully yet</returns>
     /// <exception cref="ArgumentNullException">connectionString</exception>
-    protected DataSet GetArchivingItemsNotImportedResult(string connectionString, IEnumerable<ArchivingItem> archivingItems)
+    protected IEnumerable<ArchivingItem> GetArchivingItemsNotImported(string connectionString,
+      IEnumerable<ArchivingItem> archivingItems)
     {
       #region Check arguments
 
@@ -257,19 +310,123 @@ namespace ArchivingBridge.Adapter.RestoreHandler
 
       #endregion Check arguments
 
-      var inSb = new StringBuilder();
+      IEnumerable<ArchivingItem>? importedArchivingItems = null;
 
-      foreach (var curArchivingItem in archivingItems)
+      var archivingItemsArray = archivingItems as ArchivingItem[] ?? archivingItems.ToArray();
+
+      var tnxInSb = new StringBuilder();
+
+      foreach (var curArchivingItem in archivingItemsArray)
       {
-        inSb.Append($"'{curArchivingItem.Identifier}', ");
+        var timeStampString = curArchivingItem.IdDate.ToUniversalTime()
+          .ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture);
+        tnxInSb.Append(
+          $"('{curArchivingItem.Identifier}', TO_TIMESTAMP_TZ('{timeStampString}', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')), ");
       }
 
-      var inValueString = inSb.ToString().TrimEnd(',', ' ').Replace(";", ""); // remove trailing ", " and prevent SQL injection
+      var tnxInValueString =
+        tnxInSb.ToString().TrimEnd(',', ' ').Replace(";", ""); // remove trailing ", " and prevent SQL injection
 
       using (var conn = new OracleConnection(connectionString))
       {
-        var selectStatement = String.Format(SelectMissingIdInProdArchiveTable,
-          _tableNameTNexeed.Replace(";", ""), IdentifierColumnName.Replace(";", ""), inValueString);
+        // Example:
+        //SELECT tnx.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID, tnx.PROGRESS_DATE) IN
+        //   (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
+        //   ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')))
+        //private const string SelectExistingIdsInProdArchiveTable = "SELECT tnx.DOCID FROM {0} tnx " +
+        //                                                           "WHERE (tnx.ARCHIVID = :ArchiveId) " +
+        //                                                           "AND (tnx.{1}, tnx.{2}) IN ({3})";
+
+        var selectStatement = String.Format(SelectExistingIdsInProdArchiveTable, _tableNameTNexeed.Replace(";", ""),
+          IdentifierColumnName.Replace(";", ""), DateColumnName.Replace(";", ""), tnxInValueString);
+
+        var cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, selectStatement, CommandType.Text, true);
+        cmd.BindByName = true;
+
+        OracleAPIHelper.AddInParameter(cmd, ":ArchiveId", DbType.String, 0, _ixarArchiveName);
+
+        var adapter = new OracleDataAdapter(cmd);
+        var res = OracleAPIHelper.ExecuteDataSet(adapter);
+
+        if ((res != null) && (res.Tables.Count > 0) && (res.Tables[0].Rows.Count > 0))
+        {
+          for (var index = 0; index < res.Tables[0].Rows.Count; index++)
+          {
+            var identifier = res.Tables[0].Rows[index][IdentifierColumnName] as string;
+
+            importedArchivingItems = from ai in archivingItemsArray
+              where (ai.Identifier == identifier) /* && (up.ResultDateDt == resultDate) */
+            select ai;
+
+            /*
+            var result = MsgList.Except(MsgList.Where(o => SentList.Select(s => s.MsgID).ToList().Contains(o.MsgID))).ToList();
+            var NotSentMessages =
+            from msg in MsgList
+              where !SentList.Any(x => x.MsgID == msg.MsgID)
+              select msg;
+            */
+          }
+        }
+
+        var notImportedArchivingItems = (importedArchivingItems == null) ? new List<ArchivingItem>(archivingItemsArray) : archivingItemsArray.Except(archivingItemsArray.Where(nai =>
+          importedArchivingItems.Select(ai => ai.Identifier).ToList().Contains(nai.Identifier))).ToList();
+
+        return notImportedArchivingItems;
+      }
+    }
+
+    /// <summary>Gets the unique parts not imported result.</summary>
+    /// <param name="connectionString">The connection string.</param>
+    /// <param name="archivingItems">The unique parts data.</param>
+    /// <returns>the unique parts not imported result set</returns>
+    /// <exception cref="ArgumentNullException">connectionString</exception>
+    protected DataSet GetArchivingItemsNotImportedResult(string connectionString,
+      IEnumerable<ArchivingItem> archivingItems)
+    {
+      #region Check arguments
+
+      if (connectionString == null)
+        throw new ArgumentNullException("connectionString");
+
+      if (archivingItems == null)
+        throw new ArgumentNullException("archivingItems");
+
+      #endregion Check arguments
+
+      var tnxInSb = new StringBuilder();
+      var tnx2InSb = new StringBuilder();
+
+      foreach (var curArchivingItem in archivingItems)
+      {
+        tnxInSb.Append($"'{curArchivingItem.Identifier}', ");
+
+        var timeStampString = curArchivingItem.IdDate.ToUniversalTime()
+          .ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture);
+        tnx2InSb.Append(
+          $"('{curArchivingItem.Identifier}', TO_TIMESTAMP_TZ('{timeStampString}', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')), ");
+      }
+
+      var tnxInValueString = tnxInSb.ToString().TrimEnd(',', ' ').Replace(";", ""); // remove trailing ", " and prevent SQL injection
+
+      var tnx2InValueString =
+        tnx2InSb.ToString().TrimEnd(',', ' ').Replace(";", ""); // remove trailing ", " and prevent SQL injection
+
+      using (var conn = new OracleConnection(connectionString))
+      {
+        // Example:
+        //SELECT * FROM ERC_DATA.T_NEXEED_TEST tnx WHERE tnx.DOCID NOT IN
+        //  (SELECT tnx2.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx2 WHERE (tnx2.ARCHIVID = :ArchiveId) AND (tnx2.UNIQUEPART_ID, tnx2.PROGRESS_DATE) IN
+        //    (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
+        //    ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM'))))
+        //  AND (tnx.UNIQUEPART_ID IN ('hup2', 'hup1'))
+        //private const string SelectMissingIdInProdArchiveTable = "SELECT * FROM {0} tnx WHERE tnx.DOCID NOT IN (" +
+        //                                                         "SELECT tnx2.DOCID FROM {0} tnx2 " +
+        //                                                         "WHERE (tnx2.ARCHIVID = :ArchiveId) " +
+        //                                                         "AND (tnx2.{1}, tnx2.{2}) IN ({3})) " +
+        //                                                         "AND (tnx.{1} IN ({4}))";
+
+        var selectStatement = String.Format(SelectMissingIdsInProdArchiveTable, _tableNameTNexeed.Replace(";", ""),
+          IdentifierColumnName.Replace(";", ""), DateColumnName.Replace(";", ""), tnx2InValueString, tnxInValueString);
 
         var cmd = (OracleCommand)OracleAPIHelper.CreateCommand(conn, selectStatement, CommandType.Text, true);
         cmd.BindByName = true;

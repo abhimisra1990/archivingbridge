@@ -1,6 +1,6 @@
 ﻿using System.Runtime.Serialization;
 
-namespace ArchivingBridge.Adapter.RestoreHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
   public class RestoreOptions : IExtensibleDataObject
   {

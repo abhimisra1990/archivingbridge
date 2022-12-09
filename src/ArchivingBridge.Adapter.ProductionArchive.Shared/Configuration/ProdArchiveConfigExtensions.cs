@@ -3,7 +3,7 @@
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 
-namespace Bosch.Nexeed.ArchivingBridge.DataExport.Configuration;
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
 
 public static class ProdArchiveConfigExtensions
 {

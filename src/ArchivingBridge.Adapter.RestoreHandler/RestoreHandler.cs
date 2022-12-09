@@ -5,14 +5,14 @@ using System.Net.Cache;
 using System.Transactions;
 using System.Xml;
 
-using ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
-using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
-using ArchivingBridge.Adapter.RestoreHandler.Security;
-using ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
 
 using ICSharpCode.SharpZipLib.Zip;
 
-namespace ArchivingBridge.Adapter.RestoreHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
   #region Delegates
 

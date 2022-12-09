@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics;
 using System.IO.Compression;
 
-namespace ArchivingBridge.Adapter.ZipFileHandler.Test
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Test
 {
   internal class Utils
   {

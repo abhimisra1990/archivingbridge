@@ -2,7 +2,7 @@
 
 #endregion Using Directives
 
-namespace ArchivingBridge.Adapter.ZipFileHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 {
   /// <summary>
   /// Stores conditions of xml elements consisting of tags, attributes and attribute values.
