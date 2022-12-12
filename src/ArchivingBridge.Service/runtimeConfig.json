@@ -1,24 +1,45 @@
 {
   "config": {
-    "metaDataSchema": "",
+    "contentFormat": {
+      "schema": {
+        // JSON Schema for contentMetaInfo
+      },
+      "dataTypes": {
+        "uniquepart_id": "string",
+        "serial_number": "string",
+        "serial_number_date": "date",
+        "part_attribute": "number",
+        "type_number": "string",
+        "type_variant": "string",
+        "result_date": "date",
+        "result_state": "number",
+        "batch": "string",
+        "part_class": "string",
+        "product": "string",
+        "package_id": "string",
+        "packaging_result_date": "date",
+        "progress_date": "date"
+      }
+    },
     "module": {
-      "url": "https://localhost/qd-archiving/{id}"
+      "url": "https://localhost/qd-archiving/{id}",
+      "clientName": "someClientId"
     },
     "adapter": {
       "name": "prod-archive",
       "exportWorkers": 1,
       "targetDbReference": "nexeed-prod-archive",
-      "archiveId": "ZM",      
+      "archiveId": "ZM",
       "exportSettings": {
         "maxBundleSize": 1000,
         "tempDataPath": "", // Possibly volume-map required
-        "exportTimeout": "01:30:00"        
+        "exportTimeout": "01:30:00"
       },
       "importSettings": {
         "verifyFiles": true,
         "datasource": {
-          "url" : "http://RB-AC-ASxxxx.de:8080/archive?get&amp;Version=0045&amp;contRep{0}&amp;docId={1}",
-          "parameters" : {
+          "url": "http://RB-AC-ASxxxx.de:8080/archive?get&amp;Version=0045&amp;contRep{0}&amp;docId={1}",
+          "parameters": {
             "Version": "0045",
             "contRep": "{contRep}",
             "docId": "{docId}"
@@ -36,7 +57,7 @@
       },
       "cmdSettings": {
         "docType": "application/x-zip-compressed",
-        "archiveId": "ZM"        
+        "archiveId": "ZM"
       }
 
     }

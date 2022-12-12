@@ -57,6 +57,27 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return res > 0;
   }
 
+  /// <inheritdoc />
+  public async Task<Guid> Create(ExportDataRecord record)
+  {
+    var item = _dbContext.ExportBuffer.Add(new ExportBufferItem()
+    {
+      Identifier = Guid.NewGuid(),
+      ConfigKey = record.ConfigKey,
+      ContentId = record.ContentId,
+      ContentHash = record.ContentHash,
+      ContentType = record.ContentType,
+      ContentData = record.ContentData,
+      ContentMetaInfo = record.ContentMetaInfo,
+      LastChanged = DateTimeOffset.Now
+    });
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0) return item.Entity.Identifier;
+
+    return Guid.Empty;
+  }
+
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {

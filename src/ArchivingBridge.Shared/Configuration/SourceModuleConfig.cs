@@ -8,4 +8,7 @@ public class SourceModuleConfig
 {
   [JsonPropertyName("url")]
   public string Url { get; set; }
+
+  [JsonPropertyName("clientName")]
+  public string ClientName { get; set; }
 }

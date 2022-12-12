@@ -1,10 +1,10 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Application;
 
 namespace Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 
-public interface IExportMessageProvider
+public interface IMessageSubscriber : IInternalService
 {
-  event EventHandler<ExportNotification> ItemProcessed;
+  
 }

@@ -3,6 +3,8 @@
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
 using Exception = System.Exception;
@@ -13,16 +15,16 @@ public class ExportManager : IExportManager
 {
   private readonly ILogger<ExportManager> _logger;
   private readonly IConfigDataRepo _configDataRepo;
-  private readonly IExportMessageProvider _exportMessageProvider;
+  private readonly IExportMessageProcessor _exportMessageProcessor;
   private readonly ArchivingAdapterResolver _adapterResolver;
 
   private readonly Dictionary<Guid, IArchivingAdapter> _adapters = new();
 
-  public ExportManager(ILogger<ExportManager> logger, IConfigDataRepo configDataRepo, IExportMessageProvider exportMessageProvider, ArchivingAdapterResolver adapterResolver)
+  public ExportManager(ILogger<ExportManager> logger, IConfigDataRepo configDataRepo, IExportMessageProcessor exportMessageProcessor, ArchivingAdapterResolver adapterResolver)
   {
     _logger = logger;
     _configDataRepo = configDataRepo;
-    _exportMessageProvider = exportMessageProvider;
+    _exportMessageProcessor = exportMessageProcessor;
     _adapterResolver = adapterResolver;
   }
 
@@ -66,7 +68,7 @@ public class ExportManager : IExportManager
 
   public bool Start()
   {
-    _exportMessageProvider.ItemProcessed += ArchivingItemProcessingRequested;
+    _exportMessageProcessor.ItemProcessed += ArchivingItemProcessingRequested;
 
 
     return Initialize();
@@ -74,7 +76,8 @@ public class ExportManager : IExportManager
 
   public void Stop()
   {
-    _exportMessageProvider.ItemProcessed -= ArchivingItemProcessingRequested;
+    _exportMessageProcessor.ItemProcessed -= ArchivingItemProcessingRequested;
+
   }
 
   /// <inheritdoc />
@@ -87,17 +90,19 @@ public class ExportManager : IExportManager
   {
     try
     {
-      var adapters = _configDataRepo.ReadAll()
+      var moduleConfigs = _configDataRepo.ReadAll()
                                     .GetAwaiter()
                                     .GetResult();
 
-      if (adapters == null || adapters.Count == 0)
+      if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
-        _logger.LogWarning("Currently there are no archiving target system adapters configured. Archiving requests will not be processed.");
+        _logger.LogWarning("Currently there are no active archiving module configurations. Archiving requests will not be processed.");
         return true;
       }
 
-      foreach (var item in adapters)
+      var modDefinitions = new List<ModuleDefinition>();
+
+      foreach (var item in moduleConfigs)
       {
         var adapter = _adapterResolver.Invoke(item.AdapterType);
 
@@ -107,9 +112,18 @@ public class ExportManager : IExportManager
           return false;
         }
         
+        modDefinitions.Add(new ModuleDefinition()
+        {
+          ConfigKey = item.Identifier,
+          ModuleId = item.ModuleId,
+          Source = item.GetSourceModuleConfig()
+        });
+
         _adapters.Add(item.Identifier, adapter);
 
       }
+
+      _exportMessageProcessor.Configure(modDefinitions);
     }
     catch (Exception ex)
     {

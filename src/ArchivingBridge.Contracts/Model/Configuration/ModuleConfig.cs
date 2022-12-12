@@ -20,6 +20,6 @@ public class ModuleConfig
   {
     public const string Adapter = "adapter";
     public const string Module = "module";
-    public const string MetaDataSchema = "metaDataSchema";
+    public const string ContentFormat = "contentFormat";
   }
 }

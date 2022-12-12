@@ -13,11 +13,16 @@ public static class ConfigExtensions
     return obj.GetConfig<SourceModuleConfig>(ModuleConfig.Sections.Module);
   }
 
+  public static ContentDataConfig? GetContentDataConfig(this ModuleConfig obj)
+  {
+    return obj.GetConfig<ContentDataConfig>(ModuleConfig.Sections.ContentFormat);
+  }
+
   public static T? GetConfig<T>(this ModuleConfig obj, string section) where T : class
   {
     var raw = obj.Settings?[section];
     if (raw == null) return null;
 
-    return raw.Deserialize<T>();
+    return raw.Deserialize<T>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
   }
 }

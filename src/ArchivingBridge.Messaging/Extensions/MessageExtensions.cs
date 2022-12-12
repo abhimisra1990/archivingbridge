@@ -1,8 +1,8 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 
-namespace ArchivingBridge.Messaging.Extension;
+namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 
 public static class MessageExtensions
 {

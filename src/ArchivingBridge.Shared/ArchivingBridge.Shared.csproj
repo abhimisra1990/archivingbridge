@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Abstraction\Application\" />
+    <Folder Include="Abstraction\Clients\" />
     <Folder Include="Extensions\" />
     <Folder Include="Configuration\" />
     <Folder Include="Queries\" />

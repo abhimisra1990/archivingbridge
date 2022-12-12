@@ -1,10 +1,11 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.ComponentModel.DataAnnotations;
+using ArchivingBridge.Contracts;
 using Bosch.Foundation.Messaging.Shared.Model;
 using Newtonsoft.Json;
 
-namespace ArchivingBridge.Contracts.Model.Messaging;
+namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 
 public class ArchivingExportRequestPayload : Payload
 {
@@ -25,6 +26,13 @@ public class ContentInfoItem
   [Required]
   [JsonProperty("source")]
   public string Source { get; set; }
+  
+  /// <summary>
+  /// Gets or sets the hash value that was generated on the related archiving repository item.
+  /// </summary>
+  [Required]
+  [JsonProperty("contentHash")]
+  public string ContentHash { get; set; }
 
   [Required]
   [JsonProperty("metaInfoItems")]

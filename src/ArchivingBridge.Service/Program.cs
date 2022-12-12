@@ -1,9 +1,13 @@
-﻿using ArchivingBridge.Service.Extensions;
-using Bosch.Foundation.ErrorHandling;
+﻿using Bosch.Foundation.ErrorHandling;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Json;
+using Bosch.Foundation.Messaging.Shared.Health.Extensions;
+using Bosch.Foundation.OpenId.Extensions;
+using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
+using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Mapping;
 using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
@@ -51,13 +55,14 @@ builder.Services.AddControllers()
 
 
 
+
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
-//builder.Services.AddOpenIdAuthentication(configuration);
+builder.Services.AddOpenIdAuthentication(builder.Configuration);
 //builder.Services.AddAclAuthorization();
 //builder.Services.AddMacmaAuthorization(configuration);
-builder.Services.AddFoundationHealth();
+builder.Services.AddFoundationHealth().AddFoundationMessagingHealthChecks();
 
 
 
@@ -69,6 +74,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddFullApiVersioning();
 
 
+// ### Export Data Handling
+builder.Services.AddDataExportHandling(builder.Configuration);
 
 
 builder.Services.AddMvc().AddValidationResponseHandler();
@@ -80,14 +87,14 @@ builder.Services.AddRouting(options =>
                               options.LowercaseQueryStrings = true;
                             });
 
-
+// ### Add messaging environment
+builder.Services.AddMessaging(builder.Configuration);
 
 builder.Services.AddHostedService<ExportService>();
 
 var app = builder.Build();
 
 app.UseRouting();
-
 app.UseTenantMiddleware();
 
 //app.UseAuthorization();
@@ -97,6 +104,8 @@ app.UseFoundationHealthEndpoint();
 // Setup error handling
 app.UseMiddleware<ErrorResponseMiddleware>();
 app.UseDefaultExceptionHandlers();
+app.UseHttpCommunicationExceptionHandler();
+
 
 app.UseRouting();
 
@@ -104,6 +113,7 @@ app.UseRouting();
 app.SetupSwagger();
 
 app.UseHttpsRedirection();
+
 
 
 

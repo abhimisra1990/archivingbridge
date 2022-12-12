@@ -3,10 +3,12 @@
 using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
+using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.Services;
 using MediatR;
 
-namespace ArchivingBridge.Service.Extensions;
+namespace Bosch.Nexeed.ArchivingBridge.Extensions;
 
 public static class ServiceExtensions
 {
@@ -37,4 +39,13 @@ public static class ServiceExtensions
   {
     services.AddMediatR(Assembly.GetExecutingAssembly(), typeof(ExportManager).Assembly, typeof(IExportManager).Assembly, typeof(IExportBufferDbContext).Assembly);
   }
+
+  public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)
+  {
+    services.AddMessagingEnvironment(configuration);
+    services.AddHostedService<MessagingService>();
+
+    return services;
+  }
+
 }

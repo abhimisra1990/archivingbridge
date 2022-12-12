@@ -8,12 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Model\Messaging\" />
     <Folder Include="Model\Configuration\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.Messaging.Shared" Version="1.5.2" />
+    <PackageReference Include="Bosch.Foundation.Messaging.Shared" Version="2.0.1" />
   </ItemGroup>
 
 </Project>

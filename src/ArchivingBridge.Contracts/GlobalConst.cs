@@ -7,12 +7,14 @@ public static class GlobalConst
   internal static class ErrorMessages
   {
     public const string GuidValExpected = "Invalid content. Value is expected to be a string representation of a GUID.";
+    public const string IdValExceeded = "Invalid content. Value length exceeded.";
     public const string MaxValueLength = "Maximum value length exceeded.";
   }
 
   public static class ValueDefaults
   {
     public const int GuidLength = 36;
+    public const int IdLength = 80;
   }
 
   public static class SupportedValues

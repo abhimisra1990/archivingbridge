@@ -34,7 +34,7 @@ public static class ArchivingAdapterExtensions
                                                                          }
                                                                        });
 
-    services.AddTransient<IExportMessageProvider, ExportMessageProvider>();
+    services.AddSingleton<IExportMessageProcessor, ExportMessageProcessor>();
     services.AddSingleton<IExportManager, ExportManager>();
     
   }
