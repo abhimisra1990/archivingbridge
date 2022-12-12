@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>

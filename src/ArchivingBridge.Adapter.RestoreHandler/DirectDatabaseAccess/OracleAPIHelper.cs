@@ -4,7 +4,7 @@ using System.Data;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 
-namespace ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess
 {
   /// <summary>
   /// OracleAPIHelperInternal class.

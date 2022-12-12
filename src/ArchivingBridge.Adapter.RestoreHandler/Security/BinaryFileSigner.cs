@@ -2,7 +2,7 @@
 using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Exceptions;
 
-namespace ArchivingBridge.Adapter.RestoreHandler.Security
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
 {
   internal class BinaryFileSigner
   {

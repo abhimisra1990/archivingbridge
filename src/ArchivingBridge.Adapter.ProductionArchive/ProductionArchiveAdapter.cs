@@ -1,15 +1,14 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using ArchivingBridge.Adapter.ZipFileHandler;
+using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
-using Bosch.Nexeed.ArchivingBridge.Abstraction;
-using Bosch.Nexeed.ArchivingBridge.DataExport.Configuration;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -56,25 +55,18 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
 
     // TODO: Use "real" config from DB from now on!
-    var cfg = config.GetProdArchiveConfig();
-    
+    var prodArchiveCfg = config?.GetProdArchiveConfig();
 
-    _running = true;
-
-    JsonDocument? configDocument = null;
-
-    if (config?.Settings?.Count > 0)
-    {
-      configDocument = config.Settings.FirstOrDefault().Value;
-    }
-    else
+    if (prodArchiveCfg == null)
     {
       const string message = "A corresponding module configuration was not provided.";
       _logger.LogError(message);
       throw new ArgumentException(message, nameof(config));
     }
 
-    _metadataExtractor = new MetadataExtractor(configDocument, _logger);
+    _running = true;
+
+    _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator);
 
     _logger.LogInformation($"MetadataExtractor successfully initialized.");
 

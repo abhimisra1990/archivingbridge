@@ -1,4 +1,4 @@
-namespace ArchivingBridge.Adapter.ZipFileHandler.Test
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Test
 {
   [TestClass]
   public class MetadataExtractorTest

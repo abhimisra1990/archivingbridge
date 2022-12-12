@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace ArchivingBridge.Adapter.RestoreHandler.Localization {
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Localization {
     using System;
     
     

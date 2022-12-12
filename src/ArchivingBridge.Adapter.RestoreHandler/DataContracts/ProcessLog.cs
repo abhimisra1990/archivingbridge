@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace ArchivingBridge.Adapter.RestoreHandler.DataContracts
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
 {
   public class ProcessLog
   {

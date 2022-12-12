@@ -1,4 +1,4 @@
-namespace ArchivingBridge.Adapter.ProductionArchive.Test
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Test
 {
   [TestClass]
   public class ProductionArchiveAdapterTest

@@ -1,20 +1,24 @@
 ﻿#region Using Directives
 
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using System.Xml;
-
+using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 
-using ArchivingBridge.Adapter.RestoreHandler;
-using ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
+using MediatR;
 using Microsoft.Extensions.Logging;
+using Bosch.Nexeed.ArchivingBridge.Commands.Export;
+using System.Runtime.Serialization;
 
 #endregion Using Directives
 
-namespace ArchivingBridge.Adapter.ZipFileHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 {
   /// <summary>
   /// Class <see cref="MetadataExtractor"/> implements an extractor for quality data zip files.
@@ -34,11 +38,15 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private static string _moduleSourceDirectory = string.Empty;
     private static string _ciInputShare = string.Empty;
     private string _workingPath = string.Empty;
+    private string _identifierPropertyName = String.Empty;
     private string _identifierColumnName = String.Empty;
+    private string _datePropertyName = String.Empty;
+    private string _dateColumnName = String.Empty;
 
     private static readonly object InternalLock = new object();
 
-    private ILogger _logger;
+    private readonly ILogger _logger;
+    private readonly IMediator _mediator;
 
     //private readonly InternalLogWriter _printer;
 
@@ -46,28 +54,41 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     #region Constants
 
+    private const int ThreadSleepMilliseconds = 15000;
+
     private const string BundleSize = "Bundle.Size";
     private const string BundleProductPrefix = "Bundle.ProductPrefix";
 
-    private const string AttrUniquepartId = "UNIQUEPART_ID";
+    #region Legacy Handling With Inner XML File
 
-    private const string AttrProduct = "PRODUCT";
-    private const string AttrPackageId = "PACKAGE_ID";
-    private const string AttrOrderId = "ORDER_ID";
-    private const string AttrPartAttribute = "PART_ATTRIBUTE";
-    private const string AttrTypeNumber = "TYPE_NUMBER";
-    private const string AttrTypeVariant = "TYPE_VARIANT";
-    private const string AttrBatch = "BATCH";
-    private const string AttrSerialNumber = "SERIAL_NUMBER";
-    private const string AttrSerialNumberDateUtc = "SERIAL_NUMBER_DATE_UTC";
-    private const string AttrLastKnownProcNo = "LASTKNOWN_PROC_NO";
-    private const string AttrLastKnownLocation = "LASTKNOWNLOCATION";
-    private const string AttrPartClass = "PART_CLASS";
-    private const string AttrRelease = "RELEASE";
-    private const string AttrResultDateUtc = "RESULT_DATE_UTC";
-    private const string AttrPackagingResultDateUtc = "PACKAGING_RESULT_DATE_UTC";
-    private const string AttrResultState = "RESULT_STATE";
+    // TODO: Remove if not used any more
 
+    private const string XmlAttrUniquepartId = "UNIQUEPART_ID";
+    private const string XmlAttrProduct = "PRODUCT";
+    private const string XmlAttrPackageId = "PACKAGE_ID";
+    private const string XmlAttrOrderId = "ORDER_ID";
+    private const string XmlAttrPartAttribute = "PART_ATTRIBUTE";
+    private const string XmlAttrTypeNumber = "TYPE_NUMBER";
+    private const string XmlAttrTypeVariant = "TYPE_VARIANT";
+    private const string XmlAttrBatch = "BATCH";
+    private const string XmlAttrSerialNumber = "SERIAL_NUMBER";
+    private const string XmlAttrSerialNumberDateUtc = "SERIAL_NUMBER_DATE_UTC";
+    private const string XmlAttrLastKnownProcNo = "LASTKNOWN_PROC_NO";
+    private const string XmlAttrLastKnownLocation = "LASTKNOWNLOCATION";
+    private const string XmlAttrPartClass = "PART_CLASS";
+    private const string XmlAttrRelease = "RELEASE";
+    private const string XmlAttrResultDateUtc = "RESULT_DATE_UTC";
+    private const string XmlAttrPackagingResultDateUtc = "PACKAGING_RESULT_DATE_UTC";
+    private const string XmlAttrResultState = "RESULT_STATE";
+    private const string XmlAttrProgressDateUtc = "PROGESS_DATE_UTC";
+
+    #endregion Legacy Handling With Inner XML File
+    
+    #region Legacy Handling With Config XML File
+
+    // TODO: Remove if not used any more
+
+    private const string SettingsKeyIxattrDbAccessTableName = "IXATTR.DATABASEACCESSTABLENAME";
     private const string SettingsKeyIxattrDbTableName = "IXATTR.DATABASETABLENAME";
     private const string SettingsKeyIxattrDocformat = "IXATTR.DOCFORMAT";
     private const string SettingsKeyIxattrArchdate = "IXATTR.ARCHDATE";
@@ -76,12 +97,17 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private const string SettingsKeyIxattrDatetimeformat = "IXATTR.DATETIMEFORMAT";
 
     private const string SettingsKeyIxarCiProdArchiveTimeOutMinutes = "Ixar.CiProdArchiveTimeOutMinutes";
-    private const string SettingsKeyIxarVerifyArchiveFiles = "Ixar.VerifyArchiveFiles";
-    private const string SettingsKeyIxarExportSystemKey = "Ixar.ExportSystemKey";
+    //private const string SettingsKeyIxarVerifyArchiveFiles = "Ixar.VerifyArchiveFiles";
+    //private const string SettingsKeyIxarExportSystemKey = "Ixar.ExportSystemKey";
     private const string SettingsKeyIxarRestorePoint = "Ixar.RestorePoint";
     private const string SettingsKeyIxarArchiveName = "Ixar.ArchiveName";
-    private const string SettingsKeyIxarTableNameUniquePartsParse = "Ixar.TableNameUniquePartsParse";
+    //private const string SettingsKeyIxarTableNameUniquePartsParse = "Ixar.TableNameUniquePartsParse";
     private const string SettingsKeyIxarConnectionString = "Ixar.ConnectionString";
+    private const string SettingsKeyIxarIdentifierPropertyName = "Ixar.IdentifierPropertyName";
+    private const string SettingsKeyIxarIdentifierColumnName = "Ixar.IdentifierColumnName";
+    private const string SettingsKeyIxarDatePropertyName = "Ixar.DatePropertyName";
+    private const string SettingsKeyIxarDateColumnName = "Ixar.DateColumnName";
+
     private const string SettingsKeyIxarTempDir = "Ixar.TempDir";
 
     private const string SettingsKeyCommandsDoctype = "COMMANDS.DOCTYPE";
@@ -93,6 +119,8 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     private const string SettingsKeyModuleDestinationRawdataSuccessful = "QualityDataDirectory.Destination.RawData.Successful";
     private const string SettingsKeyModuleDestinationRawdataFailed = "QualityDataDirectory.Destination.RawData.Failed";
     private const string SettingsKeyModuleCiInputShare = "QualityDataDirectory.CiInputShare";
+
+    #endregion Legacy Handling With Config XML File
 
     private const string TestFName = "QdeTestFile1.tst";
     private const string ViewNameTNexeed = "V_NEXEED_ARC";
@@ -108,26 +136,26 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     #region Constructor(s)
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="MetadataExtractor"/> class.
+    /// Initializes a new instance of the <see cref="MetadataExtractor" /> class.
     /// </summary>
-    /// <param name="moduleConfigJson">The module configuration json.</param>
+    /// <param name="prodArchiveConfig">The production archive configuration.</param>
     /// <param name="logger">The logger.</param>
-    /// <exception cref="System.ArgumentException">
-    /// The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not exist!
+    /// <param name="mediator">The mediator.</param>
+    /// <exception cref="System.ArgumentException">The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not exist!
     /// or
     /// The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not allow write access.
     /// or
     /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!
     /// or
-    /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.
-    /// </exception>
-    public MetadataExtractor(JsonDocument moduleConfigJson, ILogger logger)
+    /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.</exception>
+    public MetadataExtractor(ProdArchiveConfig prodArchiveConfig, ILogger logger, IMediator mediator)
     {
       _logger = logger;
+      _mediator = mediator;
 
-      _logger.LogInformation(DateTime.Now.ToString("Extracting metadate started at: yyyy-MM-dd HH:mm:ss zzz."));
+      _logger.LogInformation(DateTime.Now.ToString("Extracting meta data started at: yyyy-MM-dd HH:mm:ss zzz."));
 
-      _ixarAttributes = new IxarAttributes(moduleConfigJson);
+      _ixarAttributes = new IxarAttributes(prodArchiveConfig, _logger);
 
       var workingTempDirectory = _ixarAttributes.GetSettings(SettingsKeyIxarTempDir);
       if (!Directory.Exists(workingTempDirectory))
@@ -155,7 +183,10 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       _workingPath = Path.Combine(workingTempDirectory, WorkingDirName);
 
-      _identifierColumnName = "UNIQUEPART_ID";
+      _identifierPropertyName = _ixarAttributes.GetSettings(SettingsKeyIxarIdentifierPropertyName);
+      _identifierColumnName = _ixarAttributes.GetSettings(SettingsKeyIxarIdentifierColumnName);
+      _datePropertyName = _ixarAttributes.GetSettings(SettingsKeyIxarDatePropertyName);
+      _dateColumnName = _ixarAttributes.GetSettings(SettingsKeyIxarDateColumnName);
     }
 
     #endregion Constructor(s)
@@ -168,36 +199,45 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="exportDataRecordItems">The export data record items.</param>
     public void Extract(IEnumerable<ExportDataRecord> exportDataRecordItems)
     {
-      _logger.LogInformation("Step 1: Extraction started:");
+      _logger.LogInformation("Step 1: Export to prod.Archive started:");
 
       _countArchives = 0;
 
       _stopWatch = new Stopwatch();
       _stopWatch.Start();
 
-      _logger.LogInformation("Step 2: Extracting archiving items.");
+      _logger.LogInformation("Step 2: Preparing archiving items.");
 
       var archivingItems = new List<ArchivingItem>();
 
-      foreach (var exportDataRecordItem in exportDataRecordItems)
+      try
       {
-        archivingItems.Add(new ArchivingItem(exportDataRecordItem));
+        foreach (var exportDataRecordItem in exportDataRecordItems)
+        {
+          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName));
+        }
       }
+      catch (JsonException jExc)
+      {
+        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc.Message}\".");
+      }
+
+      _logger.LogInformation("Step 3: Exporting archiving items.");
 
       ExtractMultiple(archivingItems);
 
       Thread.Sleep(250);
       LogMeasurement();
 
-      _logger.LogInformation("Step 3: Extraction finished.");
+      _logger.LogInformation("Step 4: Export to prod.Archive finished.");
 
       _countArchives = 0;
     }
 
     protected void ExtractMultiple(IList<ArchivingItem> archivingItems)
     {
-      var verifiedArchivingItems = new List<ArchivingItem>();
-      var progressStepCount = _bundleSize / 10;
+      //var verifiedArchivingItems = new List<ArchivingItem>();
+      //var progressStepCount = _bundleSize / 10;
 
       _logger.LogInformation($"Preparing {archivingItems.Count} zip archives to export to production archive.");
 
@@ -206,6 +246,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       for (var idx = 0; idx < archivingItems.Count; idx++)
       {
+        var archiveItem = archivingItems[idx];
         var archiveName = archivingItems[idx].ArchiveName;
         var zipMetadata = new ZipMetadata(_logger, archiveName, archivingItems[idx].ZipContent!);
         if (!zipMetadata.IsSuccessfullyCreated())
@@ -213,16 +254,15 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
           zipMetadata.ZipArchive?.Dispose();
 
           _logger.LogWarning($"Invalid archive {archiveName} or no xml file found in archive!");
-          HandleError(zipMetadata);
         }
         else
         {
-          var executedSuccessfully = ExecuteParser(zipMetadata);
+          var executedSuccessfully = ExecuteParser(zipMetadata, archiveItem);
           zipMetadata.ZipArchive?.Dispose();
 
           if (executedSuccessfully)
           {
-            verifiedArchivingItems.Add(archivingItems[idx]);
+            //verifiedArchivingItems.Add(archivingItems[idx]);
 
             _bundledZipMetaDataList.Add(new Tuple<ZipMetadata, bool>(zipMetadata, executedSuccessfully));
             bundleArchiveCount++;
@@ -249,11 +289,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
           //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
 
-          var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger, _ixarAttributes.GetSettings(SettingsKeyIxarConnectionString), _identifierColumnName)
+          var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger, _ixarAttributes.GetSettings(SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
           {
             IxarRestorePoint = _ixarAttributes.GetSettings(SettingsKeyIxarRestorePoint),
             IxarArchiveName = _ixarAttributes.GetSettings(SettingsKeyIxarArchiveName),
-            TableNameTNexeed = _ixarAttributes.GetSettings(SettingsKeyIxattrDbTableName),
+            TableNameTNexeed = _ixarAttributes.GetSettings(SettingsKeyIxattrDbAccessTableName),
             //TableNameTOpcon = ViewNameTNexeed,
             DateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat) /*,
             HoursAddUniquePartParse = hoursAddUpp */
@@ -329,7 +369,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         do
         {
-          Thread.Sleep(5000);
+          Thread.Sleep(ThreadSleepMilliseconds);
           failedArchivingItems = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedArchivingItems(_archivingItems.Values, ciProdArchiveAccessor.IdentifierColumnName));
 
         } while (failedArchivingItems.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
@@ -338,13 +378,31 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
         if (failedArchivingItems.Any())
         {
-          _logger.LogWarning("The following parts have not been imported successfully:");
+          _logger.LogWarning("The following items have not been imported successfully:");
 
           foreach (var curFailedArchivingItem in failedArchivingItems)
           {
-            _logger.LogWarning($"Identifier: {curFailedArchivingItem.Identifier}," +
-                               $"ResultDate: {curFailedArchivingItem.ResultDate}, ArchiveName: {curFailedArchivingItem.ArchiveName}");
+            _logger.LogWarning($"RecordIdentifier: {curFailedArchivingItem.RecordId}," +
+                               $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName}");
+
+            _mediator.Send(new BufferItemStateUpdate
+            {
+              Identifier = curFailedArchivingItem.RecordId,
+              ArchivingState = ExportState.Failed,
+              Message = $"An archive item with archive name \"{curFailedArchivingItem.ArchiveName}\" has not been imported successfully."
+            });
           }
+        }
+
+        var succeededArchivingItems = _archivingItems.Where(ai => failedArchivingItems.All(ai2 => ai2.Identifier != ai.Value.Identifier));
+
+        foreach (var curSucceededArchivingItem in succeededArchivingItems)
+        {
+          _mediator.Send(new BufferItemStateUpdate
+          {
+            Identifier = curSucceededArchivingItem.Value.RecordId,
+            ArchivingState = ExportState.Committed
+          });
         }
 
         successfullyFinished = !failedArchivingItems.Any();
@@ -384,25 +442,23 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       }
     }
 
-    #endregion Import With Service Base Methods
+    #endregion Protected Methods
 
-    /// <summary>Handles the error.</summary>
+    /// <summary>
+    /// Executes the parser.
+    /// </summary>
     /// <param name="zipMetadata">The zip metadata.</param>
-    protected void HandleError(ZipMetadata zipMetadata)
+    /// <param name="archiveItem">The archive item.</param>
+    /// <returns>
+    ///   <c>true</c> if successful; otherwise <c>false</c>
+    /// </returns>
+    protected bool ExecuteParser(ZipMetadata zipMetadata, ArchivingItem archiveItem)
     {
-      //TODO: Store ExportState.Failed into export buffer db.
-    }
-
-    /// <summary>Executes the parser.</summary>
-    /// <param name="zipMetadata">The zip metadata.</param>
-    /// <returns><c>true</c> if successful; otherwise <c>false</c></returns>
-    protected bool ExecuteParser(ZipMetadata zipMetadata)
-    {
-      var resultInitIxar = InitIxarAttributes(zipMetadata);
+      var resultInitIxar = InitIxarAttributes(zipMetadata, archiveItem);
       if (!resultInitIxar)
         return false;
 
-      var resultDirectoryCreation = CreateAdditionalArchiveFiles(zipMetadata);
+      var resultDirectoryCreation = CreateAdditionalArchiveFiles(zipMetadata, archiveItem);
       _numberOfCreatedDirectories++;
 
       if (resultDirectoryCreation)
@@ -411,10 +467,36 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       return resultDirectoryCreation;
     }
 
+    /// <summary>
+    /// Initializes the ixar attributes.
+    /// </summary>
+    /// <param name="zipMetadata">The zip metadata.</param>
+    /// <param name="archiveItem">The archive item.</param>
+    /// <returns>
+    ///   <c>true</c> if successful; otherwise <c>false</c>
+    /// </returns>
+    protected bool InitIxarAttributes(ZipMetadata zipMetadata, ArchivingItem archiveItem)
+    {
+      _ixarAttributes.ClearDynamicJsonData();
+
+      var zipFileName = $"{Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName).Replace(' ', '_')}.zip";
+
+      _ixarAttributes.CommandsComp = $"{zipFileName} ZIP {zipFileName}";
+
+      //var extractFields = GetExtractFields();
+
+      foreach (var curJsonProperty in archiveItem.MetaInfo.RootElement.EnumerateObject())
+      {
+        _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
+      }
+
+      return true;
+    }
+
     /// <summary>Initializes the ixar attributes.</summary>
     /// <param name="zipMetadata">The zip metadata.</param>
     /// <returns><c>true</c> if successful; otherwise <c>false</c></returns>
-    protected bool InitIxarAttributes(ZipMetadata zipMetadata)
+    protected bool InitIxarAttributesLegacy(ZipMetadata zipMetadata)
     {
       _ixarAttributes.ClearDynamicData();
 
@@ -451,23 +533,24 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         {"OPCON_DATA", new List<string>()}, {"UNIQUEPART_DATA", new List<string>()}
       };
 
-      extractFields["OPCON_DATA"].Add(AttrProduct);
-      extractFields["UNIQUEPART_DATA"].Add(AttrUniquepartId);
-      extractFields["UNIQUEPART_DATA"].Add(AttrPackageId);
-      extractFields["UNIQUEPART_DATA"].Add(AttrTypeNumber);
-      extractFields["UNIQUEPART_DATA"].Add(AttrTypeVariant);
-      extractFields["UNIQUEPART_DATA"].Add(AttrSerialNumber);
-      extractFields["UNIQUEPART_DATA"].Add(AttrSerialNumberDateUtc);
-      extractFields["UNIQUEPART_DATA"].Add(AttrOrderId);
-      extractFields["UNIQUEPART_DATA"].Add(AttrPartAttribute);
-      extractFields["UNIQUEPART_DATA"].Add(AttrBatch);
-      extractFields["UNIQUEPART_DATA"].Add(AttrLastKnownProcNo);
-      extractFields["UNIQUEPART_DATA"].Add(AttrLastKnownLocation);
-      extractFields["UNIQUEPART_DATA"].Add(AttrPartClass);
-      extractFields["UNIQUEPART_DATA"].Add(AttrRelease);
-      extractFields["UNIQUEPART_DATA"].Add(AttrResultDateUtc);
-      extractFields["UNIQUEPART_DATA"].Add(AttrPackagingResultDateUtc);
-      extractFields["UNIQUEPART_DATA"].Add(AttrResultState);
+      extractFields["OPCON_DATA"].Add(XmlAttrProduct);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrUniquepartId);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrPackageId);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrTypeNumber);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrTypeVariant);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrSerialNumber);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrSerialNumberDateUtc);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrOrderId);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrPartAttribute);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrBatch);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrLastKnownProcNo);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrLastKnownLocation);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrPartClass);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrRelease);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrResultDateUtc);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrPackagingResultDateUtc);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrResultState);
+      extractFields["UNIQUEPART_DATA"].Add(XmlAttrProgressDateUtc);
 
       return extractFields;
     }
@@ -476,8 +559,11 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     /// Creates the additional archive files.
     /// </summary>
     /// <param name="zipMetadata">The zip metadata.</param>
-    /// <returns><c>true</c>, if successful; otherwise <c>false</c></returns>
-    protected bool CreateAdditionalArchiveFiles(ZipMetadata zipMetadata)
+    /// <param name="archiveItem">The archive item.</param>
+    /// <returns>
+    ///   <c>true</c>, if successful; otherwise <c>false</c>
+    /// </returns>
+    protected bool CreateAdditionalArchiveFiles(ZipMetadata zipMetadata, ArchivingItem archiveItem)
     {
       var archiveNameWithoutExtension = Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName);
 
@@ -501,13 +587,15 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         streamWriter.Write(GetCommandsFileString());
 
       using (var streamWriter = File.CreateText(Path.Combine(destinationDirectory, "IXATTR")))
-        streamWriter.Write(GetIxattrFileString());
+        streamWriter.Write(GetIxattrFileContentString());
 
       var fileStream = File.Create(Path.Combine(destinationDirectory, "LOG"));
       fileStream.Close();
 
-      _archivingItems.Add(Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName), new ArchivingItem(identifier: _ixarAttributes.GetAttribute(AttrUniquepartId),
-        resultDate: DateTime.Parse(_ixarAttributes.GetAttribute(AttrResultDateUtc)), zipMetadata.ArchiveName));
+      _archivingItems.Add(Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName), archiveItem);
+
+      //_archivingItems.Add(Path.GetFileNameWithoutExtension(zipMetadata.ArchiveName), new ArchivingItem(identifier: _ixarAttributes.GetAttribute(AttrUniquepartId),
+      //  resultDate: DateTime.Parse(_ixarAttributes.GetAttribute(AttrResultDateUtc)), zipMetadata.ArchiveName));
 
       return true;
     }
@@ -635,9 +723,66 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
     #region CREATE IXATTR and COMMANDS String
 
+    /// <summary>
+    /// Gets the IXATTR file content string.
+    /// </summary>
+    /// <returns>the IXATTR file content string.</returns>
+    protected string GetIxattrFileContentString()
+    {
+      var ixarDatabaseTable = _ixarAttributes.GetSettings(SettingsKeyIxattrDbTableName);
+      var dateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat);
+
+      var builder = new StringBuilder();
+
+      builder.AppendLine("NEWDOC");
+      builder.AppendLine($"DOCIDATTR {ixarDatabaseTable}|docid|1|{_ixarAttributes.GetSettings(SettingsKeyIxattrDocid)}|");
+      builder.AppendLine($"ARCHIVIDATTR {ixarDatabaseTable}|archivid|1|{_ixarAttributes.GetSettings(SettingsKeyIxattrArchivid)}|");
+      builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|docformat|1|{_ixarAttributes.GetSettings(SettingsKeyIxattrDocformat)}|");
+      builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|archdate|3|{_ixarAttributes.GetSettings(SettingsKeyIxattrArchdate)}|");
+
+      foreach (var curAttribute in _ixarAttributes.JsonAttributes)
+      {
+        switch (curAttribute.Value.ValueKind)
+        {
+          case JsonValueKind.String:
+          case JsonValueKind.Number:
+          {
+            if (curAttribute.Key.EndsWith("_DATE"))
+            {
+              //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
+              // Value is ot type date (3).
+              if (!DateTime.TryParse(curAttribute.Value.ToString(), out DateTime dateTime))
+              {
+                _logger.LogWarning($"Meta data value \"{curAttribute.Key}\" contains no valid date string: \"{curAttribute.Value}\".");
+              }
+              else
+              {
+                var timeStampString = dateTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture);//.Replace('T', ' ').Replace("+", " +");
+                builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
+              }
+            }
+            else
+            {
+              // Value is of type number or string (1).
+              builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|1|{curAttribute.Value}|");
+            }
+
+            break;
+          }
+          default:
+          {
+            _logger.LogWarning($"Json value type {curAttribute.Value.ValueKind} is not supported.");
+            break;
+          }
+        }
+      }
+
+      return builder.ToString();
+    }
+
     /// <summary>Gets the IXATTR file string.</summary>
     /// <returns>the IXATTR file string</returns>
-    protected string GetIxattrFileString()
+    protected string GetLegacyIxattrFileString()
     {
       var ixarDatabaseLink = _ixarAttributes.GetSettings(SettingsKeyIxattrDbTableName);
       var dateTimeFormat = _ixarAttributes.GetSettings(SettingsKeyIxattrDatetimeformat);
@@ -649,64 +794,70 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       builder.AppendLine($"ARCHIVIDATTR {ixarDatabaseLink}|archivid|1|{_ixarAttributes.GetSettings(SettingsKeyIxattrArchivid)}|");
       builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|docformat|1|{_ixarAttributes.GetSettings(SettingsKeyIxattrDocformat)}|");
       builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|archdate|3|{_ixarAttributes.GetSettings(SettingsKeyIxattrArchdate)}|");
-      builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|UNIQUEPART_ID|1|{_ixarAttributes.GetAttribute(AttrUniquepartId)}|");
+      builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|UNIQUEPART_ID|1|{_ixarAttributes.GetAttribute(XmlAttrUniquepartId)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrSerialNumber)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|SERIAL_NUMBER|1|{_ixarAttributes.GetAttribute(AttrSerialNumber)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrSerialNumber)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|SERIAL_NUMBER|1|{_ixarAttributes.GetAttribute(XmlAttrSerialNumber)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrSerialNumberDateUtc)))
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrSerialNumberDateUtc)))
       {
-        var timeStampString = _ixarAttributes.GetAttribute(AttrSerialNumberDateUtc).Replace('T', ' ').Replace("+", " +");
+        var timeStampString = _ixarAttributes.GetAttribute(XmlAttrSerialNumberDateUtc).Replace('T', ' ').Replace("+", " +");
         builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|SERIAL_NUMBER_DATE|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
       }
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrOrderId)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|ORDER_ID|1|{_ixarAttributes.GetAttribute(AttrOrderId)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrOrderId)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|ORDER_ID|1|{_ixarAttributes.GetAttribute(XmlAttrOrderId)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrPartAttribute)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PART_ATTRIBUTE|1|{_ixarAttributes.GetAttribute(AttrPartAttribute)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrPartAttribute)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PART_ATTRIBUTE|1|{_ixarAttributes.GetAttribute(XmlAttrPartAttribute)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrTypeNumber)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|TYPE_NUMBER|1|{_ixarAttributes.GetAttribute(AttrTypeNumber)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrTypeNumber)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|TYPE_NUMBER|1|{_ixarAttributes.GetAttribute(XmlAttrTypeNumber)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrTypeVariant)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|TYPE_VARIANT|1|{_ixarAttributes.GetAttribute(AttrTypeVariant)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrTypeVariant)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|TYPE_VARIANT|1|{_ixarAttributes.GetAttribute(XmlAttrTypeVariant)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrResultDateUtc)))
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrResultDateUtc)))
       {
-        var timeStampString = _ixarAttributes.GetAttribute(AttrResultDateUtc).Replace('T', ' ').Replace("+", " +");
+        var timeStampString = _ixarAttributes.GetAttribute(XmlAttrResultDateUtc).Replace('T', ' ').Replace("+", " +");
         builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|RESULT_DATE|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
       }
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrResultState)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|RESULT_STATE|1|{_ixarAttributes.GetAttribute(AttrResultState)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrResultState)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|RESULT_STATE|1|{_ixarAttributes.GetAttribute(XmlAttrResultState)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrBatch)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|BATCH|1|{_ixarAttributes.GetAttribute(AttrBatch)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrBatch)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|BATCH|1|{_ixarAttributes.GetAttribute(XmlAttrBatch)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrLastKnownProcNo)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|LASTKNOWN_PROC_NO|1|{_ixarAttributes.GetAttribute(AttrLastKnownProcNo)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrLastKnownProcNo)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|LASTKNOWN_PROC_NO|1|{_ixarAttributes.GetAttribute(XmlAttrLastKnownProcNo)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrLastKnownLocation)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|LASTKNOWNLOCATION|1|{_ixarAttributes.GetAttribute(AttrLastKnownLocation)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrLastKnownLocation)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|LASTKNOWNLOCATION|1|{_ixarAttributes.GetAttribute(XmlAttrLastKnownLocation)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrPartClass)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PART_CLASS|1|{_ixarAttributes.GetAttribute(AttrPartClass)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrPartClass)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PART_CLASS|1|{_ixarAttributes.GetAttribute(XmlAttrPartClass)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrRelease)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|RELEASE|1|{_ixarAttributes.GetAttribute(AttrRelease)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrRelease)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|RELEASE|1|{_ixarAttributes.GetAttribute(XmlAttrRelease)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrPackageId)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PACKAGE_ID|1|{_ixarAttributes.GetAttribute(AttrPackageId)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrPackageId)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PACKAGE_ID|1|{_ixarAttributes.GetAttribute(XmlAttrPackageId)}|");
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrPackagingResultDateUtc)))
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrPackagingResultDateUtc)))
       {
-        var timeStampString = _ixarAttributes.GetAttribute(AttrPackagingResultDateUtc).Replace('T', ' ').Replace("+", " +");
+        var timeStampString = _ixarAttributes.GetAttribute(XmlAttrPackagingResultDateUtc).Replace('T', ' ').Replace("+", " +");
         builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PACKAGING_RESULT_DATE|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
       }
 
-      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(AttrProduct)))
-        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PRODUCT|1|{_ixarAttributes.GetAttribute(AttrProduct)}|");
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrProduct)))
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PRODUCT|1|{_ixarAttributes.GetAttribute(XmlAttrProduct)}|");
+
+      if (!String.IsNullOrEmpty(_ixarAttributes.GetAttribute(XmlAttrProgressDateUtc)))
+      {
+        var timeStampString = _ixarAttributes.GetAttribute(XmlAttrProgressDateUtc).Replace('T', ' ').Replace("+", " +");
+        builder.AppendLine($"ATTRIBUTES {ixarDatabaseLink}|PROGRESS_DATE|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
+      }
 
       return builder.ToString();
     }
@@ -734,14 +885,31 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
     {
       #region Member Var(s)
 
+      private Dictionary<string, JsonElement> _dictDynamicJsonData;
       private Dictionary<string, string> _dictDynamicData;
       private readonly Dictionary<string, string> _dictConfigData;
+
+      private ILogger _logger;
 
       #endregion Member Var(s)
 
       #region Public Properties
 
+      /// <summary>
+      /// Gets or sets the commands comp.
+      /// </summary>
+      /// <value>
+      /// The commands comp.
+      /// </value>
       public string CommandsComp { get; set; }
+
+      /// <summary>
+      /// Gets the json attributes.
+      /// </summary>
+      /// <value>
+      /// The json attributes.
+      /// </value>
+      public IDictionary<string, JsonElement> JsonAttributes => _dictDynamicJsonData;
 
       #endregion Public Properties
 
@@ -750,15 +918,18 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       /// <summary>
       /// Initializes a new instance of the <see cref="IxarAttributes" /> class.
       /// </summary>
-      /// <param name="moduleConfigJson">The module configuration json.</param>
-      public IxarAttributes(JsonDocument moduleConfigJson)
+      /// <param name="prodArchiveConfig">the production archive configuration</param>
+      /// <param name="logger">The logger.</param>
+      public IxarAttributes(ProdArchiveConfig prodArchiveConfig, ILogger logger)
       {
+        _dictDynamicJsonData = new Dictionary<string, JsonElement>();
         _dictDynamicData = new Dictionary<string, string>();
         _dictConfigData = new Dictionary<string, string>();
 
-        FillConfigDataFromModuleConfig(moduleConfigJson);
+        FillConfigDataFromModuleConfig(prodArchiveConfig);
 
-        FillConfigDataForTesting();
+        //FillConfigDataForTesting();
+        _logger = logger;
       }
 
       /// <summary>Initializes a new instance of the <see cref="IxarAttributes"/> class.</summary>
@@ -773,10 +944,28 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       #region Public Methods
 
+      /// <summary>
+      /// Clears the dynamic json data.
+      /// </summary>
+      public void ClearDynamicJsonData()
+      {
+        _dictDynamicJsonData.Clear();
+      }
+
       /// <summary>Clears the dynamic attributes data.</summary>
       public void ClearDynamicData()
       {
         _dictDynamicData = new Dictionary<string, string>();
+      }
+
+      /// <summary>
+      /// Adds the json attribute.
+      /// </summary>
+      /// <param name="attributeName">Name of the attribute.</param>
+      /// <param name="jsonElement">The json element.</param>
+      public void AddJsonAttribute(string attributeName, JsonElement jsonElement)
+      {
+        _dictDynamicJsonData.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), jsonElement);
       }
 
       /// <summary>Adds the attribute.</summary>
@@ -784,7 +973,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
       /// <param name="attributeValue">The attribute value.</param>
       public void AddAttribute(string attributeName, string attributeValue)
       {
-        _dictDynamicData.Add(attributeName, attributeValue);
+        _dictDynamicData.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), attributeValue);
       }
 
       /// <summary>Gets the settings.</summary>
@@ -808,13 +997,50 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
 
       #region Private Methods
 
-      private void FillConfigDataFromModuleConfig(JsonDocument moduleConfigJson)
+      /// <summary>
+      /// Fills the configuration data from module configuration.
+      /// </summary>
+      /// <param name="prodArchiveConfig">The product archive configuration.</param>
+      private void FillConfigDataFromModuleConfig(ProdArchiveConfig prodArchiveConfig)
       {
-        var value = moduleConfigJson;
+        _dictConfigData.Add(SettingsKeyIxattrDbAccessTableName, prodArchiveConfig.IxAttrib.AccessTableNamePattern);
+        _dictConfigData.Add(SettingsKeyIxattrDbTableName, prodArchiveConfig.IxAttrib.TableNamePattern);
+        _dictConfigData.Add(SettingsKeyIxattrDocformat, prodArchiveConfig.IxAttrib.DocumentFormat);
+        _dictConfigData.Add(SettingsKeyIxattrArchdate, prodArchiveConfig.IxAttrib.ArchivingDateExpression);
+        _dictConfigData.Add(SettingsKeyIxattrDocid, prodArchiveConfig.IxAttrib.DocIdType);
+        _dictConfigData.Add(SettingsKeyIxattrArchivid, prodArchiveConfig.IxAttrib.ArchiveIdType);
+        _dictConfigData.Add(SettingsKeyIxattrDatetimeformat, prodArchiveConfig.IxAttrib.DateTimeFormat);
+
+        if (DateTime.TryParse(prodArchiveConfig.Export.ExportTimeout, out var exportTimeout))
+        {
+          var exportTimeoutMinutes = (int)(exportTimeout - exportTimeout.Date).TotalMinutes;
+          _dictConfigData.Add(SettingsKeyIxarCiProdArchiveTimeOutMinutes, exportTimeoutMinutes.ToString());
+        }
+        else
+        {
+          _logger.LogWarning($"Configuration parameter \"Export.ExportTimeout\" has an invalid date time value: \"{prodArchiveConfig.Export.ExportTimeout}\".");
+        }
+
+        _dictConfigData.Add(SettingsKeyIxarRestorePoint, prodArchiveConfig.Import.Datasource.Url);
+        _dictConfigData.Add(SettingsKeyIxarArchiveName, prodArchiveConfig.ArchiveId);
+        _dictConfigData.Add(SettingsKeyIxarConnectionString, prodArchiveConfig.Export.TargetDbConnectionString);
+        _dictConfigData.Add(SettingsKeyIxarIdentifierPropertyName, prodArchiveConfig.Export.UniqueIdentifierPropertyName);
+        _dictConfigData.Add(SettingsKeyIxarIdentifierColumnName, prodArchiveConfig.Export.UniqueIdentifierColumnName);
+        _dictConfigData.Add(SettingsKeyIxarDatePropertyName, prodArchiveConfig.Export.UniqueDatePropertyName);
+        _dictConfigData.Add(SettingsKeyIxarDateColumnName, prodArchiveConfig.Export.UniqueDateColumnName);
+
+        _dictConfigData.Add(SettingsKeyCommandsDoctype, prodArchiveConfig.Commmands.DocType);
+        _dictConfigData.Add(SettingsKeyCommandsArchivid, prodArchiveConfig.Commmands.ArchiveId);
+
+        _dictConfigData.Add(SettingsKeyModuleCiInputShare, prodArchiveConfig.Export.CiInputShare);
+        _dictConfigData.Add(SettingsKeyIxarTempDir, prodArchiveConfig.Export.TempDataPath);
+        _dictConfigData.Add(BundleSize, prodArchiveConfig.Export.MaxBundleSize.ToString());
+        _dictConfigData.Add(BundleProductPrefix, prodArchiveConfig.IxAttrib.TableNamePattern); 
       }
 
       private void FillConfigDataForTesting()
       {
+        _dictConfigData.Add(SettingsKeyIxattrDbAccessTableName, "ERC_DATA.T_NEXEED_TEST");
         _dictConfigData.Add(SettingsKeyIxattrDbTableName, "T_NEXEED_TEST");
         _dictConfigData.Add(SettingsKeyIxattrDocformat, "application/x-zip-compressed");
         _dictConfigData.Add(SettingsKeyIxattrArchdate, "to_date(sysdate)");
@@ -823,12 +1049,16 @@ namespace ArchivingBridge.Adapter.ZipFileHandler
         _dictConfigData.Add(SettingsKeyIxattrDatetimeformat, "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
 
         _dictConfigData.Add(SettingsKeyIxarCiProdArchiveTimeOutMinutes, "2880");
-        _dictConfigData.Add(SettingsKeyIxarVerifyArchiveFiles, "true");
-        _dictConfigData.Add(SettingsKeyIxarExportSystemKey, "Export1");
+        //_dictConfigData.Add(SettingsKeyIxarVerifyArchiveFiles, "true");
+        //_dictConfigData.Add(SettingsKeyIxarExportSystemKey, "Export1");
         _dictConfigData.Add(SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
         _dictConfigData.Add(SettingsKeyIxarArchiveName, "ZM");
-        _dictConfigData.Add(SettingsKeyIxarTableNameUniquePartsParse, "UNIQUEPARTS_PARSE");
+        //_dictConfigData.Add(SettingsKeyIxarTableNameUniquePartsParse, "UNIQUEPARTS_PARSE");
         _dictConfigData.Add(SettingsKeyIxarConnectionString, "Data Source=rb0orarac35.de.bosch.com:38000/asb1273_RB0ORARAC35.DE.BOSCH.COM;Persist Security Info=True;User Id=T_NEXEED_TEST_USER;Password=ke4w_9w2g4;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true");
+        _dictConfigData.Add(SettingsKeyIxarIdentifierPropertyName, "uniquepart_id");
+        _dictConfigData.Add(SettingsKeyIxarIdentifierColumnName, "UNIQUEPART_ID");
+        _dictConfigData.Add(SettingsKeyIxarDatePropertyName, "progress_date");
+        _dictConfigData.Add(SettingsKeyIxarDateColumnName, "PROGRESS_DATE");
         _dictConfigData.Add(SettingsKeyIxarTempDir, @"C:\Temp\ArchivingBridgeTest\WorkingTmpDir");
 
         _dictConfigData.Add(SettingsKeyCommandsDoctype, "application/x-zip-compressed");

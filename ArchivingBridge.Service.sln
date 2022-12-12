@@ -39,9 +39,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Res
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ZipFileHandler", "src\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ZipFileHandler.Test", "src\ArchivingBridge.Adapter.ZipFileHandler.Test\ArchivingBridge.Adapter.ZipFileHandler.Test.csproj", "{63A34A66-0010-40C4-ADD9-1041F49594AF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ZipFileHandler.Test", "src\ArchivingBridge.Adapter.ZipFileHandler.Test\ArchivingBridge.Adapter.ZipFileHandler.Test.csproj", "{63A34A66-0010-40C4-ADD9-1041F49594AF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ProductionArchive.Test", "src\ArchivingBridge.Adapter.ProductionArchive.Test\ArchivingBridge.Adapter.ProductionArchive.Test.csproj", "{08AD190B-6FD0-42F2-B068-2E9271671146}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.Test", "src\ArchivingBridge.Adapter.ProductionArchive.Test\ArchivingBridge.Adapter.ProductionArchive.Test.csproj", "{08AD190B-6FD0-42F2-B068-2E9271671146}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ProductionArchive.Shared", "src\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj", "{36D0166D-5D04-4645-9546-8A9FFE9108BF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -109,6 +111,10 @@ Global
 		{08AD190B-6FD0-42F2-B068-2E9271671146}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{08AD190B-6FD0-42F2-B068-2E9271671146}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{08AD190B-6FD0-42F2-B068-2E9271671146}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -129,6 +135,7 @@ Global
 		{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{63A34A66-0010-40C4-ADD9-1041F49594AF} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{08AD190B-6FD0-42F2-B068-2E9271671146} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
+		{36D0166D-5D04-4645-9546-8A9FFE9108BF} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {29DC602B-BA0B-4742-B14A-9854B7C56A5B}

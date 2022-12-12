@@ -2,7 +2,7 @@
 using System.Text;
 using System.Xml;
 
-namespace ArchivingBridge.Adapter.RestoreHandler.Security
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
 {
   public static class XmlDocumentSigner
   {

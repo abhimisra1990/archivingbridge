@@ -1,4 +1,4 @@
-﻿namespace ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs
+﻿namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs
 {
   public class ProgressCounterChangedEventArgs
   {

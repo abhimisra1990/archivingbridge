@@ -1,5 +1,5 @@
 ﻿
-namespace ArchivingBridge.Adapter.RestoreHandler.Diagnostics
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
 {
   internal static class EventTracer
   {

@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace ArchivingBridge.Adapter.RestoreHandler.Diagnostics
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
 {
   /// <summary>
   /// Helps to measure execution times and writes them to the eventlog.

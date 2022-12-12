@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 #endregion Using Directives
 
-namespace ArchivingBridge.Adapter.ZipFileHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 {
   /// <summary>
   /// Class <see cref="QualityDataSearcher"/> implements a searcher class for quality data.
