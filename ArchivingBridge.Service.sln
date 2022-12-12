@@ -33,8 +33,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Fil
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive", "src\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj", "{B793063A-A075-401C-AA04-5E7D4108075B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchvingBridge.Messaging", "src\ArchivingBridge.Messaging\ArchvingBridge.Messaging.csproj", "{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.RestoreHandler", "src\ArchivingBridge.Adapter.RestoreHandler\ArchivingBridge.Adapter.RestoreHandler.csproj", "{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ZipFileHandler", "src\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
@@ -43,7 +41,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Zip
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.Test", "src\ArchivingBridge.Adapter.ProductionArchive.Test\ArchivingBridge.Adapter.ProductionArchive.Test.csproj", "{08AD190B-6FD0-42F2-B068-2E9271671146}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ProductionArchive.Shared", "src\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj", "{36D0166D-5D04-4645-9546-8A9FFE9108BF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.Shared", "src\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj", "{36D0166D-5D04-4645-9546-8A9FFE9108BF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Messaging", "src\ArchivingBridge.Messaging\ArchivingBridge.Messaging.csproj", "{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -91,10 +91,6 @@ Global
 		{B793063A-A075-401C-AA04-5E7D4108075B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B793063A-A075-401C-AA04-5E7D4108075B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B793063A-A075-401C-AA04-5E7D4108075B}.Release|Any CPU.Build.0 = Release|Any CPU
-		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -115,6 +111,10 @@ Global
 		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{36D0166D-5D04-4645-9546-8A9FFE9108BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -130,12 +130,12 @@ Global
 		{540CCE19-0367-48D7-A960-8669010762F4} = {F6C5F172-B040-4D33-8EDB-F9F11BDE179E}
 		{C6D486A4-32C2-41CA-8DF7-85D2DA23C627} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{B793063A-A075-401C-AA04-5E7D4108075B} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
-		{F30F94F5-B8E5-4E4F-B951-938C4FC01C1B} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
 		{8D80A3EB-1BA9-4369-A216-E84D05A3F57E} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{63A34A66-0010-40C4-ADD9-1041F49594AF} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{08AD190B-6FD0-42F2-B068-2E9271671146} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{36D0166D-5D04-4645-9546-8A9FFE9108BF} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
+		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {29DC602B-BA0B-4742-B14A-9854B7C56A5B}
