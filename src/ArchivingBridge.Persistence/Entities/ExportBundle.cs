@@ -17,5 +17,7 @@ public class ExportBundle
 
   public DateTimeOffset DateCreated { get; set; }
 
+  public string? CustomData { get; set; } = null;
+
   public ICollection<ExportBufferItem>? BufferItems { get; set; } = null;
 }

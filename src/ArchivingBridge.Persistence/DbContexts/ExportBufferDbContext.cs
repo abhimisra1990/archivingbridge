@@ -96,6 +96,9 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                  entity.Property(e => e.LastChanged)
                                                        .HasDefaultValueSql("(getdate())");
 
+                                                 entity.Property(e => e.CustomData)
+                                                       .HasMaxLength(1024);
+
                                                  entity.Property(e => e.DateCreated)
                                                        .HasDefaultValueSql("(getdate())");
 

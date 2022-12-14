@@ -17,7 +17,7 @@ public class ExportBundleUpdateHandler : CommandHandlerBase, IRequestHandler<Exp
   {
     try
     {
-      var res = await _exportBufferRepo.UpdateBundle(request.Identifier, request.State, request.BufferItems);
+      var res = await _exportBufferRepo.UpdateBundle(request.Identifier, request.State, request.BufferItems, request.CustomData);
 
       return res;
     }

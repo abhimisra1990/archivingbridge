@@ -104,7 +104,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                         .HasColumnType("datetimeoffset")
                         .HasDefaultValueSql("(getdate())");
 
-                    b.Property<short>("ProcState")
+                    b.Property<string>("CustomData")
+                     .HasMaxLength(1024)
+                     .HasColumnType("nvarchar(1024)");
+
+                  b.Property<short>("ProcState")
                         .HasColumnType("smallint");
 
                     b.HasKey("Identifier");

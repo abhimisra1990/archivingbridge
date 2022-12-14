@@ -17,4 +17,6 @@ public class BufferItemStateUpdate : IRequest<bool>
   public ExportState ArchivingState { get; set; }
 
   public string? CustomData { get; set; }
+
+  public Guid BundleId { get; set; }
 }

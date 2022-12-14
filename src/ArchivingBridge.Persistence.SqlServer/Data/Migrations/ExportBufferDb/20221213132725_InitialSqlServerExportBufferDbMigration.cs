@@ -16,7 +16,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                     Identifier = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProcState = table.Column<short>(type: "smallint", nullable: false),
                     LastChanged = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false, defaultValueSql: "(getdate())"),
-                    DateCreated = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false, defaultValueSql: "(getdate())")
+                    DateCreated = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false, defaultValueSql: "(getdate())"),
+                    CustomData = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: true)
                 },
                 constraints: table =>
                 {

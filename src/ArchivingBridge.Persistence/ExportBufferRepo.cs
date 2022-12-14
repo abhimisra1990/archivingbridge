@@ -30,9 +30,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null)
+  public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null, Guid? bundleId = null)
   {
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
+
+    if (item == null) return false;
 
     item.ArchivingState = (short)state;
     item.LastChanged = DateTimeOffset.Now;
@@ -52,6 +54,9 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     if (customData != null && item.ExportTrxItem != null)
       item.CustomData = customData;
+
+    if (bundleId != null)
+      item.BundleId = bundleId.Value;
 
     _dbContext.ExportBuffer.Update(item);
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -81,7 +86,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<Guid> CreateBundle(Guid identifier, ExportBundleState? state, List<Guid>? exportItems)
+  public async Task<Guid> CreateBundle(Guid identifier, ExportBundleState? state, List<Guid>? exportItems, string? customData = null)
   {
     if (identifier == Guid.Empty) identifier = Guid.NewGuid();
 
@@ -95,7 +100,9 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       ProcState = (short)state.Value,
       DateCreated = DateTimeOffset.Now,
       LastChanged = DateTimeOffset.Now,
-      BufferItems = items
+      BufferItems = items,
+      CustomData = customData
+
     });
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -152,7 +159,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null)
+  public async Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null, string? customData = null)
   {
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
     if (bundle == null) return false;
@@ -166,6 +173,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       if (bundle.BufferItems == null) bundle.BufferItems = new List<ExportBufferItem>();
 
       items.ToList().ForEach(i => bundle.BufferItems.Add(i));
+    }
+
+    if (customData != null)
+    {
+      bundle.CustomData = customData;
     }
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -188,7 +200,6 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return false;
 
   }
-
 
 
 

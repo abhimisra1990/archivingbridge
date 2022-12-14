@@ -12,4 +12,6 @@ public class ExportBundleCreate : IRequest<Guid>
   public ExportBundleState? State { get; set; }
 
   public List<Guid>? BufferItems { get; set; }
+
+  public string? CustomData { get; set; }
 }
