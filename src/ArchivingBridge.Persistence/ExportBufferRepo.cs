@@ -81,16 +81,17 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<Guid> CreateBundle(Guid? identifier, ExportBundleState? state, List<Guid>? exportItems)
+  public async Task<Guid> CreateBundle(Guid identifier, ExportBundleState? state, List<Guid>? exportItems)
   {
-    identifier ??= Guid.NewGuid();
+    if (identifier == Guid.Empty) identifier = Guid.NewGuid();
+
     state ??= 0;
 
     var items = GetBufferItems(exportItems);
 
     _dbContext.ExportBundles.Add(new ExportBundle
     {
-      Identifier = identifier.Value,
+      Identifier = identifier,
       ProcState = (short)state.Value,
       DateCreated = DateTimeOffset.Now,
       LastChanged = DateTimeOffset.Now,
@@ -99,7 +100,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
     if (res > 0)
-      return identifier.Value;
+      return identifier;
 
     return Guid.Empty;
   }

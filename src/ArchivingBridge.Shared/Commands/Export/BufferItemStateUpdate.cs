@@ -15,4 +15,6 @@ public class BufferItemStateUpdate : IRequest<bool>
   /// Gets or sets the current archiving state of the buffer item.
   /// </summary>
   public ExportState ArchivingState { get; set; }
+
+  public string? CustomData { get; set; }
 }

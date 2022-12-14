@@ -17,7 +17,7 @@ public class BufferItemStateUpdateHandler : CommandHandlerBase, IRequestHandler<
   {
     try
     {
-      var res = await _exportBufferRepo.UpdateState(request.Identifier, request.ArchivingState, request.Message);
+      var res = await _exportBufferRepo.UpdateState(request.Identifier, request.ArchivingState, request.Message, request.CustomData);
       
       // TODO: Log Debug Message ?
 

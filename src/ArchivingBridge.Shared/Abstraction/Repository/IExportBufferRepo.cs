@@ -12,7 +12,7 @@ public interface IExportBufferRepo
 
   Task<Guid> Create (ExportDataRecord record);
 
-  Task<Guid> CreateBundle (Guid? identifier, ExportBundleState? state, List<Guid>? bufferItems);
+  Task<Guid> CreateBundle (Guid identifier, ExportBundleState? state, List<Guid>? bufferItems);
 
   Task<List<ExportDataBundle>> GetBundles (ExportBundleState? state);
 
