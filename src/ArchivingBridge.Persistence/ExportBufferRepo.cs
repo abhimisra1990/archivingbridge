@@ -1,7 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using AutoMapper;
-using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
@@ -31,7 +30,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message)
+  public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null)
   {
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
@@ -50,6 +49,9 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       item.ArchivingDate = DateTimeOffset.Now;
       // TODO: Check if related "transaction record" should be removed here
     }
+
+    if (customData != null && item.ExportTrxItem != null)
+      item.CustomData = customData;
 
     _dbContext.ExportBuffer.Update(item);
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -78,10 +80,139 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return Guid.Empty;
   }
 
+  /// <inheritdoc />
+  public async Task<Guid> CreateBundle(Guid? identifier, ExportBundleState? state, List<Guid>? exportItems)
+  {
+    identifier ??= Guid.NewGuid();
+    state ??= 0;
+
+    var items = GetBufferItems(exportItems);
+
+    _dbContext.ExportBundles.Add(new ExportBundle
+    {
+      Identifier = identifier.Value,
+      ProcState = (short)state.Value,
+      DateCreated = DateTimeOffset.Now,
+      LastChanged = DateTimeOffset.Now,
+      BufferItems = items
+    });
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0)
+      return identifier.Value;
+
+    return Guid.Empty;
+  }
+
+  /// <inheritdoc />
+  public async Task<List<ExportDataBundle>> GetBundles(ExportBundleState? state)
+  {
+    List<ExportBundle>? bundles = null;
+    if (state != null)
+    {
+      var res = from b in _dbContext.ExportBundles
+                where b.ProcState == (short)state.Value
+                select b;
+
+      if (res.Any())
+        bundles = res.ToList();
+    }
+    else
+    {
+      var res = from b in _dbContext.ExportBundles
+                where b.ProcState < (short) ExportBundleState.Committed
+                select b;
+
+      if (res.Any())
+        bundles = res.ToList();
+    }
+
+    if (bundles == null) return new List<ExportDataBundle>();
+
+    var resList = new List<ExportDataBundle>();
+
+    foreach (var bundle in bundles)
+    {
+      var item = new ExportDataBundle()
+      {
+        Identifier = bundle.Identifier,
+        DateCreated = bundle.DateCreated,
+        LastChanged = bundle.LastChanged,
+        State = (ExportBundleState)bundle.ProcState,
+        ExportDataRecords = new List<ExportDataRecord>()
+      };
+      if (bundle.BufferItems != null)
+          bundle.BufferItems.ToList().ForEach(i => item.ExportDataRecords.Add(_mapper.Map<ExportDataRecord>(i)));
+      resList.Add(item);
+    }
+
+    return resList;
+
+  }
+
+  /// <inheritdoc />
+  public async Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null)
+  {
+    var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
+    if (bundle == null) return false;
+
+    if (state != null)
+      bundle.ProcState = (short)state.Value;
+
+    var items = GetBufferItems(bufferItems);
+    if (items != null)
+    {
+      if (bundle.BufferItems == null) bundle.BufferItems = new List<ExportBufferItem>();
+
+      items.ToList().ForEach(i => bundle.BufferItems.Add(i));
+    }
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0) return true;
+
+    return false;
+  }
+
+  /// <inheritdoc />
+  public async Task<bool> DeleteBundle(Guid identifier)
+  {
+    var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
+    if (bundle == null) return false;
+
+    _dbContext.ExportBundles.Remove(bundle);
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0) return true;
+
+    return false;
+
+  }
+
+
+
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {
     _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
 
   }
+
+  private ICollection<ExportBufferItem>? GetBufferItems(ICollection<Guid>? bufferItemIds)
+  {
+    ICollection<ExportBufferItem>? items = null;
+
+    if (bufferItemIds == null)  return items;
+
+    var bi = from b in _dbContext.ExportBuffer
+             where bufferItemIds.Contains(b.Identifier)
+             select b;
+    if (bi.Any())
+    {
+      items = bi.ToList();
+    }
+
+    return items;
+  }
+
+
 }

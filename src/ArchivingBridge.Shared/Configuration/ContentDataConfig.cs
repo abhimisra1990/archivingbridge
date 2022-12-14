@@ -9,6 +9,6 @@ public class ContentDataConfig
   [JsonPropertyName("schema")]
   public string Schema { get; set; }
 
-  [JsonPropertyName("dataTypes")]
-  public Dictionary<string, string> DataTypes { get; set; }
+  [JsonPropertyName("validateSchema")]
+  public bool ValidateSchema { get; set; }
 }

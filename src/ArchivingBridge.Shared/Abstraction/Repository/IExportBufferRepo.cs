@@ -8,7 +8,15 @@ public interface IExportBufferRepo
 {
   Task<ExportDataRecord> Acquire (Guid recordId, string? instanceId);
 
-  Task<bool> UpdateState(Guid recordId, ExportState state, string? message);
+  Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null);
 
   Task<Guid> Create (ExportDataRecord record);
+
+  Task<Guid> CreateBundle (Guid? identifier, ExportBundleState? state, List<Guid>? bufferItems);
+
+  Task<List<ExportDataBundle>> GetBundles (ExportBundleState? state);
+
+  Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null);
+
+  Task<bool> DeleteBundle (Guid identifier);
 }

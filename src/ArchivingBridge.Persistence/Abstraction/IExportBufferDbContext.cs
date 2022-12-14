@@ -5,13 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 
-
 public interface IExportBufferDbContext : ICustomDbContext
 {
+  DbSet<ExportBundle> ExportBundles { get; set; }
+
   DbSet<ExportBufferItem> ExportBuffer { get; set; }
 
   DbSet<ExportTransactionItem> ExportTransactions { get; set; }
 
   int SaveChanges();
+
   Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

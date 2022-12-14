@@ -16,4 +16,6 @@ public class ExportDataRecord
   public DateTimeOffset? LastChanged { get; set; }
   public short? RetryCount { get; set; }
   public string? LastMessage { get; set; }
+
+  public string? CustomData { get; set; } = null;
 }

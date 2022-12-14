@@ -17,6 +17,8 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
 {
   private readonly ExportBufferOptions _options;
 
+  public DbSet<ExportBundle> ExportBundles { get; set; }
+
   /// <inheritdoc />
   public DbSet<ExportBufferItem> ExportBuffer { get; set; }
 
@@ -71,8 +73,33 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                             entity.Property(e => e.LastMessage)
                                                   .HasMaxLength(1024);
 
+                                            entity.Property(e => e.BundleId)
+                                                  .HasColumnName("BundleId");
+
+                                            entity.Property(e => e.CustomData)
+                                                  .HasMaxLength(1024);
+
+                                            entity.HasOne(d => d.Bundle)
+                                                  .WithMany(p => p.BufferItems)
+                                                  .HasForeignKey(d => d.BundleId)
+                                                  .OnDelete(DeleteBehavior.ClientSetNull)
+                                                  .HasConstraintName("FK_ExportBuffer_Bundles");
 
                                           });
+
+    modelBuilder.Entity<ExportBundle>(entity =>
+                                               {
+                                                 entity.HasKey(e => e.Identifier);
+
+                                                 entity.ToTable(_options.ExportBundles.Name);
+
+                                                 entity.Property(e => e.LastChanged)
+                                                       .HasDefaultValueSql("(getdate())");
+
+                                                 entity.Property(e => e.DateCreated)
+                                                       .HasDefaultValueSql("(getdate())");
+
+                                               });
 
     modelBuilder.Entity<ExportTransactionItem>(entity =>
                                                {
@@ -97,10 +124,10 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                  
                                                });
 
-    OnModelCreatingPartial(modelBuilder);
+                                                 OnModelCreatingPartial(modelBuilder);
 
-  }
+                                               }
 
-  partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+                                               partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 
 }

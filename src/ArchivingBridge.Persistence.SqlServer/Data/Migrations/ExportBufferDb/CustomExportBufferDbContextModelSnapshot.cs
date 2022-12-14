@@ -36,6 +36,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                     b.Property<short>("ArchivingState")
                         .HasColumnType("smallint");
 
+                    b.Property<Guid?>("BundleId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BundleId");
+
                     b.Property<Guid>("ConfigKey")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("ConfigKey");
@@ -53,13 +57,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
-                    b.Property<string>("ContentType")
-                     .IsRequired()
-                     .HasMaxLength(80)
-                     .HasColumnType("nvarchar(40)");
-
-                  b.Property<string>("ContentMetaInfo")
+                    b.Property<string>("ContentMetaInfo")
                         .HasColumnType("text");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<DateTimeOffset>("LastChanged")
                         .ValueGeneratedOnAdd()
@@ -73,9 +77,39 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                     b.Property<short?>("RetryCount")
                         .HasColumnType("smallint");
 
-                    b.HasKey("Identifier");
+                    b.Property<string>("CustomData")
+                     .HasMaxLength(1024)
+                     .HasColumnType("nvarchar(1024)");
+
+                  b.HasKey("Identifier");
+
+                    b.HasIndex("BundleId");
 
                     b.ToTable("ABR_EXP_BUFFER", (string)null);
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBundle", b =>
+                {
+                    b.Property<Guid>("Identifier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("DateCreated")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<DateTimeOffset>("LastChanged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasDefaultValueSql("(getdate())");
+
+                    b.Property<short>("ProcState")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Identifier");
+
+                    b.ToTable("ABR_EXP_BUNDLE");
                 });
 
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", b =>
@@ -89,13 +123,22 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                         .HasDefaultValueSql("(getdate())");
 
                     b.Property<string>("InstanceId")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                     .HasMaxLength(80)
+                     .HasColumnType("nvarchar(80)");
 
                     b.HasKey("ExportItemId");
 
                     b.ToTable("ABR_EXP_TRANSACTIONS", (string)null);
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", b =>
+                {
+                    b.HasOne("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBundle", "Bundle")
+                        .WithMany("BufferItems")
+                        .HasForeignKey("BundleId")
+                        .HasConstraintName("FK_ExportBuffer_Bundles");
+
+                    b.Navigation("Bundle");
                 });
 
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", b =>
@@ -112,6 +155,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", b =>
                 {
                     b.Navigation("ExportTrxItem");
+                });
+
+            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBundle", b =>
+                {
+                    b.Navigation("BufferItems");
                 });
 #pragma warning restore 612, 618
         }
