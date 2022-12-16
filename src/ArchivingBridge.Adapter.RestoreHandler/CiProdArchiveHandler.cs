@@ -64,7 +64,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     //SELECT tnx.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID, tnx.PROGRESS_DATE) IN
     //   (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
     //   ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')))
-    private const string SelectExistingIdsInProdArchiveTable = "SELECT tnx.DOCID FROM {0} tnx " +
+    private const string SelectExistingIdsInProdArchiveTable = "SELECT * FROM {0} tnx " +
                                                                "WHERE (tnx.ARCHIVID = :ArchiveId) " +
                                                                "AND (tnx.{1}, tnx.{2}) IN ({3})";
 
@@ -310,7 +310,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       #endregion Check arguments
 
-      IEnumerable<ArchivingItem>? importedArchivingItems = null;
+      var importedArchivingItems = new List<ArchivingItem>();
 
       var archivingItemsArray = archivingItems as ArchivingItem[] ?? archivingItems.ToArray();
 
@@ -330,10 +330,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       using (var conn = new OracleConnection(connectionString))
       {
         // Example:
-        //SELECT tnx.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID, tnx.PROGRESS_DATE) IN
+        //SELECT * FROM ERC_DATA.T_NEXEED_TEST tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID, tnx.PROGRESS_DATE) IN
         //   (('hup2', TO_TIMESTAMP_TZ('2021-11-01 09:24:01.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')),
         //   ('hup1', TO_TIMESTAMP_TZ('2021-11-01 09:23:04.000000 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')))
-        //private const string SelectExistingIdsInProdArchiveTable = "SELECT tnx.DOCID FROM {0} tnx " +
+        //private const string SelectExistingIdsInProdArchiveTable = "SELECT * FROM {0} tnx " +
         //                                                           "WHERE (tnx.ARCHIVID = :ArchiveId) " +
         //                                                           "AND (tnx.{1}, tnx.{2}) IN ({3})";
 
@@ -354,21 +354,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           {
             var identifier = res.Tables[0].Rows[index][IdentifierColumnName] as string;
 
-            importedArchivingItems = from ai in archivingItemsArray
-              where (ai.Identifier == identifier) /* && (up.ResultDateDt == resultDate) */
-            select ai;
+            var importedArchivingItem = new List<ArchivingItem>(from ai in archivingItemsArray
+              where (ai.Identifier == identifier)
+              select ai);
 
-            /*
-            var result = MsgList.Except(MsgList.Where(o => SentList.Select(s => s.MsgID).ToList().Contains(o.MsgID))).ToList();
-            var NotSentMessages =
-            from msg in MsgList
-              where !SentList.Any(x => x.MsgID == msg.MsgID)
-              select msg;
-            */
+            if (importedArchivingItem.Count > 0)
+            {
+              importedArchivingItems.Add(importedArchivingItem[0]);
+            }
           }
         }
 
-        var notImportedArchivingItems = (importedArchivingItems == null) ? new List<ArchivingItem>(archivingItemsArray) : archivingItemsArray.Except(archivingItemsArray.Where(nai =>
+        var notImportedArchivingItems = (importedArchivingItems.Count == 0) ? new List<ArchivingItem>(archivingItemsArray) : archivingItemsArray.Except(archivingItemsArray.Where(nai =>
           importedArchivingItems.Select(ai => ai.Identifier).ToList().Contains(nai.Identifier))).ToList();
 
         return notImportedArchivingItems;

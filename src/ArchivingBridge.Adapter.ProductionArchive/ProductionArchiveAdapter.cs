@@ -7,6 +7,7 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
+using Bosch.Nexeed.ArchivingBridge.Extensions;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -54,8 +55,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _workers.Clear();
     }
 
-    // TODO: Use "real" config from DB from now on!
-    var prodArchiveCfg = config?.GetProdArchiveConfig();
+    var prodArchiveCfg = config?.GetConfig<ProdArchiveConfig>("adapter");
 
     if (prodArchiveCfg == null)
     {
