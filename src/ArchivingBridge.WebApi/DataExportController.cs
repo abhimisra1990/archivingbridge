@@ -3,6 +3,7 @@
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -54,8 +55,33 @@ public class DataExportController: BaseController
 
       });
     }
-    
 
     return Ok();
   }
+
+
+  [HttpGet]
+  [Route("bundles")]
+  public async Task<ActionResult<ExportDataBundle>> GetBundles()
+  {
+    var bundles = await _mediator.Send(new ExportBundleRequest());
+
+    return Ok(bundles);
+  }
+
+  [HttpDelete]
+  [Route("bundles/{identifier}")]
+  public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
+  {
+    var res = await _mediator.Send(new ExportBundleDelete()
+    {
+      Identifier = identifier
+    });
+
+    if (res)
+      return Ok();
+
+    return new BadRequestObjectResult("Failed to delete bundle.");
+  }
+
 }

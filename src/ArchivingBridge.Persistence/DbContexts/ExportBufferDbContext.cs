@@ -4,6 +4,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 
@@ -22,7 +23,7 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
   /// <inheritdoc />
   public DbSet<ExportBufferItem> ExportBuffer { get; set; }
 
-  public DbSet<ExportTransactionItem> ExportTransactions{ get; set; } = null!;
+  public DbSet<ExportTransactionItem> ExportTransactions { get; set; } = null!;
 
   /// <summary>
   /// Initializes a new instance of type <see cref="ExportBufferDbContext{TContext}" />.
@@ -88,21 +89,21 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                           });
 
     modelBuilder.Entity<ExportBundle>(entity =>
-                                               {
-                                                 entity.HasKey(e => e.Identifier);
+                                      {
+                                        entity.HasKey(e => e.Identifier);
 
-                                                 entity.ToTable(_options.ExportBundles.Name);
+                                        entity.ToTable(_options.ExportBundles.Name);
 
-                                                 entity.Property(e => e.LastChanged)
-                                                       .HasDefaultValueSql("(getdate())");
+                                        entity.Property(e => e.LastChanged)
+                                              .HasDefaultValueSql("(getdate())");
 
-                                                 entity.Property(e => e.CustomData)
-                                                       .HasMaxLength(1024);
+                                        entity.Property(e => e.CustomData)
+                                              .HasMaxLength(1024);
 
-                                                 entity.Property(e => e.DateCreated)
-                                                       .HasDefaultValueSql("(getdate())");
+                                        entity.Property(e => e.DateCreated)
+                                              .HasDefaultValueSql("(getdate())");
 
-                                               });
+                                      });
 
     modelBuilder.Entity<ExportTransactionItem>(entity =>
                                                {
@@ -124,13 +125,13 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                        .HasForeignKey<ExportTransactionItem>(d => d.ExportItemId)
                                                        .OnDelete(DeleteBehavior.ClientSetNull)
                                                        .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
-                                                 
+
                                                });
 
-                                                 OnModelCreatingPartial(modelBuilder);
+    OnModelCreatingPartial(modelBuilder);
 
-                                               }
+  }
 
-                                               partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+  partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 
 }

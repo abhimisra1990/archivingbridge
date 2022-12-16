@@ -12,8 +12,4 @@ public interface IExportBufferDbContext : ICustomDbContext
   DbSet<ExportBufferItem> ExportBuffer { get; set; }
 
   DbSet<ExportTransactionItem> ExportTransactions { get; set; }
-
-  int SaveChanges();
-
-  Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

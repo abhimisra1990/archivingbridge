@@ -5,6 +5,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
@@ -56,7 +57,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       item.CustomData = customData;
 
     if (bundleId != null)
-      item.BundleId = bundleId.Value;
+    {
+      if (bundleId.Value == Guid.Empty)
+        item.BundleId = null;
+      else
+        item.BundleId = bundleId.Value;
+    }
 
     _dbContext.ExportBuffer.Update(item);
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -137,10 +143,14 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     if (bundles == null) return new List<ExportDataBundle>();
 
+    
+
     var resList = new List<ExportDataBundle>();
 
     foreach (var bundle in bundles)
     {
+      await bundle.LoadBufferItemsAsync(_dbContext);
+
       var item = new ExportDataBundle()
       {
         Identifier = bundle.Identifier,
@@ -180,17 +190,34 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       bundle.CustomData = customData;
     }
 
+    _dbContext.ExportBundles.Update(bundle);
+
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
     if (res > 0) return true;
 
     return false;
   }
 
   /// <inheritdoc />
-  public async Task<bool> DeleteBundle(Guid identifier)
+  public async Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true)
   {
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
     if (bundle == null) return false;
+
+    await bundle.LoadBufferItemsAsync(_dbContext);
+
+    if (includeReferences)
+    {
+      if (bundle.BufferItems != null)
+        _dbContext.ExportBuffer.RemoveRange(bundle.BufferItems);
+    }
+    else
+    {
+      bundle.BufferItems = null;
+      _dbContext.ExportBundles.Update(bundle);
+      await _dbContext.SaveChangesAsync(CancellationToken.None);
+    }
 
     _dbContext.ExportBundles.Remove(bundle);
 
@@ -198,10 +225,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (res > 0) return true;
 
     return false;
-
   }
-
-
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {

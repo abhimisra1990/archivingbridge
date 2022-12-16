@@ -6,6 +6,7 @@ using Bosch.Foundation.OpenId.Extensions;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Mapping;
@@ -31,6 +32,10 @@ else
 }
 
 builder.Services.AddLogging();
+
+// ### Configure general runtime settings
+builder.Services.Configure<RuntimeConfig>(builder.Configuration);
+
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 

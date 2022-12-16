@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ArchivingBridge.Contracts\ArchivingBridge.Contracts.csproj" />
+    <ProjectReference Include="..\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
 

@@ -1,7 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -26,7 +25,8 @@ public class ExportMessageProcessor : IExportMessageProcessor
   /// <inheritdoc />
   public bool Configure(List<ModuleDefinition> moduleDefinitions)
   {
-    _moduleDefinitions = moduleDefinitions;
+    _moduleDefinitions = moduleDefinitions ?? throw new ArgumentNullException(nameof(moduleDefinitions));
+
     return true;
   }
 
