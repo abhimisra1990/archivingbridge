@@ -85,6 +85,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     while (_running)
     {
+      CheckReEnterBundleCopyProcess();
+
       if (_exportNotifications.Count == 0)
       {
         ExportDataRecord[] records;
@@ -157,6 +159,22 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       _logger.LogError(ex, null);
       throw;
+    }
+  }
+
+  /// <summary>
+  /// Checks to re-enter bundle copy process, if not copied bundle entries are found.
+  /// </summary>
+  private async void CheckReEnterBundleCopyProcess()
+  {
+    var exportDataBundles = await _mediator.Send(new ExportBundleRequest());
+
+    if (exportDataBundles is { Count: > 0 })
+    {
+      lock (_records)
+      {
+        _metadataExtractor.ReEnterBundleCopyProcess(exportDataBundles);
+      }
     }
   }
 }

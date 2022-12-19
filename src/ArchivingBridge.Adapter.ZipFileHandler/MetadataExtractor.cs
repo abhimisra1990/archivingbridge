@@ -244,6 +244,44 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _countArchives = 0;
     }
 
+    /// <summary>
+    /// Re-enters the bundle copy process after a premature shutdown (e.g. when updating service).
+    /// </summary>
+    /// <param name="bundles">The bundles.</param>
+    public void ReEnterBundleCopyProcess(IList<ExportDataBundle> bundles)
+    {
+      foreach (var curBundle in bundles)
+      {
+        if (curBundle.CustomData != null)
+        {
+          var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
+
+          var bundleFName = bundleCustomData!.BundleName;
+
+          if (!string.IsNullOrWhiteSpace(bundleFName))
+          {
+            var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
+
+            MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
+
+            _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
+          }
+          else
+          {
+            _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
+          }
+        }
+        else
+        {
+          _logger.LogWarning($"Export data bundle entry \"{curBundle.Identifier}\" does not contain a bundle zip file name.");
+        }
+      }
+    }
+
+    #endregion Public Methods
+
+    #region Protected Methods
+
     protected void ExtractMultiple(IList<ArchivingItem> archivingItems)
     {
       //var verifiedArchivingItems = new List<ArchivingItem>();
@@ -331,10 +369,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
     }
 
-    #endregion Public Methods
-
-    #region Protected Methods
-
     /// <summary>
     /// Copies the zip files from working directory directory to bundles cache directory.
     /// </summary>
@@ -360,7 +394,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// Moves the zip files from bundles cache directory to CI input share.
     /// </summary>
     /// <param name="bundlesCacheFolder">The bundles cache folder.</param>
-    /// <param name="ciInputShare">The ci input share.</param>
+    /// <param name="ciInputShare">The CI input share.</param>
     protected void MoveBundlesCacheFolderToCiInputShare(string bundlesCacheFolder, string ciInputShare)
     {
       try
@@ -378,6 +412,31 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       catch (Exception exc)
       {
         _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+        throw;
+      }
+    }
+
+    /// <summary>
+    /// Moves the zip files from bundles cache directory to CI input share.
+    /// </summary>
+    /// <param name="bundleFullPath">The bundle zip file full path.</param>
+    /// <param name="ciInputShare">The CI input share.</param>
+    protected void MoveSingleBundleFromCacheFolderToCiInputShare(string bundleFullPath, string ciInputShare)
+    {
+      try
+      {
+        var bundleFName = new FileInfo(bundleFullPath).Name;
+
+        _logger.LogInformation($"Copying created file \"{bundleFName}\" to \"{ciInputShare}\".");
+        File.Move(bundleFullPath, Path.Combine(ciInputShare, bundleFName), true);
+
+        // Create corresponding empty ".log" file to show, that zip file can be processed. 
+        var streamWriterLog = File.CreateText(Path.Combine(ciInputShare, string.Concat(Path.GetFileNameWithoutExtension(bundleFName), ".log")));
+        streamWriterLog.Close();
+      }
+      catch (Exception exc)
+      {
+        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
         throw;
       }
     }
