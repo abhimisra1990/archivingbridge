@@ -8,6 +8,8 @@ public class ExportDataBundle
 
   public ExportBundleState State { get; set; }
 
+  public string? CustomData { get; set; }
+
   public DateTimeOffset LastChanged { get; set; }
 
   public DateTimeOffset DateCreated { get; set; }

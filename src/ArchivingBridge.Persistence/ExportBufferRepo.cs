@@ -157,6 +157,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         DateCreated = bundle.DateCreated,
         LastChanged = bundle.LastChanged,
         State = (ExportBundleState)bundle.ProcState,
+        CustomData = bundle.CustomData,
         ExportDataRecords = new List<ExportDataRecord>()
       };
       if (bundle.BufferItems != null)

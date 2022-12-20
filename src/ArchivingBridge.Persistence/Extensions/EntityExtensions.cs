@@ -7,8 +7,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 
 public static class EntityExtensions
 {
+  private const string PROP_BUFFERITEMS = "BufferItems";
+
   public static async Task LoadBufferItemsAsync(this ExportBundle obj, IExportBufferDbContext dbContext)
   {
-    await dbContext.Entry(obj).Collection("BufferItems").LoadAsync();
+    await dbContext.Entry(obj).Collection(PROP_BUFFERITEMS).LoadAsync();
   }
 }
