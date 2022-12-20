@@ -21,6 +21,9 @@ public class ProdArchiveConfig
   [JsonPropertyName("importSettings")]
   public ImportSettings Import { get; set; }
 
+  [JsonPropertyName("dataTypes")]
+  public Dictionary<string, string> DataTypes { get; set; }
+
   [JsonPropertyName("ixAttribSettings")]
   public IxAttribSettings IxAttrib{ get; set; }
 

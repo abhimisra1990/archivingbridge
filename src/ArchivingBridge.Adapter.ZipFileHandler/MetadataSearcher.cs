@@ -3,17 +3,17 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Xml;
-
+using ArchivingBridge.Adapter.ZipFileHandler.Model;
 using Microsoft.Extensions.Logging;
 
 #endregion Using Directives
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 {
-  /// <summary>
-  /// Class <see cref="QualityDataSearcher"/> implements a searcher class for quality data.
-  /// </summary>
-  public class MetadataSearcher
+    /// <summary>
+    /// Class <see cref="QualityDataSearcher"/> implements a searcher class for quality data.
+    /// </summary>
+    public class MetadataSearcher
   {
     #region Constants
 
