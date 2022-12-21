@@ -24,6 +24,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private bool _running;
   private readonly List<Task> _workers = new();
   private readonly List<ExportDataRecord> _records = new();
+  private readonly object _bundleLockObj = new object();
 
   public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory, IDatasourceConfig dsConfig)
   {
@@ -153,7 +154,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     try
     {
-      _metadataExtractor.Extract(exportRecords);
+      _metadataExtractor.ProcessRecordItems(exportRecords);
     }
     catch (Exception ex)
     {
@@ -171,7 +172,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     if (exportDataBundles is { Count: > 0 })
     {
-      lock (_records)
+      lock (_bundleLockObj)
       {
         _metadataExtractor.ReEnterBundleCopyProcess(exportDataBundles);
       }
