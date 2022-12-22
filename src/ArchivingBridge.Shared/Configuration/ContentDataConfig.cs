@@ -9,6 +9,6 @@ public class ContentDataConfig
   [JsonPropertyName("schema")]
   public string Schema { get; set; }
 
-  [JsonPropertyName("validateSchema")]
-  public bool ValidateSchema { get; set; }
+  [JsonPropertyName("validationEnabled")]
+  public bool ValidationEnabled { get; set; }
 }

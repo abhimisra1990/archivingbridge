@@ -27,7 +27,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       return _mapper.Map<ExportDataRecord>(res);
     }
 
-    return null;
+    return null!;
   }
 
   /// <inheritdoc />
@@ -61,10 +61,14 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       if (bundleId.Value == Guid.Empty)
         item.BundleId = null;
       else
-        item.BundleId = bundleId.Value;
+      {
+        if (item.BundleId != bundleId.Value)
+          item.BundleId = bundleId.Value;
+      }
     }
 
     _dbContext.ExportBuffer.Update(item);
+
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     return res > 0;
@@ -160,8 +164,10 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         CustomData = bundle.CustomData,
         ExportDataRecords = new List<ExportDataRecord>()
       };
+
       if (bundle.BufferItems != null)
-          bundle.BufferItems.ToList().ForEach(i => item.ExportDataRecords.Add(_mapper.Map<ExportDataRecord>(i)));
+        bundle.BufferItems.ToList().ForEach(i => item.ExportDataRecords.Add(_mapper.Map<ExportDataRecord>(i)));
+
       resList.Add(item);
     }
 

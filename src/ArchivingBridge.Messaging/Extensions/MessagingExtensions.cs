@@ -2,12 +2,15 @@
 
 using Bosch.Foundation.Certificate;
 using Bosch.Foundation.Messaging.RabbitMQ;
+using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
 using Bosch.Foundation.Messaging.RabbitMQ.Configuration;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
+using Bosch.Foundation.Messaging.Shared.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 
@@ -15,6 +18,8 @@ public static class MessagingExtensions
 {
   public static IServiceCollection AddMessagingEnvironment(this IServiceCollection services, IConfiguration configuration)
   {
+    JsonConvert.DefaultSettings = () => new JsonSerializerSettings().AddTypedJsonConverter();
+
     services.AddRabbitMqMessaging(configuration);
 
     services.AddSingleton<IMessageSubscriber, MessageSubscriber>();
@@ -31,7 +36,10 @@ public static class MessagingExtensions
     services.Configure<RabbitMqPublisherConfiguration>(section);
     services.Configure<RabbitMqConfiguration>(section);
 
-    services.AddSingleton<IConnector, RabbitMqConnector>();
+    services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
+
+    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+
     services.AddSingleton<ICertificateProvider, CertificateProvider>();
     //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));
 

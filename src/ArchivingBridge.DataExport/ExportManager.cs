@@ -116,6 +116,7 @@ public class ExportManager : IExportManager
         {
           ConfigKey = item.Identifier,
           ModuleId = item.ModuleId,
+          TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()
         });
 

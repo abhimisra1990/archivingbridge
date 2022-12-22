@@ -55,6 +55,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         Identifier = cs.Identifier,
         AdapterType = cs.AdapterType,
         ModuleId = cs.ModuleId,
+        TenantId = cs.TenantId.ToString(),
         Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
       });
     }
@@ -202,6 +203,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     {
       Identifier = record.Identifier,
       AdapterType = record.AdapterType,
+      
       ModuleId = record.ModuleId,
       Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData)
     };

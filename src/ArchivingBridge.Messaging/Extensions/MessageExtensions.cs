@@ -10,4 +10,28 @@ public static class MessageExtensions
   {
     return obj.PayLoad as ArchivingExportRequestPayload;
   }
+
+  public static ArchivingExportAck Acknowledgement(this ArchivingExportRequest obj, string sender = MessagingConstants.DEFAULT_SENDER)
+  {
+    return new ArchivingExportAck
+    {
+      MsgSender = sender,
+      ContentId = obj.ContentId,
+      MsgId = obj.MsgId,
+      CorrelationId = obj.CorrelationId,
+      OwnerId = obj.OwnerId,
+    };
+  }
+
+  public static void SetError(this ArchivingExportAck obj, int code, string? message)
+  {
+    obj.PayLoad = new ArchivingErrorPayload
+    {
+      Error = new ErrorDetail
+      {
+        Code = code,
+        Description = message
+      }
+    };
+  }
 }

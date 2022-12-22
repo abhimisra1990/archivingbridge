@@ -3,11 +3,14 @@
 using System.ComponentModel.DataAnnotations;
 using ArchivingBridge.Contracts;
 using Bosch.Foundation.Messaging.Shared.Model;
+using Bosch.Foundation.Messaging.Shared.Serialization;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 
-public class ArchivingExportRequestPayload : Payload
+[TypedEntity("urn:bosch:nexeed:archiving:export:request-payload:v1")]
+public class ArchivingExportRequestPayload : MessagePayload
 {
   [Required]
   [JsonProperty("contentInfo")]

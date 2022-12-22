@@ -2,8 +2,22 @@
 
 namespace Bosch.Nexeed.ArchivingBridge.Model;
 
+public class ProcResult<T> : ProcResult
+{
+ public T? Data { get; set; }
+}
+
 public class ProcResult
 {
   public int ErrorCode { get; set; }
   public string? Message { get; set; }
+
+  public ProcResult Update(int errorCode, string? message)
+  {
+    ErrorCode = errorCode;
+    Message = message;
+
+    return this;
+  }
 }
+

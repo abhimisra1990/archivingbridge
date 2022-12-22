@@ -7,8 +7,12 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
 
 internal static class ModelExtensions
 {
-  public static ArchivingExportRequestPayload SpecificPayload(this Payload obj)
+  public static ArchivingExportRequestPayload Convert(this Payload obj)
   {
-    return (ArchivingExportRequestPayload)obj;
-  } 
+    var target = System.Convert.ChangeType(obj, typeof(ArchivingExportRequestPayload));
+
+    return (ArchivingExportRequestPayload)target;
+  }
+
+ 
 }
