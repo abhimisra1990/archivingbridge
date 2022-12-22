@@ -1,13 +1,13 @@
-﻿using Microsoft.Extensions.Logging;
-
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
+
+using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
 
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
 
-namespace ArchivingBridge.Adapter.ZipFileHandler.Model
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
 {
 
   /// <summary>

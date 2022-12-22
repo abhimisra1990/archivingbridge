@@ -86,7 +86,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     while (_running)
     {
-      CheckReEnterBundleCopyProcess();
+      // TODO: Clarify: For the re-enter copy process we need a method to get db bundle entries, that are older than timeout max.
+      //CheckReEnterBundleCopyProcess();
 
       if (_exportNotifications.Count == 0)
       {

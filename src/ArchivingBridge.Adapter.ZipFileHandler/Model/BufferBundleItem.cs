@@ -1,7 +1,6 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
-namespace ArchivingBridge.Adapter.ZipFileHandler.Model
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
 {
   internal class BufferBundleItem
   {

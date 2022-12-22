@@ -1,11 +1,12 @@
 ﻿#region Using Directives
 
-using Microsoft.Extensions.Logging;
 using System.IO.Compression;
+
+using Microsoft.Extensions.Logging;
 
 #endregion Using Directives
 
-namespace ArchivingBridge.Adapter.ZipFileHandler.Model
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
 {
     /// <summary>Class <see cref="ZipMetadata"/> implements a zip meta data container class.</summary>
     public class ZipMetadata

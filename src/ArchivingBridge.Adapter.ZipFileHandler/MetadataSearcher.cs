@@ -3,8 +3,10 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Xml;
-using ArchivingBridge.Adapter.ZipFileHandler.Model;
+
 using Microsoft.Extensions.Logging;
+
+using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 
 #endregion Using Directives
 
