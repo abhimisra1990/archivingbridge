@@ -9,7 +9,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer;
 /// CustomDataSourceActivator class
 /// </summary>
 /// <seealso>
-/// <cref>Bosch.MES.AccessControl.IdentityService.Contracts.IDatasourceActivator{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}</cref>
+/// <cref>Bosch.Nexeed.ArchivingBridge.Abstraction.Repository.IDatasourceActivator{Microsoft.EntityFrameworkCore.DbContextOptionsBuilder}</cref>
 /// </seealso>
 public class CustomDataSourceActivator : IDatasourceActivator<DbContextOptionsBuilder>
 {

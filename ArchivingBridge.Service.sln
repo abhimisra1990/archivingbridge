@@ -45,6 +45,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Pro
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Messaging", "src\ArchivingBridge.Messaging\ArchivingBridge.Messaging.csproj", "{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Persistence.Oracle", "src\ArchivingBridge.Persistence.Oracle\ArchivingBridge.Persistence.Oracle.csproj", "{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,10 @@ Global
 		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -136,6 +142,7 @@ Global
 		{08AD190B-6FD0-42F2-B068-2E9271671146} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{36D0166D-5D04-4645-9546-8A9FFE9108BF} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{6ADB26D5-09DF-4BB5-AEC8-1A94E5AE2ACA} = {1FABB2BC-153B-4A11-BD99-A84985373A19}
+		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA} = {4B4D8552-E22F-45A3-8812-B559370FE10A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {29DC602B-BA0B-4742-B14A-9854B7C56A5B}

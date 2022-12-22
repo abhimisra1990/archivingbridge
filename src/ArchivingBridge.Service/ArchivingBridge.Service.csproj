@@ -25,6 +25,7 @@
     <ProjectReference Include="..\ArchivingBridge.Adpater.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj" />
     <ProjectReference Include="..\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Messaging\ArchivingBridge.Messaging.csproj" />
+    <ProjectReference Include="..\ArchivingBridge.Persistence.Oracle\ArchivingBridge.Persistence.Oracle.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Persistence.SqlServer\ArchivingBridge.Persistence.SqlServer.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj" />
