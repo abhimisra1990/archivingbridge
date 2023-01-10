@@ -1,4 +1,5 @@
-﻿using Bosch.Foundation.ErrorHandling;
+﻿using Bosch.Foundation.Diagnostics;
+using Bosch.Foundation.ErrorHandling;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
@@ -60,7 +61,8 @@ builder.Services.AddControllers()
 
 
 
-
+builder.Services.AddCorrelationIdAccessor(builder.Configuration);
+  
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
@@ -101,6 +103,7 @@ var app = builder.Build();
 
 app.UseRouting();
 app.UseTenantMiddleware();
+app.UseCorrelationIdMiddleware();
 
 //app.UseAuthorization();
 app.UseFoundationHealthEndpoint();
