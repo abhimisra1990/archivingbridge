@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
@@ -93,6 +94,23 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (res > 0) return item.Entity.Identifier;
 
     return Guid.Empty;
+  }
+
+  public async Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge)
+  {
+    var items = from b in _dbContext.ExportBuffer
+                where b.ConfigKey.Equals(configKey) && (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge)
+                select b;
+
+    if (!items.Any()) return null;
+
+    var res = new List<ExportDataRecord>();
+    await items.ForEachAsync(item =>
+                       {
+                         res.Add(_mapper.Map<ExportDataRecord>(item));
+                       });
+
+    return res;
   }
 
   /// <inheritdoc />

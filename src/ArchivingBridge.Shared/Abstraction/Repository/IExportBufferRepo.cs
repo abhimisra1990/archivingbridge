@@ -10,6 +10,8 @@ public interface IExportBufferRepo
 
   Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null, Guid? bundleId = null);
 
+  Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge);
+
   Task<Guid> Create (ExportDataRecord record);
 
   Task<Guid> CreateBundle (Guid identifier, ExportBundleState? state, List<Guid>? bufferItems = null, string? customData = null);
