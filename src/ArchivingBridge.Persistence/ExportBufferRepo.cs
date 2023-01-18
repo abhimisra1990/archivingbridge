@@ -115,7 +115,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<Guid> CreateBundle(Guid identifier, ExportBundleState? state, List<Guid>? exportItems, string? customData = null)
+  public async Task<Guid> CreateBundle(Guid identifier, Guid configKey, ExportBundleState? state, List<Guid>? exportItems, string? customData = null)
   {
     if (identifier == Guid.Empty) identifier = Guid.NewGuid();
 
@@ -126,6 +126,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     _dbContext.ExportBundles.Add(new ExportBundle
     {
       Identifier = identifier,
+      ConfigKey = configKey,
       ProcState = (short)state.Value,
       DateCreated = DateTimeOffset.Now,
       LastChanged = DateTimeOffset.Now,
@@ -187,7 +188,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     {
       await bundle.LoadBufferItemsAsync(_dbContext);
 
-      var item = new ExportDataBundle()
+      var item = new ExportDataBundle
       {
         Identifier = bundle.Identifier,
         DateCreated = bundle.DateCreated,

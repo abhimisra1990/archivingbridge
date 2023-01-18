@@ -17,7 +17,7 @@ public class ExportBundleCreateHandler : CommandHandlerBase, IRequestHandler<Exp
   {
     try
     {
-      var res = await _exportBufferRepo.CreateBundle(request.Identifier, request.State, request.BufferItems, request.CustomData);
+      var res = await _exportBufferRepo.CreateBundle(request.Identifier, request.ConfigKey, request.State, request.BufferItems, request.CustomData);
 
       return res;
     }

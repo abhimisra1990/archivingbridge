@@ -9,6 +9,8 @@ public class ExportBundleCreate : IRequest<Guid>
 {
   public Guid Identifier { get; set; }
 
+  public Guid ConfigKey { get; set; }
+
   public ExportBundleState? State { get; set; }
 
   public List<Guid>? BufferItems { get; set; }
