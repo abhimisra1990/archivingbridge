@@ -94,7 +94,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.Exp
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTimeOffset>("DateCreated")
+                    b.Property<Guid>("ConfigKey")
+                     .HasColumnType("uniqueidentifier")
+                     .HasColumnName("ConfigKey");
+
+                  b.Property<DateTimeOffset>("DateCreated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetimeoffset")
                         .HasDefaultValueSql("(getdate())");

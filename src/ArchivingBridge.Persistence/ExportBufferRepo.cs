@@ -99,7 +99,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   public async Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge)
   {
     var items = from b in _dbContext.ExportBuffer
-                where b.ConfigKey.Equals(configKey) && (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge)
+                where b.ConfigKey.Equals(configKey) &&
+                      (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge)
                 select b;
 
     if (!items.Any()) return null;
@@ -141,32 +142,38 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<List<ExportDataBundle>> GetBundles(ExportBundleState? state)
+  public async Task<List<ExportDataBundle>> GetBundles(Guid configKey, ExportBundleState? state, int? minAge = null)
   {
+    var sourceBundles = from b in _dbContext.ExportBundles
+                        where b.ConfigKey.Equals(configKey)
+                        select b;
+    
     List<ExportBundle>? bundles = null;
+    IQueryable<ExportBundle> res;
+    
     if (state != null)
     {
-      var res = from b in _dbContext.ExportBundles
-                where b.ProcState == (short)state.Value
+      res = from b in sourceBundles
+                where b.ProcState == (short)state.Value && 
+                      (minAge == null || (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge.Value))
                 select b;
-
-      if (res.Any())
-        bundles = res.ToList();
     }
     else
     {
-      var res = from b in _dbContext.ExportBundles
+      res = from b in sourceBundles
                 where b.ProcState < (short) ExportBundleState.Committed
                 select b;
-
-      if (res.Any())
-        bundles = res.ToList();
     }
+
+    res = res.If(minAge != null,
+                      q => q.Where(b => (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge.Value)));
+
+    if (res.Any())
+      bundles = res.ToList();
 
     if (bundles == null) return new List<ExportDataBundle>();
 
     
-
     var resList = new List<ExportDataBundle>();
 
     foreach (var bundle in bundles)
@@ -235,7 +242,10 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (includeReferences)
     {
       if (bundle.BufferItems != null)
+      {
         _dbContext.ExportBuffer.RemoveRange(bundle.BufferItems);
+        await _dbContext.SaveChangesAsync(CancellationToken.None);
+      }
     }
     else
     {
@@ -274,6 +284,5 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     return items;
   }
-
 
 }

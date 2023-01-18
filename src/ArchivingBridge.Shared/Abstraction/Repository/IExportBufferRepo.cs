@@ -16,7 +16,7 @@ public interface IExportBufferRepo
 
   Task<Guid> CreateBundle (Guid identifier, ExportBundleState? state, List<Guid>? bufferItems = null, string? customData = null);
 
-  Task<List<ExportDataBundle>> GetBundles (ExportBundleState? state);
+  Task<List<ExportDataBundle>> GetBundles (Guid configKey, ExportBundleState? state, int? minAge = null);
 
   Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null, string? customData = null);
 

@@ -13,4 +13,12 @@ public static class EntityExtensions
   {
     await dbContext.Entry(obj).Collection(PROP_BUFFERITEMS).LoadAsync();
   }
+
+  public static IQueryable<T> If<T>(
+    this IQueryable<T> obj,
+    bool condition,
+    Func<IQueryable<T>, IQueryable<T>> query)
+  {
+    return condition ? query(obj) : obj;
+  }
 }

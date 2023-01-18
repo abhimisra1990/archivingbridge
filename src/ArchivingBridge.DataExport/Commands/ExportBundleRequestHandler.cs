@@ -18,7 +18,7 @@ public class ExportBundleRequestHandler : CommandHandlerBase, IRequestHandler<Ex
   {
     try
     {
-      var res = await _exportBufferRepo.GetBundles(request.State);
+      var res = await _exportBufferRepo.GetBundles(request.ConfigKey,  request.State, request.MinAge);
 
       return res;
     }

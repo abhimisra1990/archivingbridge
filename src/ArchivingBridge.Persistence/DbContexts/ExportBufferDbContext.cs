@@ -94,6 +94,9 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
 
                                         entity.ToTable(_options.ExportBundles.Name);
 
+                                        entity.Property(e => e.ConfigKey)
+                                              .HasColumnName("ConfigKey");
+
                                         entity.Property(e => e.LastChanged)
                                               .HasDefaultValueSql("(getdate())");
 

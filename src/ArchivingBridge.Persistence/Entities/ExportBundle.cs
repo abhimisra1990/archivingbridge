@@ -4,12 +4,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 
 public class ExportBundle
 {
-  public ExportBundle()
-  {
-    //BufferItems = new HashSet<ExportBufferItem>();
-  }
-
   public Guid Identifier { get; set; }
+
+  public Guid ConfigKey { get; set; }
 
   public short ProcState { get; set; }
 

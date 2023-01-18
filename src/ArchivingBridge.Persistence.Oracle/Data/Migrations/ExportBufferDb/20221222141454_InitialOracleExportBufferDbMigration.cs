@@ -14,6 +14,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                 columns: table => new
                 {
                     Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false),
+                    ConfigKey = table.Column<Guid>(type: "RAW(16)", nullable: false),
                     ProcState = table.Column<short>(type: "NUMBER(5)", nullable: false),
                     LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),
                     DateCreated = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),

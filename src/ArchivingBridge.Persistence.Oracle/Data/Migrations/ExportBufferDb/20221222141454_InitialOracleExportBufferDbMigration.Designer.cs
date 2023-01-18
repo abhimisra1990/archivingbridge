@@ -98,7 +98,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                         .ValueGeneratedOnAdd()
                         .HasColumnType("RAW(16)");
 
-                    b.Property<string>("CustomData")
+                    b.Property<Guid>("ConfigKey")
+                     .HasColumnType("RAW(16)")
+                     .HasColumnName("ConfigKey");
+
+                  b.Property<string>("CustomData")
                         .HasMaxLength(1024)
                         .HasColumnType("NVARCHAR2(1024)");
 
