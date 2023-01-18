@@ -100,7 +100,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     var items = from b in _dbContext.ExportBuffer
                 where b.ConfigKey.Equals(configKey) &&
-                      (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge)
+                      (b.LastChanged > DateTimeOffset.Now.AddHours(-minAge))
                 select b;
 
     if (!items.Any()) return null;
@@ -144,18 +144,22 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<List<ExportDataBundle>> GetBundles(Guid configKey, ExportBundleState? state, int? minAge = null)
   {
+    // Query for all bundles for the provided configuration key
     var sourceBundles = from b in _dbContext.ExportBundles
                         where b.ConfigKey.Equals(configKey)
                         select b;
     
+    // Return if no data was found
+    if (!sourceBundles.Any()) return new List<ExportDataBundle>();
+
     List<ExportBundle>? bundles = null;
     IQueryable<ExportBundle> res;
-    
+
+    // Apply "state" filter
     if (state != null)
     {
       res = from b in sourceBundles
-                where b.ProcState == (short)state.Value && 
-                      (minAge == null || (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge.Value))
+                where b.ProcState == (short)state.Value
                 select b;
     }
     else
@@ -165,8 +169,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
                 select b;
     }
 
+    // Apply "age" filter
     res = res.If(minAge != null,
-                      q => q.Where(b => (DateTimeOffset.Now - b.LastChanged) > TimeSpan.FromHours(minAge.Value)));
+                           q => 
+                             q.Where(b => 
+                                       b.LastChanged > DateTimeOffset.Now.AddHours(-minAge!.Value)));
 
     if (res.Any())
       bundles = res.ToList();
@@ -243,6 +250,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     {
       if (bundle.BufferItems != null)
       {
+        //_dbContext.ExportTransactions.RemoveRange(_);
         _dbContext.ExportBuffer.RemoveRange(bundle.BufferItems);
         await _dbContext.SaveChangesAsync(CancellationToken.None);
       }

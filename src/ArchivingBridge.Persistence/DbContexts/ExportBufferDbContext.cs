@@ -126,7 +126,7 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                  entity.HasOne(d => d.ExportItem)
                                                        .WithOne(p => p.ExportTrxItem)
                                                        .HasForeignKey<ExportTransactionItem>(d => d.ExportItemId)
-                                                       .OnDelete(DeleteBehavior.ClientSetNull)
+                                                       .OnDelete(DeleteBehavior.Cascade)
                                                        .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
 
                                                });
