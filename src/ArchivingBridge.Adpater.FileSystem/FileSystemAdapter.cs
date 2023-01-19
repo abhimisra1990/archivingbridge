@@ -9,11 +9,18 @@ public class FileSystemAdapter
 {
   private readonly IMediator _mediator;
   private readonly ILogger<FileSystemAdapter> _logger;
+  private readonly ILoggerFactory _loggerFactory;
 
-  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator)
+  /// <summary>
+  /// Initializes a new instance of the <see cref="FileSystemAdapter"/> class.
+  /// </summary>
+  /// <param name="logger">The logger.</param>
+  /// <param name="mediator">The mediator.</param>
+  /// <param name="loggerFactory">The logger factory.</param>
+  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
   {
     _logger = logger;
     _mediator = mediator;
-
+    _loggerFactory = loggerFactory;
   }
 }

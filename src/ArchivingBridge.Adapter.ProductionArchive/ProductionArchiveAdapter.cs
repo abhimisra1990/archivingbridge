@@ -19,13 +19,21 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly ILoggerFactory _loggerFactory;
   private readonly IDatasourceConfig _dsConfig;
   private readonly ILogger<ProductionArchiveAdapter> _logger;
+  private Guid? _configKey;
   private readonly Queue<ExportNotification> _exportNotifications = new();
-  private MetadataExtractor _metadataExtractor;
+  private MetadataExtractor? _metadataExtractor;
   private bool _running;
   private readonly List<Task> _workers = new();
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _bundleLockObj = new object();
 
+  /// <summary>
+  /// Initializes a new instance of the <see cref="ProductionArchiveAdapter"/> class.
+  /// </summary>
+  /// <param name="logger">The logger.</param>
+  /// <param name="mediator">The mediator.</param>
+  /// <param name="loggerFactory">The logger factory.</param>
+  /// <param name="dsConfig">The ds configuration.</param>
   public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory, IDatasourceConfig dsConfig)
   {
     _logger = logger;
@@ -48,6 +56,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <inheritdoc />
   public bool Initialize(ModuleConfig? config)
   {
+    _configKey = config?.Identifier;
+
     if (_running)
     {
       _running = false;
@@ -86,8 +96,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     while (_running)
     {
-      // TODO: Clarify: For the re-enter copy process we need a method to get db bundle entries, that are older than timeout max.
-      //CheckReEnterBundleCopyProcess();
+      //CheckReEnterBundleCopyProcess(_configKey);
 
       if (_exportNotifications.Count == 0)
       {
@@ -155,7 +164,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     try
     {
-      _metadataExtractor.ProcessRecordItems(exportRecords);
+      _metadataExtractor?.ProcessRecordItems(exportRecords);
     }
     catch (Exception ex)
     {
@@ -167,15 +176,34 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <summary>
   /// Checks to re-enter bundle copy process, if not copied bundle entries are found.
   /// </summary>
-  private async void CheckReEnterBundleCopyProcess()
+  /// <param name="configKey">The configuration key.</param>
+  private async void CheckReEnterBundleCopyProcess(Guid? configKey)
   {
-    var exportDataBundles = await _mediator.Send(new ExportBundleRequest());
+    ExportBundleRequest exportBundleRequest;
+
+    if (configKey != null)
+    {
+      exportBundleRequest = new ExportBundleRequest
+      {
+        ConfigKey = configKey.Value,
+        MinAge = 48
+      };
+    }
+    else
+    {
+      exportBundleRequest = new ExportBundleRequest
+      {
+        MinAge = 48
+      };
+    }
+
+    var exportDataBundles = await _mediator.Send(exportBundleRequest);
 
     if (exportDataBundles is { Count: > 0 })
     {
       lock (_bundleLockObj)
       {
-        _metadataExtractor.ReEnterBundleCopyProcess(exportDataBundles);
+        _metadataExtractor?.ReEnterBundleCopyProcess(exportDataBundles);
       }
     }
   }
