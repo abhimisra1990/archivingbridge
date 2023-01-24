@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -23,4 +24,5 @@ public class FileSystemAdapter
     _mediator = mediator;
     _loggerFactory = loggerFactory;
   }
+
 }

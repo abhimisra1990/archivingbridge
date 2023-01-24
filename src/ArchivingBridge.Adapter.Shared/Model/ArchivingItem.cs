@@ -1,19 +1,28 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using System.Text.Json;
-using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Helpers;
+﻿using System.Text.Json;
 
-namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
+
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
   public class ArchivingItem
   {
     #region Properties
 
-    /// <summary>Gets or sets the doc id.</summary>
-    /// <value>The doc id.</value>
+    /// <summary>
+    /// Gets or sets the doc id.
+    /// </summary>
+    /// <value>
+    /// The doc id.
+    /// </value>
     public string? DocId { get; set; }
 
-    /// <summary>Gets or sets the identifier.</summary>
-    /// <value>The identifier.</value>
+    /// <summary>
+    /// Gets or sets the identifier.
+    /// </summary>
+    /// <value>
+    /// The identifier.
+    /// </value>
     public string Identifier { get; set; }
 
     /// <summary>
@@ -24,24 +33,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// </value>
     public DateTime IdDate { get; set; }
 
-    ///// <summary>Gets or sets the result date.</summary>
-    ///// <value>The result date.</value>
-    //public string? ResultDate { get; set; }
-
-    ///// <summary>Gets the result date as <see cref="DateTime"/>.</summary>
-    ///// <value>The result date as <see cref="DateTime"/>.</value>
-    //public DateTime? ResultDateDt
-    //{
-    //  get
-    //  {
-    //    var resDate = ResultDate.Replace('T', ' ');
-    //    if (DateTime.TryParse(resDate, out DateTime resultDateDt))
-    //      return resultDateDt;
-    //    else
-    //      return null;
-    //  }
-    //}
-
     /// <summary>
     /// Gets or sets the record identifier.
     /// </summary>
@@ -50,10 +41,20 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// </value>
     public Guid RecordId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the configuration key.
+    /// </summary>
+    /// <value>
+    /// The configuration key.
+    /// </value>
     public Guid ConfigKey { get; set; }
 
-    /// <summary>Gets or sets the name of the archive.</summary>
-    /// <value>The name of the archive.</value>
+    /// <summary>
+    /// Gets or sets the name of the archive.
+    /// </summary>
+    /// <value>
+    /// The name of the archive.
+    /// </value>
     public string ArchiveName { get; set; }
 
     /// <summary>
@@ -127,7 +128,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
-    //: this(exportDataRecord.Identifier.ToString(), $"{Guid.NewGuid()}.zip", uniqueDateName)
     {
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;

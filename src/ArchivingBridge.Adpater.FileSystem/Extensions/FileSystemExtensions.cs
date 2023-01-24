@@ -1,6 +1,8 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
+using System.Text.Json.Serialization;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 
@@ -11,5 +13,22 @@ public static class FileSystemExtensions
     services.AddTransient<FileSystemAdapter>();
 
     return services;
+  }
+
+
+  /// <summary>
+  /// Gets the name of the json attribute.
+  /// </summary>
+  /// <param name="type">The type.</param>
+  /// <param name="propName">Name of the property.</param>
+  /// <returns>
+  /// the name of the json attribute
+  /// </returns>
+  public static string GetJsonAttributeName(this Type type, string propName)
+  {
+    var jsonAttribute = type.GetProperty(propName)!.GetCustomAttribute<JsonAttribute>();
+    var jsonName = jsonAttribute.GetType().Name;
+
+    return jsonName;
   }
 }

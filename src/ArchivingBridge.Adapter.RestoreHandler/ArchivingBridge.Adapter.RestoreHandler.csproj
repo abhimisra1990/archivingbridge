@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
 

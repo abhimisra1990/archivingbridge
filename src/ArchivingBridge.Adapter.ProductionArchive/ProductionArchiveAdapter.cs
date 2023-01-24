@@ -15,6 +15,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
 public class ProductionArchiveAdapter : IArchivingAdapter
 {
+  private const int SleepTimeProcessing = 500;
+  private const int SleepTimeReenterProcess = 60000;
+  private const int MaxReenterCopyProcessCount = 3;
+
   private readonly IMediator _mediator;
   private readonly ILoggerFactory _loggerFactory;
   private readonly IDatasourceConfig _dsConfig;
@@ -26,6 +30,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly List<Task> _workers = new();
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _bundleLockObj = new object();
+  private int _reenterCopyProcessCount = 0;
+
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ProductionArchiveAdapter"/> class.
@@ -96,7 +102,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     while (_running)
     {
-      //CheckReEnterBundleCopyProcess(_configKey);
+      if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
+      {
+        Task.Run(() => CheckReEnterBundleCopyProcess(_configKey));
+      }
 
       if (_exportNotifications.Count == 0)
       {
@@ -110,7 +119,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         }
 
         Task.Run(() => ProcessRecords(records));
-        Thread.Sleep(500);
+        Thread.Sleep(SleepTimeProcessing);
         continue;
       }
 
@@ -181,6 +190,11 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     ExportBundleRequest exportBundleRequest;
 
+    lock (_bundleLockObj)
+    {
+      _reenterCopyProcessCount++;
+    }
+    
     if (configKey != null)
     {
       exportBundleRequest = new ExportBundleRequest
@@ -205,6 +219,15 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       {
         _metadataExtractor?.ReEnterBundleCopyProcess(exportDataBundles);
       }
+    }
+    else
+    {
+      Thread.Sleep(SleepTimeReenterProcess);
+    }
+
+    lock (_bundleLockObj)
+    {
+      _reenterCopyProcessCount--;
     }
   }
 }

@@ -1,15 +1,12 @@
 ﻿using System.Data;
+using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using Oracle.ManagedDataAccess.Client;
 
 using Bosch.OpCon.DataServices.Oracle;
 
-using Oracle.ManagedDataAccess.Client;
-
-using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
-using System.Globalization;
-using System;
-using System.Diagnostics;
+using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
