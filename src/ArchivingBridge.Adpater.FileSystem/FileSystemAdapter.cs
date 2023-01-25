@@ -1,12 +1,14 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 
-public class FileSystemAdapter
+public class FileSystemAdapter : IArchivingAdapter
 {
   private readonly IMediator _mediator;
   private readonly ILogger<FileSystemAdapter> _logger;
@@ -25,4 +27,13 @@ public class FileSystemAdapter
     _loggerFactory = loggerFactory;
   }
 
+  public bool ProcessRequest(ExportNotification exportNotification)
+  {
+    throw new NotImplementedException();
+  }
+
+  public bool Initialize(ModuleConfig? config)
+  {
+    throw new NotImplementedException();
+  }
 }
