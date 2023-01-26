@@ -7,6 +7,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
   public class ArchivingItem
   {
+    #region Contants
+
+    /// <summary>
+    /// The path pattern json name
+    /// </summary>
+    private const string PathPatternJsonName = "pathPattern";
+
+    /// <summary>
+    /// The adapter json name
+    /// </summary>
+    private const string AdapterJsonName = "adapter";
+
+    #endregion Contants
+
+    #region Private Var(s)
+
+    private string _parsedArchivePath;
+
+    #endregion Private Var(s)
+
     #region Properties
 
     /// <summary>
@@ -18,20 +38,20 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     public string? DocId { get; set; }
 
     /// <summary>
-    /// Gets or sets the identifier.
+    /// Gets the identifier.
     /// </summary>
     /// <value>
     /// The identifier.
     /// </value>
-    public string Identifier { get; set; }
+    public string Identifier { get; private set; }
 
     /// <summary>
-    /// Gets or sets the identifier date.
+    /// Gets the identifier date.
     /// </summary>
     /// <value>
     /// The identifier date.
     /// </value>
-    public DateTime IdDate { get; set; }
+    public DateTime IdDate { get; private set; }
 
     /// <summary>
     /// Gets or sets the record identifier.
@@ -55,31 +75,31 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The name of the archive.
     /// </value>
-    public string ArchiveName { get; set; }
+    public string ArchiveName { get; internal set; }
 
     /// <summary>
-    /// Gets or sets the name of the unique identifier.
+    /// Gets the name of the unique identifier.
     /// </summary>
     /// <value>
     /// The name of the unique identifier.
     /// </value>
-    public string UniqueIdentifierName { get; set; }
+    public string UniqueIdentifierName { get; }
 
     /// <summary>
-    /// Gets or sets the name of the unique date.
+    /// Gets the name of the unique date.
     /// </summary>
     /// <value>
     /// The name of the unique date.
     /// </value>
-    public string UniqueDateName { get; set; }
+    public string UniqueDateName { get; }
 
     /// <summary>
-    /// Gets or sets the meta information.
+    /// Gets the meta information.
     /// </summary>
     /// <value>
     /// The meta information.
     /// </value>
-    public JsonDocument MetaInfo { get; set; }
+    public JsonDocument MetaInfo { get; }
 
     /// <summary>
     /// Gets or sets the content of the zip.
@@ -88,6 +108,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// The content of the zip.
     /// </value>
     public byte[]? ZipContent { get; set; } = null;
+
+    /// <summary>
+    /// Gets the parsed archive path.
+    /// </summary>
+    /// <value>
+    /// The parsed archive path.
+    /// </value>
+    public string ParsedArchivePath => _parsedArchivePath;
 
     #endregion Properties
 
@@ -169,49 +197,50 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       #region Unique Identifier
 
-      var uniqueIdentifierJson = JsonHelper.GetJsonValue(MetaInfo.RootElement, UniqueIdentifierName);
-
-      if (uniqueIdentifierJson != null)
+      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName);
+      if (!string.IsNullOrWhiteSpace(idValue))
       {
-        var idValue = uniqueIdentifierJson.Value.ToString();
-
-        if (!String.IsNullOrWhiteSpace(idValue))
-        {
-          Identifier = idValue;
-        }
-        else
-        {
-          throw new JsonException($"Property \"{UniqueIdentifierName}\" does not contain a valid identifier string: \"{idValue}\".");
-        }
-      }
-      else
-      {
-        throw new JsonException($"Property \"{UniqueIdentifierName}\" is missing in meta data information.");
+        Identifier = idValue;
       }
 
       #endregion Unique Identifier
 
       #region Unique Date
 
-      var uniqueDateJson = JsonHelper.GetJsonValue(MetaInfo.RootElement, UniqueDateName);
-
-      if (uniqueDateJson != null)
+      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName);
+      if (idDate.HasValue)
       {
-        if (DateTime.TryParse(uniqueDateJson.Value.ToString(), out var idDate))
-        {
-          IdDate = idDate;
-        }
-        else
-        {
-          throw new JsonException($"Property \"{UniqueDateName}\" does not contain a valid date time value string: \"{uniqueDateJson.Value}\".");
-        }
-      }
-      else
-      {
-        throw new JsonException($"Property \"{UniqueDateName}\" is missing in meta data information.");
+        IdDate = idDate.Value;
       }
 
       #endregion Unique Date
+
+      #region Path Pattern
+
+      var pathPattern = JsonHelper.GetOptionalStringValue(MetaInfo.RootElement, PathPatternJsonName);
+      if (!String.IsNullOrWhiteSpace(pathPattern))
+      {
+        _parsedArchivePath = ParseAndGetArchivePath(pathPattern);
+      }
+
+      #endregion Path Pattern
+    }
+
+    private string ParseAndGetArchivePath(string pathPattern)
+    {
+      var defaultPath = Path.Combine(IdDate.Year.ToString(), IdDate.Month.ToString(), IdDate.Day.ToString(),
+        IdDate.Hour.ToString());
+
+      var parsedPath = defaultPath;
+
+      var adapterJson = JsonHelper.GetJsonValue(MetaInfo.RootElement, AdapterJsonName);
+
+      if (adapterJson != null)
+      {
+        var jsonElements = JsonHelper.GetJsonElementsForSingleLevel(adapterJson.Value);
+      }
+
+      return parsedPath;
     }
 
     #endregion Private Methods

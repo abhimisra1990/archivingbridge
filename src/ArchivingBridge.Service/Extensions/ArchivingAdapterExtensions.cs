@@ -3,6 +3,7 @@
 using ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
@@ -27,7 +28,7 @@ public static class ArchivingAdapterExtensions
                                                                            case GlobalConst.SupportedArchivingSystems.ProductionArchive:
                                                                              return serviceProvider.GetService<ProductionArchiveAdapter>();
                                                                            case GlobalConst.SupportedArchivingSystems.FileSystem:
-                                                                             return null;// serviceProvider.GetService<ServiceB>();
+                                                                             return serviceProvider.GetService<FileSystemAdapter>();
 
                                                                            default:
                                                                              throw new KeyNotFoundException(); // or maybe return null, up to you

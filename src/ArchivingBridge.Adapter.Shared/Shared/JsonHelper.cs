@@ -47,5 +47,117 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
 
       return null;
     }
+
+    /// <summary>
+    /// Gets the json elements for a single level.
+    /// </summary>
+    /// <param name="startElement">The start element.</param>
+    /// <returns>the json elements for a single level</returns>
+    public static IList<JsonElement> GetJsonElementsForSingleLevel(JsonElement startElement)
+    {
+      var jsonElements = new List<JsonElement>();
+
+      foreach (var curProperty in startElement.EnumerateObject())
+      {
+        jsonElements.Add(curProperty.Value);
+      }
+
+      return jsonElements;
+    }
+
+    /// <summary>
+    /// Gets the required string value.
+    /// </summary>
+    /// <param name="startElement">The start element.</param>
+    /// <param name="propertyName">Name of the property.</param>
+    /// <returns>the required string value, if json value is not empty; otherwise empty string</returns>
+    /// <exception cref="System.Text.Json.JsonException">
+    /// Json element \"{propertyName}\" does not contain a valid identifier string: \"{stringValue}\".
+    /// or
+    /// Json element \"{propertyName}\" is missing in meta data information.
+    /// </exception>
+    public static string GetRequiredStringValue(JsonElement startElement, string propertyName)
+    {
+      string stringValue;
+      var stringValueJson = JsonHelper.GetJsonValue(startElement, propertyName);
+
+      if (stringValueJson != null)
+      {
+        stringValue = stringValueJson.Value.ToString();
+
+        if (String.IsNullOrWhiteSpace(stringValue))
+        {
+          throw new JsonException(
+            $"Json element \"{propertyName}\" does not contain a valid string: \"{stringValue}\".");
+        }
+      }
+      else
+      {
+        throw new JsonException($"Json element \"{propertyName}\" is missing in meta data information.");
+      }
+
+      return stringValue;
+    }
+
+    /// <summary>
+    /// Gets the required date value.
+    /// </summary>
+    /// <param name="startElement">The start element.</param>
+    /// <param name="propertyName">Name of the property.</param>
+    /// <returns>the required date value, if json value contains proper date string; otherwise empty string</returns>
+    /// <exception cref="System.Text.Json.JsonException">
+    /// Json element \"{propertyName}\" does not contain a valid date time value string: \"{dateValueJson.Value}\".
+    /// or
+    /// Json element \"{propertyName}\" is missing in meta data information.
+    /// </exception>
+    public static DateTime? GetRequiredDateValue(JsonElement startElement, string propertyName)
+    {
+      DateTime? dateValue = null;
+      var dateValueJson = JsonHelper.GetJsonValue(startElement, propertyName);
+
+      if (dateValueJson != null)
+      {
+        if (DateTime.TryParse(dateValueJson.Value.ToString(), out var reqDate))
+        {
+          dateValue = reqDate;
+        }
+        else
+        {
+          throw new JsonException(
+            $"Json element \"{propertyName}\" does not contain a valid date time value string: \"{dateValueJson.Value}\".");
+        }
+      }
+      else
+      {
+        throw new JsonException($"Json element \"{propertyName}\" is missing in meta data information.");
+      }
+
+      return dateValue;
+    }
+
+    /// <summary>
+    /// Gets the optional string value.
+    /// </summary>
+    /// <param name="startElement">The start element.</param>
+    /// <param name="propertyName">Name of the property.</param>
+    /// <returns>the optional string value or null if json element not found</returns>
+    /// <exception cref="System.Text.Json.JsonException">Json element \"{propertyName}\" does not contain a valid string: \"{stringValueJson.Value}\".</exception>
+    public static string? GetOptionalStringValue(JsonElement startElement, string propertyName)
+    {
+      string? stringValue = null;
+      var stringValueJson = JsonHelper.GetJsonValue(startElement, propertyName);
+
+      if (stringValueJson != null)
+      {
+        stringValue = stringValueJson.Value.ToString();
+
+        if (String.IsNullOrWhiteSpace(stringValue))
+        {
+          throw new JsonException($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValueJson.Value}\".");
+        }
+      }
+
+      return stringValue;
+    }
   }
 }
