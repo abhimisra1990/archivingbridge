@@ -49,20 +49,20 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
     }
 
     /// <summary>
-    /// Gets the json elements for a single level.
+    /// Gets the json properties for a single level.
     /// </summary>
     /// <param name="startElement">The start element.</param>
     /// <returns>the json elements for a single level</returns>
-    public static IList<JsonElement> GetJsonElementsForSingleLevel(JsonElement startElement)
+    public static IDictionary<string, JsonProperty> GetJsonPropertiesForSingleLevel(JsonElement startElement)
     {
-      var jsonElements = new List<JsonElement>();
+      var jsonProperties = new Dictionary<string, JsonProperty>();
 
       foreach (var curProperty in startElement.EnumerateObject())
       {
-        jsonElements.Add(curProperty.Value);
+        jsonProperties.Add(curProperty.Name, curProperty);
       }
 
-      return jsonElements;
+      return jsonProperties;
     }
 
     /// <summary>

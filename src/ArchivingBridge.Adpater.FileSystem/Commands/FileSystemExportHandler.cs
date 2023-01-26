@@ -1,11 +1,14 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
+﻿using System.Text.Json;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System.Text.Json;
-using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
+
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
+
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
+using Bosch.Nexeed.ArchivingBridge.Commands.Export;
+using Bosch.Foundation.Messaging.Shared.Model;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 {
@@ -47,7 +50,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <value>
     /// The name of the unique identifier.
     /// </value>
-    public string UniqueIdentifierName { get; set; }
+    public string UniqueIdentifierName { get; }
 
     /// <summary>
     /// Gets or sets the name of the unique date.
@@ -55,7 +58,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <value>
     /// The name of the unique date.
     /// </value>
-    public string UniqueDateName { get; set; }
+    public string UniqueDateName { get; }
+
+    /// <summary>
+    /// Gets the archive path pattern.
+    /// </summary>
+    /// <value>
+    /// The archive path pattern.
+    /// </value>
+    public string ArchivePathPattern { get; }
 
     #endregion Properties
 
@@ -101,6 +112,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       UniqueIdentifierName = fileSystemConfig.UniqueIdentifierPropertyName;
       UniqueDateName = fileSystemConfig.UniqueDatePropertyName;
+      ArchivePathPattern = fileSystemConfig.PathPattern;
     }
 
     #endregion Constructor(s)
@@ -115,10 +127,20 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       _logger.LogInformation(DateTime.Now.ToString("Archiving zip files to file system started at: yyyy-MM-dd HH:mm:ss zzz."));
 
+      if (Directory.Exists(_workingPath))
+      {
+        _logger.LogError($"Archiving zip files to file system failed, because working directory '{_workingPath}' exists already!");
+        return;
+      }
+
+      Directory.CreateDirectory(_workingPath);
+
       foreach (var exportDataRecordItem in exportDataRecordItems)
       {
         StoreZipFile(exportDataRecordItem);
       }
+
+      Directory.Delete(_workingPath, true);
 
       _logger.LogInformation(DateTime.Now.ToString("Archiving zip files to file system finished at: yyyy-MM-dd HH:mm:ss zzz."));
     }
@@ -136,14 +158,27 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       var zipFileName = $"{Guid.NewGuid()}.zip";
 
-      var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName);
-      var archivePath = Path.Combine(_archiveRootPath, archivingItem.IdDate.Year.ToString(),
-        archivingItem.IdDate.Month.ToString(), archivingItem.IdDate.Day.ToString(), archivingItem.IdDate.Hour.ToString());
+      try
+      {
+        var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern);
+        var archivePath = Path.Combine(_archiveRootPath, archivingItem.ParsedArchivePath);
 
-      _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
+        _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
 
-      CreateZipFile(zipFileName, exportDataRecord.ContentData);
-      MoveZipFileToArchiveFolder(zipFileName, archivePath);
+        UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.InProgress);
+
+        CreateZipFile(zipFileName, exportDataRecord.ContentData);
+        CreateArchiveFolderIfNotExists(archivePath);
+        MoveZipFileToArchiveFolder(zipFileName, archivePath);
+
+        UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Committed);
+      }
+      catch (Exception exc)
+      {
+        UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
+
+        throw;
+      }
     }
 
     /// <summary>
@@ -173,6 +208,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     }
 
     /// <summary>
+    /// Creates the archive folder if not exists.
+    /// </summary>
+    /// <param name="archiveFolder">The archive folder.</param>
+    private void CreateArchiveFolderIfNotExists(string archiveFolder)
+    {
+      try
+      {
+        if (!Directory.Exists(archiveFolder))
+        {
+          Directory.CreateDirectory(archiveFolder);
+        }
+      }
+      catch (Exception exc)
+      {
+        _logger.LogError($"Error creating archive folder \"{archiveFolder}\" for file export: {exc}.");
+        throw;
+      }
+    }
+
+    /// <summary>
     /// Moves the zip file to the archive folder.
     /// </summary>
     /// <param name="zipFileName">Name of the zip file.</param>
@@ -193,6 +248,40 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       {
         _logger.LogError($"Error moving zip file \"{zipFilePath}\" to archive folder: {exc}.");
         throw;
+      }
+    }
+
+    /// <summary>
+    /// Updates the export buffer entry.
+    /// </summary>
+    /// <param name="identifier">The identifier.</param>
+    /// <param name="exportState">State of the export.</param>
+    /// <param name="message">The message.</param>
+    private void UpdateExportBufferEntry(Guid identifier, ExportState exportState, string? message = null)
+    {
+      bool sendRes;
+
+      if (!String.IsNullOrWhiteSpace(message))
+      {
+        sendRes = _mediator.Send(new BufferItemStateUpdate
+        {
+          Identifier = identifier,
+          ArchivingState = exportState,
+          Message = message
+        }).GetAwaiter().GetResult();
+      }
+      else
+      {
+        sendRes = _mediator.Send(new BufferItemStateUpdate
+        {
+          Identifier = identifier,
+          ArchivingState = exportState
+        }).GetAwaiter().GetResult();
+      }
+
+      if (!sendRes)
+      {
+        _logger.LogError($"Could not update export buffer item in database!");
       }
     }
 

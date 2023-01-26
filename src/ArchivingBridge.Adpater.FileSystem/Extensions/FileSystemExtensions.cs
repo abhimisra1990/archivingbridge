@@ -27,7 +27,7 @@ public static class FileSystemExtensions
   public static string GetJsonAttributeName(this Type type, string propName)
   {
     var jsonAttribute = type.GetProperty(propName)!.GetCustomAttribute<JsonAttribute>();
-    var jsonName = jsonAttribute.GetType().Name;
+    var jsonName = jsonAttribute!.GetType().Name;
 
     return jsonName;
   }
