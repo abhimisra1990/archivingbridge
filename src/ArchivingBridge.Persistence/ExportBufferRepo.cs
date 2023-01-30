@@ -251,8 +251,16 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     {
       if (bundle.BufferItems != null)
       {
-        //_dbContext.ExportTransactions.RemoveRange(_);
+        bundle.BufferItems.ToList().ForEach(i =>
+                                            {
+                                              i.LoadBufferItemTrx(_dbContext);
+
+                                              if (i.ExportTrxItem != null)
+                                                _dbContext.ExportTransactions.Remove(i.ExportTrxItem);
+                                            });
+
         _dbContext.ExportBuffer.RemoveRange(bundle.BufferItems);
+
         await _dbContext.SaveChangesAsync(CancellationToken.None);
       }
     }
