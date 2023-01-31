@@ -18,6 +18,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private const int SleepTimeProcessing = 500;
   private const int SleepTimeReenterProcess = 60000;
   private const int MaxReenterCopyProcessCount = 3;
+  private const int MinAgeHours = 48;
 
   private readonly IMediator _mediator;
   private readonly ILoggerFactory _loggerFactory;
@@ -31,7 +32,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _bundleLockObj = new object();
   private int _reenterCopyProcessCount = 0;
-
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ProductionArchiveAdapter"/> class.
@@ -58,7 +58,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     return true;
   }
-  
+
   /// <inheritdoc />
   public bool Initialize(ModuleConfig? config)
   {
@@ -200,14 +200,14 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       exportBundleRequest = new ExportBundleRequest
       {
         ConfigKey = configKey.Value,
-        MinAge = 48
+        MinAge = MinAgeHours
       };
     }
     else
     {
       exportBundleRequest = new ExportBundleRequest
       {
-        MinAge = 48
+        MinAge = MinAgeHours
       };
     }
 

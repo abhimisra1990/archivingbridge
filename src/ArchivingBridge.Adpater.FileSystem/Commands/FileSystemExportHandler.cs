@@ -182,6 +182,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     }
 
     /// <summary>
+    /// Res the enter zip files copy process.
+    /// </summary>
+    /// <param name="exportDataRecords">The export data records.</param>
+    public void ReEnterZipFilesCopyProcess(ICollection<ExportDataRecord> exportDataRecords)
+    {
+      _logger.LogInformation($"Re-entering copy process for {exportDataRecords.Count} zip files to export to file system.");
+
+      ArchiveZipFiles(exportDataRecords);
+
+      _logger.LogInformation($"Re-enter copy process finished for {exportDataRecords.Count} zip files to export to file system.");
+    }
+
+    /// <summary>
     /// Creates the zip file.
     /// </summary>
     /// <param name="zipFileName">Name of the zip file.</param>

@@ -15,6 +15,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 public class FileSystemAdapter : IArchivingAdapter
 {
   private const int SleepTimeProcessing = 500;
+  private const int SleepTimeReenterProcess = 60000;
+  private const int MaxReenterCopyProcessCount = 1; //3;
+  private const int MinAgeHours = 48;
 
   private readonly IMediator _mediator;
   private readonly ILogger<FileSystemAdapter> _logger;
@@ -26,6 +29,8 @@ public class FileSystemAdapter : IArchivingAdapter
   private bool _running;
   private readonly List<Task> _workers = new();
   private readonly List<ExportDataRecord> _records = new();
+  private readonly object _reEnterProcLockObj = new object();
+  private int _reenterCopyProcessCount = 0;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FileSystemAdapter"/> class.
@@ -97,10 +102,10 @@ public class FileSystemAdapter : IArchivingAdapter
   {
     while (_running)
     {
-      //if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
-      //{
-      //  Task.Run(() => CheckReEnterBundleCopyProcess(_configKey));
-      //}
+      if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
+      {
+        Task.Run(() => CheckReEnterZipFileCopyProcess(_configKey));
+      }
 
       if (_exportNotifications.Count == 0)
       {
@@ -182,6 +187,57 @@ public class FileSystemAdapter : IArchivingAdapter
     {
       _logger.LogError(ex, null);
       throw;
+    }
+  }
+
+
+  /// <summary>
+  /// Checks to re-enter zip file copy process, if export buffer entries are found, that are older than 24 hours.
+  /// </summary>
+  /// <param name="configKey">The configuration key.</param>
+  private async void CheckReEnterZipFileCopyProcess(Guid? configKey)
+  {
+    PendingExportDataRequest pendingExportDataRequest;
+
+    lock (_reEnterProcLockObj)
+    {
+      _reenterCopyProcessCount++;
+    }
+
+    if (configKey != null)
+    {
+      pendingExportDataRequest = new PendingExportDataRequest
+      {
+
+        ConfigKey = configKey.Value,
+        MinAge = MinAgeHours
+      };
+    }
+    else
+    {
+      pendingExportDataRequest = new PendingExportDataRequest
+      {
+        MinAge = MinAgeHours
+      };
+    }
+
+    var exportDataBundles = await _mediator.Send(pendingExportDataRequest);
+
+    if (exportDataBundles is { Count: > 0 })
+    {
+      lock (_reEnterProcLockObj)
+      {
+        _fileSystemExportHandler?.ReEnterZipFilesCopyProcess(exportDataBundles);
+      }
+    }
+    else
+    {
+      Thread.Sleep(SleepTimeReenterProcess);
+    }
+
+    lock (_reEnterProcLockObj)
+    {
+      _reenterCopyProcessCount--;
     }
   }
 }
