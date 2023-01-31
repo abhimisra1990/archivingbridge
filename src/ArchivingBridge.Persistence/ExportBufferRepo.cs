@@ -100,7 +100,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     var items = from b in _dbContext.ExportBuffer
                 where b.ConfigKey.Equals(configKey) &&
-                      (b.LastChanged > DateTimeOffset.Now.AddHours(-minAge))
+                      (b.LastChanged < DateTimeOffset.Now.AddHours(-minAge))
                 select b;
 
     if (!items.Any()) return null;
@@ -174,7 +174,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     res = res.If(minAge != null,
                            q => 
                              q.Where(b => 
-                                       b.LastChanged > DateTimeOffset.Now.AddHours(-minAge!.Value)));
+                                       b.LastChanged < DateTimeOffset.Now.AddHours(-minAge!.Value)));
 
     if (res.Any())
       bundles = res.ToList();
