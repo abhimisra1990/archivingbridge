@@ -16,7 +16,7 @@ public class FileSystemAdapter : IArchivingAdapter
 {
   private const int SleepTimeProcessing = 500;
   private const int SleepTimeReenterProcess = 60000;
-  private const int MaxReenterCopyProcessCount = 1; //3;
+  private const int MaxReenterCopyProcessCount = 3;
   private const int MinAgeHours = 48;
 
   private readonly IMediator _mediator;
