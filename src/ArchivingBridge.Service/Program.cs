@@ -1,4 +1,6 @@
-﻿using Bosch.Foundation.Diagnostics;
+﻿using ArchivingBridge.Contracts;
+using Bosch.Foundation.Abstractions.Defaults;
+using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Json;
@@ -36,6 +38,11 @@ builder.Services.AddLogging();
 
 // ### Configure general runtime settings
 builder.Services.Configure<RuntimeConfig>(builder.Configuration);
+
+builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
+
+// ### Default service info
+builder.Services.AddFoundationInformationDefaultImplementation();
 
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));

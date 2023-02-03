@@ -27,4 +27,9 @@ public static class GlobalConst
     public const string ProductionArchive = "prod-archive";
     public const string FileSystem = "filesystem";
   }
+
+  public static class Environment
+  {
+    public const string Prefix = "NEXEED_AB_SVC_";
+  }
 }

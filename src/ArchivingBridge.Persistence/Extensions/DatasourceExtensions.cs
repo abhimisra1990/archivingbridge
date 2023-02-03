@@ -16,7 +16,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 
 public static class DatasourceExtensions
 {
-  private const string DS_SECTION_DEFAULT = "Default";
+  private const string DS_SECTION_NAME = "activeDataSource";
+  private const string DS_DEFAULTNAME = "bufferSQL";
 
   public static void SetupDatasources(this IServiceProvider serviceProvider)
   {
@@ -39,10 +40,11 @@ public static class DatasourceExtensions
 
     // Note:
     // For the case the module is being cut into different parts/services (e.g. import & export services, or different adapter services)
-    // the specific datasource name to use needs to be configured explicitly.
+    // the specific data source name to use needs to be configured explicitly.
     // "Default" will be used 
+    var sectionName = GetDataSourceSection(configuration);
 
-    var section = configuration.GetDatasourceSection().GetSection(DS_SECTION_DEFAULT);
+    var section = configuration.GetDatasourceSection().GetSection(sectionName);
     var dsOpt = section.Get<DatasourceInfo>().GetOptions();
 
     services.AddConfigSettingsDatasource(opt =>
@@ -55,8 +57,7 @@ public static class DatasourceExtensions
                                          opt.ConfigureDbContext = dsOpt;
                                        });
   }
-
-
+  
   /// <summary>
   /// Loads the currently configured data-layer type assembly and initializes an appropriate builder context.
   /// </summary>
@@ -70,15 +71,13 @@ public static class DatasourceExtensions
 
     return builder => inst?.Initialize(builder, ds.CreateConnectionString());
   }
-
-
+  
   //private static EntityTypeBuilder<TEntity> ToTable<TEntity>(this EntityTypeBuilder<TEntity> entityTypeBuilder, DbTableConfig configuration) where TEntity : class
   //{
   //  if (!string.IsNullOrWhiteSpace(configuration.Schema))
   //    return entityTypeBuilder.ToTable(configuration.Name, configuration.Schema);
   //  return entityTypeBuilder.ToTable(configuration.Name);
   //}
-
 
   #region Datasource: ConfigSettings 
 
@@ -193,4 +192,12 @@ public static class DatasourceExtensions
 
   private static bool IsEmptyOrWhiteSpace(this string value) =>
     value.All(char.IsWhiteSpace);
+
+  private static string GetDataSourceSection(IConfiguration configuration)
+  {
+    var res = configuration[DS_SECTION_NAME];
+    if (!string.IsNullOrWhiteSpace(res)) return res;
+
+    return DS_DEFAULTNAME;
+  }
 }
