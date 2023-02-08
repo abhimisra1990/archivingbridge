@@ -16,8 +16,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false),
                     ConfigKey = table.Column<Guid>(type: "RAW(16)", nullable: false),
                     ProcState = table.Column<short>(type: "NUMBER(5)", nullable: false),
-                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),
-                    DateCreated = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),
+                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(CURRENT_TIMESTAMP)"),
+                    DateCreated = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(CURRENT_TIMESTAMP)"),
                     CustomData = table.Column<string>(type: "NVARCHAR2(1024)", maxLength: 1024, nullable: true)
                 },
                 constraints: table =>
@@ -29,7 +29,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                 name: "ABR_EXP_BUFFER",
                 columns: table => new
                 {
-                    Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false, defaultValueSql: "(newid())"),
+                    Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false, defaultValueSql: "(sys_guid())"),
                     ConfigKey = table.Column<Guid>(type: "RAW(16)", nullable: false),
                     ContentId = table.Column<string>(type: "NVARCHAR2(80)", maxLength: 80, nullable: false),
                     ContentData = table.Column<byte[]>(type: "RAW(2000)", nullable: true),
@@ -38,7 +38,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     ContentHash = table.Column<string>(type: "NVARCHAR2(1024)", maxLength: 1024, nullable: true),
                     ArchivingState = table.Column<short>(type: "NUMBER(5)", nullable: false),
                     ArchivingDate = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: true),
-                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),
+                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(CURRENT_TIMESTAMP)"),
                     RetryCount = table.Column<short>(type: "NUMBER(5)", nullable: true),
                     LastMessage = table.Column<string>(type: "NVARCHAR2(1024)", maxLength: 1024, nullable: true),
                     BundleId = table.Column<Guid>(type: "RAW(16)", nullable: true),
@@ -59,7 +59,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                 columns: table => new
                 {
                     ExportItemId = table.Column<Guid>(type: "RAW(16)", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())"),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(CURRENT_TIMESTAMP)"),
                     InstanceId = table.Column<string>(type: "NVARCHAR2(80)", maxLength: 80, nullable: true)
                 },
                 constraints: table =>

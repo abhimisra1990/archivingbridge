@@ -44,20 +44,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
                                            entity.ToTable(_options.ConfigSetting.Name);
 
                                            entity.Property(e => e.Identifier)
-                                            .HasColumnName("Identifier")
-                                            .HasDefaultValueSql("(newid())");
+                                                 .HasColumnName("Identifier");
 
                                            entity.Property(e => e.AdapterType)
-                                            .HasMaxLength(30);
+                                                 .HasMaxLength(30);
 
                                            entity.Property(e => e.ConfigData)
                                             .HasColumnType("text");
 
-                                           entity.Property(e => e.LastChanged)
-                                            .HasDefaultValueSql("(getdate())");
+                                           entity.Property(e => e.LastChanged);
 
                                            entity.Property(e => e.ModuleId)
-                                            .HasMaxLength(80);
+                                                 .HasMaxLength(80);
 
                                            entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
                                             .IsUnique();

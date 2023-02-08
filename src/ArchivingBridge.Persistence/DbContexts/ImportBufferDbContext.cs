@@ -52,7 +52,7 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
             .HasMaxLength(1024);
 
       entity.Property(e => e.LastChanged)
-            .HasDefaultValueSql("(getdate())");
+            .HasColumnName("LastChanged");
 
       entity.Property(e => e.LastMessage)
             .HasMaxLength(1024);
@@ -80,9 +80,8 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
       entity.Property(e => e.ConfigKey)
             .HasColumnName("ConfigKey");
 
-
       entity.Property(e => e.LastChanged)
-            .HasDefaultValueSql("(getdate())");
+            .HasColumnName("LastChanged");
     });
 
     OnModelCreatingPartial(modelBuilder);

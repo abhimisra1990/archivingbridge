@@ -4,7 +4,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 
@@ -47,8 +46,7 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                             entity.ToTable(_options.ExportBufferData.Name);
 
                                             entity.Property(e => e.Identifier)
-                                                  .HasColumnName("Identifier")
-                                                  .HasDefaultValueSql("(newid())");
+                                                  .HasColumnName("Identifier");
 
                                             entity.Property(e => e.ConfigKey)
                                                   .HasColumnName("ConfigKey");
@@ -63,13 +61,13 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                   .HasMaxLength(40);
 
                                             entity.Property(e => e.ContentMetaInfo)
-                                                  .HasColumnType("text");
+                                                  .HasColumnName("ContentMetaInfo");
 
                                             entity.Property(e => e.ContentHash)
                                                   .HasMaxLength(1024);
 
                                             entity.Property(e => e.LastChanged)
-                                                  .HasDefaultValueSql("(getdate())");
+                                                  .HasColumnName("LastChanged");
 
                                             entity.Property(e => e.LastMessage)
                                                   .HasMaxLength(1024);
@@ -98,13 +96,13 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                               .HasColumnName("ConfigKey");
 
                                         entity.Property(e => e.LastChanged)
-                                              .HasDefaultValueSql("(getdate())");
+                                              .HasColumnName("LastChanged");
 
                                         entity.Property(e => e.CustomData)
                                               .HasMaxLength(1024);
 
-                                        entity.Property(e => e.DateCreated)
-                                              .HasDefaultValueSql("(getdate())");
+                                        entity.Property(e => e.DateCreated);
+
 
                                       });
 
@@ -118,7 +116,7 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                        .ValueGeneratedNever();
 
                                                  entity.Property(e => e.CreatedDate)
-                                                       .HasDefaultValueSql("(getdate())");
+                                                       .HasColumnName("CreatedDate");
 
                                                  entity.Property(e => e.InstanceId)
                                                        .HasMaxLength(80);

@@ -13,12 +13,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                 name: "ABR_CFG_SETTINGS",
                 columns: table => new
                 {
-                    Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false, defaultValueSql: "(newid())"),
+                    Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false, defaultValueSql: "(sys_guid())"),
                     TenantId = table.Column<Guid>(type: "RAW(16)", nullable: false),
                     ModuleId = table.Column<string>(type: "NVARCHAR2(80)", maxLength: 80, nullable: false),
                     AdapterType = table.Column<string>(type: "NVARCHAR2(30)", maxLength: 30, nullable: false),
-                    ConfigData = table.Column<string>(type: "text(2000)", nullable: true),
-                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(getdate())")
+                    ConfigData = table.Column<string>(type: "LONG", nullable: true),
+                    LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "(CURRENT_TIMESTAMP)")
                 },
                 constraints: table =>
                 {
