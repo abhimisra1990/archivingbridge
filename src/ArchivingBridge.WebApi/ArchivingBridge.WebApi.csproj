@@ -14,8 +14,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.0.0" />
-    <PackageReference Include="Bosch.Foundation.Tenant" Version="3.0.0" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.0.5" />
+    <PackageReference Include="Bosch.Foundation.Tenant" Version="3.0.1" />
     <PackageReference Include="MediatR" Version="11.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="6.0.3" />

@@ -11,14 +11,14 @@
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
     <PackageReference Include="Bosch.Foundation.Diagnostics" Version="2.0.1" />
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.0.0" />
-    <PackageReference Include="Bosch.Foundation.Health" Version="3.1.1" />
-    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="2.0.0" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.0.5" />
+    <PackageReference Include="Bosch.Foundation.Health" Version="3.2.0" />
+    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="2.0.1" />
     <PackageReference Include="Bosch.Foundation.Messaging.Shared.Health" Version="2.0.0" />
-    <PackageReference Include="Bosch.Foundation.Tenant" Version="3.0.0" />
+    <PackageReference Include="Bosch.Foundation.Tenant" Version="3.0.1" />
     <PackageReference Include="MediatR" Version="11.1.0" />
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.0.0" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
   </ItemGroup>
 
   <ItemGroup>
