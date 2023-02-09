@@ -32,7 +32,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                         .ValueGeneratedOnAdd()
                         .HasColumnType("RAW(16)")
                         .HasColumnName("Identifier")
-                        .HasDefaultValueSql("(sys_guid())");
+                        .HasDefaultValueSql("sys_guid()");
 
                     b.Property<string>("AdapterType")
                         .IsRequired()
@@ -45,7 +45,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                     b.Property<DateTimeOffset>("LastChanged")
                      .ValueGeneratedOnAdd()
                      .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                     .HasDefaultValueSql("(CURRENT_TIMESTAMP)");
+                     .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("ModuleId")
                         .IsRequired()

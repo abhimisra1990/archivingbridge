@@ -32,7 +32,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                         .ValueGeneratedOnAdd()
                         .HasColumnType("RAW(16)")
                         .HasColumnName("Identifier")
-                        .HasDefaultValueSql("(sys_guid())");
+                        .HasDefaultValueSql("sys_guid()");
 
                     b.Property<DateTimeOffset?>("ArchivingDate")
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
@@ -49,7 +49,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                         .HasColumnName("ConfigKey");
 
                     b.Property<byte[]>("ContentData")
-                        .HasColumnType("RAW(2000)")
+                        .HasColumnType("BLOB")
                         .HasColumnName("ContentData");
 
                     b.Property<string>("ContentHash")
@@ -76,7 +76,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     b.Property<DateTimeOffset>("LastChanged")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("(CURRENT_TIMESTAMP)");
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("LastMessage")
                         .HasMaxLength(1024)
@@ -109,12 +109,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     b.Property<DateTimeOffset>("DateCreated")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("(CURRENT_TIMESTAMP)");
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<DateTimeOffset>("LastChanged")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("(CURRENT_TIMESTAMP)");
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<short>("ProcState")
                         .HasColumnType("NUMBER(5)");
@@ -132,7 +132,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     b.Property<DateTimeOffset>("CreatedDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("(CURRENT_TIMESTAMP)");
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("InstanceId")
                         .HasMaxLength(80)
@@ -159,7 +159,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                         .WithOne("ExportTrxItem")
                         .HasForeignKey("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", "ExportItemId")
                         .IsRequired()
-                        .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
+                        .HasConstraintName("FK_ExBufferTrx_ExBuffer");
 
                     b.Navigation("ExportItem");
                 });
