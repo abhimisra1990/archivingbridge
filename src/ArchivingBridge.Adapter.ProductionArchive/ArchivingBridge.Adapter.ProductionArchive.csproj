@@ -5,11 +5,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Bosch.Nexeed.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+    <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
 	  <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj" />
-	  <ProjectReference Include="..\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj" />
+	  <ProjectReference Include="..\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler.csproj" />
 		<ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
 

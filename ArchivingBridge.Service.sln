@@ -29,13 +29,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Service", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.WebApi", "src\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj", "{540CCE19-0367-48D7-A960-8669010762F4}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.FileSystem", "src\ArchivingBridge.Adpater.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj", "{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.FileSystem", "src\ArchivingBridge.Adapter.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj", "{C6D486A4-32C2-41CA-8DF7-85D2DA23C627}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive", "src\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj", "{B793063A-A075-401C-AA04-5E7D4108075B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.RestoreHandler", "src\ArchivingBridge.Adapter.RestoreHandler\ArchivingBridge.Adapter.RestoreHandler.csproj", "{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.RestoreHandler", "src\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.csproj", "{8D80A3EB-1BA9-4369-A216-E84D05A3F57E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ZipFileHandler", "src\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler", "src\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler.csproj", "{AA6ADEAB-1C35-47D1-91FA-9C2E32FC9030}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.Shared", "src\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj", "{36D0166D-5D04-4645-9546-8A9FFE9108BF}"
 EndProject
@@ -43,9 +43,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Messaging",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Persistence.Oracle", "src\ArchivingBridge.Persistence.Oracle\ArchivingBridge.Persistence.Oracle.csproj", "{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.FileSystem.Shared", "src\ArchivingBridge.Adapter.FileSystem.Shared\ArchivingBridge.Adapter.FileSystem.Shared.csproj", "{E9D2B025-16C0-4E61-AAAA-C7BFB6269419}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.FileSystem.Shared", "src\ArchivingBridge.Adapter.FileSystem.Shared\ArchivingBridge.Adapter.FileSystem.Shared.csproj", "{E9D2B025-16C0-4E61-AAAA-C7BFB6269419}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.Shared", "src\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj", "{A5204861-405B-4AA1-A697-E01DA3CD392B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Shared", "src\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj", "{A5204861-405B-4AA1-A697-E01DA3CD392B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
