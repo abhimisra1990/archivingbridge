@@ -12,8 +12,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj" />
-    <ProjectReference Include="..\ArchivingBridge.Adapter.RestoreHandler\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.csproj" />
   </ItemGroup>
 
 </Project>

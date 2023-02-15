@@ -10,7 +10,7 @@
 
   <ItemGroup>
 	  <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.Shared\ArchivingBridge.Adapter.ProductionArchive.Shared.csproj" />
-	  <ProjectReference Include="..\ArchivingBridge.Adapter.ZipFileHandler\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler.csproj" />
+	  <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler\ArchivingBridge.Adapter.ProductionArchive.ZipFileHandler.csproj" />
 		<ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
 

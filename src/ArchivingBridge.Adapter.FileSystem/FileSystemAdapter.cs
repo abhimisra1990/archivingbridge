@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
@@ -208,7 +209,6 @@ public class FileSystemAdapter : IArchivingAdapter
     {
       pendingExportDataRequest = new PendingExportDataRequest
       {
-
         ConfigKey = configKey.Value,
         MinAge = MinAgeHours
       };
@@ -227,6 +227,8 @@ public class FileSystemAdapter : IArchivingAdapter
     {
       lock (_reEnterProcLockObj)
       {
+        SetExportDataItemsToPending(exportDataBundles);
+
         _fileSystemExportHandler?.ReEnterZipFilesCopyProcess(exportDataBundles);
       }
     }
@@ -238,6 +240,23 @@ public class FileSystemAdapter : IArchivingAdapter
     lock (_reEnterProcLockObj)
     {
       _reenterCopyProcessCount--;
+    }
+  }
+
+  private void SetExportDataItemsToPending(ICollection<ExportDataRecord> exportDataItems)
+  {
+    foreach (var curExportDataItem in exportDataItems)
+    {
+      var sendRes = _mediator.Send(new BufferItemStateUpdate
+      {
+        Identifier = curExportDataItem.Identifier,
+        ArchivingState = ExportState.Pending,
+      }).GetAwaiter().GetResult();
+
+      if (!sendRes)
+      {
+        _logger.LogError($"Could not update export buffer item in database!");
+      }
     }
   }
 }
