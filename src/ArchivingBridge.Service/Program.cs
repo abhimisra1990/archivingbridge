@@ -1,15 +1,20 @@
-﻿using ArchivingBridge.Contracts;
+﻿using System.Diagnostics.CodeAnalysis;
 using Bosch.Foundation.Abstractions.Defaults;
 using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;
 using Bosch.Foundation.Health;
+using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
+using Bosch.Foundation.OpenId.Authorization.Extensions;
+using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
 using Bosch.Foundation.OpenId.Extensions;
 using Bosch.Foundation.ServiceClient;
+using Bosch.Foundation.Swagger;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Mapping;
@@ -74,8 +79,8 @@ builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
 builder.Services.AddOpenIdAuthentication(builder.Configuration);
-//builder.Services.AddAclAuthorization();
-//builder.Services.AddMacmaAuthorization(configuration);
+builder.Services.AddAclAuthorization();
+builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
 builder.Services.AddFoundationHealth().AddFoundationMessagingHealthChecks();
 
 
@@ -108,12 +113,19 @@ builder.Services.AddHostedService<ExportService>();
 
 var app = builder.Build();
 
+
+app.UseApm(builder.Configuration);
+
+// ### Enable lifecycle logging
+app.UseLifeCycleLogging();
+
 app.UseRouting();
 app.UseTenantMiddleware();
 app.UseCorrelationIdMiddleware();
 
-//app.UseAuthorization();
+app.UseAuthorization();
 app.UseFoundationHealthEndpoint();
+
 
 
 // Setup error handling
@@ -125,11 +137,9 @@ app.UseHttpCommunicationExceptionHandler();
 app.UseRouting();
 
 // Configure the HTTP request pipeline.
-app.SetupSwagger();
+app.UseSwagger(GlobalConst.ApiName);
 
 app.UseHttpsRedirection();
-
-
 
 
 app.UseTenantMiddleware();
@@ -142,3 +152,6 @@ app.MapControllers();
 app.Services.SetupDatasources();
 
 app.Run();
+
+[ExcludeFromCodeCoverage]
+public partial class Program { }

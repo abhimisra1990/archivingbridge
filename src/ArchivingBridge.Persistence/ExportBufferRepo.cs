@@ -98,9 +98,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
   public async Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge)
   {
+    var ts = DateTimeOffset.Now.AddHours(-minAge);
+
     var items = from b in _dbContext.ExportBuffer
                 where b.ConfigKey.Equals(configKey) &&
-                      (b.LastChanged < DateTimeOffset.Now.AddHours(-minAge))
+                      (b.LastChanged < ts)
                 select b;
 
     if (!items.Any()) return null;

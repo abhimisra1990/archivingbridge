@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <OutputType>Library</OutputType>
     <RootNamespace>Bosch.Nexeed.ArchivingBridge.WebApi</RootNamespace>
+    <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +16,7 @@
 
   <ItemGroup>
     <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.0.5" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Authorization" Version="3.0.0" />
     <PackageReference Include="Bosch.Foundation.Tenant" Version="3.0.1" />
     <PackageReference Include="MediatR" Version="11.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.0.0" />

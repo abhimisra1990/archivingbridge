@@ -1,8 +1,8 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using System.Data.Common;
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.OpenId.Authorization.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using MediatR;
@@ -16,6 +16,9 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/config")]
 public class ConfigurationController : BaseController
 {
+  protected const string AUTHORIZATION_RESOURCE_ID = "ea4bc6ec-66ab-4c7f-8391-b794c0dbe2f7";
+  protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:config";
+
   private readonly IConfigDataRepo _configStore;
 
   /// <inheritdoc />
@@ -25,6 +28,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpPost]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Add, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
       var res = await _configStore.Create(settings, TenantId);
@@ -36,6 +40,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpPut("{identifier}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Modify, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
     settings.Identifier = identifier;
@@ -51,6 +56,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpPut("{identifier}/{section}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Modify, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> UpdateSection([FromRoute] Guid identifier, [FromRoute] string section, [FromBody] JsonDocument content)
   {
     // TODO: validate section!!
@@ -63,6 +69,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpGet("{identifier}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier)
   {
     var res = await _configStore.Read(identifier);
@@ -73,6 +80,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpGet("{identifier}/{section}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier, [FromRoute] string section)
   {
     // TODO: validate section!!
@@ -84,6 +92,7 @@ public class ConfigurationController : BaseController
   }
 
   [HttpDelete("{identifier}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Delete, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Delete([FromRoute] Guid identifier)
   {
     var res = await _configStore.Delete(identifier);

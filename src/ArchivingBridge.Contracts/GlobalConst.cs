@@ -1,9 +1,12 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-namespace ArchivingBridge.Contracts;
+
+namespace Bosch.Nexeed.ArchivingBridge.Contracts;
 
 public static class GlobalConst
 {
+  public const string ApiName = "ArchivingBridge API";
+
   internal static class ErrorMessages
   {
     public const string GuidValExpected = "Invalid content. Value is expected to be a string representation of a GUID.";

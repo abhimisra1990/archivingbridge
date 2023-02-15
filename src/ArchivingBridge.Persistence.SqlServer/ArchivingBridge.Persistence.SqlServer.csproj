@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer</RootNamespace>
+    <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
