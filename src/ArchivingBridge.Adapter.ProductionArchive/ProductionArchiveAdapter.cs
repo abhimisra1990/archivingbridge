@@ -196,8 +196,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
 
     LogFlatDirectory("/");
-    LogDirectoryStructure("/mnt");
-    LogDirectoryStructure("/media");
+    LogDirectoryStructure("/app");
 
     if (configKey != null)
     {
