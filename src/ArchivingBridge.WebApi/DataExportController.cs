@@ -44,21 +44,18 @@ public class DataExportController: BaseController
       ModuleId = moduleId,
       TenantId = _tenantAccessor.TenantId
     });
-
-    //var cfg = new ModuleConfig { AdapterType = "prod-archive", Identifier = Guid.Parse("5EB316C9-6EDC-489E-B303-DCB346050155") };
-
-    //var adapter = _adapterResolver.Invoke(cfg.AdapterType);
+    
 
     foreach (var bufferItem in bufferItems)
     {
-      _exportManager.Process(new ExportNotification()
+      _exportManager.Process (new ExportNotification()
       {
         Identifier = bufferItem,
         ConfigKey = cfg.Identifier
 
       });
     }
-    
+
     return Ok();
   }
 

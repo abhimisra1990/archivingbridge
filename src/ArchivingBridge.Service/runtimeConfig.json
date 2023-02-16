@@ -7,8 +7,7 @@
       "validationEnabled": true
     },
     "module": {
-      "url": "https://localhost:7081/api/v1/{tenantId}/Export/zipfile/{id}",
-      //"url": "https://localhost/qd-archiving/{tenantId}/{id}",
+      "url": "https://localhost/qd-archiving/{tenantId}/{id}",
       "clientName": "someClientId"
     },
     "adapter": {
