@@ -95,7 +95,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _workers.Add(Task.Run(WorkOffQueue));
     }
 
-    LogDirectoryStructure("/");
+    LogDirectoryStructure("/mnt");
+    LogDirectoryStructure("/media");
 
     return true;
   }
