@@ -16,7 +16,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/config")]
 public class ConfigurationController : BaseController
 {
-  protected const string AUTHORIZATION_RESOURCE_ID = "ea4bc6ec-66ab-4c7f-8391-b794c0dbe2f7";
+  protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeConfiguration";
   protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:config";
 
   private readonly IConfigDataRepo _configStore;

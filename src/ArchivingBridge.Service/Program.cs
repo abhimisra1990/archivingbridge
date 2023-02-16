@@ -8,6 +8,7 @@ using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
+using Bosch.Foundation.OpenId.Authorization.Upload.ConfigurationProvider;
 using Bosch.Foundation.OpenId.Extensions;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Swagger;
@@ -81,13 +82,18 @@ builder.Services.AddTenantManagement();
 builder.Services.AddOpenIdAuthentication(builder.Configuration);
 builder.Services.AddAclAuthorization();
 builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
+
+// Config as soure for ACL Uploading
+builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
+
+// ### Health checks
 builder.Services.AddFoundationHealth().AddFoundationMessagingHealthChecks();
 
-
+builder.Services.SetupSwagger(builder.Configuration);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
 
 // API Versioning
 builder.Services.AddFullApiVersioning();
@@ -120,13 +126,18 @@ app.UseApm(builder.Configuration);
 app.UseLifeCycleLogging();
 
 app.UseRouting();
+
 app.UseTenantMiddleware();
 app.UseCorrelationIdMiddleware();
 
+app.UseOpenId();
+app.UseResponseCaching();
+
+// Auth
 app.UseAuthorization();
-app.UseFoundationHealthEndpoint();
 
-
+// Health
+app.UseHealthEndpoint();
 
 // Setup error handling
 app.UseMiddleware<ErrorResponseMiddleware>();
@@ -134,17 +145,14 @@ app.UseDefaultExceptionHandlers();
 app.UseHttpCommunicationExceptionHandler();
 
 
-app.UseRouting();
 
 // Configure the HTTP request pipeline.
 app.UseSwagger(GlobalConst.ApiName);
 
+
 app.UseHttpsRedirection();
 
-
-app.UseTenantMiddleware();
-
-app.MapControllers();
+app.UseEndpoints(endpoints => endpoints.MapControllers());
 
 
 // Execute DB migrations

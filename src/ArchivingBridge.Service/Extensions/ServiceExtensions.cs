@@ -1,8 +1,11 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Reflection;
+using Bosch.Foundation.Health;
+using Bosch.Foundation.OpenId.Authorization.Attributes;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
@@ -33,27 +36,25 @@ public static class ServiceExtensions
                                                 Description = "ArchivingBridge"
                                               }, scopes: scopes);
 
+    services.AddSwaggerGen();
     //if (!app.Environment.IsProduction())
     //{
-    //  //app.UseSwagger(options =>
-    //  //               {
-    //  //                 options.PreSerializeFilters.Add((swagger, httpReq) =>
-    //  //                                                 {
-    //  //                                                   if (!httpReq.Headers.ContainsKey(Constants.HttpHeaders.X_FORWARDED_HOST))
-    //  //                                                   {
-    //  //                                                     return;
-    //  //                                                   }
-    //  //                                                   var serverUrl = $"{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PROTO]}://{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_HOST]}{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PREFIX]}";
-    //  //                                                   swagger.Servers = new List<OpenApiServer> { new() { Url = serverUrl } };
-    //  //                                                 });
-    //  //               });
+    //  app.UseSwagger(options =>
+    //                 {
+    //                   options.PreSerializeFilters.Add((swagger, httpReq) =>
+    //                                                   {
+    //                                                     if (!httpReq.Headers.ContainsKey(Constants.HttpHeaders.X_FORWARDED_HOST))
+    //                                                     {
+    //                                                       return;
+    //                                                     }
+    //                                                     var serverUrl = $"{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PROTO]}://{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_HOST]}{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PREFIX]}";
+    //                                                     swagger.Servers = new List<OpenApiServer> { new() { Url = serverUrl } };
+    //                                                   });
+    //                 });
 
     //  app.UseSwagger();
 
     //  app.UseSwaggerUI();
-
-    //  //app.Services.AddBoschFoundationSwagger(configuration);
-    //}
   }
 
   public static void AddMediatRAssemblies(this IServiceCollection services)
@@ -74,10 +75,19 @@ public static class ServiceExtensions
   {
     // NOTE: The call to UseAllElasticApm MUST be the first in the pipeline to catch all requests.
     app.UseElasticApm(configuration,
-                      new HttpDiagnosticsSubscriber(),  /* Enable tracing of outgoing HTTP requests */
+                      new HttpDiagnosticsSubscriber(), /* Enable tracing of outgoing HTTP requests */
                       new SqlClientDiagnosticSubscriber(), /* Enable tracing of Sql Queries*/
                       new EfCoreDiagnosticsSubscriber() /* Enable tracing of database calls through EF Core*/
     );
+    return app;
+  }
+
+  public static WebApplication UseHealthEndpoint(this WebApplication app)
+  {
+    var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
+
+    app.UseFoundationHealthEndpoint(authorizeResourceAttribute: attribute);
+
     return app;
   }
 }

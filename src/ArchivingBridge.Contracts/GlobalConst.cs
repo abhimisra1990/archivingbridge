@@ -35,4 +35,10 @@ public static class GlobalConst
   {
     public const string Prefix = "NEXEED_AB_SVC_";
   }
+
+  public static class AuthResources
+  {
+    public const string RESOURCE_ID_HEALTH = "Health";
+    public const string RESOURCE_TYPE_HEALTH = "urn:bosch:nexeed:archivingbridge:health";
+  }
 }
