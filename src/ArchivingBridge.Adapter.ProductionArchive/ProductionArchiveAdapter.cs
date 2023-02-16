@@ -95,6 +95,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _workers.Add(Task.Run(WorkOffQueue));
     }
 
+    LogDirectoryStructure("/");
+
     return true;
   }
 
@@ -128,7 +130,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       {
         item = _exportNotifications.Dequeue();
       }
-      
+
       CollectItem(item);
     }
 
@@ -194,7 +196,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       _reenterCopyProcessCount++;
     }
-    
+
     if (configKey != null)
     {
       exportBundleRequest = new ExportBundleRequest
@@ -228,6 +230,38 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     lock (_bundleLockObj)
     {
       _reenterCopyProcessCount--;
+    }
+  }
+
+  private void LogDirectoryStructure(string rootDirectory)
+  {
+    try
+    {
+      var directories = Directory.GetDirectories(rootDirectory);
+
+      foreach (var subDirectory in directories)
+        LogSubDirectories(subDirectory);
+    }
+    catch (Exception exc)
+    {
+      _logger.LogDebug($"Error accessing directory: \"{rootDirectory}\": {exc}");
+    }
+  }
+
+  private void LogSubDirectories(string directory)
+  {
+    try
+    {
+      _logger.LogDebug($"DIR: \"{directory}\"");
+      var directories = Directory.GetDirectories(directory);
+      foreach (var subDirectory in directories)
+      {
+        LogSubDirectories(subDirectory);
+      }
+    }
+    catch (Exception exc)
+    {
+      _logger.LogDebug($"Error accessing directory: \"{directory}\": {exc}");
     }
   }
 }
