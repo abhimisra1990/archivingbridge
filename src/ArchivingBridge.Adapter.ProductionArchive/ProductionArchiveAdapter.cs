@@ -195,9 +195,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _reenterCopyProcessCount++;
     }
 
-    LogFlatDirectory("/");
-    LogDirectoryStructure("/app");
-
     if (configKey != null)
     {
       exportBundleRequest = new ExportBundleRequest
@@ -231,61 +228,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     lock (_bundleLockObj)
     {
       _reenterCopyProcessCount--;
-    }
-  }
-
-  private void LogFlatDirectory(string rootDirectory)
-  {
-    _logger.LogInformation($"Started to log directory entries for \"{rootDirectory}\".");
-
-    try
-    {
-      var directories = Directory.GetDirectories(rootDirectory);
-
-      foreach (var subDirectory in directories)
-        _logger.LogInformation($"FLAT DIR: \"{subDirectory}\"");
-
-      _logger.LogInformation($"Finished to log directory entries for \"{rootDirectory}\".");
-    }
-    catch (Exception exc)
-    {
-      _logger.LogInformation($"Error accessing directory: \"{rootDirectory}\": {exc}");
-    }
-  }
-
-  private void LogDirectoryStructure(string rootDirectory)
-  {
-    _logger.LogInformation($"Started to log directory structure for \"{rootDirectory}\".");
-
-    try
-    {
-      var directories = Directory.GetDirectories(rootDirectory);
-
-      foreach (var subDirectory in directories)
-        LogSubDirectories(subDirectory);
-
-      _logger.LogInformation($"Finished to log directory structure for \"{rootDirectory}\".");
-    }
-    catch (Exception exc)
-    {
-      _logger.LogInformation($"Error accessing directory: \"{rootDirectory}\": {exc}");
-    }
-  }
-
-  private void LogSubDirectories(string directory)
-  {
-    try
-    {
-      _logger.LogInformation($"DIR: \"{directory}\"");
-      var directories = Directory.GetDirectories(directory);
-      foreach (var subDirectory in directories)
-      {
-        LogSubDirectories(subDirectory);
-      }
-    }
-    catch (Exception exc)
-    {
-      _logger.LogInformation($"Error accessing directory: \"{directory}\": {exc}");
     }
   }
 }
