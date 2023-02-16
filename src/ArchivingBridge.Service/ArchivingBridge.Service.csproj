@@ -32,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ArchivingBridge.Adapter.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Adapter.FileSystem\ArchivingBridge.Adapter.FileSystem.csproj" />
     <ProjectReference Include="..\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj" />
