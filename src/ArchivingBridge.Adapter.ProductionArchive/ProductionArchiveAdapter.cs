@@ -10,7 +10,6 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System.IO;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -95,10 +94,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       _workers.Add(Task.Run(WorkOffQueue));
     }
-
-    LogFlatDirectory("/");
-    LogDirectoryStructure("/mnt");
-    LogDirectoryStructure("/media");
 
     return true;
   }
@@ -200,6 +195,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _reenterCopyProcessCount++;
     }
 
+    LogFlatDirectory("/");
+    LogDirectoryStructure("/mnt");
+    LogDirectoryStructure("/media");
+
     if (configKey != null)
     {
       exportBundleRequest = new ExportBundleRequest
@@ -238,24 +237,26 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
   private void LogFlatDirectory(string rootDirectory)
   {
-    _logger.LogDebug($"Starting to log directory entries for \"{rootDirectory}\".");
+    _logger.LogInformation($"Started to log directory entries for \"{rootDirectory}\".");
 
     try
     {
       var directories = Directory.GetDirectories(rootDirectory);
 
       foreach (var subDirectory in directories)
-        _logger.LogDebug($"FLAT DIR: \"{subDirectory}\"");
+        _logger.LogInformation($"FLAT DIR: \"{subDirectory}\"");
+
+      _logger.LogInformation($"Finished to log directory entries for \"{rootDirectory}\".");
     }
     catch (Exception exc)
     {
-      _logger.LogDebug($"Error accessing directory: \"{rootDirectory}\": {exc}");
+      _logger.LogInformation($"Error accessing directory: \"{rootDirectory}\": {exc}");
     }
   }
 
   private void LogDirectoryStructure(string rootDirectory)
   {
-    _logger.LogDebug($"Starting to log directory structure for \"{rootDirectory}\".");
+    _logger.LogInformation($"Started to log directory structure for \"{rootDirectory}\".");
 
     try
     {
@@ -264,11 +265,11 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       foreach (var subDirectory in directories)
         LogSubDirectories(subDirectory);
 
-      _logger.LogDebug($"Finished to log directory structure for \"{rootDirectory}\".");
+      _logger.LogInformation($"Finished to log directory structure for \"{rootDirectory}\".");
     }
     catch (Exception exc)
     {
-      _logger.LogDebug($"Error accessing directory: \"{rootDirectory}\": {exc}");
+      _logger.LogInformation($"Error accessing directory: \"{rootDirectory}\": {exc}");
     }
   }
 
@@ -276,7 +277,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   {
     try
     {
-      _logger.LogDebug($"DIR: \"{directory}\"");
+      _logger.LogInformation($"DIR: \"{directory}\"");
       var directories = Directory.GetDirectories(directory);
       foreach (var subDirectory in directories)
       {
@@ -285,7 +286,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception exc)
     {
-      _logger.LogDebug($"Error accessing directory: \"{directory}\": {exc}");
+      _logger.LogInformation($"Error accessing directory: \"{directory}\": {exc}");
     }
   }
 }
