@@ -10,6 +10,7 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using System.IO;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 
@@ -95,6 +96,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _workers.Add(Task.Run(WorkOffQueue));
     }
 
+    LogFlatDirectory("/");
     LogDirectoryStructure("/mnt");
     LogDirectoryStructure("/media");
 
@@ -234,14 +236,35 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
   }
 
+  private void LogFlatDirectory(string rootDirectory)
+  {
+    _logger.LogDebug($"Starting to log directory entries for \"{rootDirectory}\".");
+
+    try
+    {
+      var directories = Directory.GetDirectories(rootDirectory);
+
+      foreach (var subDirectory in directories)
+        _logger.LogDebug($"FLAT DIR: \"{subDirectory}\"");
+    }
+    catch (Exception exc)
+    {
+      _logger.LogDebug($"Error accessing directory: \"{rootDirectory}\": {exc}");
+    }
+  }
+
   private void LogDirectoryStructure(string rootDirectory)
   {
+    _logger.LogDebug($"Starting to log directory structure for \"{rootDirectory}\".");
+
     try
     {
       var directories = Directory.GetDirectories(rootDirectory);
 
       foreach (var subDirectory in directories)
         LogSubDirectories(subDirectory);
+
+      _logger.LogDebug($"Finished to log directory structure for \"{rootDirectory}\".");
     }
     catch (Exception exc)
     {
