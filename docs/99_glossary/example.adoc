@@ -1,0 +1,1 @@
+[[example]]example:: this is a term and its meaning you can reference it from everywhere in the document via <<example>>  

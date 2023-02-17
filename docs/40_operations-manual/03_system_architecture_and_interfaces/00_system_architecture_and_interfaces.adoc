@@ -1,0 +1,11 @@
+== System Architecture and Interfaces
+
+// The content of this chapter is ideally an include from the architecture documentation deployment view.
+
+General Deployment View
+
+- interfaces inbound / outbound incl. protocols and ports (incl. infos if it can be configured or not)
+- connections between containers 
+- connections between containers to external systems (other modules, IT Services, OT Services)
+
+image::_images/ExampleImage.png[]

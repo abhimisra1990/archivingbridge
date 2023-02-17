@@ -1,0 +1,17 @@
+== Overview
+
+The *{MODULE_NAME}* consists of the following docker images.
+
+[cols="4,4,^1"]
+|===
+^| Docker Image ^| Description ^| Required
+
+|[product-identifier]/[image-name]:[version]
+|Describe what the image does and mark it with an x in the next column if it is required.
+|x
+
+| another image
+| 
+|
+
+|===
