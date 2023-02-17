@@ -128,7 +128,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       {
         item = _exportNotifications.Dequeue();
       }
-      
+
       CollectItem(item);
     }
 
@@ -194,7 +194,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     {
       _reenterCopyProcessCount++;
     }
-    
+
     if (configKey != null)
     {
       exportBundleRequest = new ExportBundleRequest
