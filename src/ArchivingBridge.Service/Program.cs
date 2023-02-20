@@ -11,7 +11,6 @@ using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Upload.ConfigurationProvider;
 using Bosch.Foundation.OpenId.Extensions;
 using Bosch.Foundation.ServiceClient;
-using Bosch.Foundation.Swagger;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -145,11 +144,11 @@ app.UseDefaultExceptionHandlers();
 app.UseHttpCommunicationExceptionHandler();
 
 
+// Swagger
+app.UseFoundationSwagger();
+
 
 // Configure the HTTP request pipeline.
-app.UseSwagger(GlobalConst.ApiName);
-
-
 app.UseHttpsRedirection();
 
 app.UseEndpoints(endpoints => endpoints.MapControllers());

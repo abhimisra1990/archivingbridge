@@ -26,7 +26,7 @@ public static class ServiceExtensions
 
     var scopes = new Dictionary<string, string>
     {
-      { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", "ArchivingBridge" }
+      { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", "ArchivingBridge-API" }
     };
     services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>("OIDC:Configuration:TokenEndpoint"),
                                               new OpenApiInfo
@@ -37,24 +37,28 @@ public static class ServiceExtensions
                                               }, scopes: scopes);
 
     services.AddSwaggerGen();
-    //if (!app.Environment.IsProduction())
-    //{
-    //  app.UseSwagger(options =>
-    //                 {
-    //                   options.PreSerializeFilters.Add((swagger, httpReq) =>
-    //                                                   {
-    //                                                     if (!httpReq.Headers.ContainsKey(Constants.HttpHeaders.X_FORWARDED_HOST))
-    //                                                     {
-    //                                                       return;
-    //                                                     }
-    //                                                     var serverUrl = $"{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PROTO]}://{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_HOST]}{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PREFIX]}";
-    //                                                     swagger.Servers = new List<OpenApiServer> { new() { Url = serverUrl } };
-    //                                                   });
-    //                 });
+  }
 
-    //  app.UseSwagger();
+  public static WebApplication? UseFoundationSwagger(this WebApplication? app)
+  {
+    if (!app.Environment.IsProduction())
+    {
+      app.UseSwagger(GlobalConst.ApiName);
 
-    //  app.UseSwaggerUI();
+      //app.UseSwagger(options =>
+      //                 {
+      //                   options.PreSerializeFilters.Add((swagger, httpReq) =>
+      //                                                   {
+      //                                                     if (!httpReq.Headers.ContainsKey(Constants.HttpHeaders.X_FORWARDED_HOST))
+      //                                                     {
+      //                                                       return;
+      //                                                     }
+      //                                                     var serverUrl = $"{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PROTO]}://{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_HOST]}{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PREFIX]}";
+      //                                                     swagger.Servers = new List<OpenApiServer> { new() { Url = serverUrl } };
+      //                                                   });
+    }
+
+    return app;
   }
 
   public static void AddMediatRAssemblies(this IServiceCollection services)
