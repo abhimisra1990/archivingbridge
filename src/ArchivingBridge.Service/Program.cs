@@ -10,6 +10,7 @@ using Bosch.Foundation.OpenId.Authorization.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Upload.ConfigurationProvider;
 using Bosch.Foundation.OpenId.Extensions;
+using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -23,6 +24,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
+using Microsoft.Extensions.Logging;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -49,6 +51,8 @@ builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
 // ### Default service info
 builder.Services.AddFoundationInformationDefaultImplementation();
 
+//Configure security headers
+builder.Services.AddDefaultSecurityHeaders();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
@@ -123,6 +127,10 @@ app.UseApm(builder.Configuration);
 
 // ### Enable lifecycle logging
 app.UseLifeCycleLogging();
+
+////Add security headers
+var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
+app.UseDefaultSecurityHeaders(true, cspOptions: cspOptions);
 
 app.UseRouting();
 

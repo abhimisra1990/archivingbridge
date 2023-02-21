@@ -40,5 +40,6 @@ public static class GlobalConst
   {
     public const string RESOURCE_ID_HEALTH = "Health";
     public const string RESOURCE_TYPE_HEALTH = "urn:bosch:nexeed:archivingbridge:health";
+    public const string OPENID_SERVICEURL_CONFIG_NAME = "OIDC:ServiceUrl";
   }
 }
