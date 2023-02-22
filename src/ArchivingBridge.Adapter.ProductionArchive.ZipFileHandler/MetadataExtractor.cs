@@ -134,16 +134,23 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       _logger.LogInformation($"Mount test started.");
 
-      UserCredentials credentials = new UserCredentials("DE", "DHB7FE", "9wPzmD;UtWly");
-      using SafeAccessTokenHandle userHandle = credentials.LogonUser(LogonType.Interactive);
+      try
+      {
+        UserCredentials credentials = new UserCredentials("DE", "DHB7FE", "9wPzmD;UtWly");
+        using SafeAccessTokenHandle userHandle = credentials.LogonUser(LogonType.Interactive);
 
-      if (userHandle != null)
-      {
-        _logger.LogInformation($"Logon User was successful.");
+        if (userHandle != null)
+        {
+          _logger.LogInformation($"Logon User was successful.");
+        }
+        else
+        {
+          _logger.LogInformation($"Logon User failed.");
+        }
       }
-      else
+      catch (Exception exc)
       {
-        _logger.LogInformation($"Logon User failed.");
+        _logger.LogInformation($"Logon User failed, because of \"{exc}\".");
       }
 
       MountNetworkDrive();
