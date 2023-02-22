@@ -16,7 +16,7 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
-
+using ICSharpCode.SharpZipLib.Tar;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
 using Microsoft.Win32.SafeHandles;
 using SimpleImpersonation;
@@ -127,11 +127,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _datePropertyName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDatePropertyName);
       _dateColumnName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDateColumnName);
 
-      MountTest();
+      Task.Run(() =>
+      {
+        MountTest();
+      });
     }
 
     private void MountTest()
     {
+      Thread.Sleep(30000);
       _logger.LogInformation($"Mount test started.");
 
       try
