@@ -18,6 +18,8 @@ using Microsoft.Extensions.Logging;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
+using Microsoft.Win32.SafeHandles;
+using SimpleImpersonation;
 
 #endregion Using Directives
 
@@ -124,6 +126,134 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _identifierColumnName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarIdentifierColumnName);
       _datePropertyName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDatePropertyName);
       _dateColumnName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDateColumnName);
+
+      MountTest();
+    }
+
+    private void MountTest()
+    {
+      _logger.LogInformation($"Mount test started.");
+
+      UserCredentials credentials = new UserCredentials("DE", "DHB7FE", "9wPzmD;UtWly");
+      using SafeAccessTokenHandle userHandle = credentials.LogonUser(LogonType.Interactive);
+
+      if (userHandle != null)
+      {
+        _logger.LogInformation($"Logon User was successful.");
+      }
+      else
+      {
+        _logger.LogInformation($"Logon User failed.");
+      }
+
+      MountNetworkDrive();
+
+      _logger.LogInformation($"Mount test finished.");
+    }
+
+    /// <summary>
+    /// Mounts network drive on linux container
+    /// </summary>
+    public bool MountNetworkDrive()
+    {
+      string dir1 = "/tmp/dir1";
+      bool result = false;
+
+      try
+      {
+        if (!Directory.Exists(dir1))
+          Directory.CreateDirectory(dir1);
+
+        //Replace these values with actual one
+        string mountPath = dir1; // i.e. /LocalFolderName
+        string sharePath = "//rb-arc-ps-q01.de.bosch.com/Opcon_test_zip";
+        string username = "DE\\DHB7FE";
+        string password = "9wPzmD;UtWly";
+
+        string mkdirArgs = $"-p \"{mountPath}\"";
+        string mountArgs = $"-t cifs -o username={username},password={password} {sharePath} {mountPath}";
+
+        if (RunCommand("mkdir", mkdirArgs, out var message))
+        {
+          _logger.LogInformation($"Output 1: {message}");
+
+          if (RunCommand("mount", mountArgs, out message))
+          {
+            _logger.LogInformation($"Output 2: {message}");
+
+            string connectingTestingFile = $"{Guid.NewGuid()}.txt";
+            string filePath = Path.Combine(mountPath, connectingTestingFile);
+
+            _logger.LogInformation("Testing file path: " + filePath);
+
+            File.Create(filePath);
+            if (File.Exists(filePath))
+            {
+              File.Delete(filePath);
+              result = true;
+            }
+            if (result)
+            {
+              _logger.LogInformation("Network drive mounted successfully");
+            }
+            else
+            {
+              _logger.LogError("Network drive mounting failed");
+            }
+          }
+          else
+          {
+            _logger.LogError($"Error Output 2: {message}");
+          }
+        }
+        else
+        {
+          _logger.LogError($"Error Output 2: {message}");
+        }
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, $"Error message - {ex.Message}");
+      }
+
+      return result;
+    }
+
+    /// <summary>
+    /// This method runs command on shell/bash
+    /// </summary>
+    /// <param name="command">Command name</param>
+    /// <param name="args">Command argument</param>
+    /// <param name="message">Output message</param>
+    public static bool RunCommand(string command, string args, out string message)
+    {
+      var process = new Process()
+      {
+        StartInfo = new ProcessStartInfo
+        {
+          FileName = command,
+          Arguments = args,
+          RedirectStandardOutput = true,
+          RedirectStandardError = true,
+          UseShellExecute = false,
+          CreateNoWindow = true,
+        }
+      };
+      process.Start();
+      string output = process.StandardOutput.ReadToEnd();
+      string error = process.StandardError.ReadToEnd();
+      process.WaitForExit();
+
+      if (string.IsNullOrEmpty(error))
+      {
+        message = output;
+        return true;
+      }
+      else
+      {
+        message = error;
+        return false;
+      }
     }
 
     #endregion Constructor(s)
