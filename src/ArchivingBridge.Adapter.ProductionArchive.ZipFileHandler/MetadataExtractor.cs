@@ -16,7 +16,6 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
-using ICSharpCode.SharpZipLib.Tar;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
 using Microsoft.Win32.SafeHandles;
 using SimpleImpersonation;
@@ -182,13 +181,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         string password = "9wPzmD;UtWly";
 
         string mkdirArgs = $"-p \"{mountPath}\"";
-        string mountArgs = $"-t cifs -o username={username},password={password} {sharePath} {mountPath}";
+        //string mountArgs = $"-t cifs -o username={username},password={password} {sharePath} {mountPath}";
+        string sudoArgs = $"mount -t cifs -o username={username},password={password} {sharePath} {mountPath}";
 
         if (RunCommand("mkdir", mkdirArgs, out var message))
         {
           _logger.LogInformation($"Output 1: {message}");
 
-          if (RunCommand("mount", mountArgs, out message))
+          if (RunCommand("sudo", sudoArgs, out message))
           {
             _logger.LogInformation($"Output 2: {message}");
 
