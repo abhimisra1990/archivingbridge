@@ -11,4 +11,6 @@ public class ModuleDefinition
   public string TenantId { get; set; }
 
   public SourceModuleConfig Source { get; set; }
+
+  public ContentDataConfig ContentValidation { get; set; }
 }

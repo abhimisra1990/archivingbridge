@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations;
 using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Foundation.Messaging.Shared.Serialization;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 

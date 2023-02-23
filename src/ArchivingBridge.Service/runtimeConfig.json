@@ -8,7 +8,8 @@
     },
     "module": {
       "url": "https://localhost/qd-archiving/{tenantId}/{id}",
-      "clientName": "someClientId"
+      "clientName": "someClientId",
+      "validateHash": true 
     },
     "adapter": {
       "name": "prod-archive",

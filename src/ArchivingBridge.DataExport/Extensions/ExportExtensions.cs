@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using Bosch.Foundation.OpenId.Authentication.Client;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +14,8 @@ public static class ExportExtensions
 {
   public static void AddDataExportHandling(this IServiceCollection services, IConfiguration configuration, ILogger? logger = null)
   {
+    services.AddSingleton<ISchemaValidator, MetaDataValidator>();
+
     services.AddSingleton<IArchivingSourceServiceClient, ArchivingSourceServiceClient>();
 
     services.AddSingleton<IExportManager, ExportManager>();

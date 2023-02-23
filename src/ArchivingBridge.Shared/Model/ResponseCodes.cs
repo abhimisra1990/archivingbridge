@@ -15,12 +15,18 @@ public static class ResponseCodes
 
   public static class ArchivingExportRequest
   {
+    public const int InternalAppError = 100;
     public const int UnknownModule = 110;
     public const int InvalidTenant = 111;
     public const int MetaInfoSerializationError = 112;
     public const int DownloadFailed = 113;
     public const int StoreFailed = 115;
+    public const int SchemaValidationError = 120;
 
+    public const int SchemaValidationFailed = 121;
+    public const int NoSchemaAvailable = 122;
 
+    public const int InvalidHashcode = 130;
+    public const int MissingDataForHashValidation = 131;
   }
 }

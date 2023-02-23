@@ -1,12 +1,14 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
+using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
@@ -15,18 +17,25 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport;
 
 public class ExportMessageProcessor : IExportMessageProcessor
 {
+  private const string ERR_MSG_VALIDATION_FAILED = "Failed to execute JSON schema validation.";
+  private const string ERR_MSG_HASHCODE_VALIDATION_FAILED = "Failed to validate hashcode.";
+  private const string ERR_MSG_HASHCODE_MISMATCH = "Hashcode mismatch. Provided value differs from computed hashcode for received data.";
+
+
   private readonly ILogger<ExportMessageProcessor> _logger;
   private readonly IArchivingSourceServiceClient _archivingSourceServiceClient;
   private readonly IExportBufferRepo _exportBufferRepo;
+  private readonly ISchemaValidator _schemaValidator;
   private List<ModuleDefinition> _moduleDefinitions = null!;
 
   public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger, 
     IArchivingSourceServiceClient archivingSourceServiceClient, 
-    IExportBufferRepo exportBufferRepo)
+    IExportBufferRepo exportBufferRepo, ISchemaValidator schemaValidator)
   {
     _logger = logger;
     _archivingSourceServiceClient = archivingSourceServiceClient;
     _exportBufferRepo = exportBufferRepo;
+    _schemaValidator = schemaValidator;
   }
 
   #region IExportMessageProcessor Members
@@ -39,6 +48,10 @@ public class ExportMessageProcessor : IExportMessageProcessor
   {
     _moduleDefinitions = moduleDefinitions ?? throw new ArgumentNullException(nameof(moduleDefinitions));
 
+    foreach (var md in _moduleDefinitions)
+    {
+      _schemaValidator.RegisterSchema(md.ConfigKey, md.ContentValidation.Schema);
+    }
 
     return true;
   }
@@ -58,7 +71,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
                              $"Unable to process message [ {request.MsgId} ] from sender [ {request.MsgSender} ]. Sender is unknown.");
     }
 
-    // #### Validation
+    // #### Validation & data download
     // #
     // # Tenant validation: check if provided owner ID equals the tenant ID from related module configuration record
     if (modDef.TenantId.ToLower() != request.OwnerId.ToLower())
@@ -73,23 +86,21 @@ public class ExportMessageProcessor : IExportMessageProcessor
       return finalRes.Update(metaInfoRes.ErrorCode, metaInfoRes.Message);
 
     // # Schema validation
-    if (!Validate(ValidateMetaInfo, modDef, request, ref finalRes)) return finalRes;
-
-    // # Check hashcode
-    if (!Validate(ValidateHashcode, request, ref finalRes)) return finalRes;
-    
-    // #
-    // #### END validation
-
+    if (!Validate(ValidateMetaInfo, modDef, metaInfoRes.Data.Item1, ref finalRes)) return finalRes;
 
 
     // #### Download appropriate archiving repo
     var downloadRes = await _archivingSourceServiceClient.GetData(request.ContentId, modDef.Source, modDef.TenantId);
 
-    if (!EvalResult(downloadRes, ref finalRes)) return finalRes; 
+    if (!EvalResult(downloadRes, ref finalRes)) return finalRes;
 
-    
-    
+    // # Check hashcode
+    if (modDef.Source.ValidateHash && !Validate(ValidateHashcode, downloadRes.Data, metaInfoRes.Data.Item2.ContentInfo.ContentHash, ref finalRes)) return finalRes;
+
+    // #
+    // #### END validation & data download
+
+
     // #### Store data to buffer DB
     var recordId = await _exportBufferRepo.Create(new ExportDataRecord
     {
@@ -122,7 +133,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
   #endregion
 
-  private ProcResult<Tuple<string, ArchivingExportRequestPayload>> GetMetaInfo(ArchivingExportRequest request)
+  internal ProcResult<Tuple<string, ArchivingExportRequestPayload>> GetMetaInfo(ArchivingExportRequest request)
   {
     var pr = new ProcResult<Tuple<string, ArchivingExportRequestPayload>>();
     try
@@ -132,7 +143,6 @@ public class ExportMessageProcessor : IExportMessageProcessor
       var metaInfo = JsonSerializer.Serialize(requestPayLoad.ContentInfo.MetaInfoItems);
 
       pr.Data = new Tuple<string, ArchivingExportRequestPayload>(metaInfo, requestPayLoad);
-
     }
     catch (Exception ex)
     {
@@ -144,35 +154,53 @@ public class ExportMessageProcessor : IExportMessageProcessor
     return pr;
   }
 
-  private ProcResult ValidateHashcode(ArchivingExportRequest request)
+  internal ProcResult ValidateHashcode(byte[]? data, string hashcode)
   {
     var pr = new ProcResult();
 
     try
     {
-      // TODO: #### Check hash value
+      if (data == null)
+        return pr.Update(ResponseCodes.ArchivingExportRequest.MissingDataForHashValidation, "No data for hash validation.");
+      
+      var tmp = System.Security.Cryptography.HashAlgorithm.Create("SHA256")
+                      .ComputeHash(data);
+      var hc = Convert.ToBase64String(tmp);
+
+      if (hashcode.Equals(hc)) return pr;
+
+      return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
 
     }
     catch (Exception ex)
     {
       _logger.LogWarning(ex, null);
+      pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
+      pr.Message = ERR_MSG_HASHCODE_VALIDATION_FAILED;
     }
 
     return pr;
   }
 
-  private ProcResult ValidateMetaInfo(ModuleDefinition modDef, ArchivingExportRequest request)
+  internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
   {
     var pr = new ProcResult();
 
     try
     {
-      // TODO: Check metaInfo against current schema
+      if (!modDef.ContentValidation.ValidationEnabled) return pr;
+
+      var res = _schemaValidator.Validate(modDef.ConfigKey, metaInfoRaw);
+      if (res.Success()) return pr;
+
+      return pr.Update(res.ErrorCode, res.Message);
 
     }
     catch (Exception ex)
     {
       _logger.LogWarning(ex, null);
+      pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
+      pr.Message = ERR_MSG_VALIDATION_FAILED;
     }
 
     return pr;

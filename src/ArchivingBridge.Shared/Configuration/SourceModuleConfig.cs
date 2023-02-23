@@ -11,4 +11,15 @@ public class SourceModuleConfig
 
   [JsonPropertyName("clientName")]
   public string ClientName { get; set; }
+
+  [JsonPropertyName("validateHash")]
+  public bool ValidateHash { get; set; }
+
+  /// <summary>
+  /// Creates a new instance of type <see cref="SourceModuleConfig"/>.
+  /// </summary>
+  public SourceModuleConfig()
+  {
+    ValidateHash = true;
+  }
 }

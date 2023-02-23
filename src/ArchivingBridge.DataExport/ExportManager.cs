@@ -28,10 +28,7 @@ public class ExportManager : IExportManager
     _adapterResolver = adapterResolver;
   }
 
-  private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
-  {
-    Process(e);
-  }
+  #region IExportManager Members
 
   public void Process(ExportNotification exportNotification)
   {
@@ -70,15 +67,15 @@ public class ExportManager : IExportManager
   {
     _exportMessageProcessor.ItemProcessed += ArchivingItemProcessingRequested;
 
-
     return Initialize();
   }
 
   public void Stop()
   {
     _exportMessageProcessor.ItemProcessed -= ArchivingItemProcessingRequested;
-
   }
+
+  #endregion
 
   /// <inheritdoc />
   public void Dispose()
@@ -86,7 +83,7 @@ public class ExportManager : IExportManager
     Stop();
   }
 
-  private bool Initialize()
+  internal bool Initialize()
   {
     try
     {
@@ -112,12 +109,13 @@ public class ExportManager : IExportManager
           return false;
         }
         
-        modDefinitions.Add(new ModuleDefinition()
+        modDefinitions.Add(new ModuleDefinition
         {
           ConfigKey = item.Identifier,
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
-          Source = item.GetSourceModuleConfig()
+          Source = item.GetSourceModuleConfig(),
+          ContentValidation = item.GetContentDataConfig()
         });
 
         _adapters.Add(item.Identifier, adapter);
@@ -133,5 +131,10 @@ public class ExportManager : IExportManager
     }
 
     return true;
+  }
+  
+  private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
+  {
+    Process(e);
   }
 }
