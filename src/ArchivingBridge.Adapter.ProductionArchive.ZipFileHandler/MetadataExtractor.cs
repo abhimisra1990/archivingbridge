@@ -96,6 +96,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _ixarAttributes = new IxarAttributes(prodArchiveConfig, _logger);
 
       var workingTempDirectory = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarTempDir);
+
+      if (IsPathInvalid(workingTempDirectory))
+        throw new ArgumentException($"The directory {workingTempDirectory} for the key {ZfhConstants.SettingsKeyIxarTempDir} is invalid!");
+
       if (!Directory.Exists(workingTempDirectory))
         throw new ArgumentException($"The directory {workingTempDirectory} for the key {ZfhConstants.SettingsKeyIxarTempDir} does not exist!");
 
@@ -103,6 +107,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         throw new ArgumentException($"The directory {workingTempDirectory} for the key {ZfhConstants.SettingsKeyIxarTempDir} does not allow write access.");
 
       _ciInputShare = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare);
+      
+      if (IsPathInvalid(_ciInputShare))
+        throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} is invalid!");
+
       if (!Directory.Exists(_ciInputShare))
         throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} does not exist or access is denied!");
 
@@ -760,6 +768,22 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         Thread.Sleep(500);
       }
+    }
+
+    /// <summary>
+    /// Determines whether the specified path is invalid.
+    /// </summary>
+    /// <param name="path">The path.</param>
+    /// <returns>
+    ///   <c>true</c> if the specified path is invalid; otherwise, <c>false</c>.
+    /// </returns>
+    private bool IsPathInvalid(string path)
+    {
+      var invalidPaths = new List<string> { "/proc", "/usr", "/sys", "/var", "/root", "/etc", "/bin", "/dev", "/boot" };
+
+      var rootPath = Path.GetPathRoot(path) ?? string.Empty;
+
+      return invalidPaths.Contains(rootPath);
     }
 
     #region BUNDLING
