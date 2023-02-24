@@ -17,8 +17,6 @@ using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
-using Microsoft.Win32.SafeHandles;
-using SimpleImpersonation;
 
 #endregion Using Directives
 
