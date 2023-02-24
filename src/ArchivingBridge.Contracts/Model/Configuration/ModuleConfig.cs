@@ -18,7 +18,8 @@ public class ModuleConfig
   [JsonPropertyName("adapterType")]
   public string AdapterType { get; set; }
 
-  [JsonIgnore]
+  [Required(AllowEmptyStrings = true)]
+  [JsonPropertyName("tenantId")]
   public string TenantId { get; set; }
 
   [JsonPropertyName("settings")]

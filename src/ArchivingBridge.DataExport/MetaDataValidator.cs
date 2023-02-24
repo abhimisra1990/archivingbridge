@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2023 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text;
+using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Microsoft.Extensions.Logging;
@@ -29,9 +30,10 @@ public class MetaDataValidator : ISchemaValidator
   #region ISchemaValidator Members
 
   /// <inheritdoc />
-  public void RegisterSchema(Guid schemaId, string sourceSchema)
+  public void RegisterSchema(Guid schemaId, JsonDocument sourceSchema)
   {
-    _schemas[schemaId] = JsonSchema.FromJsonAsync(sourceSchema).GetAwaiter().GetResult();
+    
+    _schemas[schemaId] = JsonSchema.FromJsonAsync(sourceSchema.RootElement.GetRawText()).GetAwaiter().GetResult();
   }
 
   /// <inheritdoc />
