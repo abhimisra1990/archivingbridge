@@ -1,14 +1,17 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Text;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
@@ -26,7 +29,8 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     ISubscriber<ImportCompleteNotification> importCompleteSubscriber, 
     IMessagePublisher publisher, 
     IMediator mediator,
-    ICorrelationIdAccessor correlationIdAccessor) : base (logger, connector)
+    ICorrelationIdAccessor correlationIdAccessor,
+    IOptions<MessageTopicConfig> options) : base (logger, connector, options)
   {
     _exportRequestSubscriber = exportRequestSubscriber;
     _importCompleteSubscriber = importCompleteSubscriber;
@@ -42,12 +46,12 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     await _exportRequestSubscriber.ConnectAsync();
 
-    await _exportRequestSubscriber.SubscribeAsync(MessagingConstants.TOPIC_REQUESTS);
+    await _exportRequestSubscriber.SubscribeAsync(_topicDefinitions.ArchivingRequest);
   }
 
   private async Task UnsubscribeMessageReceivedEvents()
   {
-    await _exportRequestSubscriber.UnsubscribeAsync(MessagingConstants.TOPIC_REQUESTS);
+    await _exportRequestSubscriber.UnsubscribeAsync(_topicDefinitions.ArchivingRequest);
 
     _exportRequestSubscriber.MessageReceived -= ExportRequestMessageHandler;
     _importCompleteSubscriber.MessageReceived -= ImportCompleteNotificationHandler;
@@ -68,9 +72,11 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     var response = e.Message.Acknowledgement();
 
-    // TODO: Get topic pattern from config
-    var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
+    //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
+    var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
+                                                                              .ToString();
 
+    
     try
     {
       // ### Process message

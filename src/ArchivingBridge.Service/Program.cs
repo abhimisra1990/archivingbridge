@@ -8,7 +8,6 @@ using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
-using Bosch.Foundation.OpenId.Authorization.Upload.ConfigurationProvider;
 using Bosch.Foundation.OpenId.Extensions;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
@@ -24,7 +23,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
-using Microsoft.Extensions.Logging;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -86,8 +84,8 @@ builder.Services.AddOpenIdAuthentication(builder.Configuration);
 builder.Services.AddAclAuthorization();
 builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
 
-// Config as soure for ACL Uploading
-builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
+// Config as source for ACL Uploading
+// builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
 
 // ### Health checks
 builder.Services.AddFoundationHealth().AddFoundationMessagingHealthChecks();

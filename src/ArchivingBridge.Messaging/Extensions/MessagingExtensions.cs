@@ -8,6 +8,7 @@ using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
@@ -35,6 +36,7 @@ public static class MessagingExtensions
     services.Configure<RabbitMqSubscriberConfiguration>(section);
     services.Configure<RabbitMqPublisherConfiguration>(section);
     services.Configure<RabbitMqConfiguration>(section);
+    services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
 
     services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
 

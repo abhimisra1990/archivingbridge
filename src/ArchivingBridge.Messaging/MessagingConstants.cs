@@ -6,6 +6,6 @@ internal static class MessagingConstants
 {
   public const string DEFAULT_SENDER = "nx-archiving-bridge";
 
-  public const string TOPIC_REQUESTS = "nx-archiving-requests.#";
+  
 
 }

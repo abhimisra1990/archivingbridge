@@ -3,8 +3,10 @@
 using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
@@ -12,7 +14,10 @@ public class MessagePublisher : MessageHandlerBase, IMessagePublisher
 {
   private readonly IPublisher _publisher;
 
-  public MessagePublisher(ILogger<MessagePublisher> logger, IConnector connector, IPublisher publisher) : base(logger, connector)
+  public MessagePublisher(ILogger<MessagePublisher> logger, 
+    IConnector connector, 
+    IPublisher publisher, 
+    IOptions<MessageTopicConfig> options) : base(logger, connector, options)
   {
     _publisher = publisher;
   }

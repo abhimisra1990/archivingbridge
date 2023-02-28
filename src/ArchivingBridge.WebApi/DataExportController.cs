@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.OpenId.Authorization.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
@@ -16,6 +17,9 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
 public class DataExportController: BaseController
 {
+  protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeExport";
+  protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:export";
+
   private readonly IExportManager _exportManager;
 
   /// <inheritdoc />
@@ -27,6 +31,7 @@ public class DataExportController: BaseController
 
   [HttpPost]
   [Route("{moduleId}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Process([FromRoute] string moduleId, [FromBody] List<Guid> bufferItems)
   {
     if (moduleId == null)
@@ -62,6 +67,7 @@ public class DataExportController: BaseController
 
   [HttpGet]
   [Route("bundles")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
     var bundles = await _mediator.Send(new ExportBundleRequest());
@@ -71,6 +77,7 @@ public class DataExportController: BaseController
 
   [HttpDelete]
   [Route("bundles/{identifier}")]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Delete, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
     var res = await _mediator.Send(new ExportBundleDelete()
