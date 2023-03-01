@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -13,13 +14,14 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private static Guid _schemaId;
     private ILogger<MetaDataValidator> _loggerMock = TestHelpers.GetLoggerMock<MetaDataValidator>();
-    private string _schema;
+    private JsonDocument _schema;
 
     [TestInitialize]
     public void TestInit()
     {
       _schemaId = Guid.NewGuid();
-      _schema = TestHelpers.ReadJsonData(RES_SCHEMA);
+      _schema = JsonDocument.Parse(TestHelpers.ReadJsonData(RES_SCHEMA));
+
     }
 
     [TestMethod]
