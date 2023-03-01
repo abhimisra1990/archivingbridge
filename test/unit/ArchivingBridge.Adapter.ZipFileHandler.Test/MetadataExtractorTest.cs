@@ -3,9 +3,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Test
   [TestClass]
   public class MetadataExtractorTest
   {
-    private const string ConfigFileNameTestBase = ".\\UtConfig\\TestBase.Settings.xml";
-    private const string ConfigFileNameIxattr = ".\\UtConfig\\IXATTR.Settings.xml";
-
     private const string TestFilesArchive = ".\\TestFiles\\Test.zip";
 
     private static Dictionary<string, string> _dictUnitTestSettings;
@@ -17,7 +14,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Test
     {
       //_dictUnitTestSettings = ProgramUtAccessor.InitConfigurationUt(ConfigFileNameTestBase);
 
-      Utils.PrepareTestPathStructure(_dictUnitTestSettings["TestPathRoot"], TestFilesArchive);
+      //Utils.PrepareTestPathStructure(_dictUnitTestSettings["TestPathRoot"], TestFilesArchive);
     }
 
     [TestInitialize]
@@ -26,8 +23,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Test
       _utMutex.WaitOne(TimeSpan.FromSeconds(30));
 
       //Utils.ExecCmd(_dictUnitTestSettings["Cmd.RemoveDestAndResFiles"]);
-      Utils.ExecCmd(_dictUnitTestSettings["Cmd.RemoveLogFiles"]);
-      Utils.ExecCmd(_dictUnitTestSettings["Cmd.CopySampleFilesToSource"]);
+      //Utils.ExecCmd(_dictUnitTestSettings["Cmd.RemoveLogFiles"]);
+      //Utils.ExecCmd(_dictUnitTestSettings["Cmd.CopySampleFilesToSource"]);
 
       Thread.Sleep(3000);
     }

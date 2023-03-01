@@ -22,13 +22,12 @@ public static class FileSystemExtensions
   /// <param name="type">The type.</param>
   /// <param name="propName">Name of the property.</param>
   /// <returns>
-  /// the name of the json attribute
+  /// the name of the json attribute or <c>null</c> if not found.
   /// </returns>
-  public static string GetJsonAttributeName(this Type type, string propName)
+  public static string? GetJsonAttributeName(this Type type, string propName)
   {
-    var jsonAttribute = type.GetProperty(propName)!.GetCustomAttribute<JsonAttribute>();
-    var jsonName = jsonAttribute!.GetType().Name;
+    var jsonAttribute = type.GetProperty(propName)?.GetCustomAttribute<JsonPropertyNameAttribute>();
 
-    return jsonName;
+    return jsonAttribute?.Name;
   }
 }
