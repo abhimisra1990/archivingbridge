@@ -69,10 +69,13 @@ builder.Services.AddMediatRAssemblies();
 builder.Services.AddArchivingSystemAdapters();
 
 // Add services to the container.
-builder.Services.AddControllers()
-       .AddWebApiControllers()
-       .AddControllersAsServices();
-
+builder.Services.AddControllers(options =>
+    {
+        options.RespectBrowserAcceptHeader = true;
+        options.ReturnHttpNotAcceptable = true;
+    })
+    .AddWebApiControllers()
+    .AddControllersAsServices();
 
 
 builder.Services.AddCorrelationIdAccessor(builder.Configuration);

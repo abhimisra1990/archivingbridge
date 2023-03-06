@@ -7,6 +7,7 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -31,6 +32,12 @@ public class DataExportController: BaseController
 
   [HttpPost]
   [Route("{moduleId}")]
+  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Process([FromRoute] string moduleId, [FromBody] List<Guid> bufferItems)
   {
@@ -67,6 +74,11 @@ public class DataExportController: BaseController
 
   [HttpGet]
   [Route("bundles")]
+  [ProducesResponseType(typeof(ExportDataBundle), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
@@ -77,6 +89,12 @@ public class DataExportController: BaseController
 
   [HttpDelete]
   [Route("bundles/{identifier}")]
+  [ProducesResponseType(typeof(ExportDataBundle), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Delete, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
