@@ -1,8 +1,11 @@
 # We are using the BCI internal dotnetcore image as base image.
 FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:deps-20221108-rev1
 
+# Update Ubuntu image
+RUN apt-get -y update
+
 # Install SMB support.
-RUN apt-get -y update && apt-get -y install smbclient
+RUN apt-get -y install smbclient
 
 WORKDIR /app
 
