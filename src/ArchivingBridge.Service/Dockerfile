@@ -5,10 +5,10 @@ FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:deps-20221108-rev1
 USER root
 
 # Update Ubuntu image
-RUN apt-get -y update
+#RUN apt-get -y update
 
 # Install SMB support.
-RUN apt-get -y install smbclient
+#RUN apt-get -y install smbclient
 
 WORKDIR /app
 
