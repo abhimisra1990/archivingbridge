@@ -41,7 +41,7 @@ else
 
 builder.Services.AddLogging();
 
-Console.WriteLine($"Test entry for smbclient.");
+Console.WriteLine($"Test entry for smbclient 2.");
 
 // ### Configure general runtime settings
 builder.Services.Configure<RuntimeConfig>(builder.Configuration);
