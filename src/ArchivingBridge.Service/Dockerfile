@@ -13,7 +13,7 @@ USER root
 WORKDIR /app
 
 # Copy artifacts to app folder.
-COPY --chown=$APP_USER_ID:$APP_GROUP_ID BuildArtifacts/. .
+#COPY --chown=$APP_USER_ID:$APP_GROUP_ID BuildArtifacts/. .
 
 # Switch back to standard user.
 #USER
