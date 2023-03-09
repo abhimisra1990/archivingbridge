@@ -62,6 +62,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <inheritdoc />
   public bool Initialize(ModuleConfig? config)
   {
+    _logger.LogWarning($"In Initialize(): smbclient test.");
+
     _configKey = config?.Identifier;
 
     if (_running)
