@@ -1,5 +1,5 @@
 # We are using the BCI internal dotnetcore image as base image.
-FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:deps-20221108-rev1
+FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:deps-20230310-rev1
 
 # Switch to root user.
 USER root
