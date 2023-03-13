@@ -13,10 +13,10 @@ RUN apt-get -y install smbclient
 WORKDIR /app
 
 # Copy artifacts to app folder.
-#COPY --chown=$APP_USER_ID:$APP_GROUP_ID BuildArtifacts/. .
+COPY --chown=$APP_USER_ID:$APP_GROUP_ID . .
 
 # Switch back to standard user.
-#USER
+USER $APP_USER_ID
 
 CMD ["/docker-entrypoint.sh", "Bosch.Nexeed.ArchivingBridge.Service"]
 #ENTRYPOINT ["dotnet", "Bosch.Nexeed.ArchivingBridge.Service.dll"]
