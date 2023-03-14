@@ -10,13 +10,17 @@ RUN apt-get -y update
 # Install SMB support.
 RUN apt-get -y install smbclient
 
-WORKDIR /app
-
-# Copy artifacts to app folder.
-COPY --chown=$APP_USER_ID:$APP_GROUP_ID . .
-
 # Switch back to standard user.
 USER $APP_USER_ID
 
-CMD ["/docker-entrypoint.sh", "Bosch.Nexeed.ArchivingBridge.Service"]
+WORKDIR /app
+
+# Copy artifacts to app folder.
+COPY --chown=$APP_USER_ID:$APP_GROUP_ID . /app
+
+# Make the file executable
+RUN chmod +x ./Bosch.Nexeed.ArchivingBridge.Service 
+CMD ["./Bosch.Nexeed.ArchivingBridge.Service"]
+
+#CMD ["dotnet", "Bosch.Nexeed.ArchivingBridge.Service"]
 #ENTRYPOINT ["dotnet", "Bosch.Nexeed.ArchivingBridge.Service.dll"]
