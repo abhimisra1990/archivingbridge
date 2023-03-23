@@ -119,10 +119,13 @@ public class ExportManager : IExportManager
         });
 
         _adapters.Add(item.Identifier, adapter);
-
       }
 
-      _exportMessageProcessor.Configure(modDefinitions);
+      if (!_exportMessageProcessor.Configure(modDefinitions))
+      {
+        _logger.LogError("Failed to setup and configure source module definitions. For detailed information, please check related log messages");
+        return false;
+      }
     }
     catch (Exception ex)
     {

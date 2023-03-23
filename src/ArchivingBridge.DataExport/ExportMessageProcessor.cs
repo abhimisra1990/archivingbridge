@@ -18,15 +18,15 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport;
 public class ExportMessageProcessor : IExportMessageProcessor
 {
   private const string ERR_MSG_VALIDATION_FAILED = "Failed to execute JSON schema validation.";
-  private const string ERR_MSG_HASHCODE_VALIDATION_FAILED = "Failed to validate hashcode.";
   private const string ERR_MSG_HASHCODE_MISMATCH = "Hashcode mismatch. Provided value differs from computed hashcode for received data.";
-
+  private const string ERR_MSG_PROC_NOT_POSSIBLE = "Unable to process message [ {0} ] from sender [ {1} ].";
 
   private readonly ILogger<ExportMessageProcessor> _logger;
   private readonly IArchivingSourceServiceClient _archivingSourceServiceClient;
   private readonly IExportBufferRepo _exportBufferRepo;
   private readonly ISchemaValidator _schemaValidator;
   private List<ModuleDefinition> _moduleDefinitions = null!;
+  private bool _initialized = false;
 
   public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger, 
     IArchivingSourceServiceClient archivingSourceServiceClient, 
@@ -48,12 +48,23 @@ public class ExportMessageProcessor : IExportMessageProcessor
   {
     _moduleDefinitions = moduleDefinitions ?? throw new ArgumentNullException(nameof(moduleDefinitions));
 
-    foreach (var md in _moduleDefinitions)
+    try
     {
-      _schemaValidator.RegisterSchema(md.ConfigKey, md.ContentValidation.Schema);
+      foreach (var md in _moduleDefinitions)
+      {
+        _schemaValidator.RegisterSchema(md.ConfigKey, md.ContentValidation.Schema);
+      }
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+
+      return false;
     }
 
-    return true;
+    _initialized = _moduleDefinitions.Count > 0;
+
+    return _initialized;
   }
 
   /// <inheritdoc />
@@ -61,21 +72,32 @@ public class ExportMessageProcessor : IExportMessageProcessor
   {
     var finalRes = new ProcResult();
 
-    var modDef = _moduleDefinitions.Find(m => m.ModuleId.Equals(request.MsgSender));
+    if (!_initialized)
+    {
+      _logger.LogWarning($"ExportMessageProcessor is not initialized. Export request messages cannot be processed. Message from sender [ {request.MsgSender} ] skipped.");
+
+      return finalRes.Update(ResponseCodes.ArchivingExportRequest.NotConfigured,
+                             string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.MsgId, request.MsgSender));
+
+    }
+
+    var modDef = _moduleDefinitions.Find(m => m.ModuleId.Equals(request.MsgSender, StringComparison.InvariantCultureIgnoreCase));
 
     if (modDef == null)
     {
-      _logger.LogWarning("Received message [ {id} ] from unknown sender [ {sender} ] or no module configuration defined.", request.MsgId, request.MsgSender);
+      _logger.LogWarning($"Received message [ {request.MsgId} ] from unknown sender [ {request.MsgSender} ] or no module configuration defined.");
 
       return finalRes.Update(ResponseCodes.ArchivingExportRequest.UnknownModule,
-                             $"Unable to process message [ {request.MsgId} ] from sender [ {request.MsgSender} ]. Sender is unknown.");
+                             string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.MsgId, request.MsgSender));
     }
 
     // #### Validation & data download
     // #
     // # Tenant validation: check if provided owner ID equals the tenant ID from related module configuration record
-    if (modDef.TenantId.ToLower() != request.OwnerId.ToLower())
+    if (!modDef.TenantId.Equals(request.OwnerId, StringComparison.InvariantCultureIgnoreCase))
     {
+      _logger.LogWarning("Received message for module [ {moduleId} ] containing an invalid/unknown tenant [ {ownerId} ]", modDef.ModuleId, request.OwnerId);
+
       return finalRes.Update(ResponseCodes.ArchivingExportRequest.InvalidTenant,
                              $"Invalid or wrong tenant [ {request.OwnerId} ] provided in message [ {request.MsgId} ] and sender  [ {request.MsgSender} ].");
     }
@@ -124,7 +146,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     // #### END store data
 
 
-    // Notify underlying "export module" that new buffer items is ready for being processed
+    // Notify underlying "export module" that new buffer item is ready for processing
     OnItemProcessed(new ExportNotification { ConfigKey = modDef.ConfigKey, Identifier = recordId });
 
 
@@ -146,7 +168,8 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
-      _logger.LogWarning(ex, null);
+      _logger.LogError(ex, null);
+
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
       pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";
     }
@@ -158,28 +181,22 @@ public class ExportMessageProcessor : IExportMessageProcessor
   {
     var pr = new ProcResult();
 
-    try
-    {
-      if (data == null)
-        return pr.Update(ResponseCodes.ArchivingExportRequest.MissingDataForHashValidation, "No data for hash validation.");
-      
-      var tmp = System.Security.Cryptography.HashAlgorithm.Create("SHA256")
-                      .ComputeHash(data);
-      var hc = Convert.ToBase64String(tmp);
+    if (string.IsNullOrWhiteSpace(hashcode))
+      return pr.Update(ResponseCodes.ArchivingExportRequest.MissingHashcode, "No hashcode provided in metadata.");
 
-      if (hashcode.Equals(hc)) return pr;
+    
+    if (data == null)
+      return pr.Update(ResponseCodes.ArchivingExportRequest.MissingDataForHashValidation, "No data for hash validation.");
+    
+    var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
+                    .ComputeHash(data);
+    var hc = Convert.ToBase64String(tmp);
 
-      return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
+    if (hashcode.Equals(hc)) return pr;
 
-    }
-    catch (Exception ex)
-    {
-      _logger.LogWarning(ex, null);
-      pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
-      pr.Message = ERR_MSG_HASHCODE_VALIDATION_FAILED;
-    }
+    return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
 
-    return pr;
+   
   }
 
   internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
