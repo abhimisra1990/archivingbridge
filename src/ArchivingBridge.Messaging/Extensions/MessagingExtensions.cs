@@ -1,0 +1,55 @@
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+
+using Bosch.Foundation.Certificate;
+using Bosch.Foundation.Messaging.RabbitMQ;
+using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
+using Bosch.Foundation.Messaging.RabbitMQ.Configuration;
+using Bosch.Foundation.Messaging.Shared.Abstractions;
+using Bosch.Foundation.Messaging.Shared.Serialization;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Newtonsoft.Json;
+
+namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
+
+public static class MessagingExtensions
+{
+  public static IServiceCollection AddMessagingEnvironment(this IServiceCollection services, IConfiguration configuration)
+  {
+    JsonConvert.DefaultSettings = () => new JsonSerializerSettings().AddTypedJsonConverter();
+
+    services.AddRabbitMqMessaging(configuration);
+
+    services.AddSingleton<IMessageSubscriber, MessageSubscriber>();
+    services.AddSingleton<IMessagePublisher, MessagePublisher>();
+    return services;
+  }
+
+
+  private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
+  {
+    var section = configuration.GetSection("MessageQueue");
+
+    services.Configure<RabbitMqSubscriberConfiguration>(section);
+    services.Configure<RabbitMqPublisherConfiguration>(section);
+    services.Configure<RabbitMqConfiguration>(section);
+    services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
+
+    services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
+
+    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+
+    services.AddSingleton<ICertificateProvider, CertificateProvider>();
+    //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));
+
+    services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
+    services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
+
+    services.AddSingleton<IPublisher, RabbitMqPublisher>();
+
+    
+  }
+}

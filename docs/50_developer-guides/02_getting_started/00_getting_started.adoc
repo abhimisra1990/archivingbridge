@@ -1,0 +1,5 @@
+== Getting Started
+
+Describe shortly e.g. how to prepare the development environment, required software and other preconditions. If needed include parts of your Operations Manual (see the include below). If this not needed just remove the include.
+
+include::../../40_operations-manual/06_setup_and_configuration/00_setup_and_configuration.adoc[leveloffset=+1]

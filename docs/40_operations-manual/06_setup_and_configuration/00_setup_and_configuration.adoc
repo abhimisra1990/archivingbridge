@@ -1,0 +1,8 @@
+== Setup and Configuration
+
+
+// add and include one page per docker image
+// this might be automated later, as soon as the descriptor approach is finalized and supported
+
+include::${DOCKER_IMAGE_NAME}.adoc[]
+

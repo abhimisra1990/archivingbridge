@@ -1,0 +1,23 @@
+{
+  "metaInfoItems": {
+    "uniquepart_id": "htup2",
+    "serial_number": "78061773642189012200",
+    "serial_number_date": "01.10.2021 08:21:15 +01:00",
+    "order_id": "0646ds672363",
+    "part_attribute": 1508,
+    "type_number": "387373xxxx",
+    "type_variant": "T5",
+    "result_date": "01.10.2021 09:21:15 +01:00",
+    "result_state": 1,
+    "batch": "1dddd18",
+    "lastknown_proc_no": 8899,
+    "lastknownlocation": "1.29.20.2.2",
+    "part_class": "asdasd",
+    "release": "asdsa",
+    "lotid": "asdasdasd",
+    "package_id": "zeze6736",
+    "packaging_result_date": "01.10.2021 08:21:15 +01:00",
+    "product": "CP4",
+    "progress_date": "01.10.2021 10:21:15 +01:00"
+  }
+}

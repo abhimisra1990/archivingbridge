@@ -1,0 +1,78 @@
+extends: default
+font:
+  catalog:
+    Bosch Sans:
+      normal: BOSCH_SANS_4_0/TTF/BoschSans-Regular.ttf
+      bold: BOSCH_SANS_4_0/TTF/BoschSans-Bold.ttf
+      italic: BOSCH_SANS_4_0/TTF/BoschSans-RegularItalic.ttf
+      bold_italic: BOSCH_SANS_4_0/TTF/BoschSans-BoldItalic.ttf
+    Bosch Serif:
+      normal: BOSCH_SERIF/TTF/BoschSerif-Regular.ttf
+      bold: BOSCH_SERIF/TTF/BoschSerif-Bold.ttf
+      italic: BOSCH_SERIF/TTF/BoschSerif-RegularItalic.ttf
+      bold_italic: BOSCH_SERIF/TTF/BoschSerif-BoldItalic.ttf
+    M+ 1mn:
+      normal: GEM_FONTS_DIR/mplus1mn-regular-subset.ttf
+      bold: GEM_FONTS_DIR/mplus1mn-bold-subset.ttf
+      italic: GEM_FONTS_DIR/mplus1mn-italic-subset.ttf
+      bold_italic: GEM_FONTS_DIR/mplus1mn-bold_italic-subset.ttf
+    M+ 1p Fallback: GEM_FONTS_DIR/mplus1p-regular-fallback.ttf
+    Noto Emoji: GEM_FONTS_DIR/notoemoji-subset.ttf
+
+  fallbacks:
+  - Bosch Sans
+  - M+ 1mn
+  - M+ 1p Fallback
+  - Noto Emoji
+
+base:
+  font-family: Bosch Sans
+  font-size: 10.5
+heading:
+  font-family: Bosch Sans
+abstract:
+  title:
+  font-family: Bosch Sans
+sidebar:
+  title:
+  font-family: Bosch Sans
+header: 
+  background-image: image::../graphics/coloredHeaderline.jpg[fit=fill]
+  border_width: 0
+  height: 10
+  padding: [0, 0 ,0, 0]
+table:
+  font-size: 10.5 * 0.75
+title-page:
+  background-image: image::../graphics/wavesBackground.jpg[fit=fill]
+  align: left
+  title:
+    font-color: #525f6b
+    font-family: Bosch Sans
+    font-style: bold
+table-head:
+  font-size: 10.5 * 0.75
+  font-family: Bosch Sans
+  background-color: #eff1f2
+footer:
+  height: $base-line-height-length * 4
+  padding: [16, 0, 0, 0]
+  line-height: 1
+  font-family: Helvetica
+  recto:
+    left:
+      content: '(C) {COPYRIGHT_YEAR} Robert Bosch Manufacturing Solutions GmbH, all rights reserved.'
+    right:
+      content: '{page-number}/{page-count}'
+  verso:
+    left:
+      content: '{page-number}/{page-count}'
+    right:
+      content: '(C) {COPYRIGHT_YEAR} Robert Bosch Manufacturing Solutions GmbH, all rights reserved.'
+role:
+  docTypeTitle:
+    font-size: $title-page-title-font-size * 0.5
+    font-stlye: normal
+  docTypeTitleVersion:
+    font-size: $title-page-title-font-size * 0.3
+    font-stlye: normal

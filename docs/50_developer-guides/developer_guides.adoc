@@ -1,0 +1,31 @@
+:doctype: book
+:chapter-signifier:
+:source-highlighter: rouge
+:rouge-style: github
+:experimental:
+
+=  [.docTypeTitle]#NEXEED IAS | Developer Guides#&#10;{MODULE_NAME} [.docTypeTitleVersion]#{MODULE_VERSION}#
+:toc:
+:toc-title: Table of contents
+:toclevels: 5
+
+// ==================================================================================================
+// Dear Developers!
+// Please, don't change the predefined structure of this document template during your work.
+// This is crucial to enable automation, e.g. the creation of a consolidated system documentation.
+// 
+// The files prefixed with "00_" are the entrie points of each chapter. you can modify the content,
+// but the files are expected to be available. It is also allowed to organize further content in
+// other files, which can be included. 
+// ==================================================================================================
+
+:sectnums: |,all|
+include::01_introduction/00_introduction.adoc[]
+
+include::02_getting_started/00_getting_started.adoc[]
+
+include::03_key_concepts/00_key_concepts.adoc[]
+
+include::04_how_tos/00_how_tos.adoc[]
+
+include::99_glossary/00_glossary.adoc[]

@@ -1,0 +1,3 @@
+= README
+
+The glossary entries will be managed in a separate folder. The reason why is, to have a global <<module>> specific glossary, their entries can be easily included into other module specific documents without managing those distributed.  Which would lead to inconsistent term definition sooner or later.

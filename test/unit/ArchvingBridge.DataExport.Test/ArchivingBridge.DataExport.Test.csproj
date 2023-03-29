@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+
+    <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
+
+    <RootNamespace>Bosch.Nexeed.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Resources\MetaDataNOK_1.json" />
+    <None Remove="Resources\MetaDataOk.json" />
+    <None Remove="Resources\MetaDataSchema.json" />
+    <None Remove="Resources\TestArchive.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\MetaDataNOK_1.json" />
+    <EmbeddedResource Include="Resources\MetaDataOk.json" />
+    <EmbeddedResource Include="Resources\MetaDataSchema.json" />
+    <EmbeddedResource Include="Resources\TestArchive.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.5.0" />
+    <PackageReference Include="Moq" Version="4.18.4" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.0.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.0.2" />
+    <PackageReference Include="coverlet.collector" Version="3.2.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj" />
+  </ItemGroup>
+
+</Project>
