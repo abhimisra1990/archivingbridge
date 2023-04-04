@@ -33,6 +33,8 @@ public static class MessagingExtensions
   {
     var section = configuration.GetSection("MessageQueue");
 
+    Console.WriteLine($"RabbitMQ-Config: {section.Value}");
+
     services.Configure<RabbitMqSubscriberConfiguration>(section);
     services.Configure<RabbitMqPublisherConfiguration>(section);
     services.Configure<RabbitMqConfiguration>(section);
