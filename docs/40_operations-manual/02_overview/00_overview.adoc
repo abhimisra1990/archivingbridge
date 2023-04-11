@@ -6,12 +6,8 @@ The *{MODULE_NAME}* consists of the following docker images.
 |===
 ^| Docker Image ^| Description ^| Required
 
-|[product-identifier]/[image-name]:[version]
-|Describe what the image does and mark it with an x in the next column if it is required.
+|{archivingbridge-root}/{archivingbridge-image}:{archivingbridge-imageversion}
+|Provides APIs (sync / async) for exporting / querying / importing  (archive-) data (incl. meta information) to specific long-term archiving systems.
 |x
-
-| another image
-| 
-|
 
 |===

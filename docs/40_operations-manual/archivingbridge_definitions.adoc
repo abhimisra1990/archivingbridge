@@ -1,0 +1,10 @@
+:MODULE_NAME: ArchvingBridge
+:MODULE_VERSION: 1.0.0
+:archivingbridge-root: archivingbridge
+
+:archivingbridge-image: archivingbridge-service
+:archivingbridge-imageversion: 1.0.0-rc3
+
+:archivingbridge-gw-root: bci-app
+:archivingbridge-gw-image: nginx
+:archivingbridge-gw-imageversion: 1.23.2-rev1153149
