@@ -4,8 +4,19 @@
 
 General Deployment View
 
-- interfaces inbound / outbound incl. protocols and ports (incl. infos if it can be configured or not)
-- connections between containers 
-- connections between containers to external systems (other modules, IT Services, OT Services)
+image::_images/ab_deployment.png[]
 
-image::_images/ExampleImage.png[]
+
+=== Web API
+
+[cols="2,^1,2"]
+|===
+^| API ^| Protocol ^| Description
+
+| /archiving-api/v1/{tenantId}/config
+| https
+| Provides CRUD operations to configure archvingbridge clients and related target adapters (long-term storage systems, like BD Production-Archvive)
+
+| /archiving-api/v1/{tenantId}/export
+| https
+| Export data resource to manage runtime data (delete bundles, get current bundle list)

@@ -1,0 +1,70 @@
+=== ArchivingBridge Database
+
+==== Installation
+
+===== User and password
+
+NOTE: User & Password can have a limited duration of validity. In case the password expires and the services cannot access the database anymore that means in terms of Part Traceability there is a production line stop if the process data cannot be inserted into or read from the database anymore.
+
+===== Sys-script
+
+- Admin permission is needed for installation of Sys-Script
+- The NEXEED Industiral Application System requires an oracle schema user for the installation of database objects. Different modules can use different user schemas. 
+- The ArchivingBridge needs a user with different tablespaces e.g. for different kind of data and for administration and maintenance porposes.
+- The naming of the tablespaces can vary. Nevertheless some conventions exist, so that the database objects can be installed within this tablespace.
+- The data file path must be set from a database administrator because it depends of the infrastructure and the operation system. 
+- Further adaptions like the size of the parameters or the number of datafiles can vary. These tasks must be done by an Oracle database administrator.
+- grants: the sys installation script contains a number of grants which are based on the previous experiences maintinaing of existing installations in production environments. It needs to be considered that a number of grants may have an impact on the overall security. For example allowing querying session information the result may include client host names and other sensible information which needs to be checked against existing data protection guidelines.
+
+====== Instance Parameters
+
+[%header,cols="1,2,1"]
+|===
+| Parameter                         | Value             																			    | Notice
+| SCHEMAUSERNAME                    | ACBRIDGE              																			| recommended
+| DATAFILEPATH_1                    | (e.g. DISK1\ORADATA\<Instance>\<Schema>\<Schema>DATA01.dbf) | recommended 
+| DATA_TS_INITIAL_SIZE              | 4000                																			  | recommended
+| DATA_TS_NEXT_EXTENT               | 400                 																			  | recommended
+|===
+====== Examples
+
+Table space definitions:
+
+[source,sql]
+----
+CREATE TABLESPACE $$SchemaUsername$$DATA DATAFILE '$$DATAFILEPATH_1$$' 
+       SIZE $$DATA_TS_INITIAL_SIZE$$ AUTOEXTEND ON NEXT $$DATA_TS_NEXT_EXTENT$$ MAXSIZE 32767M 
+       LOGGING EXTENT MANAGEMENT LOCAL SEGMENT SPACE MANAGEMENT AUTO;
+
+----
+
+The user can be created then as shown in the following example.
+
+[source, sql]
+----
+create user $$SchemaUsername$$  identified by $$SchemaPassword$$
+  default tablespace $$SchemaUsername$$DATA
+  temporary tablespace TEMP
+  quota unlimited on $$SchemaUsername$$DATA;      
+----
+
+These are the grants which are necessary to create the user objects within these tablespaces:
+
+[source, sql]
+----
+grant alter session to $$SchemaUsername$$;
+grant create procedure to $$SchemaUsername$$;
+grant create synonym to $$SchemaUsername$$;
+grant create view to $$SchemaUsername$$;
+grant create session to $$SchemaUsername$$;
+grant create table to $$SchemaUsername$$;
+grant create type to $$SchemaUsername$$;
+grant create any context to $$SchemaUsername$$;
+grant execute on dbms_session to $$SchemaUsername$$;
+----
+
+==== Information on the possible size of Nexeed Part Traceability database
+
+The size of databases is customer- and project-specific. The required hard disc storage depends on the number of parts, variants, lines and stations, measured values, etc. One contributing factor is whether or not data is set to be deleted after a specified period of time. 
+
+Attention: Monitoring if data growth and index tablespaces size is mandatory!

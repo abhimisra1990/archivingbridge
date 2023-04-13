@@ -1,0 +1,70 @@
+=== Runtime settings
+
+====
+Note:
+The current service version needs to be configured via REST API. The following sub chapters describe the corresponding (REST) parameter contents. 
+
+As an initial "setup" support an appropriate Postman collection is available on the IAS distribution share.
+====
+
+.Full configuration for "QDArchiving" (PartTraceability) as client module
+====
+[,json]
+----
+include::runtimeConfig.json[]
+----
+====
+
+
+The whole document consists of 3 main parts:
+
+- contentFormat
+- module
+- adapter
+
+It represents a complete client module configuration set that describes the meta-data format ("contentFormat"), the source module address info ("modue") and the archiving adapter type ("adapter") to use for final long term data storage.
+
+
+==== Section "contentFormat"
+
+Section contains the JSON schema definition for the modules' meta-data information that is provided with each archiving request.
+
+[cols="2,4,^1"]
+|===
+^| Attribute ^| Description ^| Required
+
+| schema
+| JSON schema definition for meta data validation
+| x
+
+| validationEnabled
+| Flag to enable/disable meta data validation. Default: true
+| x
+
+|===
+
+
+==== Section "module"
+
+[cols="2,4,^1"]
+|===
+^| Attribute ^| Description ^| Required
+
+| url
+| URL (pattern) where the client module provides
+| x
+
+| clientName
+| (Unique) Name of source / client module
+| x
+
+| validateHash
+| Defines if the provided hash code within the archving request message needs to be validated (with the essential archiving binary/repository data). Default: true
+| x
+
+|===
+
+==== Section "adapter"
+
+The adapter section content depends on the required settings of the particular target system adapter implementation. The following archiving systems are supported up to now:
+

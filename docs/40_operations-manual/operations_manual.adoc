@@ -3,6 +3,7 @@
 :source-highlighter: rouge
 :rouge-style: github
 :experimental:
+include::archivingbridge_definitions.adoc[]
 
 =  [.docTypeTitle]#NEXEED IAS | Operations Manual#&#10;{MODULE_NAME} [.docTypeTitleVersion]#{MODULE_VERSION}#
 :toc:
