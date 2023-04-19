@@ -22,7 +22,7 @@ The whole document consists of 3 main parts:
 - module
 - adapter
 
-It represents a complete client module configuration set that describes the meta-data format ("contentFormat"), the source module address info ("modue") and the archiving adapter type ("adapter") to use for final long term data storage.
+It represents a complete client module configuration set that describes the meta-data format ("contentFormat"), the source module address info ("module") and the archiving adapter type ("adapter") to use for final long term data storage.
 
 
 ==== Section "contentFormat"
