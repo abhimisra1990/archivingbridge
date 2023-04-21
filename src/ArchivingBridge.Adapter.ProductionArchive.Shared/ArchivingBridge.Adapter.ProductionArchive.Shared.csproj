@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Moq" Version="4.18.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Contracts\ArchivingBridge.Contracts.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
