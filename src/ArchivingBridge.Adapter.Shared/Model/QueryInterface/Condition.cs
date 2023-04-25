@@ -1,4 +1,5 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 using ArchivingBridge.Adapter.Shared.Exceptions;
 
 namespace ArchivingBridge.Adapter.Shared.Model.QueryInterface
@@ -90,87 +91,33 @@ namespace ArchivingBridge.Adapter.Shared.Model.QueryInterface
 
     public CombinatorType GetCombinatorType()
     {
-      CombinatorType combinatorType;
-
-      switch (Combinator.ToUpperInvariant())
+      var combinatorType = Combinator.ToUpperInvariant() switch
       {
-        case "AND":
-        {
-          combinatorType = CombinatorType.And;
-          break;
-        }
-        case "OR":
-        {
-          combinatorType = CombinatorType.Or;
-          break;
-        }
-        default:
-        {
-          throw new InvalidCombinatorException($"Provided combinator \"{Combinator}\" for condition {Id} is invalid.");
-          break;
-        }
-      }
+        "AND" => CombinatorType.And,
+        "OR" => CombinatorType.Or,
+
+        _ => throw new InvalidCombinatorException($"Provided combinator \"{Combinator}\" for condition {Id} is invalid.")
+      };
 
       return combinatorType;
     }
 
     public ComparerType GetComparerType()
     {
-      ComparerType comparerType;
-
-      switch (Comparer.ToUpperInvariant())
+      ComparerType comparerType = Comparer.ToUpperInvariant() switch
       {
-        case "==":
-        {
-          comparerType = ComparerType.Equal;
-          break;
-        }
-        case "!=":
-        {
-          comparerType = ComparerType.NotEqual;
-          break;
-        }
-        case ">":
-        {
-          comparerType = ComparerType.GreaterThan;
-          break;
-        }
-        case ">=":
-        {
-          comparerType = ComparerType.GreaterThanOrEqual;
-          break;
-        }
-        case "<":
-        {
-          comparerType = ComparerType.LowerThan;
-          break;
-        }
-        case "<=":
-        {
-          comparerType = ComparerType.LowerThanOrEqual;
-          break;
-        }
-        case "IN":
-        {
-          comparerType = ComparerType.In;
-          break;
-        }
-        case "NOT IN":
-        {
-          comparerType = ComparerType.NotIn;
-          break;
-        }
-        case "LIKE":
-        {
-          comparerType = ComparerType.Like;
-          break;
-        }
-        default:
-        {
-          throw new InvalidComparerException($"Provided comparer \"{Comparer}\" for condition {Id} is invalid.");
-          break;
-        }
-      }
+        "==" => ComparerType.Equal,
+        "!=" => ComparerType.NotEqual,
+        ">" => ComparerType.GreaterThan,
+        ">=" => ComparerType.GreaterThanOrEqual,
+        "<" => ComparerType.LowerThan,
+        "<=" => ComparerType.LowerThanOrEqual,
+        "IN" => ComparerType.In,
+        "NOT IN" => ComparerType.NotIn,
+        "LIKE" => ComparerType.Like,
+
+        _ => throw new InvalidComparerException($"Provided comparer \"{Comparer}\" for condition {Id} is invalid.")
+      };
 
       return comparerType;
     }

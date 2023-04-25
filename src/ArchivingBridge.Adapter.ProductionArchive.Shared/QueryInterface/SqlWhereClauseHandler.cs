@@ -58,13 +58,10 @@ namespace ArchivingBridge.Adapter.ProductionArchive.Shared.QueryInterface
         foreach (var innerCondition in condition.Conditions)
         {
           whereClauseBuilder.Append($"{AssembleWhereClausePart(innerCondition)}");
-          if (!string.IsNullOrWhiteSpace(innerCondition.Combinator))
-          {
-            whereClauseBuilder.Append($" {GetSqlCombinator(innerCondition.GetCombinatorType())} ");
-          }
         }
 
         whereClauseBuilder.Append(')');
+
         if (!string.IsNullOrWhiteSpace(condition.Combinator))
         {
           whereClauseBuilder.Append($" {GetSqlCombinator(condition.GetCombinatorType())} ");
@@ -94,6 +91,11 @@ namespace ArchivingBridge.Adapter.ProductionArchive.Shared.QueryInterface
         }
 
         whereClauseBuilder.Append($"({singleConditionString})");
+
+        if (!string.IsNullOrWhiteSpace(condition.Combinator))
+        {
+          whereClauseBuilder.Append($" {GetSqlCombinator(condition.GetCombinatorType())} ");
+        }
       }
 
       return whereClauseBuilder.ToString();
