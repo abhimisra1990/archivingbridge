@@ -77,17 +77,17 @@ namespace ArchivingBridge.Adapter.ProductionArchive.Shared.QueryInterface
 
           foreach (var value in condition.Values)
           {
-            valuesStringBuilder.Append($"'{value}', ");
+            valuesStringBuilder.Append($"'{GetSafeSqlStringValue(value)}', ");
           }
 
           var values = valuesStringBuilder.ToString();
           values = values.Remove(values.Length - 2); // Remove trailing ", ".
 
-          singleConditionString = $"{condition.FieldName.ToUpperInvariant()} {GetSqlComparer(condition.GetComparerType())} ({values})";
+          singleConditionString = $"{GetSafeSqlStringValue(condition.FieldName.ToUpperInvariant())} {GetSqlComparer(condition.GetComparerType())} ({values})";
         }
         else
         {
-          singleConditionString = $"{condition.FieldName.ToUpperInvariant()} {GetSqlComparer(condition.GetComparerType())} '{condition.Value}'";
+          singleConditionString = $"{GetSafeSqlStringValue(condition.FieldName.ToUpperInvariant())} {GetSqlComparer(condition.GetComparerType())} '{GetSafeSqlStringValue(condition.Value)}'";
         }
 
         whereClauseBuilder.Append($"({singleConditionString})");
@@ -142,6 +142,16 @@ namespace ArchivingBridge.Adapter.ProductionArchive.Shared.QueryInterface
       };
 
       return sqlCombinator;
+    }
+
+    /// <summary>
+    /// Gets the safe string value.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <returns>the safe string value</returns>
+    private string GetSafeSqlStringValue(string value)
+    {
+      return value.Replace(";", "").Replace("--", "").Replace("/*", "").Replace("'", "").Replace("\"", "");
     }
   }
 }
