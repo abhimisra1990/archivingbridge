@@ -10,4 +10,4 @@ include::02_archivingbridge-database.adoc[]
 include::03_0_archivingbridge-service_runtime.adoc[]
 include::03_1_archivingbridge-service_prod-archive.adoc[]
 include::03_2_archivingbridge-service_filesystem.adoc[]
-
+include::04_0_resoures.adoc[]
