@@ -75,21 +75,14 @@ public class ExportManager : IExportManager
     _exportMessageProcessor.ItemProcessed -= ArchivingItemProcessingRequested;
   }
 
-  #endregion
-
   /// <inheritdoc />
-  public void Dispose()
-  {
-    Stop();
-  }
-
-  internal bool Initialize()
+  public bool Initialize(Guid? configKey = null)
   {
     try
     {
       var moduleConfigs = _configDataRepo.ReadAll()
-                                    .GetAwaiter()
-                                    .GetResult();
+                                         .GetAwaiter()
+                                         .GetResult();
 
       if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
@@ -101,14 +94,28 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        var adapter = _adapterResolver.Invoke(item.AdapterType);
+        IArchivingAdapter adapter = null;
+        if (configKey != null)
+        {
+          // Only process config set with provided config identifier - skip all others
+          if (configKey.Value != item.Identifier)
+            continue;
+          
+          if (_adapters.ContainsKey(configKey.Value))
+          {
+            adapter = _adapters[configKey.Value];
+          }
+        }
+
+        if (adapter == null)
+          adapter = _adapterResolver.Invoke(item.AdapterType);
 
         if (!adapter.Initialize(item))
         {
           _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
           return false;
         }
-        
+
         modDefinitions.Add(new ModuleDefinition
         {
           ConfigKey = item.Identifier,
@@ -118,7 +125,8 @@ public class ExportManager : IExportManager
           ContentValidation = item.GetContentDataConfig()
         });
 
-        _adapters.Add(item.Identifier, adapter);
+        if (!_adapters.ContainsKey(configKey.Value))
+          _adapters.Add(item.Identifier, adapter);
       }
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
@@ -134,6 +142,14 @@ public class ExportManager : IExportManager
     }
 
     return true;
+  }
+
+  #endregion
+
+  /// <inheritdoc />
+  public void Dispose()
+  {
+    Stop();
   }
   
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)

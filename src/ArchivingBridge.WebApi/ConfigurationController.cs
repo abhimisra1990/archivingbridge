@@ -3,6 +3,7 @@
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Authorization.Attributes;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using MediatR;
@@ -22,13 +23,58 @@ public class ConfigurationController : BaseController
   protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:config";
 
   private readonly IConfigDataRepo _configStore;
+  private readonly IExportManager _exportManager;
 
   /// <inheritdoc />
-  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
+  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager) : base(logger, mediator, tenantAccessor)
   {
     _configStore = configStore;
+    _exportManager = exportManager;
   }
 
+
+  /// <summary>
+  /// Forces the (re-) initialization of a specific configuration-set 
+  /// </summary>
+  /// <param name="identifier">Identifier of of the configuration-set to activate.</param>
+  /// <returns>HttpStatusCode that represents the result of the operation.</returns>
+  [HttpPut("{identifier}/activate")]
+  [Consumes("application/json")]
+  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(AuthorizeResourceAttribute.Access.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> ReloadConfig([FromRoute] Guid identifier)
+  {
+    try
+    {
+      var cfg = await _configStore.Read(identifier);
+
+      if (cfg == null) return NotFound(identifier);
+
+      var res = _exportManager.Initialize(identifier);
+
+      if (!res)
+        return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = "Client module initialization failed." });
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+
+    return Ok();
+  }
+
+  /// <summary>
+  /// Creates a new configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).
+  /// </summary>
+  /// <param name="settings">(Complete) configuration set for the new client module (incl. settings for the target system adapter configuration data).</param>
+  /// <returns>Identifier of the newly created configuration-set.</returns>
   [HttpPost]
   [Consumes("application/json")]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
@@ -58,6 +104,12 @@ public class ConfigurationController : BaseController
     }
   }
 
+  /// <summary>
+  /// Creates or updates a (new) configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).
+  /// </summary>
+  /// <param name="identifier">Identifier of the modules' configuration set.</param>
+  /// <param name="settings">(Complete) configuration set for the new client module (incl. settings for the target system adapter configuration data).</param>
+  /// <returns>Identifier of the configuration-set.</returns>
   [HttpPut("{identifier}")]
   [Consumes("application/json")]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
@@ -89,12 +141,21 @@ public class ConfigurationController : BaseController
 
       return Ok(settings.Identifier);
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
+  /// <summary>
+  /// Updates a specific configuration section within a modules' config set.
+  /// </summary>
+  /// <param name="identifier">Configuration set identifier.</param>
+  /// <param name="section">The section name.</param>
+  /// <param name="content">Essential configuration data of the section to update.</param>
+  /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/{section}")]
   [Consumes("application/json")]
   [ProducesResponseType(StatusCodes.Status200OK)]
@@ -122,12 +183,18 @@ public class ConfigurationController : BaseController
 
       return BadRequest();
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _logger.LogError(ex, null);
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
+  /// <summary>
+  /// Gets the configuration-set for a specific client module.
+  /// </summary>
+  /// <param name="identifier">Identifier of the configuration-set.</param>
+  /// <returns>(Complete) configuration-set structure for a module.</returns>
   [HttpGet("{identifier}")]
   [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -153,12 +220,21 @@ public class ConfigurationController : BaseController
 
       return NotFound(identifier);
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
+
+  /// <summary>
+  /// Gets a specific configuration section for a client module.
+  /// </summary>
+  /// <param name="identifier">Identifier of the configuration-set</param>
+  /// <param name="section">The section name.</param>
+  /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("{identifier}/{section}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -185,12 +261,19 @@ public class ConfigurationController : BaseController
 
       return NotFound(identifier);
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
+  /// <summary>
+  /// Deletes a specific configuration-set.
+  /// </summary>
+  /// <param name="identifier">Configuration-set identifier.</param>
+  /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpDelete("{identifier}")]
   [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -216,9 +299,11 @@ public class ConfigurationController : BaseController
 
       return NotFound(identifier);
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
