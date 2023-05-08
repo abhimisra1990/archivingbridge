@@ -116,6 +116,7 @@ public class ExportManager : IExportManager
           return false;
         }
 
+
         modDefinitions.Add(new ModuleDefinition
         {
           ConfigKey = item.Identifier,
@@ -125,7 +126,7 @@ public class ExportManager : IExportManager
           ContentValidation = item.GetContentDataConfig()
         });
 
-        if (!_adapters.ContainsKey(configKey.Value))
+        if (!_adapters.ContainsKey(item.Identifier))
           _adapters.Add(item.Identifier, adapter);
       }
 
