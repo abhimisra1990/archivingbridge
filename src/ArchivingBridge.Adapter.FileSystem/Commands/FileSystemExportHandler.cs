@@ -125,7 +125,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <param name="exportDataRecordItems">The export data record items.</param>
     public void ArchiveZipFiles(IEnumerable<ExportDataRecord> exportDataRecordItems)
     {
-      _logger.LogInformation(DateTime.Now.ToString("Archiving zip files to file system started at: yyyy-MM-dd HH:mm:ss zzz."));
+      _logger.LogInformation($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       if (Directory.Exists(_workingPath))
       {
@@ -142,7 +142,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       Directory.Delete(_workingPath, true);
 
-      _logger.LogInformation(DateTime.Now.ToString("Archiving zip files to file system finished at: yyyy-MM-dd HH:mm:ss zzz."));
+      _logger.LogInformation($"Archiving zip files to file system finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
     }
 
     #endregion Public Methods
@@ -176,6 +176,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       catch (Exception exc)
       {
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
+        _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
 
         throw;
       }
