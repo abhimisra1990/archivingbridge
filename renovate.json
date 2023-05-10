@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "groupName": "dotnet",
+      "description": "Bosch Foundation packages update",
+      "matchUpdateTypes": ["major", "minor"],
+      "matchDatasources": ["nuget"],
+      "packagePatterns": [
+        "Bosch\\.Foundation.*$"
+      ]
+    }
+  ]
+}
