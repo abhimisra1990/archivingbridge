@@ -3,7 +3,7 @@
   "packageRules": [
     {
       "groupName": "dotnet",
-      "description": "Bosch Foundation package update",
+      "description": "Bosch Foundation packages update",
       "matchUpdateTypes": ["major", "minor"],
       "matchDatasources": ["nuget"],
       "packagePatterns": [
