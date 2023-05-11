@@ -4,6 +4,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
@@ -94,28 +95,13 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        IArchivingAdapter adapter = null;
-        if (configKey != null)
-        {
-          // Only process config set with provided config identifier - skip all others
-          if (configKey.Value != item.Identifier)
-            continue;
-          
-          if (_adapters.ContainsKey(configKey.Value))
-          {
-            adapter = _adapters[configKey.Value];
-          }
-        }
+        var res = InitializeAdapter(item, configKey);
 
-        if (adapter == null)
-          adapter = _adapterResolver.Invoke(item.AdapterType);
+        // Skip config element
+        if (res == null) continue;
 
-        if (!adapter.Initialize(item))
-        {
-          _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
-          return false;
-        }
-
+        // Break init loop because of an adapter init error
+        if (!res.Value) return false;
 
         modDefinitions.Add(new ModuleDefinition
         {
@@ -126,8 +112,6 @@ public class ExportManager : IExportManager
           ContentValidation = item.GetContentDataConfig()
         });
 
-        if (!_adapters.ContainsKey(item.Identifier))
-          _adapters.Add(item.Identifier, adapter);
       }
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
@@ -152,9 +136,45 @@ public class ExportManager : IExportManager
   {
     Stop();
   }
-  
+
+
+  internal bool? InitializeAdapter (ModuleConfig item, Guid? configKey = null)
+  {
+    IArchivingAdapter? adapter = null;
+    if (configKey != null)
+    {
+      // Only process config set with provided config identifier - skip all others
+      if (configKey.Value != item.Identifier)
+      {
+        return null;
+      }
+
+      if (_adapters.ContainsKey(configKey.Value))
+      {
+        adapter = _adapters[configKey.Value];
+      }
+    }
+
+    if (adapter == null)
+      adapter = _adapterResolver.Invoke(item.AdapterType);
+
+
+    if (!adapter.Initialize(item))
+    {
+      _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
+      return false;
+    }
+
+    if (!_adapters.ContainsKey(item.Identifier))
+      _adapters.Add(item.Identifier, adapter);
+
+    return true;
+  }
+
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
     Process(e);
   }
+
+
 }
