@@ -2,21 +2,21 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
-      "groupName": "bosch_foundation",
+      "groupName": "bosch_foundation_all",
       "description": "Bosch Foundation packages update",
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest"],
       "matchDatasources": ["nuget"],
       "matchPackagePatterns": ["^Bosch.Foundation"]
     },
     {
-      "groupName": "diagnostic",
+      "groupName": "diagnostic_all",
       "description": "Diagnostic packages update",
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest"],
       "matchDatasources": ["nuget"],
       "matchPackagePatterns": ["^Elastic.Apm"]
     },
     {
-      "groupName": "external_packages_minor_patch",
+      "groupName": "external_packages_minor",
       "description": "External packages update",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "matchDatasources": ["nuget"],
