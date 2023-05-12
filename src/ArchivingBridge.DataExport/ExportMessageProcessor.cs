@@ -190,7 +190,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
-    var hc = Convert.ToBase64String(tmp);
+    var hc = Convert.ToHexString(tmp);
 
     if (hashcode.Equals(hc)) return pr;
 

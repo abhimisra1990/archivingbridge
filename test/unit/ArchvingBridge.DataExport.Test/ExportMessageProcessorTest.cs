@@ -39,7 +39,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       var data = TestHelpers.ReadBinData(RES_DATA_BIN);
       var tmp = System.Security.Cryptography.SHA256.Create()
                       .ComputeHash(data);
-      var hash = Convert.ToBase64String(tmp);
+      var hash = Convert.ToHexString(tmp);
 
       var res = target.ValidateHashcode(data, hash);
 
@@ -97,11 +97,11 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       Assert.IsTrue(res.ErrorCode == 1);
     }
 
-    [TestMethod("ExportMessageProcessor-ValidateMetaInfoTest_NoConfig")]
-    public void ValidateMetaInfoTest_NoConfig()
-    {
+    //[TestMethod("ExportMessageProcessor-ValidateMetaInfoTest_NoConfig")]
+    //public void ValidateMetaInfoTest_NoConfig()
+    //{
 
-    }
+    //}
 
     [TestMethod("ExportMessageProcessor-GetMetaInfoTest")]
     public void GetMetaInfoTest()
@@ -260,7 +260,6 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       Assert.IsTrue(res.ErrorCode == ResponseCodes.ArchivingExportRequest.SchemaValidationFailed);
     }
-
 
     [TestMethod("ExportMessageProcessor-ProcessRequestAsyncTest_DL_NOK")]
     public void ProcessRequestAsyncTest_DL_NOK()
