@@ -345,7 +345,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       var data = TestHelpers.ReadBinData(RES_DATA_BIN);
       var tmp = System.Security.Cryptography.SHA256.Create()
                       .ComputeHash(data);
-      var hash = Convert.ToBase64String(tmp);
+      var hash = Convert.ToHexString(tmp);
 
 
       dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
@@ -387,7 +387,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       var data = TestHelpers.ReadBinData(RES_DATA_BIN);
       var tmp = System.Security.Cryptography.SHA256.Create()
                       .ComputeHash(data);
-      var hash = Convert.ToBase64String(tmp);
+      var hash = Convert.ToHexString(tmp);
 
 
       dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
