@@ -55,19 +55,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
       this._swTotal = Stopwatch.StartNew();
     }
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="T:ArchivingBridge.Adapter.RestoreHandler.Diagnostics.Profiler" /> class.
-    /// </summary>
-    /// <param name="methodName">Name of the method.</param>
-    /// <param name="startTotalTimeWatch">if set to <c>true</c> immediately starts the total time watch.</param>
-    public Profiler(string methodName, bool startTotalTimeWatch = true)
-    {
-      this.Init(methodName);
-      if (startTotalTimeWatch)
-        this._swTotal = Stopwatch.StartNew();
-      else
-        this._swTotal = new Stopwatch();
-    }
+    ///// <summary>
+    ///// Initializes a new instance of the <see cref="T:ArchivingBridge.Adapter.RestoreHandler.Diagnostics.Profiler" /> class.
+    ///// </summary>
+    ///// <param name="methodName">Name of the method.</param>
+    ///// <param name="startTotalTimeWatch">if set to <c>true</c> immediately starts the total time watch.</param>
+    //public Profiler(string methodName, bool startTotalTimeWatch = true)
+    //{
+    //  this.Init(methodName);
+    //  if (startTotalTimeWatch)
+    //    this._swTotal = Stopwatch.StartNew();
+    //  else
+    //    this._swTotal = new Stopwatch();
+    //}
 
     /// <summary>Creates and starts a new Stopwatch instance.</summary>
     /// <param name="id">The id. Use a descriptive text as this text will appear in the eventlog entry.</param>

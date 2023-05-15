@@ -20,3 +20,4 @@ image::_images/ab_deployment.png[]
 | /archiving-api/v1/{tenantId}/export
 | https
 | Export data resource to manage runtime data (delete bundles, get current bundle list)
+|===

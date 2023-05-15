@@ -1,0 +1,9 @@
+
+=== Resources in *{MODULE_NAME}*
+
+[%header,cols="1,1,1,1"]
+|===
+| IAS resource id | IAS resource type | IAS resource display name | Description
+| ArchivingBridgeConfiguration | urn:bosch:nexeed:archivingbridge:config | ArchivingBridgeConfiguration | Modify ArchivingBridge Configuration
+| ArchivingBridgeExport | urn:bosch:nexeed:archivingbridge:export | ArchivingBridgeExport | ArchivingBridge DataExport API
+|===

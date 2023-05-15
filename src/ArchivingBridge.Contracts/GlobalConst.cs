@@ -1,12 +1,20 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-
 namespace Bosch.Nexeed.ArchivingBridge.Contracts;
 
+/// <summary>
+/// GlobalConst class. Provides global (constant) value definitions.
+/// </summary>
 public static class GlobalConst
 {
+  /// <summary>
+  /// The public ArchivingBridge API name.
+  /// </summary>
   public const string ApiName = "ArchivingBridge API";
 
+  /// <summary>
+  /// Internal error message texts (EN only) that can be used for response- or log-messages regarding appropriate issues
+  /// </summary>
   internal static class ErrorMessages
   {
     public const string GuidValExpected = "Invalid content. Value is expected to be a string representation of a GUID.";
@@ -14,28 +22,55 @@ public static class GlobalConst
     public const string MaxValueLength = "Maximum value length exceeded.";
   }
 
+  /// <summary>
+  /// Default values for special fields (lengths) like identifiers a.s. .
+  /// </summary>
   public static class ValueDefaults
   {
+    /// <summary>
+    /// Default GUID string length.
+    /// </summary>
     public const int GuidLength = 36;
+    /// <summary>
+    /// Max. length of an ID field.
+    /// </summary>
     public const int IdLength = 80;
   }
 
-  public static class SupportedValues
-  {
-    public static Dictionary<string, string> MimeTypes = new Dictionary<string, string>() { { "zip", "application/zip" } };
-  }
+  //public static class SupportedValues
+  //{
+  //  public static readonly Dictionary<string, string> MimeTypes = new () { { "zip", "application/zip" } };
+  //}
 
+  /// <summary>
+  /// The names of all currently supported long-term archiving systems (target adapters)
+  /// </summary>
   public static class SupportedArchivingSystems
   {
+    /// <summary>
+    /// Adapter type name for "BD Production Archive": prod-archive
+    /// </summary>
     public const string ProductionArchive = "prod-archive";
+    /// <summary>
+    /// Adapter type name for "BD Production Archive": filesystem
+    /// </summary>
     public const string FileSystem = "filesystem";
   }
 
+  /// <summary>
+  /// Environment related definitions.
+  /// </summary>
   public static class Environment
   {
+    /// <summary>
+    /// Prefix for service related environment variables.
+    /// </summary>
     public const string Prefix = "NEXEED_AB_SVC_";
   }
 
+  /// <summary>
+  /// Authorization related resource definitions.
+  /// </summary>
   public static class AuthResources
   {
     public const string RESOURCE_ID_HEALTH = "Health";

@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OpCon.DataServices.Core.Managed" Version="4.0.0-dev2232202" />
-    <PackageReference Include="SharpZipLib" Version="1.4.0" />
+    <PackageReference Include="OpCon.DataServices.Core.Managed" Version="4.0.0" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
   </ItemGroup>
 
   <ItemGroup>

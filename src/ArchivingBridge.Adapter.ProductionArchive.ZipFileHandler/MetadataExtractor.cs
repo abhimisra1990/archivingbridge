@@ -292,54 +292,69 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var archivingItems = new List<ArchivingItem>();
 
-      foreach (var curBundle in bundles)
+      try
       {
-        if (curBundle.CustomData != null)
+        foreach (var curBundle in bundles)
         {
-          var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
-
-          var bundleFName = bundleCustomData!.BundleName;
-
-          if (!string.IsNullOrWhiteSpace(bundleFName))
+          try
           {
-            var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
-
-            MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
-
-            foreach (var curExportDataRecord in curBundle.ExportDataRecords)
+            if (curBundle.CustomData != null)
             {
-              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName));
+              var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
+
+              var bundleFName = bundleCustomData!.BundleName;
+
+              if (!string.IsNullOrWhiteSpace(bundleFName))
+              {
+                var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
+
+                MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
+
+                foreach (var curExportDataRecord in curBundle.ExportDataRecords)
+                {
+                  archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName));
+                }
+
+                DeleteExportBundleEntry(curBundle.Identifier);
+
+                _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
+              }
+              else
+              {
+                _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
+              }
             }
-
-            DeleteExportBundleEntry(curBundle.Identifier);
-
-            _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
+            else
+            {
+              _logger.LogWarning($"Export data bundle entry \"{curBundle.Identifier}\" does not contain a bundle zip file name.");
+            }
           }
-          else
+          catch (Exception exc)
           {
-            _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
+            _logger.LogError($"Re-entering bundle copy process of bundle item [{curBundle.Identifier}] failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
+            UpdateExportBundleEntry(curBundle.Identifier, curBundle.CustomData, ExportBundleState.Failed);
           }
         }
-        else
+
+        var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
         {
-          _logger.LogWarning($"Export data bundle entry \"{curBundle.Identifier}\" does not contain a bundle zip file name.");
-        }
+          IxarRestorePoint = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarRestorePoint),
+          IxarArchiveName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarArchiveName),
+          TableNameTNexeed = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDbAccessTableName),
+          DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat)
+        };
+
+        if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
+          _logger.LogWarning("[Step 6:] Not all parts could be archived.");
+        else
+          _logger.LogInformation("[Step 6:] Archiving process successfully finished.");
+
+      }
+      catch (Exception exc)
+      {
+        _logger.LogError($"Re-entering bundle copy process failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
       }
 
-      var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
-      {
-        IxarRestorePoint = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarRestorePoint),
-        IxarArchiveName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarArchiveName),
-        TableNameTNexeed = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDbAccessTableName),
-        //TableNameTOpcon = ViewNameTNexeed,
-        DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat) /*,
-        HoursAddUniquePartParse = hoursAddUpp */
-      };
-
-      if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
-        _logger.LogWarning("[Step 6:] Not all parts could be archived.");
-      else
-        _logger.LogInformation("[Step 6:] Archiving process successfully finished.");
     }
 
     #endregion Public Methods
@@ -888,7 +903,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     }
 
     /// <summary>
-    /// Creates the or update export bundle entry.
+    /// Creates or updates the export bundle entry.
     /// </summary>
     /// <param name="bufferBundleItem">The buffer bundle item.</param>
     /// <param name="exportBundleState">State of the export bundle.</param>
@@ -919,6 +934,27 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           _logger.LogWarning($"Synchronization with database failed for \"{nameof(ExportBundleUpdate)}\".");
         }
+      }
+    }
+
+    /// <summary>
+    /// Updates the export bundle entry.
+    /// </summary>
+    /// <param name="bundleIdentifier">The bundle identifier.</param>
+    /// <param name="bundleCustomData">The bundle custom data.</param>
+    /// <param name="exportBundleState">State of the export bundle.</param>
+    private void UpdateExportBundleEntry(Guid bundleIdentifier, string? bundleCustomData, ExportBundleState exportBundleState)
+    {
+      var sendRes = _mediator.Send(new ExportBundleUpdate
+      {
+        Identifier = bundleIdentifier,
+        CustomData = bundleCustomData,
+        State = exportBundleState
+      }).GetAwaiter().GetResult();
+
+      if (!sendRes)
+      {
+        _logger.LogWarning($"Synchronization with database failed for \"{nameof(ExportBundleUpdate)}\".");
       }
     }
 

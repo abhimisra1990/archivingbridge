@@ -92,8 +92,8 @@
     "archiveId": "ZM",
     "exportSettings": {
       "maxBundleSize": 1000,
-      "ciInputShare": "\\\\someServer.de.bosch.com\\Opcon_test_zip",
-      "tempDataPath": "C:\\Temp\\ArchivingBridgeTest\\WorkingTmpDir",
+      "ciInputShare": "/mnt/prod-archive/opcon_test_zip",
+      "tempDataPath": "/tmp/archiving-bridge/working_dir",
       "targetDbConnectionString": "Data Source=<SERVER_ADDRESS>:<PORT>/<SERVICAME>;Persist Security Info=True;User Id=INSERT-USERID-HERE;Password=INSERT-PW-HERE;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true",
       "uniqueIdentifierPropertyName": "uniquepart_id",
       "uniqueIdentifierColumnName": "UNIQUEPART_ID",

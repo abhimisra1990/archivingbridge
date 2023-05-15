@@ -1,4 +1,115 @@
 === Target: FileSystem
 
+====
+Note:
+To configure ArchivingBridge to export data into a File System, like a NAS, it is necessary to provide the following REST parameters to send using the configuration endpoint:
+====
 
+.Full sample configuration for "ArchivingBridge" to use File System (NAS):
+====
+[,json]
+----
+include::configFileSystem.json[]
+----
+====
+
+
+==== Section "contentFormat"
+
+Section contains the JSON schema definition for the modules' meta-data information that is provided with each archiving request.
+
+[cols="2,4,^1"]
+|===
+^| Attribute ^| Description ^| Required
+
+| moduleId
+| Name for the module to be configured. Any string value is accepted that is unique within this ArchivingBridge cluster.
+| x
+
+| adapterType
+| "filesystem", this qualifier is used for the export into the filesystem (NAS).
+| x
+
+| settings
+| JSON document, containing all the settings used for export into the filesystem (NAS).
+| x
+
+| schema
+| JSON schema definition for meta data validation
+| x
+
+| type
+| "object", this the qualifier used for type
+| x
+
+| properties
+| JSON document, containing all the properties used in the meta data within the zip file and its correpondig data type. Currently there is only a distinction between "string" for string properties and "integer" for number properties
+| x
+
+| required
+| JSON document, containing all meta data properties that are required to be provided within an archiving request, sent to the ArchivingBridge.
+| x
+
+| validationEnabled
+| Flag to enable/disable meta data validation. Default: true
+| x
+
+| module
+| url of the caller module
+| x
+
+| adapter
+| JSON document, containing all adapter type specific configuration data.
+| x
+
+| name
+| For export into filesystem (NAS) the qualifier "filesystem" is used.
+| x
+
+| exportWorkers
+| Number of concurrent export worker threads, default is 1.
+| x
+
+| pathPattern
+| The pattern of the filepath. The default value for Traceability (QD) is "{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}".
+The syntax of that pattern is * "{&lt;DatePart&gt;(&lt;PropertyName&gt;)}" +
+* where &lt;DatePart&gt; can be "year" \| "month" \| "day" \| "hour". +
+* and "&lt;PropertyName&gt;" can be a valid meta data property name, like "progress_date" for Traceability (QD). +
+NOTE: ArchivingBridge will parse and check the "pathPattern". If it contains an invalid date part function name or meta data property it will log an error.
+| x
+
+| archiveRootPath
+| The root path for the specific filesystem archive (NAS). For Linux is usually something like "/mnt/&lt;NasRootDirectory&gt;/&lt;ProductionLineName&gt;" is used.
+| x
+
+| tempDataPath
+| Path of the temporary working directory ArchivingBridge is using to create bundle zip files. For Linux is usually something like "/tmp/&lt;directory_name&gt;"
+NOTE: This path is checked for read/write access. If the required access is not allowed ArchivingBridge will log an error.
+Also make sure that this folder has enough physical space available to allow the zip files to be created.
+After a service restart this folder is used to detect not fully processed zip files to be continued with.
+| x
+
+| uniqueIdentifierPropertyName
+| Name of the unique identifier property. For Traceability (QD) it is "uniquepart_id".
+| x
+
+| uniqueIdentifierColumnName
+| Name of the unique identifier column. For Traceability (QD) it is "UNIQUEPART_ID".
+| x
+
+| uniqueDatePropertyName
+| Name of the unique identifier property. For Traceability (QD) it is "progress_date".
+| x
+
+| uniqueDateColumnName
+| Name of the unique date column. For Traceability (QD) it is "PROGRESS_DATE".
+| x
+
+|===
+
+==== Create specific configuration within ArchivingBridge 
+
+To send the described JSON configuration to ArchivingBridge you can use the following REST API endpoint to post a message to:
+
+https://&lt;ServerName&gt;/archiving-api/v1/&lt;TennantId&gt;/config
 

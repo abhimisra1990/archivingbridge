@@ -74,7 +74,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
     if (!_initialized)
     {
-      _logger.LogWarning($"ExportMessageProcessor is not initialized. Export request messages cannot be processed. Message from sender [ {request.MsgSender} ] skipped.");
+      _logger.LogWarning("ExportMessageProcessor is not initialized. Export request messages cannot be processed. Message from sender [ {sender} ] skipped.", request.MsgSender);
 
       return finalRes.Update(ResponseCodes.ArchivingExportRequest.NotConfigured,
                              string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.MsgId, request.MsgSender));
@@ -190,7 +190,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
-    var hc = Convert.ToBase64String(tmp);
+    var hc = Convert.ToHexString(tmp);
 
     if (hashcode.Equals(hc)) return pr;
 

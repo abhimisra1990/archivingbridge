@@ -117,13 +117,13 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   /// <inheritdoc />
-  public async Task<Guid> CreateBundle(Guid identifier, Guid configKey, ExportBundleState? state, List<Guid>? exportItems, string? customData = null)
+  public async Task<Guid> CreateBundle(Guid identifier, Guid configKey, ExportBundleState? state, List<Guid>? bufferItems = null, string? customData = null)
   {
     if (identifier == Guid.Empty) identifier = Guid.NewGuid();
 
     state ??= 0;
 
-    var items = GetBufferItems(exportItems);
+    var items = GetBufferItems(bufferItems);
 
     _dbContext.ExportBundles.Add(new ExportBundle
     {
@@ -281,6 +281,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return false;
   }
 
+  #region Private Methods
+
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {
     _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
@@ -303,5 +305,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     return items;
   }
+
+  #endregion
 
 }

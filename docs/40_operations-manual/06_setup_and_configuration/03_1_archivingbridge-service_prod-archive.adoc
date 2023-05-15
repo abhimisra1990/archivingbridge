@@ -1,4 +1,190 @@
 === Target: (BD) Production.Archive 
 
+====
+Note:
+To configure ArchivingBridge to export data into Production Archive it is necessary to provide the following REST parameters to send using the configuration endpoint:
+====
 
+.Full sample configuration for "ArchivingBridge" to use Prod.Archive:
+====
+[,json]
+----
+include::configProductionArchive.json[]
+----
+====
+
+
+==== Section "contentFormat"
+
+Section contains the JSON schema definition for the modules' meta-data information that is provided with each archiving request.
+
+[cols="2,4,^1"]
+|===
+^| Attribute ^| Description ^| Required
+
+| moduleId
+| Name for the module to be configured. Any string value is accepted that is unique within this ArchivingBridge cluster.
+| x
+
+| adapterType
+| "prod-archive", this qualifier is used for Production.Archive
+| x
+
+| settings
+| JSON document, containing all the settings used for export into Prod.Archive.
+| x
+
+| schema
+| JSON schema definition for meta data validation
+| x
+
+| type
+| "object", this the qualifier used for type
+| x
+
+| properties
+| JSON document, containing all the properties used in the meta data within the zip file and its correpondig data type. Currently there is only a distinction between "string" for string properties and "integer" for number properties
+| x
+
+| required
+| JSON document, containing all meta data properties that are required to be provided within an archiving request, sent to the ArchivingBridge.
+| x
+
+| validationEnabled
+| Flag to enable/disable meta data validation. Default: true
+| x
+
+| module
+| url of the caller module
+| x
+
+| adapter
+| JSON document, containing all adapter type specific configuration data.
+| x
+
+| name
+| For Production.Archive the qualifier "prod-archive" is used.
+| x
+
+| exportWorkers
+| Number of concurrent export worker threads, default is 1.
+| x
+
+| archiveId
+| The id of the Prod.Archive type, default is "ZM" and currently no other archive id is used.
+| x
+
+| exportSettings
+| JSON document, containing all the settings used for export into Prod.Archive.
+| x
+
+| maxBundleSize
+| Maximum number of zip files that are allowed to be within one bundle zip file.
+| x
+
+| ciInputShare
+| Path of the mounted BD Input Share used to put the bundle files into. For Linux is usually something like "/mnt/&lt;share_name&gt;"
+NOTE: This path is checked for read/write access. If the required access is not allowed ArchivingBridge will log an error.
+| x
+
+| tempDataPath
+| Path of the temporary working directory ArchivingBridge is using to create bundle zip files. For Linux is usually something like "/tmp/&lt;directory_name&gt;"
+NOTE: This path is checked for read/write access. If the required access is not allowed ArchivingBridge will log an error.
+Also make sure that this folder has enough physical space available to allow the bundle zip files to be created.
+After a service restart this folder is used to detect not fully processed bundle files to be continued with.
+| x
+
+| targetDbConnectionString
+| Oracle DB connection string used to access the Prod.Archive table containing the meta data of already archived zip files.
+| x
+
+| uniqueIdentifierPropertyName
+| Name of the unique identifier property. For Traceability (QD) it is "uniquepart_id".
+| x
+
+| uniqueIdentifierColumnName
+| Name of the unique identifier column. For Traceability (QD) it is "UNIQUEPART_ID".
+| x
+
+| uniqueDatePropertyName
+| Name of the unique identifier property. For Traceability (QD) it is "progress_date".
+| x
+
+| uniqueDateColumnName
+| Name of the unique date column. For Traceability (QD) it is "PROGRESS_DATE".
+| x
+
+| exportTimeout
+| Time out prodvided in format "HH:MM:SS" when an export operation times out. This is used for the polling of the Prod.Archive meta data table to determine if a specific zip file has been archived.
+The recommented value for production site is currently two days.
+This would be a value of "48:00:00".
+| x
+
+| importSettings
+| JSON document, containing all settings used for the re-import of zip files.
+| x
+
+| datasource.url
+| URL provided by Prod.Archive where the archived zip files, identified by a docId, can be downloaded from.
+| x
+
+| datasource.parameters
+| Parameters currently used for re-import. These values should not changed.
+| x
+
+| dataTypes
+| JSON document, containing all meta data properties and its correspondig data types used for the IXATTR file. Currently string and number values are of data type "1". Datetime values are of data type "3".
+| x
+
+| ixAttribSettings
+| JSON document, containing all settings used to create the IXATTR file.
+| x
+
+| accessTableNamePattern
+| Pattern of the BD Prod.Archive table name, including the Oracle Database User. Usually it is somethings like "&lt;OracleDbUser&gt;.&lt;OracleDbTableName&gt;"
+| x
+
+| tableNamePattern
+| Pattern of the BD Prod.Archive table name. Usually it is somethings like "&lt;OracleDbTableName&gt;"
+| x
+
+| documentFormat
+| Document format of the zip files. This is "application/x-zip-compressed" and should not be changed.
+| x
+
+| archivingDateExpression
+| Oracle SQL date expression used for the time stamp. This is "to_date(sysdate)" and should not be changed.
+| x
+
+| docIdType
+| Type of the docId. This is "%s" and should not be changed.
+| x
+
+| archiveIdType
+| Type of the archiveId. This is "%s" and should not be changed.
+| x
+
+| dateTimeFormat
+| Date time format internally used by BD Prod.Archive. This is "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM" and should not be changed.
+| x
+
+| cmdSettings
+| JSON document, containing all settings used to create the COMMANDS file.
+| x
+
+| docType
+| Document type used within the COMMANDS file. This is "application/x-zip-compressed" and should not be changed.
+| x
+
+| archiveId
+| Archive id used within the COMMANDS file. This is "ZM" and should not be changed.
+| x
+
+|===
+
+==== Create specific configuration within ArchivingBridge 
+
+To send the described JSON configuration to ArchivingBridge you can use the following REST API endpoint to post a message to:
+
+https://&lt;ServerName&gt;/archiving-api/v1/&lt;TennantId&gt;/config
 
