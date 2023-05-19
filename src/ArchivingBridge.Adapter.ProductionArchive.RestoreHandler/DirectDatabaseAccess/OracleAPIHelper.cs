@@ -512,44 +512,21 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         {
           foreach (OracleParameter parameter in (DbParameterCollection)cmd.Parameters)
           {
-            if (parameter != null)
+            if (parameter is null)
             {
-              using (parameter)
-              {
-                if (parameter.Value != null)
-                {
-                  switch (parameter.OracleDbType)
-                  {
-                    case OracleDbType.Blob:
-                      if (parameter.Value is OracleBlob oracleBlob)
-                      {
-                        oracleBlob.Dispose();
-                        break;
-                      }
-                      break;
-                    case OracleDbType.Clob:
-                    case OracleDbType.NClob:
-                      if (parameter.Value is OracleClob oracleClob)
-                      {
-                        oracleClob.Dispose();
-                        break;
-                      }
-                      break;
-                    case OracleDbType.XmlType:
-                      if (parameter.Value is OracleXmlType oracleXmlType)
-                      {
-                        oracleXmlType.Dispose();
-                        break;
-                      }
-                      break;
-                  }
-                  if (parameter.Value is IDisposable)
-                    ((IDisposable)parameter.Value).Dispose();
-                  parameter.Value = (object)null;
-                }
-                parameter.Dispose();
-              }
+              continue;
             }
+            using (parameter)
+            {
+              if (parameter.Value != null)
+              {
+                ReleaseParameterBaseOnType(parameter);
+                if (parameter.Value is IDisposable)
+                  ((IDisposable)parameter.Value).Dispose();
+                parameter.Value = (object)null;
+              }
+              parameter.Dispose();
+            } 
           }
           cmd.Parameters.Clear();
         }
@@ -557,6 +534,42 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         {
           cmd.Dispose();
         }
+      }
+    }
+
+    /// <summary>
+    /// Dispose parameter base on its oracle type
+    /// </summary>
+    /// <param name="parameter">Oracle parameter to be released</param>
+    private static void ReleaseParameterBaseOnType(OracleParameter parameter)
+    {
+      switch (parameter.OracleDbType)
+      {
+        case OracleDbType.Blob:
+          if (parameter.Value is OracleBlob oracleBlob)
+          {
+            oracleBlob.Dispose();
+            break;
+          }
+
+          break;
+        case OracleDbType.Clob:
+        case OracleDbType.NClob:
+          if (parameter.Value is OracleClob oracleClob)
+          {
+            oracleClob.Dispose();
+            break;
+          }
+
+          break;
+        case OracleDbType.XmlType:
+          if (parameter.Value is OracleXmlType oracleXmlType)
+          {
+            oracleXmlType.Dispose();
+            break;
+          }
+
+          break;
       }
     }
 

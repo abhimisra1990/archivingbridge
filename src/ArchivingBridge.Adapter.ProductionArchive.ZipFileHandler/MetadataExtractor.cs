@@ -298,36 +298,34 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           try
           {
-            if (curBundle.CustomData != null)
-            {
-              var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
-
-              var bundleFName = bundleCustomData!.BundleName;
-
-              if (!string.IsNullOrWhiteSpace(bundleFName))
-              {
-                var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
-
-                MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
-
-                foreach (var curExportDataRecord in curBundle.ExportDataRecords)
-                {
-                  archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName));
-                }
-
-                DeleteExportBundleEntry(curBundle.Identifier);
-
-                _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
-              }
-              else
-              {
-                _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
-              }
-            }
-            else
+            if (curBundle.CustomData is null)
             {
               _logger.LogWarning($"Export data bundle entry \"{curBundle.Identifier}\" does not contain a bundle zip file name.");
+              continue;
             }
+            
+            var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
+
+            var bundleFName = bundleCustomData!.BundleName;
+
+            if (string.IsNullOrWhiteSpace(bundleFName))
+            {
+              _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
+              continue;
+            }
+            
+            var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
+
+            MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
+
+            foreach (var curExportDataRecord in curBundle.ExportDataRecords)
+            {
+              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName));
+            }
+
+            DeleteExportBundleEntry(curBundle.Identifier);
+
+            _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
           }
           catch (Exception exc)
           {
@@ -393,26 +391,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
         else
         {
-          var createdAddFilesSuccessfully = InitIxarAttributes(zipMetadata, archiveItem);
-
-          if (createdAddFilesSuccessfully)
-          {
-            createdAddFilesSuccessfully = CreateAdditionalArchiveFiles(zipMetadata);
-            _numberOfCreatedDirectories++;
-
-            if (createdAddFilesSuccessfully)
-              ZipBundle(bufferBundleItem);
-
-            zipMetadata.ZipArchive?.Dispose();
-          }
-
-          if (createdAddFilesSuccessfully)
-          {
-            //verifiedArchivingItems.Add(archivingItems[idx]);
-
-            _bundledZipMetaDataList.Add(new Tuple<ZipMetadata, bool>(zipMetadata, createdAddFilesSuccessfully));
-            bundleArchiveCount++;
-          }
+          bundleArchiveCount = AssignArchiveItemToZipBundle(zipMetadata, archiveItem, bufferBundleItem, bundleArchiveCount);
         }
 
         _countArchives++;
@@ -422,49 +401,97 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           bundleArchiveCount = 0;
 
-          _bundledZipMetaDataList.Clear();
-
-          _logger.LogInformation($"\n{_countArchives} zip archives processed.");
-
-          if (idx == (archivingItems.Count - 1))
-            ZipBundle(bufferBundleItem, true);
-
-          var bundleFName = bufferBundleItem.CustomJsonData!.BundleName;
-
-          var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
-
-          MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
-
-          // Set bundle state to committed.
-          CreateOrUpdateExportBundleEntry(bufferBundleItem, ExportBundleState.Committed);
-
-          // Delete export bundle entry.
-          DeleteExportBundleEntry(bufferBundleItem.Identifier);
-
-          _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
-
-          //MoveBundlesCacheFolderToCiInputShare(_bundlesCachePath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
-
-          Directory.Delete(_workingPath, true);
-
-          //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
-
-          var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
-          {
-            IxarRestorePoint = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarRestorePoint),
-            IxarArchiveName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarArchiveName),
-            TableNameTNexeed = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDbAccessTableName),
-            //TableNameTOpcon = ViewNameTNexeed,
-            DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat) /*,
-            HoursAddUniquePartParse = hoursAddUpp */
-          };
-
-          if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
-            _logger.LogWarning("Step 6: Not all parts could be archived.");
-          else
-            _logger.LogInformation("Step 6: Archiving process successfully finished.");
+          ProcessCreatedBundleToCI(archivingItems, idx, bufferBundleItem);
         }
       }
+    }
+
+    /// <summary>
+    /// Create additional archive files base on provided zip metadata. If operation was successful new entry is added to zip metadata list
+    /// </summary>
+    /// <param name="zipMetadata">Zip file metadata</param>
+    /// <param name="archiveItem">Item to archive with given zip</param>
+    /// <param name="bufferBundleItem">Buffer with all record ids</param>
+    /// <param name="bundleArchiveCount">Current bundle size</param>
+    /// <returns>New bundle size</returns>
+    private int AssignArchiveItemToZipBundle(ZipMetadata zipMetadata, ArchivingItem archiveItem,
+      BufferBundleItem bufferBundleItem, int bundleArchiveCount)
+    {
+      var createdAddFilesSuccessfully = InitIxarAttributes(zipMetadata, archiveItem);
+
+      if (createdAddFilesSuccessfully)
+      {
+        createdAddFilesSuccessfully = CreateAdditionalArchiveFiles(zipMetadata);
+        _numberOfCreatedDirectories++;
+
+        if (createdAddFilesSuccessfully)
+          ZipBundle(bufferBundleItem);
+
+        zipMetadata.ZipArchive?.Dispose();
+      }
+
+      if (createdAddFilesSuccessfully)
+      {
+        //verifiedArchivingItems.Add(archivingItems[idx]);
+
+        _bundledZipMetaDataList.Add(new Tuple<ZipMetadata, bool>(zipMetadata, createdAddFilesSuccessfully));
+        bundleArchiveCount++;
+      }
+
+      return bundleArchiveCount;
+    }
+
+    /// <summary>
+    /// Send created bundle to CI input share. After that the state of bundle will be updated and export entry will be removed.
+    /// </summary>
+    /// <param name="archivingItems">All items that are currently involved in the archiving process</param>
+    /// <param name="idx">Index of last processed item in list</param>
+    /// <param name="bufferBundleItem">Bundle with all items that can be send to CI</param>
+    private void ProcessCreatedBundleToCI(IList<ArchivingItem> archivingItems, int idx, BufferBundleItem bufferBundleItem)
+    {
+      _bundledZipMetaDataList.Clear();
+
+      _logger.LogInformation($"\n{_countArchives} zip archives processed.");
+
+      if (idx == (archivingItems.Count - 1))
+        ZipBundle(bufferBundleItem, true);
+
+      var bundleFName = bufferBundleItem.CustomJsonData!.BundleName;
+
+      var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
+
+      MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath,
+        _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
+
+      // Set bundle state to committed.
+      CreateOrUpdateExportBundleEntry(bufferBundleItem, ExportBundleState.Committed);
+
+      // Delete export bundle entry.
+      DeleteExportBundleEntry(bufferBundleItem.Identifier);
+
+      _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
+
+      //MoveBundlesCacheFolderToCiInputShare(_bundlesCachePath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
+
+      Directory.Delete(_workingPath, true);
+
+      //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
+
+      var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger,
+        _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
+      {
+        IxarRestorePoint = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarRestorePoint),
+        IxarArchiveName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarArchiveName),
+        TableNameTNexeed = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDbAccessTableName),
+        //TableNameTOpcon = ViewNameTNexeed,
+        DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat) /*,
+            HoursAddUniquePartParse = hoursAddUpp */
+      };
+
+      if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
+        _logger.LogWarning("Step 6: Not all parts could be archived.");
+      else
+        _logger.LogInformation("Step 6: Archiving process successfully finished.");
     }
 
     /// <summary>
@@ -811,18 +838,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       if ((!skipCondition && (_numberOfCreatedDirectories % _bundleSize != 0)) || (_listCreatedDirectories.Count == 0))
         return;
 
-      var bundleProductPrefix = _ixarAttributes.GetSettings(ZfhConstants.BundleProductPrefix);
-      var uuid = Guid.NewGuid().ToString();
-      uuid = uuid.Replace("-", "");
-
-      var random = new Random();
-      for (var idx = 0; idx < 4; idx++)
-      {
-        var character = (random.Next() % 2 == 0) ? (char)random.Next(65, 90) : (char)random.Next(97, 122);
-        uuid += character;
-      }
-
-      var bundleName = $"{bundleProductPrefix}_{uuid}";
+      var bundleName = CreateBundleName();
 
       var bundlePath = Path.Combine(_workingPath, bundleName);
 
@@ -900,6 +916,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
 
       _listCreatedDirectories.Clear();
+    }
+
+    /// <summary>
+    /// Generate new bundle name
+    /// </summary>
+    /// <returns>Bundle name</returns>
+    private string CreateBundleName()
+    {
+      var bundleProductPrefix = _ixarAttributes.GetSettings(ZfhConstants.BundleProductPrefix);
+      var uuid = Guid.NewGuid().ToString();
+      uuid = uuid.Replace("-", "");
+
+      var random = new Random();
+      for (var idx = 0; idx < 4; idx++)
+      {
+        var character = (random.Next() % 2 == 0) ? (char) random.Next(65, 90) : (char) random.Next(97, 122);
+        uuid += character;
+      }
+
+      return $"{bundleProductPrefix}_{uuid}";
     }
 
     /// <summary>
