@@ -3,6 +3,7 @@
 using System.Text;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
+using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
@@ -42,6 +43,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   private async Task SubscribeMessageReceivedEvents()
   {
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
+
     _importCompleteSubscriber.MessageReceived += ImportCompleteNotificationHandler;
 
     await _exportRequestSubscriber.ConnectAsync();
@@ -54,6 +56,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     await _exportRequestSubscriber.UnsubscribeAsync(_topicDefinitions.ArchivingRequest);
 
     _exportRequestSubscriber.MessageReceived -= ExportRequestMessageHandler;
+
     _importCompleteSubscriber.MessageReceived -= ImportCompleteNotificationHandler;
   }
 
@@ -62,11 +65,11 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _logger.LogInformation("Received 'ImportCompleteNotification' message [ {msgId} ].", e.Message.MsgId);
   }
 
-  private void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
+  private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
-    _correlationIdAccessor.CorrelationId = e.Message.CorrelationId;
+    _correlationIdAccessor.SetId(e.Message.CorrelationId);
 
     // TODO: Add message to an internal queue and create a defined number of worker threads!!!
 
@@ -74,22 +77,23 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
     var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
+                                                                              .Replace("{{contentId}}", e.Message.ContentId)
                                                                               .ToString();
-
     
     try
     {
       // ### Process message
-      var res = _mediator.Send(new ExportMessageProcessingRequest
+      var res = await _mediator.Send(new ExportMessageProcessingRequest
       {
         Message = e.Message
-      }).GetAwaiter().GetResult();
+      });
 
 
       // ### Eval processing result
       if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
       {
         response.AckCode = ResponseCodes.Success;
+        response.PayLoad = new MessagePayload();
       }
       else // FAILED
       {
@@ -111,7 +115,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
 
     // ### Finally send response message
-    PublishResponse(response, topic);
+    await PublishResponse(response, topic);
   }
 
 
@@ -120,9 +124,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// <inheritdoc />
   public override async Task StartAsync()
   {
-    //await _exportRequestSubscriber.AttachSubscriptionHandler();
-    //await _importCompleteSubscriber.AttachSubscriptionHandler();
-
     await SubscribeMessageReceivedEvents();
     
     await base.StartAsync();
@@ -142,23 +143,24 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   #endregion
 
 
-  private void PublishResponse(ArchivingExportAck response, string topic)
+  private async Task PublishResponse(ArchivingExportAck response, string topic)
   {
-    Task.Run(async () =>
-             {
-               try
-               {
-                 response.MsgTopic = topic;
-                 var res = await _publisher.PublishAsync(response, topic);
-                 if (res.ErrorCode != 0)
-                 {
-                   _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
-                 }
-               }
-               catch (Exception ex)
-               {
-                 _logger.LogError(ex, null);
-               }
-             });
+    try
+    {
+      response.MsgTopic = topic;
+      var res = await _publisher.PublishAsync(response, topic);
+      if (res.ErrorCode != 0)
+      {
+        _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
+      }
+      else
+      {
+        _logger.LogInformation("Successfully published acknowledge message for export request [ {msgId} ] ", response.MsgId);
+      }
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+    }
   }
 }

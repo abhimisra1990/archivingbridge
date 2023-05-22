@@ -12,16 +12,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
   /// </summary>
   public static class OracleAPIHelperInternal
   {
-    private const string ANONYMOUS_BLOCK = "begin dbms_output.get_line(:1, :2); end;";
-    private const string ANONYMOUS_BLOCK_MULTI = "begin dbms_output.get_lines(:1, :2); end;";
-    private const int NUM_FETCHROWS = 32;
-    private const string PATTERN_DATETIME = "------{0} {1}:{2}:{3}:{4}------";
-    private const string PATTERN_END = "----------------END------------------------------------";
-    private const string ENV_VAR_TZ = "ORA_SDTZ";
-    private const string ENV_TZ_VALUE = "DB_TZ";
-    private const string EX_NOSELECTCOMMAND = "The provided dataAdapter object contains no valid select-command.";
-    private const string EX_DBTYPENOTSUPPORTED = "Type of the provided 'oraDbType' [ {0} ] argment is currently not supported.";
-
     /// <summary>
     /// Initializes the <see cref="T:Bosch.OpCon.DataServices.Oracle.OracleAPIHelperInternal" /> class.
     /// </summary>
@@ -31,8 +21,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </remarks>
     static OracleAPIHelperInternal()
     {
-      OracleAPIHelperInternal.SetClientTimeZone();
-      //OraEnvironmentHelper.InitializeUdtMappings();
+      SetClientTimeZone();
     }
 
     /// <summary>
@@ -47,9 +36,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Machine);
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Process);
       }
-      catch (Exception ex)
-      {
-      }
+      catch {}
     }
 
     /// <summary>
@@ -84,29 +71,29 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         switch (type)
         {
           case DbType.Binary:
-            OracleAPIHelperInternal.CreateFinalBinaryParam(parameter, val);
+            CreateFinalBinaryParam(parameter, val);
             return parameter;
           case DbType.Boolean:
-            OracleAPIHelperInternal.CreateFinalBoolParam(parameter, val);
+            CreateFinalBoolParam(parameter, val);
             return parameter;
           case DbType.Guid:
-            OracleAPIHelperInternal.CreateFinalGuidParam(parameter, val);
+            CreateFinalGuidParam(parameter, val);
             return parameter;
           case DbType.Object:
             if (val is TimeSpan)
             {
-              OracleAPIHelperInternal.CreateFinalTimeSpanParam(parameter, val);
+              CreateFinalTimeSpanParam(parameter, val);
               return parameter;
             }
             break;
           case DbType.Xml:
-            OracleAPIHelperInternal.CreateFinalXmlParam(parameter, val);
+            CreateFinalXmlParam(parameter, val);
             return parameter;
           case DbType.DateTime2:
-            OracleAPIHelperInternal.CreateFinalTimestampParam(parameter, val);
+            CreateFinalTimestampParam(parameter, val);
             return parameter;
           case DbType.DateTimeOffset:
-            OracleAPIHelperInternal.CreateFinalDateTimeOffsetParam(parameter, val);
+            CreateFinalDateTimeOffsetParam(parameter, val);
             return parameter;
         }
       }
@@ -206,19 +193,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       switch (type)
       {
         case DbType.Boolean:
-          OracleAPIHelperInternal.CreateFinalBoolParam(parameter, (object)null);
+          CreateFinalBoolParam(parameter, (object)null);
           break;
         case DbType.Guid:
-          OracleAPIHelperInternal.CreateFinalGuidParam(parameter, (object)null);
+          CreateFinalGuidParam(parameter, (object)null);
           break;
         case DbType.Object:
           ((OracleParameter)parameter).OracleDbType = OracleDbType.RefCursor;
           break;
         case DbType.DateTime2:
-          OracleAPIHelperInternal.CreateFinalTimestampParam(parameter, (object)null);
+          CreateFinalTimestampParam(parameter, (object)null);
           break;
         case DbType.DateTimeOffset:
-          OracleAPIHelperInternal.CreateFinalDateTimeOffsetParam(parameter, (object)null);
+          CreateFinalDateTimeOffsetParam(parameter, (object)null);
           break;
         default:
           parameter.DbType = type;
@@ -313,8 +300,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       {
         if (oracleParameter.Status == OracleParameterStatus.NullFetched)
           return default(T);
-        //if (typeof(T) == typeof(Guid))
-        //  return (T)(System.ValueType)new Guid(((OracleBinary)obj).Value);
       }
       if (obj is IConvertible)
         return (T)Convert.ChangeType(obj, typeof(T));
@@ -322,8 +307,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       {
         return (T)parameter.Value;
       }
-      catch (Exception ex)
-      {
+      catch {
         return default(T);
       }
     }
@@ -341,7 +325,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </returns>
     public static T GetDbParameterValue<T>(IDbCommand cmd, string paramName, T defaultVal)
     {
-      object dbParameterValue = (object)OracleAPIHelperInternal.GetDbParameterValue<T>(cmd, paramName);
+      object dbParameterValue = GetDbParameterValue<T>(cmd, paramName);
       if (cmd.Parameters.Contains(paramName))
       {
         IDbDataParameter parameter = (IDbDataParameter)cmd.Parameters[paramName];
@@ -472,7 +456,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </remarks>
     public static void GetDbmsOuptputMultipleLines(OracleConnection con)
     {
-      DateTime now = DateTime.Now;
       OracleCommand command = con.CreateCommand();
       OracleParameter oracleParameter1 = new OracleParameter(string.Empty, OracleDbType.Varchar2, 32, (object)string.Empty, ParameterDirection.Output)
       {
@@ -512,43 +495,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         {
           foreach (OracleParameter parameter in (DbParameterCollection)cmd.Parameters)
           {
-            if (parameter != null)
+            if (parameter == null) continue;
+
+            using (parameter)
             {
-              using (parameter)
+              if (parameter.Value != null)
               {
-                if (parameter.Value != null)
-                {
-                  switch (parameter.OracleDbType)
-                  {
-                    case OracleDbType.Blob:
-                      if (parameter.Value is OracleBlob oracleBlob)
-                      {
-                        oracleBlob.Dispose();
-                        break;
-                      }
-                      break;
-                    case OracleDbType.Clob:
-                    case OracleDbType.NClob:
-                      if (parameter.Value is OracleClob oracleClob)
-                      {
-                        oracleClob.Dispose();
-                        break;
-                      }
-                      break;
-                    case OracleDbType.XmlType:
-                      if (parameter.Value is OracleXmlType oracleXmlType)
-                      {
-                        oracleXmlType.Dispose();
-                        break;
-                      }
-                      break;
-                  }
-                  if (parameter.Value is IDisposable)
-                    ((IDisposable)parameter.Value).Dispose();
-                  parameter.Value = (object)null;
-                }
-                parameter.Dispose();
+                if (parameter.Value is IDisposable o)
+                  o.Dispose();
+
+                parameter.Value = null;
               }
+              parameter.Dispose();
             }
           }
           cmd.Parameters.Clear();
