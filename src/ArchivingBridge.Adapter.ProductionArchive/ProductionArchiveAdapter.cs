@@ -135,7 +135,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     _logger.LogInformation("Archiving queue processing stopped!");
   }
 
-  private async void CollectItem(ExportNotification? item)
+  private async Task CollectItem(ExportNotification? item)
   {
     if (item == null) return;
 
@@ -186,7 +186,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// Checks to re-enter bundle copy process, if not copied bundle entries are found.
   /// </summary>
   /// <param name="configKey">The configuration key.</param>
-  private async void CheckReEnterBundleCopyProcess(Guid? configKey)
+  private async Task CheckReEnterBundleCopyProcess(Guid? configKey)
   {
     ExportBundleRequest exportBundleRequest;
 

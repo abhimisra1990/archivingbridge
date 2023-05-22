@@ -140,7 +140,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Collects the export notification item.
   /// </summary>
   /// <param name="item">The export notification item.</param>
-  private async void CollectItem(ExportNotification? item)
+  private async Task CollectItem(ExportNotification? item)
   {
     if (item == null) return;
 
@@ -196,7 +196,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Checks to re-enter zip file copy process, if export buffer entries are found, that are older than 24 hours.
   /// </summary>
   /// <param name="configKey">The configuration key.</param>
-  private async void CheckReEnterZipFileCopyProcess(Guid? configKey)
+  private async Task CheckReEnterZipFileCopyProcess(Guid? configKey)
   {
     PendingExportDataRequest pendingExportDataRequest;
 
