@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json;
 
 using Microsoft.Extensions.Logging;
@@ -194,6 +195,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, prodArchiveConfig.IxAttrib.TableNamePattern);
     }
 
+    [Conditional("DEBUG")]
     private void FillConfigDataForTesting()
     {
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDbAccessTableName, "ERC_DATA.T_NEXEED_TEST");
@@ -210,7 +212,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarArchiveName, "ZM");
       //_dictConfigData.Add(SettingsKeyIxarTableNameUniquePartsParse, "UNIQUEPARTS_PARSE");
-      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarConnectionString, "Data Source=rb0orarac35.de.bosch.com:38000/asb1273_RB0ORARAC35.DE.BOSCH.COM;Persist Security Info=True;User Id=T_NEXEED_TEST_USER;Password=ke4w_9w2g4;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true");
+      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarConnectionString, "<INSERT VALID DB CONN-STRING DURING DEV>");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierPropertyName, "uniquepart_id");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierColumnName, "UNIQUEPART_ID");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDatePropertyName, "progress_date");
