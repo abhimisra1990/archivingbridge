@@ -604,24 +604,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     {
       try
       {
-        if (_restOptions.DeleteFiles)
+        if (_restOptions.DeleteFiles && log.ImportSuccessfull)
         {
-          if (log.ImportSuccessfull)
+          if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
           {
-            if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+            if (DeleteZipFile(log.Path))
             {
-              if (DeleteZipFile(log.Path))
-              {
-                log.Deleted = true;
-              }
+              log.Deleted = true;
             }
-            else
-            {
-              if (DeleteFolder(log.Path))
-              {
-                log.Deleted = true;
-              }
-            }
+          }
+          else if (DeleteFolder(log.Path))
+          {
+            log.Deleted = true;
           }
         }
       }
@@ -644,53 +638,53 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       if (_workers is { CancellationPending: true })
         return;
 
-      if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
-      {
-        try
-        {
-          // Recursive Method for iterating through all subdirectories
-
-          foreach (var d in dir.GetDirectories())
-          {
-            // Iterate through all directories.
-            // Go one level deeper.
-            ScanDir(d);
-          }
-
-          if (_workers is { CancellationPending: true })
-            return;
-
-          // Process the current directory.
-          switch (CheckZipOrXml(dir))
-          {
-            case 0:
-              //Nothing to Process
-              break;
-            case 1:
-              //XML to Process
-              ProcessXMLDir(dir);
-              break;
-            case 2:
-              //Zip to Process
-              ProcessZIPDir(dir);
-              break;
-          }
-        }
-        catch (Exception ex)
-        {
-          if (OnErrorOccurred != null)
-            OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
-
-          if (OnDisplayErrorOccurred != null)
-            OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
-
-          HasErrorOccurred = true;
-        }
-      }
-      else
+      if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
       {
         _workers!.CancelAsync();
+        return;
       }
+
+      try
+      {
+        // Recursive Method for iterating through all subdirectories
+
+        foreach (var d in dir.GetDirectories())
+        {
+          // Iterate through all directories.
+          // Go one level deeper.
+          ScanDir(d);
+        }
+
+        if (_workers is { CancellationPending: true })
+          return;
+
+        // Process the current directory.
+        switch (CheckZipOrXml(dir))
+        {
+          case 0:
+            //Nothing to Process
+            break;
+          case 1:
+            //XML to Process
+            ProcessXMLDir(dir);
+            break;
+          case 2:
+            //Zip to Process
+            ProcessZIPDir(dir);
+            break;
+        }
+      }
+      catch (Exception ex)
+      {
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+
+        if (OnDisplayErrorOccurred != null)
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
+      }
+      
     }
 
     /// <summary>
@@ -836,44 +830,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        foreach (var file in dI.GetFiles())
-        {
-          // Start ProcessLogging
-          newProcLog.Path = dI.FullName.Replace(DATA_PATH, BLANK);
-
-          if (file.Extension.ToUpper() == EXTENSION_XML)
-          {
-            if (file.Name.ToUpper().EndsWith(META_EXTENSION) || file.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
-            {
-              // Meta file --> Ignore
-            }
-            else
-            {
-              // Check if it is as real result-file and no Bin file.
-              if (CheckResultXmlFile(file, ref newProcLog))
-              {
-                resultXmlFile = file;
-              }
-              else
-              {
-                // Bin file, add to list
-                binFiles.Add(file);
-              }
-            }
-          }
-          else // Extension not XML
-          {
-            if (file.Name.ToUpper() == _restOptions.ChecksumFileName.ToUpper())
-            {
-              checksumFile = file;
-            }
-            else
-            {
-              // File is bin file
-              binFiles.Add(file);
-            }
-          }
-        }
+        newProcLog = CollectFilesInDirectoryForXMLDir(dI, newProcLog, binFiles, ref resultXmlFile, ref checksumFile);
 
         // All files collected.
 
@@ -931,49 +888,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           profiler.Stop("CreateHash");
         }
 
-        if ((resultXmlFile != null && newProcLog.SignatureCorrect) && (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
-        {
-          sreader = new StreamReader(resultXmlFile.FullName);
-
-          using (var scope = new TransactionScope())
-          {
-            profiler.Start("OnRestorePart");
-
-            if (OnRestorePart != null)
-              OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
-
-            profiler.Stop("OnRestorePart");
-
-            sreader.Close();
-            sreader.Dispose();
-
-            if (binFiles.Count > 0)
-            {
-              Byte[]? binFile = null;
-
-              profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
-              profiler.Start("OnRestoreBinary");
-
-              foreach (var fi in binFiles)
-              {
-                binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-                binFile = new byte[(int)binStream.Length];
-                binStream.Read(binFile, 0, (int)binStream.Length);
-                binStream.Close();
-                binStream.Dispose();
-
-                if (OnRestoreBinary != null)
-                  OnRestoreBinary(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
-              }
-
-              profiler.Stop("OnRestoreBinary");
-            }
-
-            scope.Complete();
-            newProcLog.ImportSuccessfull = true;
-            _workers!.ReportProgress(0);
-          }
-        }
+        sreader = ReadXmlFile(resultXmlFile, newProcLog, binFiles, checksumIdentical, sreader, profiler, ref binStream);
       }
       //catch (FaultException<ArgumentFault> ex)
       //{
@@ -1043,6 +958,99 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
     }
 
+    private ProcessLog CollectFilesInDirectoryForXMLDir(DirectoryInfo dI, ProcessLog newProcLog, List<FileInfo> binFiles,
+      ref FileInfo? resultXmlFile, ref FileInfo? checksumFile)
+    {
+      foreach (var file in dI.GetFiles())
+      {
+        // Start ProcessLogging
+        newProcLog.Path = dI.FullName.Replace(DATA_PATH, BLANK);
+
+        if (file.Extension.ToUpper() == EXTENSION_XML)
+        {
+          if (file.Name.ToUpper().EndsWith(META_EXTENSION) || file.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
+          {
+            // Meta file --> Ignore
+          }
+          // Check if it is as real result-file and no Bin file.
+          else if (CheckResultXmlFile(file, ref newProcLog))
+          {
+            resultXmlFile = file;
+          }
+          else
+          {
+            // Bin file, add to list
+            binFiles.Add(file);
+          }
+        }
+        // Extension not XML
+        else if (file.Name.ToUpper() == _restOptions.ChecksumFileName.ToUpper())
+        {
+          checksumFile = file;
+        }
+        else
+        {
+          // File is bin file
+          binFiles.Add(file);
+        }
+      }
+
+      return newProcLog;
+    }
+
+    private StreamReader? ReadXmlFile(FileInfo? resultXmlFile, ProcessLog newProcLog, List<FileInfo> binFiles, bool checksumIdentical,
+      StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
+    {
+      if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
+          (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+      {
+        sreader = new StreamReader(resultXmlFile.FullName);
+
+        using (var scope = new TransactionScope())
+        {
+          profiler.Start("OnRestorePart");
+
+          if (OnRestorePart != null)
+            OnRestorePart(this,
+              new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
+
+          profiler.Stop("OnRestorePart");
+
+          sreader.Close();
+          sreader.Dispose();
+
+          if (binFiles.Count > 0)
+          {
+            Byte[]? binFile = null;
+
+            profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
+            profiler.Start("OnRestoreBinary");
+
+            foreach (var fi in binFiles)
+            {
+              binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
+              binFile = new byte[(int) binStream.Length];
+              binStream.Read(binFile, 0, (int) binStream.Length);
+              binStream.Close();
+              binStream.Dispose();
+
+              if (OnRestoreBinary != null)
+                OnRestoreBinary(this,
+                  new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
+            }
+
+            profiler.Stop("OnRestoreBinary");
+          }
+
+          scope.Complete();
+          newProcLog.ImportSuccessfull = true;
+          _workers!.ReportProgress(0);
+        }
+      }
+
+      return sreader;
+    }
+
     /// <summary>
     /// Prozess Directory with zip files
     /// </summary>
@@ -1084,38 +1092,41 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       try
       {
         resultXmlFile = new MemoryStream(file);
-
+        
         // Check if it is as real result-file.
-        if (CheckResultXmlFile(resultXmlFile, ref newProcLog))
+        if (!CheckResultXmlFile(resultXmlFile, ref newProcLog))
         {
-          if (newProcLog.SignatureCorrect)
-          {
-            using (var scope = new TransactionScope())
-            {
-              resultXmlStreamReader = new StreamReader(resultXmlFile);
-              resultXmlStreamReader.BaseStream.Position = 0;
-
-
-              if (OnRestorePart != null)
-                OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
-
-              resultXmlStreamReader.Close();
-              resultXmlStreamReader.Dispose();
-
-              scope.Complete();
-
-              newProcLog.ImportSuccessfull = true;
-              _workers!.ReportProgress(0);
-            }
-
-          }
-          else
-          {
-            // Signature not correct, error
-            if (OnErrorOccurred != null)
-              OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
-          }
+          return;
         }
+
+        if (newProcLog.SignatureCorrect)
+        {
+          using (var scope = new TransactionScope())
+          {
+            resultXmlStreamReader = new StreamReader(resultXmlFile);
+            resultXmlStreamReader.BaseStream.Position = 0;
+
+
+            if (OnRestorePart != null)
+              OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
+
+            resultXmlStreamReader.Close();
+            resultXmlStreamReader.Dispose();
+
+            scope.Complete();
+
+            newProcLog.ImportSuccessfull = true;
+            _workers!.ReportProgress(0);
+          }
+
+        }
+        else
+        {
+          // Signature not correct, error
+          if (OnErrorOccurred != null)
+            OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
+        }
+        
       }
       //catch (FaultException<ArgumentFault> ex)
       //{
@@ -1214,100 +1225,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
+        
         using (var importZipFile = new ZipFile(memoryStream))
         {
-          foreach (ZipEntry importZipEntry in importZipFile)
-          {
-            if (importZipEntry.IsDirectory)
-              continue;
-
-            // Iterate flat through the Zip file, ignore folder system.
-            // Meta check, checksum, Result, others Bin
-            if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
-            {
-
-              if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
-                  importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
-              {
-                // Meta file --> Ignore
-              }
-              else
-              {
-                // Check if result if not it´s a Bin-file.
-                if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
-                {
-                  resultXmlFile = importZipEntry;
-                  newProcLog.ResultXmlFound = true;
-                }
-                else
-                {
-                  // Bin file, add to list
-                  binFiles.Add(importZipEntry);
-                }
-              }
-            }
-            else // Extension not XML
-            {
-              if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper())
-              {
-                checksumFile = importZipEntry;
-              }
-              else
-              {
-                // File is bin file
-                binFiles.Add(importZipEntry);
-              }
-            }
-          }
+          (newProcLog, resultXmlFile, checksumFile) = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
 
           //All files collected
 
           //Check bin files and create hash
-          if (binFiles.Count > 0)
-          {
-            newProcLog.BinFilesFound = true;
-            newProcLog.BinFilesCount = binFiles.Count;
-
-            // Generate Checksum and compare with checksum.txt .
-            var bfs = new BinaryFileSigner();
-            Byte[]? inBuf = null;
-
-            binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
-
-            foreach (ZipEntry zipEntrybinFile in binFiles)
-            {
-              inBuf = null;
-              binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
-
-              inBuf = new byte[(int)zipEntrybinFile.Size];
-              binFileStream.Read(inBuf, 0, (int)zipEntrybinFile.Size);
-              bfs.AddFiletoHash(inBuf);
-              binFileStream.Close();
-              binFileStream.Dispose();
-            }
-
-            Byte[]? binaryHash = null;
-            binaryHash = bfs.GetByteHash();
-
-            inBuf = null;
-
-            // Open checksum.txt .
-            if (checksumFile != null)
-            {
-              checksumStream = importZipFile.GetInputStream(checksumFile);
-              inBuf = new byte[(int)checksumFile.Size];
-              checksumStream.Read(inBuf, 0, (int)checksumFile.Size);
-
-              checksumStream.Close();
-              checksumStream.Dispose();
-            }
-
-            if ((inBuf != null) && binaryHash.SequenceEqual(inBuf))
-            {
-              checksumIdentical = true;
-              newProcLog.ChecksumCorrect = true;
-            }
-          }
+          CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
               (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
@@ -1317,30 +1243,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               //Send XML to WCF
               sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
 
-              if (OnRestorePart != null)
-                OnRestorePart(this,
-                  new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
+              OnRestorePart?.Invoke(this,
+                new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
               sreader.Close();
               sreader.Dispose();
 
               //Send Binary Data to WCF if available
               if (binFiles.Count > 0)
               {
-                foreach (var binFile in binFiles)
+                foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
                 {
-                  if (binFile.IsDirectory == false)
-                  {
-                    binStream = importZipFile.GetInputStream(binFile);
-                    var binArray = new byte[(int)binFile.Size];
-                    binStream.Read(binArray, 0, (int)binFile.Size);
-                    binStream.Close();
-                    binStream.Dispose();
+                  binStream = importZipFile.GetInputStream(binFile);
+                  var binArray = new byte[(int)binFile.Size];
+                  binStream.Read(binArray, 0, (int)binFile.Size);
+                  binStream.Close();
+                  binStream.Dispose();
 
-                    if (OnRestoreBinary != null)
-                      OnRestoreBinary(this,
-                        new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray,
-                          _restOptions));
-                  }
+                  OnRestoreBinary?.Invoke(this,
+                    new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray,
+                      _restOptions));
                 }
               }
 
@@ -1454,102 +1375,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         {
           profiler.Start("Add files to zip");
 
-          foreach (ZipEntry importZipEntry in importZipFile)
-          {
-            if (importZipEntry.IsDirectory)
-              continue;
-
-            // Iterate flat through the Zip file, ignore folder system.
-            // Meta check, checksum, Result, others Bin
-            if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
-            {
-              if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
-                  string.Equals(importZipEntry.Name.ToUpper(), _restOptions.MetaFileName.ToUpper(), StringComparison.Ordinal))
-              {
-                // Meta file --> Ignore
-              }
-              else
-              {
-                // Check if result if not it´s a Bin-file.
-                if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
-                {
-                  resultXmlFile = importZipEntry;
-                  newProcLog.ResultXmlFound = true;
-                }
-                else
-                {
-                  // Bin file, add to list.
-                  binFiles.Add(importZipEntry);
-                }
-              }
-            }
-            else // Extension not XML.
-            {
-              if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper())
-              {
-                checksumFile = importZipEntry;
-              }
-              else
-              {
-                // File is bin file.
-                binFiles.Add(importZipEntry);
-              }
-            }
-          }
+          (newProcLog, resultXmlFile, checksumFile) = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
 
           profiler.Stop("Add files to zip");
 
           // All files collected.
 
           // Check bin files and create hash.
-          if (binFiles.Count > 0)
-          {
-            profiler.Start("CreateHash");
-            newProcLog.BinFilesFound = true;
-            newProcLog.BinFilesCount = binFiles.Count;
-
-            // Generate Checksum and compare with checksum.txt .
-            var bfs = new BinaryFileSigner();
-            Byte[]? inbuf = null;
-
-            binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
-
-            foreach (ZipEntry zipEntrybinFile in binFiles)
-            {
-              inbuf = null;
-              binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
-
-              inbuf = new byte[(int)zipEntrybinFile.Size];
-              binFileStream.Read(inbuf, 0, (int)zipEntrybinFile.Size);
-              bfs.AddFiletoHash(inbuf);
-              binFileStream.Close();
-              binFileStream.Dispose();
-            }
-
-            Byte[]? binaryHash = null;
-            binaryHash = bfs.GetByteHash();
-
-            inbuf = null;
-
-            // Open checksum.txt .
-            if (checksumFile != null)
-            {
-              checksumstream = importZipFile.GetInputStream(checksumFile);
-              inbuf = new byte[(int)checksumFile.Size];
-              checksumstream.Read(inbuf, 0, (int)checksumFile.Size);
-
-              checksumstream.Close();
-              checksumstream.Dispose();
-            }
-
-            if ((inbuf != null) && binaryHash.SequenceEqual(inbuf))
-            {
-              checksumIdentical = true;
-              newProcLog.ChecksumCorrect = true;
-            }
-
-            profiler.Stop("CreateHash");
-          }
+          CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) && (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
           {
@@ -1658,6 +1491,105 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
       }
+    }
+
+    private static void CreateHashForBinFilesInZip(List<ZipEntry> binFiles, Profiler? profiler, ProcessLog newProcLog,
+      ref Stream? binFileStream, ZipFile importZipFile, ZipEntry? checksumFile, ref Stream? checksumstream,
+      ref bool checksumIdentical)
+    {
+      if (binFiles.Count > 0)
+      {
+        profiler?.Start("CreateHash");
+
+        newProcLog.BinFilesFound = true;
+        newProcLog.BinFilesCount = binFiles.Count;
+
+        // Generate Checksum and compare with checksum.txt .
+        var bfs = new BinaryFileSigner();
+        Byte[]? inbuf = null;
+
+        binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
+
+        foreach (ZipEntry zipEntrybinFile in binFiles)
+        {
+          inbuf = null;
+          binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
+
+          inbuf = new byte[(int) zipEntrybinFile.Size];
+          binFileStream.Read(inbuf, 0, (int) zipEntrybinFile.Size);
+          bfs.AddFiletoHash(inbuf);
+          binFileStream.Close();
+          binFileStream.Dispose();
+        }
+
+        Byte[]? binaryHash = null;
+        binaryHash = bfs.GetByteHash();
+
+        inbuf = null;
+
+        // Open checksum.txt .
+        if (checksumFile != null)
+        {
+          checksumstream = importZipFile.GetInputStream(checksumFile);
+          inbuf = new byte[(int) checksumFile.Size];
+          checksumstream.Read(inbuf, 0, (int) checksumFile.Size);
+
+          checksumstream.Close();
+          checksumstream.Dispose();
+        }
+
+        if ((inbuf != null) && binaryHash.SequenceEqual(inbuf))
+        {
+          checksumIdentical = true;
+          newProcLog.ChecksumCorrect = true;
+        }
+
+        profiler?.Stop("CreateHash");
+      }
+    }
+
+    private (ProcessLog newProcLog, ZipEntry? resultXmlFile, ZipEntry? checksumFile) CollectFilesInZipFile(
+      ZipFile importZipFile, ProcessLog newProcLog, List<ZipEntry> binFiles, ZipEntry? resultXmlFile, ZipEntry? checksumFile, bool useOrdinalStringCompare = true)
+    {
+      foreach (ZipEntry importZipEntry in importZipFile)
+      {
+        if (importZipEntry.IsDirectory)
+          continue;
+
+        // Iterate flat through the Zip file, ignore folder system.
+        // Meta check, checksum, Result, others Bin
+        if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
+        {
+          if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
+              (useOrdinalStringCompare && string.Equals(importZipEntry.Name.ToUpper(), _restOptions.MetaFileName.ToUpper(), StringComparison.Ordinal)) ||
+              (!useOrdinalStringCompare && importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper()))
+          {
+            // Meta file --> Ignore
+          }
+          // Check if result if not it´s a Bin-file.
+          else if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
+          {
+            resultXmlFile = importZipEntry;
+            newProcLog.ResultXmlFound = true;
+          } 
+          else
+          {
+            // Bin file, add to list.
+            binFiles.Add(importZipEntry);
+          }
+        }
+        else if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper()) // Extension not XML.
+        {
+          checksumFile = importZipEntry;
+        }
+        else
+        {
+          // File is bin file.
+          binFiles.Add(importZipEntry);
+        }
+      }
+
+      return (newProcLog, resultXmlFile, checksumFile);
     }
 
 
@@ -1990,50 +1922,49 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       if (_workers is { CancellationPending: true })
         return;
 
-      if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
-      {
-        try
-        {
-          DirectoryInfo dI = new DirectoryInfo(startDirectory);
-
-          foreach (var dir in dI.GetDirectories())
-          {
-            ScanDir(dir);
-          }
-
-          if (_workers is { CancellationPending: true })
-            return;
-
-          // Process the current directory
-          switch (CheckZipOrXml(dI))
-          {
-            case 0:
-              // Nothing to Process
-              break;
-            case 1:
-              // XML to Process
-              ProcessXMLDir(dI);
-              break;
-            case 2:
-              // Zip to Process
-              ProcessZIPDir(dI);
-              break;
-          }
-        }
-        catch (Exception ex)
-        {
-          if (OnErrorOccurred != null)
-            OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-
-          if (OnDisplayErrorOccurred != null)
-            OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-
-          HasErrorOccurred = true;
-        }
-      }
-      else
+      if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
       {
         _workers!.CancelAsync();
+        return;
+      }
+
+      try
+      {
+        DirectoryInfo dI = new DirectoryInfo(startDirectory);
+
+        foreach (var dir in dI.GetDirectories())
+        {
+          ScanDir(dir);
+        }
+
+        if (_workers is { CancellationPending: true })
+          return;
+
+        // Process the current directory
+        switch (CheckZipOrXml(dI))
+        {
+          case 0:
+            // Nothing to Process
+            break;
+          case 1:
+            // XML to Process
+            ProcessXMLDir(dI);
+            break;
+          case 2:
+            // Zip to Process
+            ProcessZIPDir(dI);
+            break;
+        }
+      }
+      catch (Exception ex)
+      {
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
+
+        if (OnDisplayErrorOccurred != null)
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
       }
     }
 
