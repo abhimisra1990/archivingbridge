@@ -15,37 +15,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
   {
     #region Constants
 
-    /// <summary>
-    /// Meta Extension
-    /// </summary>
-    private const string META_EXTENSION = "_META.XML";
-
-    /// <summary>
-    /// XML extension .xml
-    /// </summary>
-    private const string EXTENSION_XML = ".XML";
-
-    /// <summary>
-    /// Zip Extension .zip
-    /// </summary>
-    private const string EXTENSION_ZIP = ".ZIP";
-
-    /// <summary>
-    /// XML-TAG for Archive Export
-    /// </summary>
-    private const string XMLTAG_ARCHIVE_EXPORT = "ARCHIVE_EXPORT";
-
-    /// <summary>
-    /// XML-TAG for Signature
-    /// </summary>
-    private const string XMLTAG_SIGNATURE = "SIGNATURE";
-
     private const string SelectProdArchiveTableContent = "SELECT * FROM {0} WHERE ((ARCHIVID = :ArchiveId) AND (rownum <= 20)) ORDER BY ARCHDATE DESC";
-
-    private const string DeleteFromUniquePartsLightTable = "DELETE FROM {0}";
-
-    private const string InsertEntryIntoUniquePartsLightTable = "INSERT INTO {0} (UNIQUEPART_ID, RESULT_DATE, ARCHIVE_DATE) VALUES (:UniquePartId, TO_TIMESTAMP_TZ(:ResultDate, :TimeFormatResultDate), TO_TIMESTAMP_TZ(:ArchDate, :TimeFormatArchDate))";
-
     // Example:
     //SELECT * FROM ERC_DATA.T_NEXEED_TEST tnx WHERE tnx.DOCID NOT IN
     //  (SELECT tnx2.DOCID FROM ERC_DATA.T_NEXEED_TEST tnx2 WHERE (tnx2.ARCHIVID = :ArchiveId) AND (tnx2.UNIQUEPART_ID, tnx2.PROGRESS_DATE) IN
@@ -65,27 +35,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     private const string SelectExistingIdsInProdArchiveTable = "SELECT * FROM {0} tnx " +
                                                                "WHERE (tnx.ARCHIVID = :ArchiveId) " +
                                                                "AND (tnx.{1}, tnx.{2}) IN ({3})";
-
-
-    // Example: SELECT * FROM T_NEXEED_QD_CP4 tnx WHERE (tnx.ARCHIVID = :ArchiveId) AND (tnx.UNIQUEPART_ID = 'hup2') AND (sys_extract_utc(tnx.PROGRESS_DATE) = sys_extract_utc('2021-11-01 09:24:01.000000 +00:00'))
-    private const string SelectExistingIdInProdArchiveTable = "SELECT * FROM {0} tnx WHERE (tnx.ARCHIVID = :ArchiveId) " +
-                                                              "AND (tnx.{1} = {2}) AND (sys_extract_utc(tnx.{3}) = sys_extract_utc(({4}))";
-
-    private const string SelectMissingUpIdInProdArchiveTable = "SELECT upa.UNIQUEPART_ID, upa.RESULT_DATE FROM UNIQUEPARTS_PARSE upa " +
-                                                               "LEFT OUTER JOIN {0} top ON (sys_extract_utc(upa.RESULT_DATE) = sys_extract_utc(top.RESULT_DATE)) " +
-                                                               "WHERE (top.UNIQUEPART_ID IS NULL) AND (top.RESULT_DATE IS NULL)";
-
     #endregion Constants
 
     #region Private Var(s)
 
     private ILogger _logger;
 
-    private string _signature;
-
     private string _ixarRestorePoint;
     private string _ixarArchiveName;
-    private string _tableNameUniquePartsParse;
     private string _tableNameTNexeed;
     private string _dateTimeFormat;
 

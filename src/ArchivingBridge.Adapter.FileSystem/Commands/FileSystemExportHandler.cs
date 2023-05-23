@@ -1,5 +1,4 @@
-﻿using System.Text.Json;
-using MediatR;
+﻿using MediatR;
 using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
@@ -8,7 +7,6 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
-using Bosch.Foundation.Messaging.Shared.Model;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 {
@@ -25,12 +23,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
     #region Private Var(s) 
 
-    private readonly FileSystemConfig _fileSystemConfig;
     private readonly ILogger _logger;
     private readonly IMediator _mediator;
+    private readonly FileSystemConfig _fileSystemCfg;
 
     private string _workingPath;
-    private string _archiveRootPath;
+    private readonly string _archiveRootPath;
 
     #endregion Private Var(s)
 
@@ -42,7 +40,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <value>
     /// The name of the working dir.
     /// </value>
-    protected string WorkingDirName { get; }
+    protected string WorkingDirName { get; private set; }
 
     /// <summary>
     /// Gets or sets the name of the unique identifier.
@@ -89,7 +87,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// </exception>
     public FileSystemExportHandler(FileSystemConfig fileSystemConfig, ILogger logger, IMediator mediator)
     {
-      _fileSystemConfig = fileSystemConfig;
+      _fileSystemCfg = fileSystemConfig;
       _logger = logger;
       _mediator = mediator;
 
@@ -107,8 +105,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       if (!CanWriteToPath(_archiveRootPath))
         throw new ArgumentException($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not allow write access.");
 
-      WorkingDirName = $"wd_{Guid.NewGuid():N}";
-      _workingPath = Path.Combine(workingTempDirectory, WorkingDirName);
+      WorkingDirName = string.Empty;
+      _workingPath = string.Empty;
 
       UniqueIdentifierName = fileSystemConfig.UniqueIdentifierPropertyName;
       UniqueDateName = fileSystemConfig.UniqueDatePropertyName;
@@ -126,6 +124,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     public void ArchiveZipFiles(IEnumerable<ExportDataRecord> exportDataRecordItems)
     {
       _logger.LogInformation($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
+
+      InitWorkingPath(_fileSystemCfg);
 
       if (Directory.Exists(_workingPath))
       {
@@ -148,6 +148,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Initializes the working path.
+    /// </summary>
+    /// <param name="fileSystemConfig">The file system configuration.</param>
+    private void InitWorkingPath(FileSystemConfig fileSystemConfig)
+    {
+      WorkingDirName = $"wd_{Guid.NewGuid():N}";
+      _workingPath = Path.Combine(fileSystemConfig.TempDataPath, WorkingDirName);
+    }
 
     /// <summary>
     /// Stores a single zip file into file archive.

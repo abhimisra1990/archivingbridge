@@ -207,11 +207,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDatetimeformat, "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
 
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarCiProdArchiveTimeOutMinutes, "2880");
-      //_dictConfigData.Add(SettingsKeyIxarVerifyArchiveFiles, "true");
-      //_dictConfigData.Add(SettingsKeyIxarExportSystemKey, "Export1");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarArchiveName, "ZM");
-      //_dictConfigData.Add(SettingsKeyIxarTableNameUniquePartsParse, "UNIQUEPARTS_PARSE");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarConnectionString, "<INSERT VALID DB CONN-STRING DURING DEV>");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierPropertyName, "uniquepart_id");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierColumnName, "UNIQUEPART_ID");
@@ -229,8 +226,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyModuleDestinationRawdataSuccessful, @"C:\Temp\ArchivingBridgeTest\Result\successful");
       _dictConfigData.Add(ZfhConstants.SettingsKeyModuleDestinationRawdataFailed, @"C:\Temp\ArchivingBridgeTest\Result\failed");
       _dictConfigData.Add(ZfhConstants.SettingsKeyModuleCiInputShare, @"\\rb-arc-ps-q01.de.bosch.com\Opcon_test_zip");
-
-      //_dictConfigData.Add(SettingsKeyModuleCiInputShare, @"C:\Temp\ArchivingBridgeTest\CiInputShare");
 
       _dictConfigData.Add(ZfhConstants.BundleSize, "5000");
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, "Qd_FeP_Cp4");

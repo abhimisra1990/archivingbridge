@@ -57,7 +57,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     private const string TestFName = "QdeTestFile1.tst";
     private const string BundlesCacheDir = "BundlesCache";
-    private const string ViewNameTNexeed = "V_NEXEED_ARC";
 
     private const string ZipExtension = ".zip";
 
@@ -132,112 +131,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _datePropertyName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDatePropertyName);
       _dateColumnName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarDateColumnName);
     }
-
-    ///// <summary>
-    ///// Mounts network drive on linux container
-    ///// </summary>
-    //private bool MountNetworkDrive()
-    //{
-    //  string dir1 = "/tmp/dir1";
-    //  bool result = false;
-
-    //  try
-    //  {
-    //    if (!Directory.Exists(dir1))
-    //      Directory.CreateDirectory(dir1);
-
-    //    //Replace these values with actual one
-    //    string mountPath = dir1; // i.e. /LocalFolderName
-    //    string sharePath = "//rb-arc-ps-q01.de.bosch.com/Opcon_test_zip";
-    //    string username = "DE\\DHB7FE";
-    //    string password = "9wPzmD;UtWly";
-
-    //    string mkdirArgs = $"-p \"{mountPath}\"";
-    //    //string mountArgs = $"-t cifs -o username={username},password={password} {sharePath} {mountPath}";
-    //    string sudoArgs = $"mount -t cifs -o username={username},password={password} {sharePath} {mountPath}";
-
-    //    if (RunCommand("mkdir", mkdirArgs, out var message))
-    //    {
-    //      _logger.LogInformation($"Output 1: {message}");
-
-    //      if (RunCommand("sudo", sudoArgs, out message))
-    //      {
-    //        _logger.LogInformation($"Output 2: {message}");
-
-    //        string connectingTestingFile = $"{Guid.NewGuid()}.txt";
-    //        string filePath = Path.Combine(mountPath, connectingTestingFile);
-
-    //        _logger.LogInformation("Testing file path: " + filePath);
-
-    //        File.Create(filePath);
-    //        if (File.Exists(filePath))
-    //        {
-    //          File.Delete(filePath);
-    //          result = true;
-    //        }
-    //        if (result)
-    //        {
-    //          _logger.LogInformation("Network drive mounted successfully");
-    //        }
-    //        else
-    //        {
-    //          _logger.LogError("Network drive mounting failed");
-    //        }
-    //      }
-    //      else
-    //      {
-    //        _logger.LogError($"Error Output 2: {message}");
-    //      }
-    //    }
-    //    else
-    //    {
-    //      _logger.LogError($"Error Output 2: {message}");
-    //    }
-    //  }
-    //  catch (Exception ex)
-    //  {
-    //    _logger.LogError(ex, $"Error message - {ex.Message}");
-    //  }
-
-    //  return result;
-    //}
-
-    ///// <summary>
-    ///// This method runs command on shell/bash
-    ///// </summary>
-    ///// <param name="command">Command name</param>
-    ///// <param name="args">Command argument</param>
-    ///// <param name="message">Output message</param>
-    //private static bool RunCommand(string command, string args, out string message)
-    //{
-    //  var process = new Process
-    //  {
-    //    StartInfo = new ProcessStartInfo
-    //    {
-    //      FileName = command,
-    //      Arguments = args,
-    //      RedirectStandardOutput = true,
-    //      RedirectStandardError = true,
-    //      UseShellExecute = false,
-    //      CreateNoWindow = true,
-    //    }
-    //  };
-    //  process.Start();
-    //  string output = process.StandardOutput.ReadToEnd();
-    //  string error = process.StandardError.ReadToEnd();
-    //  process.WaitForExit();
-
-    //  if (string.IsNullOrEmpty(error))
-    //  {
-    //    message = output;
-    //    return true;
-    //  }
-    //  else
-    //  {
-    //    message = error;
-    //    return false;
-    //  }
-    //}
 
     #endregion Constructor(s)
 
@@ -365,9 +258,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="archivingItems">The archiving items.</param>
     protected void ProcessArchivingItems(IList<ArchivingItem> archivingItems)
     {
-      //var verifiedArchivingItems = new List<ArchivingItem>();
-      //var progressStepCount = _bundleSize / 10;
-
       _logger.LogInformation($"Preparing {archivingItems.Count} zip archives to export to production archive.");
 
       var bundleArchiveCount = 0;
@@ -401,7 +291,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           bundleArchiveCount = 0;
 
-          ProcessCreatedBundleToCI(archivingItems, idx, bufferBundleItem);
+          ProcessCreateBundleAndSendToCiShare(archivingItems, idx, bufferBundleItem);
         }
       }
     }
@@ -432,8 +322,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       if (createdAddFilesSuccessfully)
       {
-        //verifiedArchivingItems.Add(archivingItems[idx]);
-
         _bundledZipMetaDataList.Add(new Tuple<ZipMetadata, bool>(zipMetadata, createdAddFilesSuccessfully));
         bundleArchiveCount++;
       }
@@ -447,7 +335,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="archivingItems">All items that are currently involved in the archiving process</param>
     /// <param name="idx">Index of last processed item in list</param>
     /// <param name="bufferBundleItem">Bundle with all items that can be send to CI</param>
-    private void ProcessCreatedBundleToCI(IList<ArchivingItem> archivingItems, int idx, BufferBundleItem bufferBundleItem)
+    private void ProcessCreateBundleAndSendToCiShare(IList<ArchivingItem> archivingItems, int idx, BufferBundleItem bufferBundleItem)
     {
       _bundledZipMetaDataList.Clear();
 
@@ -471,11 +359,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
 
-      //MoveBundlesCacheFolderToCiInputShare(_bundlesCachePath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
-
       Directory.Delete(_workingPath, true);
-
-      //short.TryParse(_ixarAttributes.GetSettings(SettingsKeyIxarUniquePartsParseAddHours), out var hoursAddUpp);
 
       var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger,
         _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
@@ -483,9 +367,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         IxarRestorePoint = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarRestorePoint),
         IxarArchiveName = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarArchiveName),
         TableNameTNexeed = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDbAccessTableName),
-        //TableNameTOpcon = ViewNameTNexeed,
-        DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat) /*,
-            HoursAddUniquePartParse = hoursAddUpp */
+        DateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat)
       };
 
       if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
@@ -660,8 +542,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         successfullyFinished = !failedArchivingItems.Any();
 
-        //_archivingItems.Clear();
-
         _logger.LogInformation($"Extraction finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       }
       catch (Exception exc)
@@ -758,8 +638,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       var fileStream = File.Create(Path.Combine(destinationDirectory, "LOG"));
       fileStream.Close();
-
-      //archivingItems.Add(archiveItem);
 
       return true;
     }
@@ -925,17 +803,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private string CreateBundleName()
     {
       var bundleProductPrefix = _ixarAttributes.GetSettings(ZfhConstants.BundleProductPrefix);
-      var uuid = Guid.NewGuid().ToString();
-      uuid = uuid.Replace("-", "");
+      var uuidSb = new StringBuilder();
+      uuidSb.Append(Guid.NewGuid().ToString().Replace("-", ""));
 
       var random = new Random();
       for (var idx = 0; idx < 4; idx++)
       {
         var character = (random.Next() % 2 == 0) ? (char) random.Next(65, 90) : (char) random.Next(97, 122);
-        uuid += character;
+        uuidSb.Append(character);
       }
 
-      return $"{bundleProductPrefix}_{uuid}";
+      return $"{bundleProductPrefix}_{uuidSb}";
     }
 
     /// <summary>
@@ -961,7 +839,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         var sendRes = _mediator.Send(new ExportBundleUpdate
         {
           Identifier = bufferBundleItem.Identifier,
-          //BufferItems = bufferBundleItem.BufferItems,
           CustomData = JsonSerializer.Serialize(bufferBundleItem.CustomJsonData),
           State = exportBundleState
         }).GetAwaiter().GetResult();
@@ -1073,7 +950,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           case "3":
           {
             //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
-            // Value is ot type date (3).
+            // Value is of type date (3).
             if (!DateTime.TryParse(curAttribute.Value, out DateTime dateTime))
             {
               _logger.LogWarning($"Meta data value \"{curAttribute.Key}\" contains no valid date string: \"{curAttribute.Value}\".");
