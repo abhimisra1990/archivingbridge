@@ -29,25 +29,6 @@ public class ArchivingExportRequestPayload : MessagePayload
   {
     ContentInfo ??= new ContentInfoItem();
   }
-
-  /// <summary>
-  /// Creates a new instance of type <see cref="ArchivingExportRequestPayload"/>.
-  /// </summary>
-  /// <param name="payload">The payload object containing custom</param>
-  /// <exception cref="ArgumentNullException"></exception>
-  public ArchivingExportRequestPayload(Payload payload)
-  {
-    if (payload == null)
-    {
-      throw new ArgumentNullException(nameof(payload));
-    }
-
-    var jci = payload.Dictionary[AERP_PROP_CONTENTINFO];
-    ContentInfo = jci.ToObject<ContentInfoItem>();
-
-    if (ContentInfo == null)
-     ContentInfo = new ContentInfoItem();
-  }
 }
 
 /// <summary>
