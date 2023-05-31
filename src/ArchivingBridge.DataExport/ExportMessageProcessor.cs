@@ -4,13 +4,14 @@ using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using MediatR;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
@@ -23,19 +24,19 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
   private readonly ILogger<ExportMessageProcessor> _logger;
   private readonly IArchivingSourceServiceClient _archivingSourceServiceClient;
-  private readonly IExportBufferRepo _exportBufferRepo;
   private readonly ISchemaValidator _schemaValidator;
   private List<ModuleDefinition> _moduleDefinitions = null!;
   private bool _initialized = false;
+  private readonly IMediator _mediator;
 
   public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger, 
-    IArchivingSourceServiceClient archivingSourceServiceClient, 
-    IExportBufferRepo exportBufferRepo, ISchemaValidator schemaValidator)
+    IArchivingSourceServiceClient archivingSourceServiceClient, IMediator mediator,
+    ISchemaValidator schemaValidator)
   {
     _logger = logger;
     _archivingSourceServiceClient = archivingSourceServiceClient;
-    _exportBufferRepo = exportBufferRepo;
     _schemaValidator = schemaValidator;
+    _mediator = mediator;
   }
 
   #region IExportMessageProcessor Members
@@ -124,14 +125,18 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
 
     // #### Store data to buffer DB
-    var recordId = await _exportBufferRepo.Create(new ExportDataRecord
+
+    var recordId = await _mediator.Send(new BufferItemCreate
     {
-      ConfigKey = modDef.ConfigKey,
-      ContentId = request.ContentId,
-      ContentType = request.ContentType.ToString(),
-      ContentHash = metaInfoRes.Data!.Item2.ContentInfo.ContentHash,
-      ContentMetaInfo = metaInfoRes.Data.Item1,
-      ContentData = downloadRes.Data
+      Item = new ExportDataRecord
+      {
+        ConfigKey = modDef.ConfigKey,
+        ContentId = request.ContentId,
+        ContentType = request.ContentType.ToString(),
+        ContentHash = metaInfoRes.Data!.Item2.ContentInfo.ContentHash,
+        ContentMetaInfo = metaInfoRes.Data.Item1,
+        ContentData = downloadRes.Data
+      }
     });
 
     // Check result (Empty GUID indicates that no data could be stored.
