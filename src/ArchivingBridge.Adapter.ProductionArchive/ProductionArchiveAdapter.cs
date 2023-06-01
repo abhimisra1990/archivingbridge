@@ -173,6 +173,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     try
     {
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into production archive in this chunk.");
       _metadataExtractor?.ProcessRecordItems(exportRecords);
     }
     catch (Exception ex)

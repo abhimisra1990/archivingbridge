@@ -88,7 +88,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _logger = logger;
       _mediator = mediator;
 
-      _logger.LogInformation(DateTime.Now.ToString("Extracting meta data started at: yyyy-MM-dd HH:mm:ss zzz."));
+      _logger.LogInformation($"Extracting meta data started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       _ixarAttributes = new IxarAttributes(prodArchiveConfig, _logger);
 
