@@ -272,9 +272,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <returns>the archive path</returns>
     private string ParseAndGetArchivePath(string pathPattern)
     {
-      var defaultPath = Path.Combine(IdDate.Year.ToString(), IdDate.Month.ToString(), IdDate.Day.ToString(),
-        IdDate.Hour.ToString());
-
       var parsedPath = pathPattern;
 
       var jsonProperties = JsonHelper.GetJsonPropertiesForSingleLevel(MetaInfo.RootElement);
@@ -291,26 +288,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         {
           throw new ParseException($"Used path pattern property name \"{curPropertyName}\" was not found in JSON message properties.");
         }
-
-        //switch (curJsonProperty.Value.ValueKind)
-        //{
-        //  case JsonValueKind.String:
-        //  {
-        //    break;
-        //  }
-
-        //  case JsonValueKind.Number:
-        //  {
-        //    parsedPath = pathPattern.Replace(curJsonProperty.Name, curJsonProperty.Value.GetString());
-        //      break;
-        //  }
-
-        //  default:
-        //  {
-        //    parsedPath = pathPattern.Replace(curJsonProperty.Name, curJsonProperty.Value.ToString());
-        //    break;
-        //  }
-        //}
       }
 
       // Parse date functions.

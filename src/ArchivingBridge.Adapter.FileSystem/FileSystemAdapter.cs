@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
@@ -182,6 +181,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     try
     {
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }
     catch (Exception ex)
@@ -243,6 +243,10 @@ public class FileSystemAdapter : IArchivingAdapter
     }
   }
 
+  /// <summary>
+  /// Sets the export data items to pending.
+  /// </summary>
+  /// <param name="exportDataItems">The export data items.</param>
   private void SetExportDataItemsToPending(ICollection<ExportDataRecord> exportDataItems)
   {
     foreach (var curExportDataItem in exportDataItems)

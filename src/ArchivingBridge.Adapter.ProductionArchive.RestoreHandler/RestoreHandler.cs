@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Cache;
 using System.Transactions;
 using System.Xml;
-
+using ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Model;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
@@ -666,7 +666,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             break;
           case 1:
             //XML to Process
-            ProcessXMLDir(dir);
+            ProcessXmlDir(dir);
             break;
           case 2:
             //Zip to Process
@@ -805,11 +805,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     }
 
     /// <summary>
-    /// Process a directoy with a valid Result.xml
+    /// Process a directory with a valid Result.xml
     /// Check signature, get binary files, submit to WCF Service for Import
     /// </summary>
-    /// <param name="dI">Directoy to process</param>
-    private void ProcessXMLDir(DirectoryInfo dI)
+    /// <param name="dI">Directory info to process</param>
+    private void ProcessXmlDir(DirectoryInfo dI)
     {
       if (_workers is { CancellationPending: true })
         return;
@@ -830,7 +830,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        newProcLog = CollectFilesInDirectoryForXMLDir(dI, newProcLog, binFiles, ref resultXmlFile, ref checksumFile);
+        newProcLog = CollectFilesInDirectoryForXmlDir(dI, newProcLog, binFiles, ref resultXmlFile, ref checksumFile);
 
         // All files collected.
 
@@ -890,44 +890,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         sreader = ReadXmlFile(resultXmlFile, newProcLog, binFiles, checksumIdentical, sreader, profiler, ref binStream);
       }
-      //catch (FaultException<ArgumentFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-      //  newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (OnErrorOccurred != null)
-      //    OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-      //  HasErrorOccurred = true;
-      //}
-      //catch (FaultException<ArchivingExecutionFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-
-      //  //Check specific error messages
-      //  if (ex.Detail.ErrorNo == ERROR_PARSING_DOCUMENT)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Parsing_Document;
-      //  else if (ex.Detail.ErrorNo == ERROR_DATA_EXISTS)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Data_Exists;
-      //  else if (ex.Detail.ErrorNo == ERROR_BLOB_FAILURE)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Blob_Failure;
-      //  else
-      //    newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (ex.Detail.Message != null)
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE + ex.Detail.Message)));
-      //  }
-      //  else
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-      //  }
-
-      //  HasErrorOccurred = true;
-      //}
       catch (Exception ex)
       {
         newProcLog.ImportSuccessfull = false;
@@ -958,7 +920,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
     }
 
-    private ProcessLog CollectFilesInDirectoryForXMLDir(DirectoryInfo dI, ProcessLog newProcLog, List<FileInfo> binFiles,
+    /// <summary>
+    /// Collects the files in directory for XML dir.
+    /// </summary>
+    /// <param name="dI">The directory info.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="checksumFile">The checksum file.</param>
+    /// <returns>a <see cref="ProcessLog"/> instance</returns>
+    private ProcessLog CollectFilesInDirectoryForXmlDir(DirectoryInfo dI, ProcessLog newProcLog, List<FileInfo> binFiles,
       ref FileInfo? resultXmlFile, ref FileInfo? checksumFile)
     {
       foreach (var file in dI.GetFiles())
@@ -998,6 +969,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       return newProcLog;
     }
 
+    /// <summary>
+    /// Reads the XML file.
+    /// </summary>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="checksumIdentical">if set to <c>true</c> checksum needs to be identical.</param>
+    /// <param name="sreader">The sreader.</param>
+    /// <param name="profiler">The profiler.</param>
+    /// <param name="binStream">The bin stream.</param>
+    /// <returns>a <see cref="StreamReader"/> instance</returns>
     private StreamReader? ReadXmlFile(FileInfo? resultXmlFile, ProcessLog newProcLog, List<FileInfo> binFiles, bool checksumIdentical,
       StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
     {
@@ -1128,46 +1110,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         }
         
       }
-      //catch (FaultException<ArgumentFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-      //  newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (OnErrorOccurred != null)
-      //    OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-
-      //  HasErrorOccurred = true;
-      //}
-      //catch (FaultException<ArchivingExecutionFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-
-      //  //Check specific error messages
-      //  if (ex.Detail.ErrorNo == ERROR_PARSING_DOCUMENT)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Parsing_Document;
-      //  else if (ex.Detail.ErrorNo == ERROR_DATA_EXISTS)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_DataEx;
-      //  else if (ex.Detail.ErrorNo == ERROR_BLOB_FAILURE)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Blob_Failure;
-      //  else
-      //    newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (ex.Detail.Message != null)
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE + ex.Detail.Message)));
-      //  }
-      //  else
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, null);
-
-      //  }
-
-      //  HasErrorOccurred = true;
-      //}
       catch (Exception ex)
       {
         newProcLog.ImportSuccessfull = false;
@@ -1228,7 +1170,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         
         using (var importZipFile = new ZipFile(memoryStream))
         {
-          (newProcLog, resultXmlFile, checksumFile) = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
+
+          var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
+
+          newProcLog = processLogInternalData.NewProcLog;
+          resultXmlFile = processLogInternalData.ResultXmlFile;
+          checksumFile = processLogInternalData.ChecksumFile;
 
           //All files collected
 
@@ -1272,46 +1219,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           }
         }
       }
-      //catch (FaultException<ArgumentFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-      //  newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (OnErrorOccurred != null)
-      //    OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-
-      //  HasErrorOccurred = true;
-      //}
-      //catch (FaultException<ArchivingExecutionFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-
-      //  //Check specific error messages
-      //  if (ex.Detail.ErrorNo == ERROR_PARSING_DOCUMENT)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Parsing_Document;
-      //  else if (ex.Detail.ErrorNo == ERROR_DATA_EXISTS)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_DataEx;
-      //  else if (ex.Detail.ErrorNo == ERROR_BLOB_FAILURE)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Blob_Failure;
-      //  else
-      //    newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (ex.Detail.Message != null)
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE + ex.Detail.Message)));
-      //  }
-      //  else
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, null);
-
-      //  }
-
-      //  HasErrorOccurred = true;
-      //}
       catch (Exception ex)
       {
         newProcLog.ImportSuccessfull = false;
@@ -1375,7 +1282,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         {
           profiler.Start("Add files to zip");
 
-          (newProcLog, resultXmlFile, checksumFile) = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
+          var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
+
+          newProcLog = processLogInternalData.NewProcLog;
+          resultXmlFile = processLogInternalData.ResultXmlFile;
+          checksumFile = processLogInternalData.ChecksumFile;
 
           profiler.Stop("Add files to zip");
 
@@ -1425,46 +1336,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           }
         }
       }
-      //catch (FaultException<ArgumentFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-      //  newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (OnErrorOccurred != null)
-      //    OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-
-      //  HasErrorOccurred = true;
-      //}
-      //catch (FaultException<ArchivingExecutionFault> ex)
-      //{
-      //  newProcLog.ImportSuccessfull = false;
-      //  newProcLog.ExceptionOccured = true;
-
-      //  //Check specific error messages
-      //  if (ex.Detail.ErrorNo == ERROR_PARSING_DOCUMENT)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Parsing_Document;
-      //  else if (ex.Detail.ErrorNo == ERROR_DATA_EXISTS)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_DataEx;
-      //  else if (ex.Detail.ErrorNo == ERROR_BLOB_FAILURE)
-      //    newProcLog.ExceptionMessage = Localization.Resources.Error_Blob_Failure;
-      //  else
-      //    newProcLog.ExceptionMessage = ex.Detail.Message;
-
-      //  if (ex.Detail.Message != null)
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE + ex.Detail.Message)));
-      //  }
-      //  else
-      //  {
-      //    if (OnErrorOccurred != null)
-      //      OnErrorOccurred(this, null);
-
-      //  }
-
-      //  HasErrorOccurred = true;
-      //}
       catch (Exception ex)
       {
         newProcLog.ImportSuccessfull = false;
@@ -1548,8 +1419,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
     }
 
-    private (ProcessLog newProcLog, ZipEntry? resultXmlFile, ZipEntry? checksumFile) CollectFilesInZipFile(
-      ZipFile importZipFile, ProcessLog newProcLog, List<ZipEntry> binFiles, ZipEntry? resultXmlFile, ZipEntry? checksumFile, bool useOrdinalStringCompare = true)
+    /// <summary>
+    /// Collects the files in zip file.
+    /// </summary>
+    /// <param name="importZipFile">The import zip file.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="checksumFile">The checksum file.</param>
+    /// <param name="useOrdinalStringCompare">if set to <c>true</c> use ordinal string to compare.</param>
+    /// <returns>a <see cref="ProcessLogInternalData"/> instance</returns>
+    private ProcessLogInternalData CollectFilesInZipFile(ZipFile importZipFile, ProcessLog newProcLog, List<ZipEntry> binFiles, ZipEntry? resultXmlFile, ZipEntry? checksumFile, bool useOrdinalStringCompare = true)
     {
       foreach (ZipEntry importZipEntry in importZipFile)
       {
@@ -1589,7 +1469,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         }
       }
 
-      return (newProcLog, resultXmlFile, checksumFile);
+      return new ProcessLogInternalData(newProcLog, resultXmlFile, checksumFile);
     }
 
 
@@ -1948,7 +1828,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             break;
           case 1:
             // XML to Process
-            ProcessXMLDir(dI);
+            ProcessXmlDir(dI);
             break;
           case 2:
             // Zip to Process

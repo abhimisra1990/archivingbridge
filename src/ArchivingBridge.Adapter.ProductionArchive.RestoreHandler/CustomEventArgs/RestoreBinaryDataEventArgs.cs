@@ -3,6 +3,7 @@
   public class RestoreBinaryDataEventArgs : EventArgs
   {
     #region Private Members
+    
     /// <summary>
     /// SystemKey
     /// </summary>
@@ -22,9 +23,11 @@
     /// RestoreOptions
     /// </summary>
     private RestoreOptions _restOptions;
-    #endregion
+
+    #endregion Private Members
 
     #region Public Properties
+
     /// <summary>
     /// Systemkey Property
     /// </summary>
@@ -61,9 +64,10 @@
       set { _restOptions = value; }
     }
 
-    #endregion
+    #endregion Public Properties
 
     #region Constructor
+
     /// <summary>
     /// Creates a new Instance
     /// </summary>
@@ -78,8 +82,7 @@
       BinFile = binFile;
       RestOptions = restOptions;
     }
-    #endregion
 
-
+    #endregion Constructor
   }
 }
