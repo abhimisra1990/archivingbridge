@@ -29,20 +29,22 @@ include::03_system_architecture_and_interfaces/00_system_architecture_and_interf
 
 include::04_system_requirements/00_system_requirements.adoc[]
 
-include::05_migration_from_previous_versions/00_migration_from_previous_versions.adoc[]
+include::05_install_and_setup_prodarchive_smb_share/00_install_and_setup_prodarchive_smb_share.adoc[]
 
-include::06_setup_and_configuration/00_setup_and_configuration.adoc[]
+include::06_migration_from_previous_versions/00_migration_from_previous_versions.adoc[]
 
-include::07_start_and_shutdown/00_start_and_shutdown.adoc[]
+include::07_setup_and_configuration/00_setup_and_configuration.adoc[]
 
-include::08_regular_operations/00_regular_operations.adoc[]
+include::08_start_and_shutdown/00_start_and_shutdown.adoc[]
 
-include::09_failure_handling/00_failure_handling.adoc[]
+include::09_regular_operations/00_regular_operations.adoc[]
 
-include::10_backup_and_restore/00_backup_and_restore.adoc[]
+include::10_failure_handling/00_failure_handling.adoc[]
 
-include::11_logging_and_monitoring/00_logging_and_monitoring.adoc[]
+include::11_backup_and_restore/00_backup_and_restore.adoc[]
 
-include::12_known_limitations/00_known_limitations.adoc[]
+include::12_logging_and_monitoring/00_logging_and_monitoring.adoc[]
+
+include::13_known_limitations/00_known_limitations.adoc[]
 
 include::99_glossary/00_glossary.adoc[]
