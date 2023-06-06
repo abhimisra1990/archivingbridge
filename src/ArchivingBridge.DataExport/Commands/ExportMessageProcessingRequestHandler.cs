@@ -1,7 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
@@ -13,9 +12,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
 {
   private readonly IExportMessageProcessor _exportMessageProcessor;
 
-  public ExportMessageProcessingRequestHandler(ILogger<ExportMessageProcessingRequestHandler> logger,
-    IExportMessageProcessor exportMessageProcessor,
-    IExportBufferRepo exportBufferRepo) : base(logger, exportBufferRepo)
+  public ExportMessageProcessingRequestHandler(ILogger<ExportMessageProcessingRequestHandler> logger, IExportMessageProcessor exportMessageProcessor) : base(logger)
   {
     _exportMessageProcessor = exportMessageProcessor;
   }

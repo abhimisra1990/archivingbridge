@@ -2,7 +2,6 @@
 
 using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -23,18 +22,16 @@ public class ExportMessageProcessor : IExportMessageProcessor
   private const string ERR_MSG_PROC_NOT_POSSIBLE = "Unable to process message [ {0} ] from sender [ {1} ].";
 
   private readonly ILogger<ExportMessageProcessor> _logger;
-  private readonly IArchivingSourceServiceClient _archivingSourceServiceClient;
   private readonly ISchemaValidator _schemaValidator;
   private List<ModuleDefinition> _moduleDefinitions = null!;
   private bool _initialized = false;
   private readonly IMediator _mediator;
 
   public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger, 
-    IArchivingSourceServiceClient archivingSourceServiceClient, IMediator mediator,
-    ISchemaValidator schemaValidator)
+                                IMediator mediator,
+                                ISchemaValidator schemaValidator)
   {
     _logger = logger;
-    _archivingSourceServiceClient = archivingSourceServiceClient;
     _schemaValidator = schemaValidator;
     _mediator = mediator;
   }
@@ -113,7 +110,12 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
 
     // #### Download appropriate archiving repo
-    var downloadRes = await _archivingSourceServiceClient.GetData(request.ContentId, modDef.Source, modDef.TenantId);
+    var downloadRes = await _mediator.Send(new RepoDataDownload
+    {
+      Id = request.ContentId,
+      ClientConfig = modDef.Source,
+      TenantId = modDef.TenantId
+    });
 
     if (!EvalResult(downloadRes, ref finalRes)) return finalRes;
 

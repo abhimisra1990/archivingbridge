@@ -1,0 +1,41 @@
+﻿// Copyright (C) 2023 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
+using Bosch.Nexeed.ArchivingBridge.Commands.Export;
+using Bosch.Nexeed.ArchivingBridge.Model;
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
+
+/// <summary>
+/// Mediator pattern handler implementation to request (download) data from an archiving client.
+/// </summary>
+public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataDownload, ProcResult<byte[]>>
+{
+  /// <inheritdoc />
+  public DownloadRepoHandler(ILogger<DownloadRepoHandler> logger, IServiceScopeFactory serviceScopeFactory) : base(logger, serviceScopeFactory) { }
+
+  /// <inheritdoc />
+  public async Task<ProcResult<byte[]>> Handle(RepoDataDownload request, CancellationToken cancellationToken)
+  {
+    var res = new ProcResult<byte[]>();
+    try
+    {
+      using var scope = _serviceScopeFactory.CreateScope();
+
+      var client = scope.ServiceProvider.GetService<IArchivingSourceServiceClient>()!;
+
+      res = await client.GetData(request.Id, request.ClientConfig, request.TenantId);
+      
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+      res.Update(ResponseCodes.InternalError, $"Failed to create client for archiving repo download. Request ID: {request.Id} ");
+    }
+
+    return res;
+  }
+}

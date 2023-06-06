@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
@@ -34,7 +33,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     [TestMethod("ExportMessageProcessor-ValidateHashcodeTest")]
     public void ValidateHashcodeTest()
     {
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
 
       var data = TestHelpers.ReadBinData(RES_DATA_BIN);
       var tmp = System.Security.Cryptography.SHA256.Create()
@@ -65,7 +64,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
                     .Returns(() => new ProcResult());
 
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, svMock.Object);
       
 
       var modDef = new ModuleDefinition
@@ -106,7 +105,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     [TestMethod("ExportMessageProcessor-GetMetaInfoTest")]
     public void GetMetaInfoTest()
     {
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
       
       var request = new ArchivingExportRequest
       {
@@ -139,7 +138,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     [TestMethod("ExportMessageProcessor-ConfigureTest")]
     public void ConfigureTest()
     {
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
 
       var modDefs = GetModuleDefinitions();
 
@@ -152,7 +151,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ConfigureTest_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, svMock.Object);
 
       var modDefs = new List<ModuleDefinition>();
 
@@ -187,7 +186,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_Validate1_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var target = new ExportMessageProcessor(_loggerMock, new Mock<IArchivingSourceServiceClient>().Object, new Mock<IMediator>().Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, svMock.Object);
 
       var request = new ArchivingExportRequest();
 
@@ -226,8 +225,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_Validate2_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var dcMock = new Mock<IArchivingSourceServiceClient>();
-      var target = new ExportMessageProcessor(_loggerMock, dcMock.Object, new Mock<IMediator>().Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, svMock.Object);
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
             .Returns(() => new ProcResult { ErrorCode = ResponseCodes.ArchivingExportRequest.SchemaValidationFailed });
 
@@ -265,14 +263,14 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_DL_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var dcMock = new Mock<IArchivingSourceServiceClient>();
-      var target = new ExportMessageProcessor(_loggerMock, dcMock.Object, new Mock<IMediator>().Object, svMock.Object);
+      var mMock = new Mock<IMediator>();
+      var target = new ExportMessageProcessor(_loggerMock, mMock.Object, svMock.Object);
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
             .Returns(() => new ProcResult());
 
 
-      dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
-            .Returns(() => Task.Run(() => new ProcResult<byte[]>() { ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed }));
+      mMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload>(), CancellationToken.None))
+           .Returns(() => Task.Run(() => new ProcResult<byte[]>() { ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed }));
 
       var modDefs = GetModuleDefinitions();
       modDefs[0].ContentValidation.ValidationEnabled = true;
@@ -293,14 +291,14 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_Hash_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var dcMock = new Mock<IArchivingSourceServiceClient>();
-      var target = new ExportMessageProcessor(_loggerMock, dcMock.Object, new Mock<IMediator>().Object, svMock.Object);
+      var mMock = new Mock<IMediator>();
+      var target = new ExportMessageProcessor(_loggerMock, mMock.Object, svMock.Object);
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
             .Returns(() => new ProcResult());
 
 
-      dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
-            .Returns(() => Task.Run(() => new ProcResult<byte[]>()));
+      mMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload>(), CancellationToken.None))
+           .Returns(() => Task.Run(() => new ProcResult<byte[]>()));
 
       var modDefs = GetModuleDefinitions();
       modDefs[0].ContentValidation.ValidationEnabled = true;
@@ -315,11 +313,11 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
                       .GetResult();
       Assert.IsTrue(res.ErrorCode == ResponseCodes.ArchivingExportRequest.MissingDataForHashValidation);
 
-      dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
-            .Returns(() => Task.Run(() => new ProcResult<byte[]>()
-            {
-              Data = new byte[] { 0 }
-            }));
+      mMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload>(), CancellationToken.None))
+           .Returns(() => Task.Run(() => new ProcResult<byte[]>()
+           {
+             Data = new byte[] { 0 }
+           }));
 
       res = target.ProcessRequestAsync(request)
                       .GetAwaiter()
@@ -332,9 +330,8 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_Store_NOK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var dcMock = new Mock<IArchivingSourceServiceClient>();
       var repoMock = new Mock<IMediator>();
-      var target = new ExportMessageProcessor(_loggerMock, dcMock.Object, repoMock.Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, repoMock.Object, svMock.Object);
       
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
             .Returns(() => new ProcResult());
@@ -347,9 +344,8 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
                       .ComputeHash(data);
       var hash = Convert.ToHexString(tmp);
 
-
-      dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
-            .Returns(() => Task.Run(() => new ProcResult<byte[]>() { Data = data }));
+      repoMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload> (), CancellationToken.None))
+              .Returns(() => Task.Run(() => new ProcResult<byte[]>() { Data = data }));
 
       var modDefs = GetModuleDefinitions();
       modDefs[0]
@@ -374,9 +370,8 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     public void ProcessRequestAsyncTest_OK()
     {
       var svMock = new Mock<ISchemaValidator>();
-      var dcMock = new Mock<IArchivingSourceServiceClient>();
       var repoMock = new Mock<IMediator>();
-      var target = new ExportMessageProcessor(_loggerMock, dcMock.Object, repoMock.Object, svMock.Object);
+      var target = new ExportMessageProcessor(_loggerMock, repoMock.Object, svMock.Object);
 
       svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
             .Returns(() => new ProcResult());
@@ -389,9 +384,8 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
                       .ComputeHash(data);
       var hash = Convert.ToHexString(tmp);
 
-
-      dcMock.Setup(client => client.GetData(It.IsAny<string>(), It.IsAny<SourceModuleConfig>(), It.IsAny<string>()))
-            .Returns(() => Task.Run(() => new ProcResult<byte[]>() { Data = data }));
+      repoMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload>(), CancellationToken.None))
+              .Returns(() => Task.Run(() => new ProcResult<byte[]>() { Data = data }));
 
       var modDefs = GetModuleDefinitions();
       modDefs[0]

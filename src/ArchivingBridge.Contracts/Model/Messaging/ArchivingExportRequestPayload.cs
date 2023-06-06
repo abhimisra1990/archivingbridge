@@ -50,19 +50,19 @@ public class ContentInfoItem
   [StringLength(100, ErrorMessage = GlobalConst.ErrorMessages.MaxValueLength)]
   [Required]
   [JsonProperty(CII_PROP_SOURCE)]
-  public string Source { get; set; }
-  
+  public string Source { get; set; } = null!;
+
   /// <summary>
   /// Gets or sets the hash value that was generated on the related archiving repository item.
   /// </summary>
   [Required]
   [JsonProperty(CII_PROP_CONTENTHASH)]
-  public string ContentHash { get; set; }
+  public string ContentHash { get; set; } = null!;
 
   /// <summary>
   /// Gets or sets the (hash)list of custom/module-specific meta elements that can be used for later data queries respectively record identification.
   /// </summary>
   [Required]
   [JsonProperty(CII_PROP_METAINFOITEMS, TypeNameHandling = TypeNameHandling.None)]
-  public Dictionary<string, object> MetaInfoItems { get; set; }
+  public Dictionary<string, object> MetaInfoItems { get; set; } = null!;
 }

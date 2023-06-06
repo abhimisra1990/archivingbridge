@@ -13,24 +13,26 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
 public class CommandHandlerBase
 {
   protected readonly ILogger _logger;
-  protected readonly IExportBufferRepo _exportBufferRepo;
-  protected readonly IServiceScopeFactory _serviceScopeFactory;
+  protected readonly IServiceScopeFactory _serviceScopeFactory = null!;
 
-  private CommandHandlerBase(ILogger logger)
+  /// <summary>
+  /// Creates a new instance of type <see cref="CommandHandlerBase"/>.
+  /// </summary>
+  /// <param name="logger">The current logger instance.</param>
+  protected CommandHandlerBase(ILogger logger)
   {
     _logger = logger;
   }
 
+  /// <summary>
+  /// Creates a new instance of type <see cref="CommandHandlerBase"/>.
+  /// </summary>
+  /// <param name="logger">The logger instance.</param>
+  /// <param name="serviceScopeFactory">Factory instance providing service-scope access.</param>
   public CommandHandlerBase(ILogger logger, IServiceScopeFactory serviceScopeFactory) : this(logger)
   {
     _logger = logger;
     _serviceScopeFactory = serviceScopeFactory;
-    _exportBufferRepo = null!;
-
   }
-
-  public CommandHandlerBase(ILogger logger, IExportBufferRepo exportBufferRepo) : this (logger)
-  {
-    _exportBufferRepo = exportBufferRepo;
-  }
+  
 }
