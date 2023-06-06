@@ -55,8 +55,16 @@ Section contains the JSON schema definition for the modules' meta-data informati
 | x
 
 | module
-| url of the caller module
+| Url of the caller module
 | x
+
+| clientName
+| Name of the caller module; NOTE: Make sure that clientName does not contain any irregular characters, e.g. the character '-' is not allowed in the HELM chart variables, so use character '_' instead.
+| x
+
+| validateHash
+| Flag to enabled/disable zip file hash validation. Default: true
+| 
 
 | adapter
 | JSON document, containing all adapter type specific configuration data.

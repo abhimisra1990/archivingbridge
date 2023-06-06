@@ -1,0 +1,121 @@
+=== Install CIFS Plugin
+
+=== Download and Install KUBECTL
+
+Download KUBECTL either for Linux, macOS or Windows, depending on which system you are working.
+
+==== Download for Linux:
+
+When using Linux you can download KUBECTL at link https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/ .
+
+==== Download for macOS:
+
+When using Linux you can download KUBECTL at link https://kubernetes.io/docs/tasks/tools/install-kubectl-macos/ .
+
+==== Download for Windows:
+
+When using Linux you can download KUBECTL at link https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/ .
+
+==== Install KUBECTL for Windows
+
+For installing KUBECTL on Windows machines just copy it to a folder that is mentioned in the PATH variable.
+If not, add the newly created or used folder to the PATH variable using the Environment Variables dialogue:
+
+image:AddPathVariable1.png[AddPathVariable1]
+
+After that check, if the correct version is installed in the execution path:
+
+[,cmd]
+----
+> kubectl version --client
+----
+
+==== Set Environment Variable
+
+Next set a environment variable that is used by kubectl:
+
+----
+KUBECONFIG
+----
+
+and specify the configuration yaml files of the Kubernetes systems you want to use:
+
+image:SetKubeconfigVar1.png[SetKubeconfigVar1]
+
+image:SetKubeconfigVar2.png[SetKubeconfigVar2]
+
+==== Choose Proper Context
+
+Now select the Kubernetes system you want to use.
+for default system, e.g. use the following command:
+
+[,cmd]
+----
+> kubectl config use-context default
+----
+
+=== Download CIFS Plugin Package
+
+==== Using Original Package
+
+You can download the original CIFS plugin package at https://github.com/kubernetes-csi/csi-driver-smb and use it out of the box, if the Kubernetes system / cluster has direct internet access.
+
+==== Using BCN Package
+
+In case you use a Kubernetes system / cluster that only has access to the BCN internal web sites, you can use the following files:
+
+====
+.rbac-csi-smb.yaml
+[,cmd]
+----
+include::csi_driver_smb/rbac-csi-smb.yaml[]
+----
+====
+
+Install this file executing the command
+[,cmd]
+----
+> kubectl apply -f rbac-csi-smb.yaml
+----
+
+====
+.csi-smb-driver.yaml
+[,cmd]
+----
+include::csi_driver_smb/csi-smb-driver.yaml[]
+----
+====
+
+Install this file executing the command
+[,cmd]
+----
+> kubectl apply -f csi-smb-driver.yaml
+----
+
+====
+.csi-smb-controller.yaml
+[,cmd]
+----
+include::csi_driver_smb/csi-smb-controller.yaml[]
+----
+====
+
+Install this file executing the command
+[,cmd]
+----
+> kubectl apply -f csi-smb-controller.yaml
+----
+
+====
+csi-smb-node.yaml
+[,cmd]
+----
+include::csi_driver_smb/csi-smb-node.yaml[]
+----
+====
+
+Install this file executing the command
+[,cmd]
+----
+> kubectl apply -f csi-smb-node.yaml
+----

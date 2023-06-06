@@ -1,0 +1,139 @@
+{
+  "contentFormat": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "uniquepart_id": {
+          "type": "string"
+        },
+        "serial_number": {
+          "type": "string"
+        },
+        "serial_number_date": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "part_attribute": {
+          "type": "string"
+        },
+        "type_number": {
+          "type": "string"
+        },
+        "type_variant": {
+          "type": "string"
+        },
+        "result_date": {
+          "type": "string"
+        },
+        "result_state": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "string"
+        },
+        "lastknown_proc_no": {
+          "type": "string"
+        },
+        "lastknownlocation": {
+          "type": "string"
+        },
+        "part_class": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "lotid": {
+          "type": "string"
+        },
+        "package_id": {
+          "type": "string"
+        },
+        "packaging_result_date": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "progress_date": {
+          "type": "string"
+        }
+,
+        "working_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "uniquepart_id",
+        "result_date",
+        "result_state",
+        "progress_date"
+      ]
+    },
+    "validationEnabled": true
+  },
+  "module": {
+    "url": "https://localhost/parttrace/qdarchivingbridge-service/api/v1/{tenantId}/Export/zipfile/{id}",
+    "clientName": "qdab_client_1",
+    "validateHash": true
+  },
+  "adapter": {
+    "name": "prod-archive",
+    "exportWorkers": 1,
+    "archiveId": "ZM",
+    "exportSettings": {
+      "maxBundleSize": 1000,
+      "ciInputShare": "/mnt/smb/prod-archive1",
+      "tempDataPath": "/tmp/archiving-bridge/working_dir",
+      "targetDbConnectionString": "Data Source=Server1/Instance1;Persist Security Info=True;User Id=T_NEXEED_USER1;Password=Password1;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true",
+      "uniqueIdentifierPropertyName": "uniquepart_id",
+      "uniqueIdentifierColumnName": "UNIQUEPART_ID",
+      "uniqueDatePropertyName": "progress_date",
+      "uniqueDateColumnName": "PROGRESS_DATE",
+      "exportTimeout": "01:30:00"
+    },
+    "importSettings": {
+      "datasource": {
+        "url": "http://Server2:8080/archive?get\u0026amp;Version=0045\u0026amp;contRep{0}\u0026amp;docId={1}",
+        "parameters": {
+          "Version": "0045",
+          "contRep": "{contRep}",
+          "docId": "{docId}"
+        }
+      }
+    },
+    "dataTypes": {
+      "uniquepart_id": "1",
+      "serial_number": "1",
+      "serial_number_date": "3",
+      "part_attribute": "1",
+      "type_number": "1",
+      "type_variant": "1",
+      "result_date": "3",
+      "result_state": "1",
+      "batch": "1",
+      "lastknown_proc_no": "1",
+      "part_class": "1",
+      "product": "1",
+      "package_id": "1",
+      "packaging_result_date": "3",
+      "progress_date": "3",
+      "working_code": "1"
+    },
+    "ixAttribSettings": {
+      "accessTableNamePattern": "Namespace1.T_NEXEED_USER1",
+      "tableNamePattern": "T_NEXEED_USER1",
+      "documentFormat": "application/x-zip-compressed",
+      "archivingDateExpression": "to_date(sysdate)",
+      "docIdType": "%s",
+      "archiveIdType": "%s",
+      "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"
+    },
+    "cmdSettings": {
+      "docType": "application/x-zip-compressed",
+      "archiveId": "ZM"
+    }
+  }
+}

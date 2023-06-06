@@ -1,0 +1,87 @@
+{
+  "contentFormat": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "uniquepart_id": {
+          "type": "string"
+        },
+        "serial_number": {
+          "type": "string"
+        },
+        "serial_number_date": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "part_attribute": {
+          "type": "string"
+        },
+        "type_number": {
+          "type": "string"
+        },
+        "type_variant": {
+          "type": "string"
+        },
+        "result_date": {
+          "type": "string"
+        },
+        "result_state": {
+          "type": "string"
+        },
+        "batch": {
+          "type": "string"
+        },
+        "lastknown_proc_no": {
+          "type": "string"
+        },
+        "lastknownlocation": {
+          "type": "string"
+        },
+        "part_class": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string"
+        },
+        "lotid": {
+          "type": "string"
+        },
+        "package_id": {
+          "type": "string"
+        },
+        "packaging_result_date": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "progress_date": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "uniquepart_id",
+        "result_date",
+        "result_state",
+        "progress_date"
+      ]
+    },
+    "validationEnabled": true
+  },
+  "module": {
+    "url": "https://Server1/parttrace/qdarchivingbridge-service/api/v1/{tenantId}/Export/zipfile/{id}",
+    "clientName": "qdab_client_1",
+    "validateHash": true
+  },
+  "adapter": {
+    "name": "filesystem",
+    "exportWorkers": 1,
+    "pathPattern": "{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}",
+    "archiveRootPath": "/mnt/nas1/prod-storage-cp4",
+    "tempDataPath": "/tmp/archiving-bridge/working_dir",
+    "uniqueIdentifierPropertyName": "uniquepart_id",
+    "uniqueDatePropertyName": "progress_date"
+  }
+}
