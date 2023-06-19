@@ -63,7 +63,14 @@ public static class ServiceExtensions
 
   public static void AddMediatRAssemblies(this IServiceCollection services)
   {
-    services.AddMediatR(Assembly.GetExecutingAssembly(), typeof(ExportManager).Assembly, typeof(IExportManager).Assembly, typeof(IExportBufferDbContext).Assembly);
+    //services.AddMediatR(Assembly.GetExecutingAssembly(), typeof(ExportManager).Assembly, typeof(IExportManager).Assembly, typeof(IExportBufferDbContext).Assembly);
+
+    services.AddMediatR(cfg =>
+                          cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly(),
+                                                             typeof(ExportManager).Assembly,
+                                                             typeof(IExportManager).Assembly,
+                                                             typeof(IExportBufferDbContext).Assembly)
+    );
   }
 
   public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)
