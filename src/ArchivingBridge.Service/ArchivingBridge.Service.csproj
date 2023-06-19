@@ -24,16 +24,16 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
-    <PackageReference Include="Bosch.Foundation.Diagnostics" Version="3.0.1" />
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="3.0.2" />
-    <PackageReference Include="Bosch.Foundation.Health" Version="4.0.0" />
-    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="3.0.1" />
+    <PackageReference Include="Bosch.Foundation.Diagnostics" Version="2.0.1" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2.1.3" />
+    <PackageReference Include="Bosch.Foundation.Health" Version="3.2.2" />
+    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="2.0.1" />
     <PackageReference Include="Bosch.Foundation.Messaging.Shared.Health" Version="2.0.2" />
-    <PackageReference Include="Bosch.Foundation.OpenId" Version="3.0.2" />
-    <PackageReference Include="Bosch.Foundation.OpenId.Authorization.Macma" Version="3.0.0" />
-    <PackageReference Include="Bosch.Foundation.Security.Api" Version="3.0.0" />
-    <PackageReference Include="Bosch.Foundation.Swagger" Version="3.0.0" />
-    <PackageReference Include="Bosch.Foundation.Tenant" Version="4.0.0" />
+    <PackageReference Include="Bosch.Foundation.OpenId" Version="2.1.5" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Authorization.Macma" Version="2.1.2" />
+    <PackageReference Include="Bosch.Foundation.Security.Api" Version="2.1.0" />
+    <PackageReference Include="Bosch.Foundation.Swagger" Version="2.1.2" />
+    <PackageReference Include="Bosch.Foundation.Tenant" Version="3.1.1" />
     <PackageReference Include="Elastic.Apm.AspNetCore" Version="1.22.0" />
     <PackageReference Include="Elastic.Apm.EntityFrameworkCore" Version="1.22.0" />
     <PackageReference Include="Elastic.Apm.SqlClient" Version="1.22.0" />
