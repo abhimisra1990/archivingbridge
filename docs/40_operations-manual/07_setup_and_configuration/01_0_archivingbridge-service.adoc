@@ -19,20 +19,6 @@ Defaults to:: Warning
 Sources:: 
 * Environment Variable
 
-====  NEXEED_AB_SVC_ZipDownload__MaxRetryCount:
-Description:: Number of retries to download zip file from source module.
-Required:: No
-Defaults to:: 3
-Sources:: 
-* Environment Variable
-
-====  NEXEED_AB_SVC_ZipDownload__MaxConcurrentSessions:
-Description:: Number of concurrent sessions to download zip file from source module.
-Required:: No
-Defaults to:: 50
-Sources:: 
-* Environment Variable
-
 
 === OIDC settings
 

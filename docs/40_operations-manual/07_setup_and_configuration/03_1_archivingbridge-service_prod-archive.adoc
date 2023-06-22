@@ -66,6 +66,14 @@ Section contains the JSON schema definition for the modules' meta-data informati
 | Flag to enabled/disable zip file hash validation. Default: true
 | 
 
+| maxWorkers
+| Maximum number of concurrent workers to download zip files from source module. Default: 5
+| 
+
+| downloadRetryCount
+| Maximum number of retries to download a specific zip file from source module. Default: 3
+| 
+
 | adapter
 | JSON document, containing all adapter type specific configuration data.
 | x
