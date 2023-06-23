@@ -73,7 +73,9 @@
   "module": {
     "url": "https://Server1/parttrace/qdarchivingbridge-service/api/v1/{tenantId}/Export/zipfile/{id}",
     "clientName": "qdab_client_1",
-    "validateHash": true
+    "validateHash": true,
+    "maxWorkers": 5,
+    "downloadRetryCount": 3
   },
   "adapter": {
     "name": "filesystem",
