@@ -21,6 +21,32 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
   public async Task<ProcResult<byte[]>> Handle(RepoDataDownload request, CancellationToken cancellationToken)
   {
     var res = new ProcResult<byte[]>();
+
+    try
+    {
+      for (var i = 0; i < request.ClientConfig.DownloadRetryCount; i++)
+      {
+        res = await Download(request);
+
+        if (res.ErrorCode == ResponseCodes.Success) break;
+      }
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+    }
+
+    if (res.ErrorCode != ResponseCodes.Success)
+    {
+      _logger.LogWarning("Retry-Count [ {retryCount} ] for archive repo data reached.", request.ClientConfig.DownloadRetryCount);
+    }
+
+    return res;
+  }
+
+  internal async Task<ProcResult<byte[]>> Download(RepoDataDownload request)
+  {
+    var res = new ProcResult<byte[]>();
     try
     {
       using var scope = _serviceScopeFactory.CreateScope();
@@ -28,7 +54,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
       var client = scope.ServiceProvider.GetService<IArchivingSourceServiceClient>()!;
 
       res = await client.GetData(request.Id, request.ClientConfig, request.TenantId);
-      
+
     }
     catch (Exception ex)
     {

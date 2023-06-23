@@ -73,49 +73,72 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     // TODO: Add message to an internal queue and create a defined number of worker threads!!!
 
-    var response = e.Message.Acknowledgement();
+    
 
     //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
     var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
                                                                               .Replace("{{contentId}}", e.Message.ContentId)
                                                                               .ToString();
-    
-    try
+
+    var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
     {
-      // ### Process message
-      var res = await _mediator.Send(new ExportMessageProcessingRequest
-      {
-        Message = e.Message
-      });
+      ResponseTopic = topic
+    };
 
-
-      // ### Eval processing result
-      if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
-      {
-        response.AckCode = ResponseCodes.Success;
-        response.PayLoad = new MessagePayload();
-      }
-      else // FAILED
-      {
-        response.AckCode = ResponseCodes.Failed;
-        response.SetError(res.ErrorCode, res.Message);
-      }
-
-    }
-    catch (Exception ex)
+    // ### Process message
+    var res = await _mediator.Send(new ExportMessageProcessingRequest
     {
-      _logger.LogError(ex, null);
+      Source = workItem
+       
+    });
 
-      response.AckCode = ResponseCodes.InternalError;
-    }
-    finally
+
+    if (res.ErrorCode != ResponseCodes.Accepted)
     {
-      // ### Commit message to underlying messaging system
-      _exportRequestSubscriber.Acknowledge(e.TransactionId);
+      // ### Send NOK response message
+      await AcknowledgeExportRequest(workItem);
+
+      //var response = e.Message.Acknowledgement();
+
+
+      //response.AckCode = ResponseCodes.Failed;
+      //response.SetError(res.ErrorCode, res.Message);
+
+      //// ### Commit message to underlying messaging system
+      //_exportRequestSubscriber.Acknowledge(e.TransactionId);
+
+      //// ### Send NOK response message
+      //await PublishResponse(response, topic);
     }
 
-    // ### Finally send response message
-    await PublishResponse(response, topic);
+      //try
+      //{
+      //  // ### Eval processing result
+      //  if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
+      //  {
+      //    response.AckCode = ResponseCodes.Success;
+      //    response.PayLoad = new MessagePayload();
+      //  }
+      //  else // FAILED
+      //  {
+      //    response.AckCode = ResponseCodes.Failed;
+      //    response.SetError(res.ErrorCode, res.Message);
+      //  }
+
+      //}
+      //catch (Exception ex)
+      //{
+      //  _logger.LogError(ex, null);
+
+      //  response.AckCode = ResponseCodes.InternalError;
+      //}
+      //finally
+      //{
+      //  // ### Commit message to underlying messaging system
+      //  _exportRequestSubscriber.Acknowledge(e.TransactionId);
+      //}
+    //  // ### Finally send response message
+    //await PublishResponse(response, topic);
   }
 
 
@@ -140,15 +163,28 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     await base.StopAsync();
   }
 
-  #endregion
-
-
-  private async Task PublishResponse(ArchivingExportAck response, string topic)
+  /// <inheritdoc />
+  public async Task<bool> AcknowledgeExportRequest(WorkItem<ArchivingExportRequest> item)
   {
     try
     {
-      response.MsgTopic = topic;
-      var res = await _publisher.PublishAsync(response, topic);
+      var response = item.Context.Acknowledgement();
+
+
+      // ### Eval processing result
+      if (item.Result.ErrorCode == ResponseCodes.Success) // SUCCEEDED
+      {
+        response.AckCode = ResponseCodes.Success;
+        response.PayLoad = new MessagePayload();
+      }
+      else // FAILED
+      {
+        response.AckCode = ResponseCodes.Failed;
+        response.SetError(item.Result.ErrorCode, item.Result.Message);
+      }
+
+      response.MsgTopic = item.ResponseTopic;
+      var res = await _publisher.PublishAsync(response, item.ResponseTopic!);
       if (res.ErrorCode != 0)
       {
         _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
@@ -161,6 +197,38 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     catch (Exception ex)
     {
       _logger.LogError(ex, null);
+      return false;
     }
+    finally
+    {
+      _exportRequestSubscriber.Acknowledge(item.TransactionId);
+    }
+
+    return true;
   }
+
+  #endregion
+
+  //private async Task PublishResponse(ArchivingExportAck response, string topic)
+  //{
+  //  try
+  //  {
+  //    response.MsgTopic = topic;
+  //    var res = await _publisher.PublishAsync(response, topic);
+  //    if (res.ErrorCode != 0)
+  //    {
+  //      _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
+  //    }
+  //    else
+  //    {
+  //      _logger.LogInformation("Successfully published acknowledge message for export request [ {msgId} ] ", response.MsgId);
+  //    }
+  //  }
+  //  catch (Exception ex)
+  //  {
+  //    _logger.LogError(ex, null);
+  //  }
+
+  //}
+
 }
