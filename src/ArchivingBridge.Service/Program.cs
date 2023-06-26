@@ -116,13 +116,12 @@ builder.Services.AddRouting(options =>
                               options.LowercaseQueryStrings = true;
                             });
 
+builder.Services.AddHostedService<ExportService>();
+
 // ### Add messaging environment
 builder.Services.AddMessaging(builder.Configuration);
 
-builder.Services.AddHostedService<ExportService>();
-
 var app = builder.Build();
-
 
 app.UseApm(builder.Configuration);
 
