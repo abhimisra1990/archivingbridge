@@ -54,7 +54,8 @@ internal class ExportRequestWorker
     _running = true;
     for (var i = 0; i < _moduleDef.Source.MaxWorkers; i++)
     {
-      _tasks.Add(Task.Run(ProcessItems));
+      _tasks.Add(new Task(ProcessItems, TaskCreationOptions.LongRunning));
+
     }
   }
 
@@ -81,7 +82,6 @@ internal class ExportRequestWorker
     _tasks.Clear();
   }
 
-
   public bool AddTask(WorkItem<ArchivingExportRequest> request)
   {
     if (!_running) return false;
@@ -91,7 +91,7 @@ internal class ExportRequestWorker
     return true;
   }
 
-  internal async Task ProcessItems()
+  internal async void ProcessItems()
   {
     while (_running)
     {
