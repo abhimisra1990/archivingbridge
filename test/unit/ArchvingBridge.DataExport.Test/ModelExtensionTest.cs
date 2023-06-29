@@ -1,7 +1,7 @@
 ﻿// Copyright (C) 2023 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Diagnostics;
 using Bosch.Foundation.Messaging.Shared.Serialization;
-using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Test.TestModels;
 using Newtonsoft.Json;
 
@@ -21,7 +21,15 @@ public class ModelExtensionTest
     jss.AddTypedJsonConverter();
     jss.UseTypeIdentifiers();
 
-    var msg = JsonConvert.DeserializeObject<ExportRequestTestMsg>(msgRaw, jss);
+    ExportRequestTestMsg msg = null!;
+    try
+    {
+      msg = JsonConvert.DeserializeObject<ExportRequestTestMsg>(msgRaw, jss);
+    }
+    catch (Exception ex)
+    {
+      Trace.WriteLine(ex);
+    }
 
     Assert.IsNotNull(msg);
   }
