@@ -57,6 +57,7 @@ internal class ExportRequestWorker
       _tasks.Add(new Task(ProcessItems, TaskCreationOptions.LongRunning));
 
     }
+    _tasks.ForEach(t => t.Start());
   }
 
   public void Stop()
