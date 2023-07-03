@@ -1,4 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+#if DEBUG
 
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Authorization.Attributes;
@@ -12,6 +13,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.WebApi;
+
+
 
 [ApiVersion("1.0")]
 [ApiController]
@@ -122,3 +125,5 @@ public class DataExportController: BaseController
     if (string.IsNullOrWhiteSpace(_correlationIdAccessor.CorrelationId)) _correlationIdAccessor.CorrelationId = Guid.NewGuid().ToString();
   }
 }
+
+#endif

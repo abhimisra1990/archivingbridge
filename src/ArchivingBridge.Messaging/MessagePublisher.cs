@@ -23,19 +23,6 @@ public class MessagePublisher : MessageHandlerBase, IMessagePublisher
   }
 
   /// <inheritdoc />
-  public override async Task StartAsync()
-  {
-    
-    await base.StartAsync();
-  }
-
-  /// <inheritdoc />
-  public override async Task StopAsync()
-  {
-    await base.StopAsync();
-  }
-
-  /// <inheritdoc />
   public async Task<ProcResult> PublishAsync<T>(T message, string topic, Dictionary<string, object>? headers = null) where T : Message
   {
     var res = await _publisher.PublishAsync(message, topic, headers);
@@ -44,7 +31,7 @@ public class MessagePublisher : MessageHandlerBase, IMessagePublisher
       if (!res.Successful.Value)
       {
         _logger.LogWarning("Failed to publish message with topic [ {topic} ] and ID [ {id} ]", topic, message.MsgId);
-        return new ProcResult()
+        return new ProcResult
         {
           ErrorCode = -1
         };

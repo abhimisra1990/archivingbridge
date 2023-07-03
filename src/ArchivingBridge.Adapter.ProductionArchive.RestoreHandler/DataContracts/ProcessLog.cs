@@ -63,10 +63,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// </summary>
     private bool _deleted = false;
 
-    /// <summary>
-    /// Deleted Message
-    /// </summary>
-    private string _deletedMessage = "";
     #endregion
 
     #region Properties
@@ -205,28 +201,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
       get { return _deleted; }
       set { _deleted = value; }
     }
-    /// <summary>
-    /// Get/Set DeletedMessage
-    /// </summary>
-    public string DeletedMessage
-    {
-      get
-      {
-        if (_deleted)
-        {
-          return Localization.Resources.Yes;
-        }
-        else
-        {
-          return Localization.Resources.No;
-
-        }
-      }
-      set
-      {
-        _deletedMessage = value;
-      }
-    }
+   
     #endregion
   }
 }

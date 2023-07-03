@@ -95,7 +95,7 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        var res = InitializeAdapter(item, configKey);
+        var res = InitializeAdapter(item!, configKey);
 
         // Skip config element
         if (res == null) continue;
@@ -108,8 +108,8 @@ public class ExportManager : IExportManager
           ConfigKey = item.Identifier,
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
-          Source = item.GetSourceModuleConfig(),
-          ContentValidation = item.GetContentDataConfig()
+          Source = item.GetSourceModuleConfig()!,
+          ContentValidation = item.GetContentDataConfig()!
         });
 
       }
@@ -132,7 +132,7 @@ public class ExportManager : IExportManager
   #endregion
 
   /// <inheritdoc />
-  public void Dispose()
+  public virtual void Dispose()
   {
     Stop();
   }

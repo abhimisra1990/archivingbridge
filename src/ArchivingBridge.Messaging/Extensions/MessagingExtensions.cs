@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Certificate;
 using Bosch.Foundation.Messaging.RabbitMQ;
 using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
@@ -28,6 +29,17 @@ public static class MessagingExtensions
     return services;
   }
 
+  public static void SetId(this ICorrelationIdAccessor obj, string id)
+  {
+    try
+    {
+      obj.CorrelationId = id;
+    }
+    catch 
+    { }
+  }
+
+
 
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
@@ -52,4 +64,5 @@ public static class MessagingExtensions
 
     
   }
+
 }

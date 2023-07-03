@@ -10,11 +10,12 @@
 
   <ItemGroup>
     <Folder Include="Extensions\" />
+    <Folder Include="Commands\" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.Abstractions" Version="4.1.0" />
-    <PackageReference Include="Bosch.Foundation.Messaging.RabbitMQ" Version="2.4.2" />
+    <PackageReference Include="Bosch.Foundation.Abstractions" Version="5.0.0" />
+    <PackageReference Include="Bosch.Foundation.Messaging.RabbitMQ" Version="2.5.0" />
     <PackageReference Include="Bosch.Foundation.Messaging.SubscriptionHandler" Version="2.0.2" />
     <PackageReference Include="MediatR" Version="12.0.1" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="7.0.0" />

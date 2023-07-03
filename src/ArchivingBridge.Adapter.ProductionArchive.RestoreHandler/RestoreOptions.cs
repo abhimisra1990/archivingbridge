@@ -5,6 +5,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
   public class RestoreOptions : IExtensibleDataObject
   {
     #region Properties
+
     /// <summary>
     /// Gets or sets the ArchiveFlag indicator.
     /// </summary>
@@ -28,7 +29,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// </summary>
     [DataMember]
     public string MetaFileName { get; set; }
-
 
     /// <summary>
     /// Gets or sets the ChecksumFile name.
@@ -66,7 +66,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     [DataMember]
     public string Password { get; set; }
 
-    #endregion
+    #endregion Properties
+
     #region IExtensibleDataObject Members
 
     /// <summary>
@@ -76,6 +77,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <returns>An <see cref="T:System.Runtime.Serialization.ExtensionDataObject"/> that contains data that is not recognized as belonging to the data contract.</returns>
     public ExtensionDataObject ExtensionData { get; set; }
 
-    #endregion
+    #endregion IExtensibleDataObject Members
   }
 }

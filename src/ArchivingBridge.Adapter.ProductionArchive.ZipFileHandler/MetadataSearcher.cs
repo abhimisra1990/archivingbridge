@@ -21,7 +21,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     private const string SettingsKeyQualityDataDirectory = "QualityDataDirectory.Source";
     private const string SettingsKeyResultsDirectory = "Results.Directory";
-    private const string SettingsKeyResultsNamePrefix = "Results.NamePrefix";
 
     private const string TestFName = "QdsTestFile1.tst";
 
@@ -56,9 +55,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       if (!Directory.Exists(_qualityDataDirectory))
         throw new ArgumentException($"The directory {_qualityDataDirectory} for the key QualityDataDirectory.Source does not exist.");
 
-      //if (new List<string>(Directory.EnumerateFiles(_qualityDataDirectory)).Count == 0)
-      //  throw new ArgumentException($"The directory {_qualityDataDirectory} for the key QualityDataDirectory.Source is empty.");
-
       var keyResultsDirectory = dictConfigData[SettingsKeyResultsDirectory];
       if (!Directory.Exists(keyResultsDirectory))
         throw new ArgumentException($"The directory {keyResultsDirectory} for the key {SettingsKeyResultsDirectory} does not exist!");
@@ -89,7 +85,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       threadMeasure.Start();
       _stopWatch = new Stopwatch();
       _stopWatch.Start();
-      //SearchRecursive(directoryPath, filter);
       _stopWatch.Stop();
       Thread.Sleep(250);
       LogMeasurement();
@@ -149,37 +144,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       var archivesPerTime = (_countArchives / ((double)elapsedMilliseconds / 1000));
       _logger.LogInformation($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec.");
     }
-
-    ///// <summary>Searches the recursive.</summary>
-    ///// <param name="directoryPath">The directory path.</param>
-    ///// <param name="filter">The filter.</param>
-    //private void SearchRecursive(string directoryPath, MetadataFilter filter)
-    //{
-    //  var childDirectories = Directory.GetDirectories(directoryPath);
-    //  foreach (var child in childDirectories)
-    //  {
-    //    SearchRecursive(child, filter);
-    //  }
-
-    //  var zipArchives = Directory.GetFiles(directoryPath, "*.zip");
-
-    //  foreach (var archivePath in zipArchives)
-    //  {
-    //    var zipMetadata = new ZipMetadata(archivePath);
-    //    if (!zipMetadata.IsSuccessfullyCreated())
-    //    {
-    //      zipMetadata.ZipArchive?.Dispose();
-    //      InternalLogWriter.LogInstance.WriteLine($"Can not read archive {archivePath} or no xml file found in archive!");
-    //    }
-    //    else
-    //    {
-    //      ExecuteParser(filter, zipMetadata);
-    //      zipMetadata.ZipArchive.Dispose();
-    //    }
-
-    //    _countArchives++;
-    //  }
-    //}
 
     /// <summary>Executes the parser.</summary>
     /// <param name="filter">The filter.</param>
