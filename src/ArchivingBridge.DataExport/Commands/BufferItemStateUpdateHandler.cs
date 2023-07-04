@@ -3,13 +3,14 @@
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
 
 public class BufferItemStateUpdateHandler : CommandHandlerBase, IRequestHandler<BufferItemStateUpdate, bool>
 {
-  public BufferItemStateUpdateHandler(ILogger<BufferItemStateUpdateHandler> logger, IExportBufferRepo exportBufferRepo) : base (logger, exportBufferRepo)
+  public BufferItemStateUpdateHandler(ILogger<BufferItemStateUpdateHandler> logger, IServiceScopeFactory serviceScopeFactory) : base(logger, serviceScopeFactory)
   { }
 
   /// <inheritdoc />
@@ -17,11 +18,11 @@ public class BufferItemStateUpdateHandler : CommandHandlerBase, IRequestHandler<
   {
     try
     {
-      var res = await _exportBufferRepo.UpdateState(request.Identifier, request.ArchivingState, request.Message, request.CustomData, request.BundleId);
-      
-      // TODO: Log Debug Message ?
+      using var scope = _serviceScopeFactory.CreateScope();
 
-      return res;
+      var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
+
+      return await repo.UpdateState(request.Identifier, request.ArchivingState, request.Message, request.CustomData, request.BundleId); ;
     }
     catch (Exception ex)
     {

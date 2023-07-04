@@ -1,4 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+#if DEBUG
 
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Authorization.Attributes;
@@ -13,6 +14,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 
+
+
 [ApiVersion("1.0")]
 [ApiController]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
@@ -22,11 +25,13 @@ public class DataExportController: BaseController
   protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:export";
 
   private readonly IExportManager _exportManager;
+  private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
   /// <inheritdoc />
-  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
+  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor, ICorrelationIdAccessor correlationIdAccessor) : base(logger, mediator, tenantAccessor)
   {
     _exportManager = exportManager;
+    _correlationIdAccessor = correlationIdAccessor;
   }
 
 
@@ -50,6 +55,8 @@ public class DataExportController: BaseController
     {
       throw new ArgumentNullException(nameof(bufferItems));
     }
+
+    EvalCorrelationId();
 
     var cfg = await _mediator.Send(new ModuleConfigRequest()
     {
@@ -82,6 +89,8 @@ public class DataExportController: BaseController
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
+    EvalCorrelationId();
+
     var bundles = await _mediator.Send(new ExportBundleRequest());
 
     return Ok(bundles);
@@ -98,6 +107,8 @@ public class DataExportController: BaseController
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Delete, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
+    EvalCorrelationId();
+
     var res = await _mediator.Send(new ExportBundleDelete()
     {
       Identifier = identifier
@@ -109,4 +120,10 @@ public class DataExportController: BaseController
     return new BadRequestObjectResult("Failed to delete bundle.");
   }
 
+  private void EvalCorrelationId()
+  {
+    if (string.IsNullOrWhiteSpace(_correlationIdAccessor.CorrelationId)) _correlationIdAccessor.CorrelationId = Guid.NewGuid().ToString();
+  }
 }
+
+#endif

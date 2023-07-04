@@ -4,6 +4,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
@@ -11,16 +12,18 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
 public class ExportBundleRequestHandler : CommandHandlerBase, IRequestHandler<ExportBundleRequest, List<ExportDataBundle>>
 {
   /// <inheritdoc />
-  public ExportBundleRequestHandler(ILogger<ExportBundleRequestHandler> logger, IExportBufferRepo exportBufferRepo) : base(logger, exportBufferRepo) { }
+  public ExportBundleRequestHandler(ILogger<ExportBundleRequestHandler> logger, IServiceScopeFactory serviceScopeFactory) : base(logger, serviceScopeFactory) { }
 
   /// <inheritdoc />
   public async Task<List<ExportDataBundle>> Handle(ExportBundleRequest request, CancellationToken cancellationToken)
   {
     try
     {
-      var res = await _exportBufferRepo.GetBundles(request.ConfigKey,  request.State, request.MinAge);
+      using var scope = _serviceScopeFactory.CreateScope();
 
-      return res;
+      var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
+
+      return await repo.GetBundles(request.ConfigKey, request.State, request.MinAge);
     }
     catch (Exception ex)
     {

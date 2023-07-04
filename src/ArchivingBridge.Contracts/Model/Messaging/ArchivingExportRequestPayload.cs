@@ -7,16 +7,40 @@ using Newtonsoft.Json;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 
+/// <summary>
+/// Payload definition type for archiving export requests.
+/// </summary>
 [TypedEntity("urn:bosch:nexeed:archiving:export:request-payload:v1")]
 public class ArchivingExportRequestPayload : MessagePayload
 {
+  private const string AERP_PROP_CONTENTINFO = "contentInfo";
+
+  /// <summary>
+  /// Gets or sets the module specific meta information structure.
+  /// </summary>
   [Required]
-  [JsonProperty("contentInfo")]
+  [JsonProperty(AERP_PROP_CONTENTINFO)]
   public ContentInfoItem ContentInfo { get; set; }
+
+  /// <summary>
+  /// Creates a new instance of type <see cref="ArchivingExportRequestPayload"/>.
+  /// </summary>
+  public ArchivingExportRequestPayload()
+  {
+    ContentInfo ??= new ContentInfoItem();
+  }
 }
 
+/// <summary>
+/// ContentInfoItem class. Defines the essential payload content elements for an a
+/// </summary>
+[TypedEntity("urn:bosch:nexeed:archiving:export:request:contentinfo:v1")]
 public class ContentInfoItem
 {
+  private const string CII_PROP_SOURCE = "source";
+  private const string CII_PROP_CONTENTHASH = "contentHash";
+  private const string CII_PROP_METAINFOITEMS = "metaInfoItems";
+
   /// <summary>
   /// Gets or sets the source description of the related archiving repo.
   /// </summary>
@@ -25,17 +49,20 @@ public class ContentInfoItem
   /// </remarks>
   [StringLength(100, ErrorMessage = GlobalConst.ErrorMessages.MaxValueLength)]
   [Required]
-  [JsonProperty("source")]
-  public string Source { get; set; }
-  
+  [JsonProperty(CII_PROP_SOURCE)]
+  public string Source { get; set; } = null!;
+
   /// <summary>
   /// Gets or sets the hash value that was generated on the related archiving repository item.
   /// </summary>
   [Required]
-  [JsonProperty("contentHash")]
-  public string ContentHash { get; set; }
+  [JsonProperty(CII_PROP_CONTENTHASH)]
+  public string ContentHash { get; set; } = null!;
 
+  /// <summary>
+  /// Gets or sets the (hash)list of custom/module-specific meta elements that can be used for later data queries respectively record identification.
+  /// </summary>
   [Required]
-  [JsonProperty("metaInfoItems")]
-  public Dictionary<string, object> MetaInfoItems { get; set; }
+  [JsonProperty(CII_PROP_METAINFOITEMS, TypeNameHandling = TypeNameHandling.None)]
+  public Dictionary<string, object> MetaInfoItems { get; set; } = null!;
 }

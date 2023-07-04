@@ -7,10 +7,10 @@ using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
+using Bosch.Nexeed.ArchivingBridge.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Services;
-using MediatR;
 using Elastic.Apm.AspNetCore;
 using Elastic.Apm.DiagnosticSource;
 using Elastic.Apm.EntityFrameworkCore;
@@ -39,7 +39,7 @@ public static class ServiceExtensions
     services.AddSwaggerGen();
   }
 
-  public static WebApplication? UseFoundationSwagger(this WebApplication? app)
+  public static WebApplication UseFoundationSwagger(this WebApplication app)
   {
     if (!app.Environment.IsProduction())
     {
@@ -69,8 +69,10 @@ public static class ServiceExtensions
                           cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly(),
                                                              typeof(ExportManager).Assembly,
                                                              typeof(IExportManager).Assembly,
-                                                             typeof(IExportBufferDbContext).Assembly)
+                                                             typeof(IExportBufferDbContext).Assembly,
+                                                             typeof(MessageSubscriber).Assembly)
     );
+
   }
 
   public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)

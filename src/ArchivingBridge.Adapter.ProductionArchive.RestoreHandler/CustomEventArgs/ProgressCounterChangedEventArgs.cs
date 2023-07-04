@@ -3,13 +3,16 @@
   public class ProgressCounterChangedEventArgs
   {
     #region Private Members
+
     /// <summary>
     /// Counter
     /// </summary>
     private int _counter;
-    #endregion
+    
+    #endregion Private Members
 
     #region Public Properties
+
     /// <summary>
     /// Counter Property
     /// </summary>
@@ -18,9 +21,11 @@
       get { return _counter; }
       set { _counter = value; }
     }
-    #endregion
+
+    #endregion Public Properties
 
     #region Constructor
+
     /// <summary>
     /// Creates a new Instance
     /// </summary>
@@ -29,6 +34,7 @@
     {
       Counter = counter;
     }
-    #endregion
+
+    #endregion Constructor
   }
 }

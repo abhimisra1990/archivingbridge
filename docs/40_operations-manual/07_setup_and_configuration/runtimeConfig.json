@@ -83,7 +83,9 @@
   "module": {
     "url": "https://localhost/qd-archiving/{tenantId}/{id}",
     "clientName": "someClientId",
-    "validateHash": true
+    "validateHash": true,
+    "maxWorkers": 5,
+    "downloadRetryCount": 3
   },
   "adapter": {
     "name": "prod-archive",

@@ -1,0 +1,43 @@
+{
+  "$type": "urn:bosch:nexeed:archiving:export:request:v1",
+  "ownerId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "contentType": "Zip",
+  "contentId": "52993ee4-4860-409c-89e2-4b77e8774655",
+  "correlationId": "dcf8fc8f-f3c2-4839-998a-7df11eb3a3f9",
+  "msgId": "3297418e-8651-4485-9380-d6c3efd403a7",
+  "msgSender": "test-client2",
+  "msgSendTime": "2023-04-26T12:40:01.0569701+00:00",
+  "msgTopic": "nx-archiving-requests.qdab",
+  "payload": {
+    "$type": "urn:bosch:nexeed:archiving:export:request-payload:v1",
+    "eventId": "a73694bb-a3c5-4f24-8ce8-f608ea1b9171",
+    "eventTime": "2023-04-26T12:40:01.0568944+00:00",
+    "contentInfo": {
+      "$type": "urn:bosch:nexeed:archiving:export:request:contentinfo:v1",
+      "source": "FeP:CP4",
+      "contentHash": "E9B122D381A149EB50BFAD13318EC7AF",
+      "metaInfoItems": {
+        "Identifier": "20230426T123039_RESULT_PARTDETAILS_GROUP_4_4",
+        "LocationId": "00000000014000400001100010001",
+        "PartAttribute": null,
+        "TypeNo": "1038307997",
+        "TypeVar": "1038308760",
+        "TypeVersion": "4",
+        "ResultDate": "2023-04-26T12:30:42.363Z",
+        "ResultState": "1",
+        "SerialNumber": null,
+        "SerialNumberDate": null,
+        "OrderId": null,
+        "Batch": "WPC",
+        "ProcNo": "2002",
+        "PartClass": null,
+        "Release": null,
+        "LotId": null,
+        "PackageId": null,
+        "ProductFamily": null,
+        "Lines": "Assembly",
+        "PackageResultDate": null
+      }
+    }
+  }
+}

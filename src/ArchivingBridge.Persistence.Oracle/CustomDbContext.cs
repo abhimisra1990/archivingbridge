@@ -12,7 +12,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
-  public const string CONN_STRING = @"Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)));User ID=BCI_TRC_DEV_CON01;Password=bcidev2022";
+  internal const string CONN_STRING = @"<INSERT VALID DB CONN-STRING DURING DEV>";
 
   /// <inheritdoc />
   public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options, ConfigSettingsOptions csOptions) : base(options, csOptions) { }

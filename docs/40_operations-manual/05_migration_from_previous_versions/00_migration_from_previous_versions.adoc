@@ -1,5 +1,0 @@
-== Migration from Previous Versions
-
-
-// add a sections for each migration path
-=== Migration from n to n+1

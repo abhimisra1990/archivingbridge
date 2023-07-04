@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
@@ -17,7 +16,7 @@ public class FileSystemAdapter : IArchivingAdapter
 {
   private const int SleepTimeProcessing = 500;
   private const int SleepTimeReenterProcess = 60000;
-  private const int MaxReenterCopyProcessCount = 3;
+  private const int MaxReenterCopyProcessCount = 1;
   private const int MinAgeHours = 48;
 
   private readonly IMediator _mediator;
@@ -140,7 +139,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Collects the export notification item.
   /// </summary>
   /// <param name="item">The export notification item.</param>
-  private async void CollectItem(ExportNotification? item)
+  private async Task CollectItem(ExportNotification? item)
   {
     if (item == null) return;
 
@@ -182,6 +181,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     try
     {
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }
     catch (Exception ex)
@@ -196,7 +196,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Checks to re-enter zip file copy process, if export buffer entries are found, that are older than 24 hours.
   /// </summary>
   /// <param name="configKey">The configuration key.</param>
-  private async void CheckReEnterZipFileCopyProcess(Guid? configKey)
+  private async Task CheckReEnterZipFileCopyProcess(Guid? configKey)
   {
     PendingExportDataRequest pendingExportDataRequest;
 
@@ -243,6 +243,10 @@ public class FileSystemAdapter : IArchivingAdapter
     }
   }
 
+  /// <summary>
+  /// Sets the export data items to pending.
+  /// </summary>
+  /// <param name="exportDataItems">The export data items.</param>
   private void SetExportDataItemsToPending(ICollection<ExportDataRecord> exportDataItems)
   {
     foreach (var curExportDataItem in exportDataItems)

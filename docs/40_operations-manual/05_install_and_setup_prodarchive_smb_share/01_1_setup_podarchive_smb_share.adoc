@@ -1,0 +1,175 @@
+=== Setup Prod.Archive SMB Share
+
+==== Create Namespace
+
+If there is no Kubernetes system namespace 'parttraace' yet, create one with the following command:
+
+[,cmd]
+----
+> kubectl create ns parttrace
+----
+
+Otherwise check, if there is a pod image with then name prefix 'archiving-service-deployment' already running on that namespace:
+
+[,cmd]
+----
+> kubectl get pods -n parttrace
+----
+
+==== Create SMB Share Secret
+
+Now create the secret for the smb share using the Windows user credentials without specifying the domain:
+
+[,cmd]
+----
+> kubectl create secret generic smbcreds --from-literal username=<ShareUser1> --from-literal password="<Password1>" -n parttrace
+----
+
+You can verify that the secret was successfully added by using the following command:
+
+[,cmd]
+----
+> kubectl get secrets -n parttrace
+----
+
+It should show something like:
+
+[,cmd]
+====
+----
+NAME       TYPE     DATA   AGE
+smbcreds   Opaque   2      
+----
+====
+
+==== Create SMB Share Storage Class 
+
+After this the SMB share settings can now be applied.
+For that first use the following storage class yaml file:
+
+====
+.smb_StorageClass.yaml
+[,cmd]
+----
+include::smb_config/smb_StorageClass.yaml[]
+----
+====
+
+And apply it by executing the command
+[,cmd]
+----
+> kubectl apply -f smb_StorageClass.yaml
+----
+
+To verify that the storage class was successfully created use the following command:
+
+[,cmd]
+----
+> kubectl get sc
+----
+
+It should show something like:
+
+[,cmd]
+====
+----
+NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+smb-prodarchive        smb.csi.k8s.io          Retain          Immediate              false                     
+----
+====
+
+==== Create SMB Share Persistent Volume 
+
+Afterwards a persistent volume needs to be created for the smb share.
+You can use the following yaml file for that:
+
+====
+.smb_PersistentVolume.yaml
+[,cmd]
+----
+include::smb_config/smb_PersistentVolume.yaml[]
+----
+====
+
+And apply it by executing the command
+[,cmd]
+----
+> kubectl apply -f smb_PersistentVolume.yaml
+----
+
+==== Create SMB Share Persistent Volume Claim
+
+Now you can create a persistent volume claim for the smb share.
+The following yaml file can be used for that:
+
+====
+.smb_PersistentVolume.yaml
+[,cmd]
+----
+include::smb_config/smb_PersistentVolumeClaim.yaml[]
+----
+====
+
+And apply it by executing the command
+[,cmd]
+----
+> kubectl apply -f smb_PersistentVolumeClaim.yaml
+----
+
+Now all preconditions are fullfilled for using the prod.archive smb share.
+To verify that the persistent volume and the corresponding volume claim are bound correctly, you can use the following commands:
+
+[,cmd]
+----
+> kubectl get pv
+----
+
+It should show something like:
+
+[,cmd]
+====
+----
+NAME               CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                               STORAGECLASS       
+pv-smb-prodarchive 10Gi       RWX            Retain           Bound    parttrace/pvc-smb-prodarchive-0     smb-prodarchive                  
+----
+====
+
+[,cmd]
+----
+> kubectl get pvc -n parttrace
+----
+
+It should show something like:
+
+[,cmd]
+====
+----
+NAME                         STATUS   VOLUME                    CAPACITY   ACCESS MODES   STORAGECLASS           AGE
+pvc-smb-prodarchive-0        Bound    pv-smb-prodarchive-test   10Gi       RWX            smb-prodarchive-test               
+----
+====
+
+[IMPORTANT]
+Make sure that the status for both the persistent volume and the persistent volume claim is 'Bound' and the reclaim policy is 'Retain'.
+If the PV and the PVC do not have the status 'Bound', it means that something went wrong, when creating both.
+If the reclaim policy for the PV is different than 'Retain', e.g. 'Delete' it means that all data on the smb share will be automatically removed, when the PV is deleted within the Kubernetes system / cluster.
+In that case remaining bundle zip files are removed, before they are archived, which would lead to data loss.
+
+
+==== Add SMB Share Usage in HELM Chart File
+
+To finally use the smb share within your Kubernetes pod you can add the following section to the "values.yaml" file:
+
+[source,yaml]
+----
+   # Mount prod.Archive share
+    volume:
+      size: 10Gi
+      name: pvc-smb-prodarchive-0
+      mountPath: /mnt/smb/prod-archive1
+----
+
+[TIP]
+If you use HELM Charts in an update mode, the section inside "values.yaml" file needs to be commented out, after it was executed one time.
+Otherwise you will get an error the next time you deploy it.
+For production side usage there will be a different approach with most steps to be executed within HELM Charts scripts.

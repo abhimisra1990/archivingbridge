@@ -11,14 +11,24 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport;
 
 public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
 {
+  #region Constants
+
+  //private const string CONTENT_TYPE_ZIP = "application/zip";
+  private const string PLACEHOLDER_TENANT_ID = "{tenantId}";
+  private const string PLACEHOLDER_ID = "{id}";
+
+  #endregion
+
+  #region Members
+
   private readonly ILogger<ArchivingSourceServiceClient> _logger;
   private readonly IHttpClientFactory _httpClientFactory;
   private readonly ITenantAccessor _tenantAccessor;
   private readonly ICorrelationIdAccessor? _correlationIdAccessor;
   private readonly JsonSerializerOptions? _serializerOptions;
-  private const string CONTENT_TYPE_ZIP = "application/zip";
-  private const string PLACEHOLDER_TENANT_ID = "{tenantId}";
-  private const string PLACEHOLDER_ID = "{id}";
+
+  #endregion
+  
 
   public ArchivingSourceServiceClient(ILogger<ArchivingSourceServiceClient> logger,
     IHttpClientFactory httpClientFactory,

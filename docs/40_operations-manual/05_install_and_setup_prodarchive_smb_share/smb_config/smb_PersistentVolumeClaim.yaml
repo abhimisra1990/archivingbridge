@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-smb-prodarchive-0
+  namespace: parttrace
+spec:
+  accessModes:
+  - ReadWriteMany
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: smb-prodarchive
+  volumeMode: Filesystem
+  volumeName: pv-smb-prodarchive
