@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
+using System.IO;
 
 #endregion Using Directives
 
@@ -629,6 +630,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       stream.Write(zipMetadata.ZipData);
       stream.Close();
 
+      var sbDirs = new StringBuilder();
+      foreach (var sourceDirectoryPath in _listCreatedDirectories)
+      {
+        sbDirs.Append($"{sourceDirectoryPath}, ");
+      }
+
+      LogFilePathDeleteActions($"In CreateAdditionalArchiveFiles(), before _listCreatedDirectories.Add:\"{destinationDirectory}\", the following source paths are still in _listCreatedDirectories: \"{sbDirs}\".");
+      LogFilePathDeleteActions($"In CreateAdditionalArchiveFiles(), _listCreatedDirectories.Add:\"{destinationDirectory}\".");
       _listCreatedDirectories.Add(destinationDirectory);
 
       using (var streamWriter = File.CreateText(Path.Combine(destinationDirectory, "COMMANDS")))
@@ -750,7 +759,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
       }
 
-      _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+      LogFilePathDeleteActions($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+
+      if (sbDirsNotExisting.Length > 0)
+      {
+        _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+      }
 
       foreach (var sourceDirectoryPath in _listCreatedDirectories)
       {
