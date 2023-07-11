@@ -818,7 +818,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       try
       {
         LogFilePathDeleteActions($"In ZipBundle(), DeleteFilesRecursively: \"{bundlePath}\".");
-        DeleteFilesRecursively(bundlePath);
+
+        if (Directory.Exists(bundlePath))
+        {
+          DeleteFilesRecursively(bundlePath);
+        }
 
         LogFilePathDeleteActions($"In ZipBundle(), Directory.Delete: \"{bundlePath}\".");
         Directory.Delete(bundlePath, true);
