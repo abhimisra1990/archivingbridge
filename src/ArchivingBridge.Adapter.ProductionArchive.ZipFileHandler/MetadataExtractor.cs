@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
+using System.IO;
 
 #endregion Using Directives
 
@@ -733,6 +734,23 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
       }
 
+      var sbDirs = new StringBuilder();
+      var sbDirsNotExisting = new StringBuilder();
+      foreach (var sourceDirectoryPath in _listCreatedDirectories)
+      {
+        sbDirs.Append($"{sourceDirectoryPath}, ");
+
+        if (!Directory.Exists(sourceDirectoryPath))
+        {
+          sbDirsNotExisting.Append($"{sourceDirectoryPath}, ");
+        }
+      }
+
+      if (sbDirsNotExisting.Length > 0)
+      {
+        _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+      }
+
       foreach (var sourceDirectoryPath in _listCreatedDirectories)
       {
         var destDirectoryName = Path.Combine(bundlePath, new DirectoryInfo(sourceDirectoryPath).Name);
@@ -784,8 +802,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       try
       {
-        DeleteFilesRecursively(bundlePath);
-        Directory.Delete(bundlePath, true);
+        if (Directory.Exists(bundlePath))
+        {
+          DeleteFilesRecursively(bundlePath);
+          Directory.Delete(bundlePath, true);
+        }
       }
       catch (Exception exc)
       {
@@ -892,6 +913,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="path">The path.</param>
     private void DeleteFilesRecursively(string path)
     {
+      _logger.LogDebug($"Starting to delete files recursively for path \"{path}\".");
+
+      if (!Directory.Exists(path))
+      {
+        _logger.LogInformation($"Path \"{path}\" does not exist any more and does not need to be deleted.");
+        return;
+      }
+
       var directories = new DirectoryInfo(path).GetDirectories();
       foreach (var currentDirectory in directories)
         DeleteFilesRecursively(currentDirectory.FullName);
