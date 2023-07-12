@@ -630,14 +630,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       stream.Write(zipMetadata.ZipData);
       stream.Close();
 
-      var sbDirs = new StringBuilder();
-      foreach (var sourceDirectoryPath in _listCreatedDirectories)
-      {
-        sbDirs.Append($"{sourceDirectoryPath}, ");
-      }
-
-      LogFilePathDeleteActions($"In CreateAdditionalArchiveFiles(), before _listCreatedDirectories.Add:\"{destinationDirectory}\", the following source paths are still in _listCreatedDirectories: \"{sbDirs}\".");
-      LogFilePathDeleteActions($"In CreateAdditionalArchiveFiles(), _listCreatedDirectories.Add:\"{destinationDirectory}\".");
       _listCreatedDirectories.Add(destinationDirectory);
 
       using (var streamWriter = File.CreateText(Path.Combine(destinationDirectory, "COMMANDS")))
@@ -676,8 +668,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        LogFilePathDeleteActions($"In CanWriteToPath(), File.Delete: \"{filePath}\".");
-
         File.Delete(filePath);
 
         Thread.Sleep(500);
@@ -694,8 +684,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        LogFilePathDeleteActions($"In SecurelyDeleteFile(), File.Delete: \"{filePath}\".");
-
         File.Delete(filePath);
 
         Thread.Sleep(500);
@@ -759,8 +747,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
       }
 
-      LogFilePathDeleteActions($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
-
       if (sbDirsNotExisting.Length > 0)
       {
         _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
@@ -817,15 +803,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       try
       {
-        LogFilePathDeleteActions($"In ZipBundle(), DeleteFilesRecursively: \"{bundlePath}\".");
-
         if (Directory.Exists(bundlePath))
         {
           DeleteFilesRecursively(bundlePath);
+          Directory.Delete(bundlePath, true);
         }
-
-        LogFilePathDeleteActions($"In ZipBundle(), Directory.Delete: \"{bundlePath}\".");
-        Directory.Delete(bundlePath, true);
       }
       catch (Exception exc)
       {
@@ -937,11 +919,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       if (!Directory.Exists(path))
       {
         _logger.LogInformation($"Path \"{path}\" does not exist any more and does not need to be deleted.");
-        LogFilePathDeleteActions($"Path \"{path}\" was not found any more.");
         return;
       }
-
-      LogFilePathDeleteActions($"Deleting path \"{path}\".");
 
       var directories = new DirectoryInfo(path).GetDirectories();
       foreach (var currentDirectory in directories)
@@ -950,17 +929,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       var files = new DirectoryInfo(path).GetFiles();
       foreach (var currentFile in files)
         currentFile.Delete();
-    }
-
-    //TODO: To Delete Later
-    private void LogFilePathDeleteActions(string message)
-    {
-      var streamWriter = File.AppendText(@"/tmp/ab_metadata1.log");
-
-      var curLine = $"[{DateTime.Now.ToShortDateString()} {DateTime.Now.ToShortTimeString()}] {message}";
-      streamWriter.WriteLine(curLine);
-      streamWriter.Flush();
-      streamWriter.Close();
     }
 
     #endregion BUNDLING
