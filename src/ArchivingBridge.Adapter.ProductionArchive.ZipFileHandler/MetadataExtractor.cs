@@ -360,7 +360,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
 
-      LogFilePathDeleteActions($"In ProcessCreateBundleAndSendToCiShare(), Directory.Delete: \"{_workingPath}\".");
       Directory.Delete(_workingPath, true);
 
       var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger,
