@@ -1,12 +1,13 @@
 ﻿using System.Data;
 using System.Globalization;
 using System.Text;
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 
-using Bosch.OpCon.DataServices.Oracle;
-
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
+
+using OracleAPIHelper = Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess.OracleAPIHelperInternal;
 
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
