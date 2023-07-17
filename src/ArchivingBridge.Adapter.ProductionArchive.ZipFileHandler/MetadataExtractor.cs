@@ -360,7 +360,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
 
-      Directory.Delete(_workingPath, true);
+      if (Directory.Exists(_workingPath))
+      {
+        Directory.Delete(_workingPath, true);
+      }
 
       var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger,
         _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
@@ -597,6 +600,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       foreach (var curJsonProperty in archiveItem.MetaInfo.RootElement.EnumerateObject())
       {
+        _logger.LogDebug($"In InitIxarAttributes(), IXATTR attribute \"{curJsonProperty.Name}\" provided.");
+
         _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
       }

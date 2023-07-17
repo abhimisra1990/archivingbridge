@@ -34,9 +34,13 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null, Guid? bundleId = null)
   {
+    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.ExportBuffer.FindAsync().");
+
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
     if (item == null) return false;
+
+    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), after _dbContext.ExportBuffer.FindAsync(): item found.");
 
     item.ArchivingState = (short)state;
     item.LastChanged = DateTimeOffset.Now;
@@ -68,9 +72,15 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       }
     }
 
+    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.ExportBuffer.Update().");
+
     _dbContext.ExportBuffer.Update(item);
 
+    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.SaveChangesAsync().");
+
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.SaveChangesAsync(): res is \"{res}\".");
 
     return res > 0;
   }
@@ -78,6 +88,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<Guid> Create(ExportDataRecord record)
   {
+    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.ExportBuffer.Add().");
+
     var item = _dbContext.ExportBuffer.Add(new ExportBufferItem()
     {
       Identifier = Guid.NewGuid(),
@@ -90,7 +102,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       LastChanged = DateTimeOffset.Now
     });
 
+    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.SaveChangesAsync().");
+
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    _logger.LogDebug($"In ExportBufferRepo.Create(), after _dbContext.SaveChangesAsync(): res is \"{res}\".");
+
     if (res > 0) return item.Entity.Identifier;
 
     return Guid.Empty;
