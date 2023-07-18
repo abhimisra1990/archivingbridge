@@ -19,11 +19,19 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
   {
     try
     {
+      _logger.LogDebug($"In BufferItemCreateHandler.Handle(), before _serviceScopeFactory.CreateScope().");
+
       using var scope = _serviceScopeFactory.CreateScope();
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
 
+      _logger.LogDebug($"In BufferItemCreateHandler.Handle(), before repo.Create().");
+
       var res = await repo.Create(request.Item);
+
+      _logger.LogDebug($"In BufferItemCreateHandler.Handle(), after repo.Create(): res is \"{res}\".");
+
+      scope.Dispose();
 
       return res;
     }
