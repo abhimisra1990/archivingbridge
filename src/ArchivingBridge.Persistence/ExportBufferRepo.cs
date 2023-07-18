@@ -104,11 +104,13 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var item = _dbContext.ExportBuffer.Add(entity);
 
-    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.SaveChangesAsync().");
+    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.SaveChanges().");
 
-    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    var res = _dbContext.SaveChanges();
 
-    _logger.LogDebug($"In ExportBufferRepo.Create(), after _dbContext.SaveChangesAsync(): res is \"{res}\".");
+    //var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
+    _logger.LogDebug($"In ExportBufferRepo.Create(), after _dbContext.SaveChanges(): res is \"{res}\".");
 
     if (res > 0) return item.Entity.Identifier;
 
