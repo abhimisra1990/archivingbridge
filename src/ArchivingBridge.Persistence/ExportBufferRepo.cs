@@ -88,9 +88,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<Guid> Create(ExportDataRecord record)
   {
-    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.ExportBuffer.Add().");
-
-    var item = _dbContext.ExportBuffer.Add(new ExportBufferItem()
+    var entity = new ExportBufferItem
     {
       Identifier = Guid.NewGuid(),
       ConfigKey = record.ConfigKey,
@@ -100,7 +98,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       ContentData = record.ContentData,
       ContentMetaInfo = record.ContentMetaInfo,
       LastChanged = DateTimeOffset.Now
-    });
+    };
+
+    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.ExportBuffer.Add(): ExportBufferItem.Identifier is \"{entity.Identifier}\",  ExportBufferItem.ConfigKey is \"{entity.ConfigKey}\", ExportBufferItem.ContentId is \"{entity.ContentId}\",  ExportBufferItem.ContentType is \"{entity.ContentType}\",  ExportBufferItem.ContentData is \"{entity.ContentData}\", ExportBufferItem.ContentMetaInfo is \"{entity.ContentMetaInfo}\",  ExportBufferItem.LastChanged is \"{entity.LastChanged}\"");
+
+    var item = _dbContext.ExportBuffer.Add(entity);
 
     _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.SaveChangesAsync().");
 
