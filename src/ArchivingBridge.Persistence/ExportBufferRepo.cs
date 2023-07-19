@@ -270,6 +270,10 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     await bundle.LoadBufferItemsAsync(_dbContext);
 
+    _logger.LogDebug($"In ExportBufferRepo.DeleteBundle(), before includeReferences: identifier is \"{identifier}\".");
+
+    /*
+    
     if (includeReferences)
     {
       if (bundle.BufferItems != null)
@@ -300,6 +304,9 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (res > 0) return true;
 
     return false;
+    */
+
+    return true;
   }
 
   #region Private Methods
