@@ -265,12 +265,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true)
   {
+    _logger.LogDebug($"In ExportBufferRepo.DeleteBundle(), before _dbContext.ExportBundles.FindAsync(): identifier is \"{identifier}\".");
+
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
     if (bundle == null) return false;
 
     await bundle.LoadBufferItemsAsync(_dbContext);
-
-    _logger.LogDebug($"In ExportBufferRepo.DeleteBundle(), before includeReferences: identifier is \"{identifier}\".");
 
     /*
     
