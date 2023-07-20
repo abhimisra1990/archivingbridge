@@ -1,5 +1,6 @@
 ﻿#region Using Directives
 
+using System.Collections;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
@@ -17,7 +18,6 @@ using Microsoft.Extensions.Logging;
 
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
-using System.IO;
 
 #endregion Using Directives
 
@@ -214,10 +214,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
             foreach (var curExportDataRecord in curBundle.ExportDataRecords)
             {
-              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName));
+              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName) { ParentExportDataBundle = curBundle });
             }
-
-            DeleteExportBundleEntry(curBundle.Identifier);
 
             _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
           }
@@ -237,16 +235,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         };
 
         if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
+        {
+          DeleteSuccessfulBundles(bundles, archivingItems);
+
           _logger.LogWarning("[Step 6:] Not all parts could be archived.");
+        }
         else
+        {
+          foreach (var curBundle in bundles)
+          {
+            DeleteExportBundleEntry(curBundle.Identifier);
+          }
+
           _logger.LogInformation("[Step 6:] Archiving process successfully finished.");
+        }
 
       }
       catch (Exception exc)
       {
         _logger.LogError($"Re-entering bundle copy process failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
       }
-
     }
 
     #endregion Public Methods
@@ -355,12 +363,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       // Set bundle state to committed.
       CreateOrUpdateExportBundleEntry(bufferBundleItem, ExportBundleState.Committed);
 
-      // Delete export bundle entry.
-      DeleteExportBundleEntry(bufferBundleItem.Identifier);
-
       _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
 
-      Directory.Delete(_workingPath, true);
+      if (Directory.Exists(_workingPath))
+      {
+        Directory.Delete(_workingPath, true);
+      }
 
       var ciProdArchiveAccessor = new CiProdArchiveHandler(_logger,
         _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarConnectionString), _identifierColumnName, _dateColumnName)
@@ -372,9 +380,61 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       };
 
       if (!ArchiveProcessSuccessfullyFinished(ciProdArchiveAccessor, archivingItems))
+      {
         _logger.LogWarning("Step 6: Not all parts could be archived.");
+      }
       else
+      {
+        DeleteExportBundleEntry(bufferBundleItem.Identifier);
+
         _logger.LogInformation("Step 6: Archiving process successfully finished.");
+      }
+    }
+
+    /// <summary>
+    /// Gets all bundles that contain failed archiving items.
+    /// </summary>
+    /// <param name="archivingItems">The archiving items.</param>
+    /// <returns>bundles that contain failed archiving items</returns>
+    private IEnumerable<ExportDataBundle> GetFailedBundles(IEnumerable<ArchivingItem> archivingItems)
+    {
+      var failedBundles = new List<ExportDataBundle>();
+
+      foreach (var curArchivingItem in archivingItems)
+      {
+        if (!curArchivingItem.WasSuccessfullyArchived && !failedBundles.Contains(curArchivingItem.ParentExportDataBundle))
+        {
+          failedBundles.Add(curArchivingItem.ParentExportDataBundle);
+        }
+      }
+
+      return failedBundles;
+    }
+
+    /// <summary>
+    /// Deletes the bundle entries that were successfully processed and do not contain any failed items.
+    /// </summary>
+    /// <param name="bundles">The bundles.</param>
+    /// <param name="archivingItems">The archiving items.</param>
+    private void DeleteSuccessfulBundles(IList<ExportDataBundle> bundles, IEnumerable<ArchivingItem> archivingItems)
+    {
+      // Retrieve failed bundles that will not be removed from internal AB tables.
+      var failedBundles = new List<ExportDataBundle>(GetFailedBundles(archivingItems));
+
+      var bundlesToBeDeleted = new List<ExportDataBundle>();
+
+      foreach (var curBundle in bundles)
+      {
+        if (!failedBundles.Contains(curBundle))
+        {
+          bundlesToBeDeleted.Add(curBundle);
+        }
+      }
+
+      foreach (var curDelBundle in bundlesToBeDeleted)
+      {
+        DeleteExportBundleEntry(curDelBundle.Identifier);
+      }
     }
 
     /// <summary>
@@ -508,8 +568,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
           foreach (var curFailedArchivingItem in failedArchivingItems)
           {
-            _logger.LogWarning($"RecordIdentifier: {curFailedArchivingItem.RecordId}, Identifier: {curFailedArchivingItem.Identifier}, " +
-                               $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName}");
+            _logger.LogWarning($"Archiving item with RecordIdentifier: {curFailedArchivingItem.RecordId}, Identifier: {curFailedArchivingItem.Identifier}, " +
+                               $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName} and " +
+                               $"ParentExportDataBundle.Identifier: {curFailedArchivingItem.ParentExportDataBundle.Identifier} could not be archived successfully.");
+
+            curFailedArchivingItem.WasSuccessfullyArchived = false;
 
             var sendRes = _mediator.Send(new BufferItemStateUpdate
             {
@@ -529,6 +592,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         foreach (var curSucceededArchivingItem in succeededArchivingItems)
         {
+          curSucceededArchivingItem.WasSuccessfullyArchived = true;
+
           var sendRes = _mediator.Send(new BufferItemStateUpdate
           {
             Identifier = curSucceededArchivingItem.RecordId,
@@ -748,7 +813,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       if (sbDirsNotExisting.Length > 0)
       {
-        _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+        _logger.LogDebug($"Checking list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
       }
 
       foreach (var sourceDirectoryPath in _listCreatedDirectories)

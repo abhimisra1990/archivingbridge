@@ -151,6 +151,22 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// </value>
     public string ParsedArchivePath { get; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether archiving item was successfully archived.
+    /// </summary>
+    /// <value>
+    ///   <c>true</c> if archiving item was successfully archived; otherwise, <c>false</c>.
+    /// </value>
+    public bool WasSuccessfullyArchived { get; set; }
+
+    /// <summary>
+    /// Gets or sets the parent export data bundle.
+    /// </summary>
+    /// <value>
+    /// The parent export data bundle.
+    /// </value>
+    public ExportDataBundle ParentExportDataBundle { get; set; }
+
     #endregion Properties
 
     #region Constructor(s)
