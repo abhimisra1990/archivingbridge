@@ -26,13 +26,9 @@ public class ExportBundleDeleteHandler : CommandHandlerBase, IRequestHandler<Exp
   {
     try
     {
-      _logger.LogDebug($"In ExportBundleDeleteHandler.Handle(), before _serviceScopeFactory.CreateScope().");
-
       using var scope = _serviceScopeFactory.CreateScope();
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
-
-      _logger.LogDebug($"In ExportBundleDeleteHandler.Handle(), before repo.Create().");
 
       return await repo.DeleteBundle(request.Identifier, _deleteReferences);
     }

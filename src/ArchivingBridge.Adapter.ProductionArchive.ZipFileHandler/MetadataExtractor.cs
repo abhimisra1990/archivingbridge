@@ -662,8 +662,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       foreach (var curJsonProperty in archiveItem.MetaInfo.RootElement.EnumerateObject())
       {
-        _logger.LogDebug($"In InitIxarAttributes(), IXATTR attribute \"{curJsonProperty.Name}\" provided.");
-
         _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
       }
@@ -815,7 +813,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       if (sbDirsNotExisting.Length > 0)
       {
-        _logger.LogDebug($"In ZipBundle() of list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
+        _logger.LogDebug($"Checking list of created directories: {sbDirs}, the following do not exist any more: {sbDirsNotExisting}.");
       }
 
       foreach (var sourceDirectoryPath in _listCreatedDirectories)

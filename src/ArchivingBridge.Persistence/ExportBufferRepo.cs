@@ -34,13 +34,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null, Guid? bundleId = null)
   {
-    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.ExportBuffer.FindAsync().");
+    _logger.LogDebug($"Updating state in database for record id: \"{recordId}\".");
 
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
     if (item == null) return false;
-
-    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), after _dbContext.ExportBuffer.FindAsync(): item found.");
 
     item.ArchivingState = (short)state;
     item.LastChanged = DateTimeOffset.Now;
@@ -72,15 +70,9 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       }
     }
 
-    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.ExportBuffer.Update().");
-
     _dbContext.ExportBuffer.Update(item);
 
-    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.SaveChangesAsync().");
-
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-    _logger.LogDebug($"In ExportBufferRepo.UpdateState(), before _dbContext.SaveChangesAsync(): res is \"{res}\".");
 
     return res > 0;
   }
@@ -100,17 +92,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       LastChanged = DateTimeOffset.Now
     };
 
-    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.ExportBuffer.Add(): ExportBufferItem.Identifier is \"{entity.Identifier}\",  ExportBufferItem.ConfigKey is \"{entity.ConfigKey}\", ExportBufferItem.ContentId is \"{entity.ContentId}\",  ExportBufferItem.ContentType is \"{entity.ContentType}\",  ExportBufferItem.ContentData is \"{entity.ContentData}\", ExportBufferItem.ContentMetaInfo is \"{entity.ContentMetaInfo}\",  ExportBufferItem.LastChanged is \"{entity.LastChanged}\"");
+    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", "+ 
+                     $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
 
     var item = _dbContext.ExportBuffer.Add(entity);
 
-    _logger.LogDebug($"In ExportBufferRepo.Create(), before _dbContext.SaveChanges().");
-
-    var res = _dbContext.SaveChanges();
-
-    //var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-    _logger.LogDebug($"In ExportBufferRepo.Create(), after _dbContext.SaveChanges(): res is \"{res}\".");
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     if (res > 0) return item.Entity.Identifier;
 
@@ -265,7 +252,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true)
   {
-    _logger.LogDebug($"In ExportBufferRepo.DeleteBundle(), before _dbContext.ExportBundles.FindAsync(): identifier is \"{identifier}\".");
+    _logger.LogDebug($"Deleting bundle with identifier: \"{identifier}\".");
 
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
     if (bundle == null) return false;
