@@ -291,6 +291,21 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     return false;
   }
 
+  /// <inheritdoc />
+  public async Task<bool?> DeleteBufferItem(Guid identifier)
+  {
+    var item = await _dbContext.ExportBuffer.FindAsync(identifier);
+    if (item == null)
+      return null; // No matching item found;
+
+    _dbContext.ExportBuffer.Remove(item);
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0) return true;
+
+    return false;
+  }
+
   #region Private Methods
 
   private void AddTransactionItem(Guid identifier, string? instanceId)

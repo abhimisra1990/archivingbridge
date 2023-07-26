@@ -21,4 +21,6 @@ public interface IExportBufferRepo
   Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null, string? customData = null);
 
   Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true);
+
+  Task<bool?> DeleteBufferItem(Guid identifier);
 }
