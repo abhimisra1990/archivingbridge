@@ -970,6 +970,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       // If entries in table "ABR_EXP_BUNDLE" shouldn't be deleted for specific tests, exit method.
       if (!RemoveBundleEntriesFromDb)
       {
+        _logger.LogWarning($"Config setting \"removeBundleEntriesFromDb\" is set to false, so bundle entries are not deleted from database table.");
         return;
       }
 
