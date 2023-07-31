@@ -11,11 +11,12 @@
       "clientName": "someClientId",
       "validateHash": true,
       "maxWorkers": 5,
-      "downloadRetryCount": 3 
+      "downloadRetryCount": 3
     },
     "adapter": {
       "name": "prod-archive",
       "exportWorkers": 1,
+      "removeBundleEntriesFromDb": true,
       "targetDbReference": "nexeed-prod-archive",
       "archiveId": "ZM",
       "exportSettings": {
@@ -57,19 +58,19 @@
         "progress_date": "3"
       },
       "ixAttribSettings": {
-          "accessTableNamePattern": null,
-          "tableNamePattern": "T_NEXEED_QD_FeP_CP4", // TODO: clarify if fixed or dynamic definition!
-          "documentFormat": "application/x-zip-compressed",
-          "archivingDateExpression": "to_date(sysdate)",
-          "docIdType": "%s",
-          "archiveIdType": "%s",
-          "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"
-        },
-        "cmdSettings": {
-          "docType": "application/x-zip-compressed",
-          "archiveId": "ZM"
-        }
-
+        "accessTableNamePattern": null,
+        "tableNamePattern": "T_NEXEED_QD_FeP_CP4", // TODO: clarify if fixed or dynamic definition!
+        "documentFormat": "application/x-zip-compressed",
+        "archivingDateExpression": "to_date(sysdate)",
+        "docIdType": "%s",
+        "archiveIdType": "%s",
+        "dateTimeFormat": "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM"
+      },
+      "cmdSettings": {
+        "docType": "application/x-zip-compressed",
+        "archiveId": "ZM"
       }
+
+    }
     }
 }
