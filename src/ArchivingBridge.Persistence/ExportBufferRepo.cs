@@ -34,6 +34,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> UpdateState(Guid recordId, ExportState state, string? message, string? customData = null, Guid? bundleId = null)
   {
+    _logger.LogDebug($"Updating state in database for record id: \"{recordId}\".");
+
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
     if (item == null) return false;
@@ -78,7 +80,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<Guid> Create(ExportDataRecord record)
   {
-    var item = _dbContext.ExportBuffer.Add(new ExportBufferItem()
+    var entity = new ExportBufferItem
     {
       Identifier = Guid.NewGuid(),
       ConfigKey = record.ConfigKey,
@@ -88,9 +90,15 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       ContentData = record.ContentData,
       ContentMetaInfo = record.ContentMetaInfo,
       LastChanged = DateTimeOffset.Now
-    });
+    };
+
+    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", "+ 
+                     $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
+
+    var item = _dbContext.ExportBuffer.Add(entity);
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+
     if (res > 0) return item.Entity.Identifier;
 
     return Guid.Empty;
@@ -244,6 +252,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true)
   {
+    _logger.LogDebug($"Deleting bundle with identifier: \"{identifier}\".");
+
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
     if (bundle == null) return false;
 
@@ -274,6 +284,21 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     }
 
     _dbContext.ExportBundles.Remove(bundle);
+
+    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+    if (res > 0) return true;
+
+    return false;
+  }
+
+  /// <inheritdoc />
+  public async Task<bool?> DeleteBufferItem(Guid identifier)
+  {
+    var item = await _dbContext.ExportBuffer.FindAsync(identifier);
+    if (item == null)
+      return null; // No matching item found;
+
+    _dbContext.ExportBuffer.Remove(item);
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
     if (res > 0) return true;
