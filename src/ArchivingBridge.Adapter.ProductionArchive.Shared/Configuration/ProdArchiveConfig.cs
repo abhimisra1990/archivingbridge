@@ -12,6 +12,9 @@ public class ProdArchiveConfig
   [JsonPropertyName("exportWorkers")]
   public int ExportWorkers { get; set; }
 
+  [JsonPropertyName("removeBundleEntriesFromDb")]
+  public bool RemoveBundleEntriesFromDb { get; set; }
+
   [JsonPropertyName("archiveId")]
   public string ArchiveId { get; set; }
 

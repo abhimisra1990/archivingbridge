@@ -67,6 +67,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     protected string WorkingDirName { get; }
 
+    protected bool RemoveBundleEntriesFromDb { get; }
+
     #endregion Properties
 
     #region Constructor(s)
@@ -92,6 +94,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _logger.LogInformation($"Extracting meta data started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       _ixarAttributes = new IxarAttributes(prodArchiveConfig, _logger);
+
+      RemoveBundleEntriesFromDb = prodArchiveConfig.RemoveBundleEntriesFromDb;
 
       var workingTempDirectory = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarTempDir);
 
@@ -963,6 +967,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="bufferBundleItemId">The buffer bundle item identifier.</param>
     private void DeleteExportBundleEntry(Guid bufferBundleItemId)
     {
+      // If entries in table "ABR_EXP_BUNDLE" shouldn't be deleted for specific tests, exit method.
+      if (!RemoveBundleEntriesFromDb)
+      {
+        _logger.LogWarning($"Config setting \"removeBundleEntriesFromDb\" is set to false, so bundle entries are not deleted from database table.");
+        return;
+      }
+
       var sendRes = _mediator.Send(new ExportBundleDelete
       {
         Identifier = bufferBundleItemId
