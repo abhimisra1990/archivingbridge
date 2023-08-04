@@ -162,6 +162,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         foreach (var exportDataRecordItem in exportDataRecordItems)
         {
+          _logger.LogDebug($"ContentMetaInfo for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentMetaInfo}\".");
+
           archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName));
         }
       }
