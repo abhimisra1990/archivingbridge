@@ -59,6 +59,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private const string TestFName = "QdeTestFile1.tst";
     private const string BundlesCacheDir = "BundlesCache";
 
+    private const string HashCodeKey = "HASH_CODE";
+    private const string Sha256Prefix = "sha256://";
+
     private const string ZipExtension = ".zip";
 
     #endregion Constants
@@ -670,6 +673,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
+      }
+
+      if (!string.IsNullOrWhiteSpace(archiveItem.ContentHash))
+      {
+        _logger.LogDebug($"The following hash_code will be added: \"{string.Concat(Sha256Prefix, archiveItem.ContentHash)}\".");
+        _ixarAttributes.AddAttribute(HashCodeKey, string.Concat(Sha256Prefix, archiveItem.ContentHash));
       }
 
       return true;

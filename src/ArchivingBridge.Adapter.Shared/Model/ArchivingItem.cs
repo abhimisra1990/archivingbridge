@@ -2,9 +2,8 @@
 
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
-using System.Security.Cryptography;
+
 using ArchivingBridge.Adapter.Shared.Exceptions;
-using Newtonsoft.Json;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
@@ -144,6 +143,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     public byte[]? ZipContent { get; set; } = null;
 
     /// <summary>
+    /// Gets or sets the content hash.
+    /// </summary>
+    /// <value>
+    /// The content hash.
+    /// </value>
+    public string? ContentHash { get; set; } 
+
+    /// <summary>
     /// Gets the parsed archive path.
     /// </summary>
     /// <value>
@@ -217,6 +224,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
       SetFromMetaInfo();
 
       ZipContent = exportDataRecord.ContentData;
+      ContentHash = exportDataRecord.ContentHash;
+
       ConfigKey = exportDataRecord.ConfigKey;
     }
 
