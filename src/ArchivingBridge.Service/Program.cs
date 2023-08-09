@@ -166,8 +166,6 @@ app.UseEndpoints(endpoints => endpoints.MapControllers());
 // TODO: Check error handling
 app.Services.SetupDatasources();
 
-Console.WriteLine("New version started.");
-
 app.Run();
 
 [ExcludeFromCodeCoverage]
