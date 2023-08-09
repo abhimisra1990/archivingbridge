@@ -59,6 +59,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private const string TestFName = "QdeTestFile1.tst";
     private const string BundlesCacheDir = "BundlesCache";
 
+    private const string HashCodeKey = "HASH_CODE";
+    private const string Sha256Prefix = "sha256:";
+
     private const string ZipExtension = ".zip";
 
     #endregion Constants
@@ -66,6 +69,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     #region Properties
 
     protected string WorkingDirName { get; }
+
+    protected bool RemoveBundleEntriesFromDb { get; }
 
     #endregion Properties
 
@@ -92,6 +97,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _logger.LogInformation($"Extracting meta data started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       _ixarAttributes = new IxarAttributes(prodArchiveConfig, _logger);
+
+      RemoveBundleEntriesFromDb = prodArchiveConfig.RemoveBundleEntriesFromDb;
 
       var workingTempDirectory = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarTempDir);
 
@@ -158,6 +165,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         foreach (var exportDataRecordItem in exportDataRecordItems)
         {
+          _logger.LogDebug($"ContentMetaInfo for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentMetaInfo}\".");
+          _logger.LogDebug($"ContentHash for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentHash}\".");
+
           archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName));
         }
       }
@@ -666,6 +676,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
       }
 
+      if (!string.IsNullOrWhiteSpace(archiveItem.ContentHash))
+      {
+        _logger.LogDebug($"The following hash_code will be added: \"{string.Concat(Sha256Prefix, archiveItem.ContentHash)}\".");
+        _ixarAttributes.AddAttribute(HashCodeKey, string.Concat(Sha256Prefix, archiveItem.ContentHash));
+      }
+
       return true;
     }
 
@@ -963,6 +979,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="bufferBundleItemId">The buffer bundle item identifier.</param>
     private void DeleteExportBundleEntry(Guid bufferBundleItemId)
     {
+      // If entries in table "ABR_EXP_BUNDLE" shouldn't be deleted for specific tests, exit method.
+      if (!RemoveBundleEntriesFromDb)
+      {
+        _logger.LogWarning($"Config setting \"removeBundleEntriesFromDb\" is set to false, so bundle entries are not deleted from database table.");
+        return;
+      }
+
       var sendRes = _mediator.Send(new ExportBundleDelete
       {
         Identifier = bufferBundleItemId
