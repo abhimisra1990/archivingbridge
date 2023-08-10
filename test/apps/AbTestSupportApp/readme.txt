@@ -1,8 +1,15 @@
 
 ArchivingBridge Test Support Command Line App README:
----------------------------------------
+-----------------------------------------------------
 
-Usage: AbTestSupportCmdApp  [system name, e.g. default] [directory path, e.g. /tmp/BundlesCache] [(optional) local copy path, e.g. ./ZipFiles] [(optional) local csv file name, e.g. DirEntries1.CSV]
+Prerequisites: 
+	
+	* kubectl tool is installed and configured properly on local system (see https://kubernetes.io/docs/tasks/tools/install-kubectl-windows/ for more information)
+	* KUBECONFIG environment variable is set to use the proper kube config file
+
+Usage: 
+
+	AbTestSupportCmdApp  [system name, e.g. default] [directory path, e.g. /tmp/BundlesCache] [(optional) local copy path, e.g. ./ZipFiles] [(optional) local csv file name, e.g. DirEntries1.CSV]
 
 	* system name ... is the context name in the local .kube config file ("C:\Users\<UserName>\.kube\config"), make sure it is set properly in KUBECONFIG environment variable
 	* directory path ... is the directory you want the get the entries listed from and to be downloaded from, if you specify a local copy path
