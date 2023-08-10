@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "AbTestSupportCmdApp": {
+      "commandName": "Project",
+      "commandLineArgs": "si0vmc4594 /tmp/ProdArchiveTemp ./ZipFiles dir1.csv"
+    }
+  }
+}
