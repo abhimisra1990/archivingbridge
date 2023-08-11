@@ -11,6 +11,7 @@ public class SourceModuleConfig
 {
   private const short MAX_WORKERS = 10;
   private const short DL_RETRY_COUNT = 3;
+  private const short DL_RETRY_DELAY = 2000;
 
   /// <summary>
   /// Gets or sets the clients' URL to archiving repo download.
@@ -42,6 +43,12 @@ public class SourceModuleConfig
   [JsonPropertyName("downloadRetryCount")]
   public short DownloadRetryCount { get; set; }
 
+  /// <summary>
+  /// Gets or sets the value defining the delay time for "retries" when a repo download attempt has failed.
+  /// </summary>
+  [JsonPropertyName("downloadRetryDelayMs")]
+  public short DownloadRetryDelayMs { get; set; }
+
 
   /// <summary>
   /// Creates a new instance of type <see cref="SourceModuleConfig"/>.
@@ -51,5 +58,6 @@ public class SourceModuleConfig
     ValidateHash = true;
     MaxWorkers = MAX_WORKERS;
     DownloadRetryCount = DL_RETRY_COUNT;
+    DownloadRetryDelayMs = DL_RETRY_DELAY;
   }
 }

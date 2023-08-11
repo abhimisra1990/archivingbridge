@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Commands;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -244,6 +245,29 @@ public class ExportRequestWorkerTest
                     .GetResult();
 
     Assert.IsTrue(res.ErrorCode == ResponseCodes.ArchivingExportRequest.DownloadFailed);
+  }
+
+  [TestMethod("ExportRequestWorker-ProcessItemTest_DL_DELAY")]
+  public void ProcessRequestAsyncTest_DL_DELAY()
+  {
+    var modDefs = GetModuleDefinitions();
+    var target = new DownloadRepoHandler(TestHelpers.GetLoggerMock<DownloadRepoHandler>(), null);
+    var request = new RepoDataDownload
+    {
+      Id = "testId",
+      ClientConfig = modDefs[0].Source,
+      TenantId = modDefs[0].TenantId,
+    };
+    
+    var start = DateTime.UtcNow;
+
+    target.Handle(request, CancellationToken.None)
+      .GetAwaiter()
+      .GetResult();
+
+    var now = DateTime.UtcNow;
+
+    Assert.IsTrue(now > start.AddMilliseconds(modDefs[0].Source.DownloadRetryDelayMs * modDefs[0].Source.DownloadRetryCount));
   }
 
   [TestMethod("ExportRequestWorker-ProcessItemTest_Hash_NOK")]
