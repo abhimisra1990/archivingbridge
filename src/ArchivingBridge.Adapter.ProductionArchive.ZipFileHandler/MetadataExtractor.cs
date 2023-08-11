@@ -883,11 +883,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       try
       {
+#if DELETION_ENABLED
         if (Directory.Exists(bundlePath))
         {
           DeleteFilesRecursively(bundlePath);
           Directory.Delete(bundlePath, true);
         }
+#endif //DELETION_ENABLED
       }
       catch (Exception exc)
       {
@@ -1018,7 +1020,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         currentFile.Delete();
     }
 
-    #endregion BUNDLING
+#endregion BUNDLING
 
     #region CREATE IXATTR and COMMANDS String
 
