@@ -267,7 +267,7 @@ public class ExportRequestWorkerTest
 
     var now = DateTime.UtcNow;
 
-    Assert.IsTrue(now > start.AddMilliseconds(modDefs[0].Source.DownloadRetryDelayMs * 3));
+    Assert.IsTrue(now > start.AddMilliseconds(modDefs[0].Source.DownloadRetryDelayMs * modDefs[0].Source.DownloadRetryCount));
   }
 
   [TestMethod("ExportRequestWorker-ProcessItemTest_Hash_NOK")]
