@@ -29,6 +29,9 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
         res = await Download(request);
 
         if (res.ErrorCode == ResponseCodes.Success) break;
+
+        _logger.LogDebug("Download was not successful, retrying zipfile download after [ {DownloadRetryDelayMs} ] ms.", request.ClientConfig.DownloadRetryDelayMs);
+        Thread.Sleep(request.ClientConfig.DownloadRetryDelayMs);
       }
     }
     catch (Exception ex)
