@@ -85,7 +85,8 @@
     "clientName": "someClientId",
     "validateHash": true,
     "maxWorkers": 5,
-    "downloadRetryCount": 3
+    "downloadRetryCount": 3,
+    "downloadRetryDelayMs": 2000
   },
   "adapter": {
     "name": "prod-archive",
