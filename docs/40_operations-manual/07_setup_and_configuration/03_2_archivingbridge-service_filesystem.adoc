@@ -75,7 +75,7 @@ Section contains the JSON schema definition for the modules' meta-data informati
 | 
 
 | downloadRetryDelayMs
-| Delay time in ms between retries of download attempts. Default: 2000
+| Delay time in ms between retries of download attempts. Default: 60000
 | 
 
 | adapter

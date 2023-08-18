@@ -86,7 +86,7 @@
     "validateHash": true,
     "maxWorkers": 5,
     "downloadRetryCount": 3,
-    "downloadRetryDelayMs": 2000
+    "downloadRetryDelayMs": 60000
   },
   "adapter": {
     "name": "prod-archive",
