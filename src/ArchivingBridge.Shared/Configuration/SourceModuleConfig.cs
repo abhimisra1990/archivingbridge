@@ -11,7 +11,7 @@ public class SourceModuleConfig
 {
   private const short MAX_WORKERS = 10;
   private const short DL_RETRY_COUNT = 3;
-  private const short DL_RETRY_DELAY = 2000;
+  private const int DL_RETRY_DELAY = 2000;
 
   /// <summary>
   /// Gets or sets the clients' URL to archiving repo download.
@@ -47,7 +47,7 @@ public class SourceModuleConfig
   /// Gets or sets the value defining the delay time for "retries" when a repo download attempt has failed.
   /// </summary>
   [JsonPropertyName("downloadRetryDelayMs")]
-  public short DownloadRetryDelayMs { get; set; }
+  public int DownloadRetryDelayMs { get; set; }
 
 
   /// <summary>

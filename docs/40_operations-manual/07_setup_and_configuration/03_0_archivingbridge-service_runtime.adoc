@@ -70,6 +70,10 @@ Section contains the JSON schema definition for the modules' meta-data informati
 | Maximum number of retries to download a specific zip file from source module. Default: 3
 | 
 
+| downloadRetryDelayMs
+| Delay time in ms between retries of download attempts. Default: 60000
+| 
+
 |===
 
 ==== Section "adapter"
