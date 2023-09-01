@@ -377,6 +377,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       if (Directory.Exists(_workingPath))
       {
+        _logger.LogDebug($"Working path \"{_workingPath}\" already exists, starting to delete it.");
         Directory.Delete(_workingPath, true);
       }
 
@@ -580,7 +581,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           {
             _logger.LogWarning($"Archiving item with RecordIdentifier: {curFailedArchivingItem.RecordId}, Identifier: {curFailedArchivingItem.Identifier}, " +
                                $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName} and " +
-                               $"ParentExportDataBundle.Identifier: {curFailedArchivingItem.ParentExportDataBundle.Identifier} could not be archived successfully.");
+                               $"ParentExportDataBundle.Identifier: {((curFailedArchivingItem.ParentExportDataBundle != null) ? curFailedArchivingItem.ParentExportDataBundle.Identifier : "(null)")} could not be archived successfully.");
 
             curFailedArchivingItem.WasSuccessfullyArchived = false;
 
@@ -651,7 +652,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
     }
 
-    #endregion Protected Methods
+#endregion Protected Methods
 
     /// <summary>
     /// Initializes the ixar attributes.
