@@ -334,7 +334,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         _numberOfCreatedDirectories++;
 
         if (createdAddFilesSuccessfully)
-          ZipBundle(bufferBundleItem);
+          CreateZipBundle(bufferBundleItem);
 
         zipMetadata.ZipArchive?.Dispose();
       }
@@ -361,7 +361,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       _logger.LogInformation($"\n{_countArchives} zip archives processed.");
 
       if (idx == (archivingItems.Count - 1))
-        ZipBundle(bufferBundleItem, true);
+        CreateZipBundle(bufferBundleItem, true);
 
       var bundleFName = bufferBundleItem.CustomJsonData!.BundleName;
 
@@ -544,7 +544,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     protected bool ArchiveProcessSuccessfullyFinished(CiProdArchiveHandler ciProdArchiveAccessor, IList<ArchivingItem> archivingItems)
     {
       bool successfullyFinished;
-      var stopWatchTimeOut = new Stopwatch();
 
       if (!uint.TryParse(_ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxarCiProdArchiveTimeOutMinutes),
             out uint ciProdArchiveTimeOutMinutes))
@@ -560,62 +559,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         message = $"Waiting for CI production archive to process files within time out of {ciProdArchiveTimeOutMinutes} minutes.";
         _logger.LogInformation($"Step 5: {message}");
 
-        stopWatchTimeOut.Start();
+        var failedArchivingItems = WaitForFailedItems(ciProdArchiveAccessor, archivingItems, ciProdArchiveTimeOutMinutes);
 
-        List<ArchivingItem>? failedArchivingItems;
-
-        do
-        {
-          Thread.Sleep(ThreadSleepMilliseconds);
-          failedArchivingItems = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedArchivingItems(archivingItems, ciProdArchiveAccessor.IdentifierColumnName));
-
-        } while (failedArchivingItems.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
-
-        stopWatchTimeOut.Stop();
-
-        if (failedArchivingItems.Any())
-        {
-          _logger.LogWarning("The following items have not been imported successfully:");
-
-          foreach (var curFailedArchivingItem in failedArchivingItems)
-          {
-            _logger.LogWarning($"Archiving item with RecordIdentifier: {curFailedArchivingItem.RecordId}, Identifier: {curFailedArchivingItem.Identifier}, " +
-                               $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName} and " +
-                               $"ParentExportDataBundle.Identifier: {((curFailedArchivingItem.ParentExportDataBundle != null) ? curFailedArchivingItem.ParentExportDataBundle.Identifier : "(null)")} could not be archived successfully.");
-
-            curFailedArchivingItem.WasSuccessfullyArchived = false;
-
-            var sendRes = _mediator.Send(new BufferItemStateUpdate
-            {
-              Identifier = curFailedArchivingItem.RecordId,
-              ArchivingState = ExportState.Failed,
-              Message = $"An archive item with archive name \"{curFailedArchivingItem.ArchiveName}\" has not been imported successfully."
-            }).GetAwaiter().GetResult();
-
-            if (!sendRes)
-            {
-              _logger.LogWarning($"Synchronization with database failed for \"{nameof(BufferItemStateUpdate)}\".");
-            }
-          }
-        }
+        ProcessFailedArchivingItems(failedArchivingItems);
 
         var succeededArchivingItems = archivingItems.Where(ai => failedArchivingItems.All(ai2 => ai2.Identifier != ai.Identifier));
 
-        foreach (var curSucceededArchivingItem in succeededArchivingItems)
-        {
-          curSucceededArchivingItem.WasSuccessfullyArchived = true;
-
-          var sendRes = _mediator.Send(new BufferItemStateUpdate
-          {
-            Identifier = curSucceededArchivingItem.RecordId,
-            ArchivingState = ExportState.Committed
-          }).GetAwaiter().GetResult();
-
-          if (!sendRes)
-          {
-            _logger.LogWarning($"Synchronization with database failed for \"{nameof(BufferItemStateUpdate)}\".");
-          }
-        }
+        ProcessSucceededArchivingItems(succeededArchivingItems);
 
         successfullyFinished = !failedArchivingItems.Any();
 
@@ -634,9 +584,92 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       return successfullyFinished;
     }
 
-    /// <summary>Verifies the archive files.</summary>
-    /// <returns><c>true</c>, if successful, otherwise <c>false</c></returns>
-    protected bool VerifyArchiveFiles(CiProdArchiveHandler ciProdArchiveAccessor)
+    /// <summary>
+    /// Waits for failed items.
+    /// </summary>
+    /// <param name="ciProdArchiveAccessor">The ci product archive accessor.</param>
+    /// <param name="archivingItems">The archiving items.</param>
+    /// <param name="ciProdArchiveTimeOutMinutes">The ci product archive time out minutes.</param>
+    /// <returns>a list of failed <see cref="ArchivingItem"/> instances, if found</returns>
+    private List<ArchivingItem>? WaitForFailedItems(CiProdArchiveHandler ciProdArchiveAccessor, IList<ArchivingItem> archivingItems, uint ciProdArchiveTimeOutMinutes)
+    {
+      var stopWatchTimeOut = new Stopwatch();
+
+      stopWatchTimeOut.Start();
+
+      List<ArchivingItem>? failedArchivingItems;
+
+      do
+      {
+        Thread.Sleep(ThreadSleepMilliseconds);
+        failedArchivingItems = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedArchivingItems(archivingItems, ciProdArchiveAccessor.IdentifierColumnName));
+
+      } while (failedArchivingItems.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
+
+      stopWatchTimeOut.Stop();
+
+      return failedArchivingItems;
+    }
+
+    /// <summary>
+    /// Processes the failed archiving items.
+    /// </summary>
+    /// <param name="failedArchivingItems">The failed archiving items.</param>
+    private void ProcessFailedArchivingItems(List<ArchivingItem>? failedArchivingItems)
+    {
+      if ((failedArchivingItems != null) && failedArchivingItems.Any())
+      {
+        _logger.LogWarning("The following items have not been imported successfully:");
+
+        foreach (var curFailedArchivingItem in failedArchivingItems)
+        {
+          _logger.LogWarning($"Archiving item with RecordIdentifier: {curFailedArchivingItem.RecordId}, Identifier: {curFailedArchivingItem.Identifier}, " +
+                             $"ProgressDate / IdentifierDate: {curFailedArchivingItem.IdDate}, ArchiveName: {curFailedArchivingItem.ArchiveName} and " +
+                             $"ParentExportDataBundle.Identifier: {((curFailedArchivingItem.ParentExportDataBundle != null) ? curFailedArchivingItem.ParentExportDataBundle.Identifier : "(null)")} could not be archived successfully.");
+
+          curFailedArchivingItem.WasSuccessfullyArchived = false;
+
+          var sendRes = _mediator.Send(new BufferItemStateUpdate
+          {
+            Identifier = curFailedArchivingItem.RecordId,
+            ArchivingState = ExportState.Failed,
+            Message = $"An archive item with archive name \"{curFailedArchivingItem.ArchiveName}\" has not been imported successfully."
+          }).GetAwaiter().GetResult();
+
+          if (!sendRes)
+          {
+            _logger.LogWarning($"Synchronization with database failed for \"{nameof(BufferItemStateUpdate)}\".");
+          }
+        }
+      }
+    }
+
+    /// <summary>
+    /// Processes the succeeded archiving items.
+    /// </summary>
+    /// <param name="succeededArchivingItems">The succeeded archiving items.</param>
+    private void ProcessSucceededArchivingItems(IEnumerable<ArchivingItem> succeededArchivingItems)
+    {
+      foreach (var curSucceededArchivingItem in succeededArchivingItems)
+      {
+        curSucceededArchivingItem.WasSuccessfullyArchived = true;
+
+        var sendRes = _mediator.Send(new BufferItemStateUpdate
+        {
+          Identifier = curSucceededArchivingItem.RecordId,
+          ArchivingState = ExportState.Committed
+        }).GetAwaiter().GetResult();
+
+        if (!sendRes)
+        {
+          _logger.LogWarning($"Synchronization with database failed for \"{nameof(BufferItemStateUpdate)}\".");
+        }
+      }
+    }
+
+      /// <summary>Verifies the archive files.</summary>
+      /// <returns><c>true</c>, if successful, otherwise <c>false</c></returns>
+      protected bool VerifyArchiveFiles(CiProdArchiveHandler ciProdArchiveAccessor)
     {
       var lastTwentyDocIds = ciProdArchiveAccessor.GetLastTwentyDocIds();
 
@@ -794,7 +827,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// </summary>
     /// <param name="bufferBundleItem">The buffer bundle item.</param>
     /// <param name="skipCondition">if set to <c>true</c> skip condition.</param>
-    private void ZipBundle(BufferBundleItem bufferBundleItem, bool skipCondition = false)
+    private void CreateZipBundle(BufferBundleItem bufferBundleItem, bool skipCondition = false)
     {
       if ((!skipCondition && (_numberOfCreatedDirectories % _bundleSize != 0)) || (_listCreatedDirectories.Count == 0))
         return;
@@ -816,6 +849,38 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
       }
 
+      BundleZipInternal(bundlePath);
+
+      bufferBundleItem.CustomJsonData = new BundleCustomData
+      {
+        BundleName = $"{bundleName}{ZipExtension}"
+      };
+
+      CreateOrUpdateExportBundleEntry(bufferBundleItem, ExportBundleState.InProgress);
+
+      try
+      {
+        if (Directory.Exists(bundlePath))
+        {
+          DeleteFilesRecursively(bundlePath);
+          Directory.Delete(bundlePath, true);
+        }
+      }
+      catch (Exception exc)
+      {
+        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{exc.Message}\".");
+        throw;
+      }
+
+      _listCreatedDirectories.Clear();
+    }
+
+    /// <summary>
+    /// Bundles the zip file (internal method).
+    /// </summary>
+    /// <param name="bundlePath">The bundle path.</param>
+    private void BundleZipInternal(string bundlePath)
+    {
       var sbDirs = new StringBuilder();
       var sbDirsNotExisting = new StringBuilder();
       foreach (var sourceDirectoryPath in _listCreatedDirectories)
@@ -874,29 +939,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
 
       CopyBundleToCacheFolder(bundleZipFPath, _bundlesCachePath);
-
-      bufferBundleItem.CustomJsonData = new BundleCustomData
-      {
-        BundleName = $"{bundleName}{ZipExtension}"
-      };
-
-      CreateOrUpdateExportBundleEntry(bufferBundleItem, ExportBundleState.InProgress);
-
-      try
-      {
-        if (Directory.Exists(bundlePath))
-        {
-          DeleteFilesRecursively(bundlePath);
-          Directory.Delete(bundlePath, true);
-        }
-      }
-      catch (Exception exc)
-      {
-        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{exc.Message}\".");
-        throw;
-      }
-
-      _listCreatedDirectories.Clear();
     }
 
     /// <summary>
