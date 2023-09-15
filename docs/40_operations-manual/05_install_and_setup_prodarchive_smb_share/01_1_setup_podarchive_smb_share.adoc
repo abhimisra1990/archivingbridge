@@ -1,87 +1,71 @@
 === Setup Prod.Archive SMB Share
 
-==== Create Namespace
+==== Request Firewall Clearance
 
-If there is no Kubernetes system namespace 'parttraace' yet, create one with the following command:
+Before the actual Prod.Archive smb share can mounted, you need to request the firewall clearance for SMB port 445.
+For that you can create an IT Service Portal ticket using the following link:
 
-[,cmd]
-----
-> kubectl create ns parttrace
-----
+https://service-management.bosch.tech/sp?id=sc_cat_item&sys_id=a5081de01b37551078087403dd4bcb76 
 
-Otherwise check, if there is a pod image with then name prefix 'archiving-service-deployment' already running on that namespace:
+or search for "General Firewall Rule Request":
 
-[,cmd]
-----
-> kubectl get pods -n parttrace
-----
+image:ItServiceCenterTicketFwc1.png[ItServiceCenterTicketFwc1]
+
+Choose "Request new firewall rules" as option:
+
+image:ItServiceCenterTicketFwc2.png[ItServiceCenterTicketFwc2]
+
+Now you need to provide the ip addresses and the port for the clearance.
+For that you need to get the info, which addresses are used for corresponding cluster, like for INT11 it is the non base cluster (rest of the modules) "si0dcs09" :
+
+https://inside-docupedia.bosch.com/confluence/pages/viewpage.action?pageId=3029404510
+
+image:ItServiceCenterTicketFwc3.png[ItServiceCenterTicketFwc3]
+
+For e.g. INT11 there are two ip addresses that needs to be provided in combination with the Prod.Archive smb share server address (in this case is is: 10.4.15.102) :
+
+image:ItServiceCenterTicketFwc4.png[ItServiceCenterTicketFwc4]
+
+As "Additional information" you can provide:
+
+CI:Yes,C-SC:1,Cred:No,Info: Applying for firewall clearance to use CIFS SMB with Prod.Archive smb share
+
+Finally you can hit the "Request" button to send the ticket to be processed.
+
 
 ==== Create SMB Share Secret
 
-Now create the secret for the smb share using the Windows user credentials without specifying the domain:
+As soon as the firewall is cleared for using SMB protocol you can create the smb user secret on the target Radium cluster.
+For that logon to Ranger for the specific cluster and go to secrets and provide the required secret information:
 
-[,cmd]
-----
-> kubectl create secret generic smbcreds --from-literal username=<ShareUser1> --from-literal password="<Password1>" -n parttrace
-----
+image:RangerProdArchiveSmbShare1.png[RangerProdArchiveSmbShare1]
 
-You can verify that the secret was successfully added by using the following command:
+Alternatively you can click on "Import YAML" and paste the yaml into the text box or read it from the provided file: 
 
-[,cmd]
-----
-> kubectl get secrets -n parttrace
-----
+image:RangerProdArchiveSmbShare2.png[RangerProdArchiveSmbShare2]
 
-It should show something like:
-
-[,cmd]
 ====
+.smb_Secret.yaml
+[,cmd]
 ----
-NAME       TYPE     DATA   AGE
-smbcreds   Opaque   2      
+include::smb_config/smb_Secret.yaml[smb_Secret.yaml]
 ----
 ====
 
-==== Create SMB Share Storage Class 
+[TIP]
+If you paste the YAML content you would need to encode domain, password and username to BASE64 first, otherwise it will not be accepted.
+If you read from YAML file it can be plain text.
 
-After this the SMB share settings can now be applied.
-For that first use the following storage class yaml file:
+[IMPORTANT]
+The SMB user provided here is a standard Windows user and its password will expire every six month, if not set differently. So make sure that you update the secret on the specific cluster after a new password was provided in order to keep the SMB share available there.
 
-====
-.smb_StorageClass.yaml
-[,cmd]
-----
-include::smb_config/smb_StorageClass.yaml[]
-----
-====
-
-And apply it by executing the command
-[,cmd]
-----
-> kubectl apply -f smb_StorageClass.yaml
-----
-
-To verify that the storage class was successfully created use the following command:
-
-[,cmd]
-----
-> kubectl get sc
-----
-
-It should show something like:
-
-[,cmd]
-====
-----
-NAME                   PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
-smb-prodarchive        smb.csi.k8s.io          Retain          Immediate              false                     
-----
-====
 
 ==== Create SMB Share Persistent Volume 
 
-Afterwards a persistent volume needs to be created for the smb share.
-You can use the following yaml file for that:
+Afterwards a persistent volume needs to be created for the SMB share.
+If you do not have the proper permission yet, to create it on the designated cluster you can apply for temporary admin rights by creating a ticket accordingly.
+
+You can either go to persistent volumes an provide the required information there or use "Import YAML" and directly paste or load the following YAML file:
 
 ====
 .smb_PersistentVolume.yaml
@@ -91,70 +75,22 @@ include::smb_config/smb_PersistentVolume.yaml[]
 ----
 ====
 
-And apply it by executing the command
-[,cmd]
-----
-> kubectl apply -f smb_PersistentVolume.yaml
-----
+[TIP]
+If you get an access error when trying to create the persistent volume you need to apply for temporary admin rights by creating a corresponding ticket.
+
 
 ==== Create SMB Share Persistent Volume Claim
 
-Now you can create a persistent volume claim for the smb share.
-The following yaml file can be used for that:
+Now you can create a persistent volume claim for the SMB share.
+For that you can switch to persistent volume claims and provide the required information or can use "Import YAML" and directly paste or load the following YAML file:
 
 ====
-.smb_PersistentVolume.yaml
+.smb_PersistentVolumeClaim.yaml
 [,cmd]
 ----
 include::smb_config/smb_PersistentVolumeClaim.yaml[]
 ----
 ====
-
-And apply it by executing the command
-[,cmd]
-----
-> kubectl apply -f smb_PersistentVolumeClaim.yaml
-----
-
-Now all preconditions are fullfilled for using the prod.archive smb share.
-To verify that the persistent volume and the corresponding volume claim are bound correctly, you can use the following commands:
-
-[,cmd]
-----
-> kubectl get pv
-----
-
-It should show something like:
-
-[,cmd]
-====
-----
-NAME               CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                               STORAGECLASS       
-pv-smb-prodarchive 10Gi       RWX            Retain           Bound    parttrace/pvc-smb-prodarchive-0     smb-prodarchive                  
-----
-====
-
-[,cmd]
-----
-> kubectl get pvc -n parttrace
-----
-
-It should show something like:
-
-[,cmd]
-====
-----
-NAME                         STATUS   VOLUME                    CAPACITY   ACCESS MODES   STORAGECLASS           AGE
-pvc-smb-prodarchive-0        Bound    pv-smb-prodarchive-test   10Gi       RWX            smb-prodarchive-test               
-----
-====
-
-[IMPORTANT]
-Make sure that the status for both the persistent volume and the persistent volume claim is 'Bound' and the reclaim policy is 'Retain'.
-If the PV and the PVC do not have the status 'Bound', it means that something went wrong, when creating both.
-If the reclaim policy for the PV is different than 'Retain', e.g. 'Delete' it means that all data on the smb share will be automatically removed, when the PV is deleted within the Kubernetes system / cluster.
-In that case remaining bundle zip files are removed, before they are archived, which would lead to data loss.
-
 
 ==== Add SMB Share Usage in HELM Chart File
 
@@ -165,11 +101,6 @@ To finally use the smb share within your Kubernetes pod you can add the followin
    # Mount prod.Archive share
     volume:
       size: 10Gi
-      name: pvc-smb-prodarchive-0
-      mountPath: /mnt/smb/prod-archive1
+      name: prodarchive-pvc
+      mountPath: /mnt/smb_prod_archive1
 ----
-
-[TIP]
-If you use HELM Charts in an update mode, the section inside "values.yaml" file needs to be commented out, after it was executed one time.
-Otherwise you will get an error the next time you deploy it.
-For production side usage there will be a different approach with most steps to be executed within HELM Charts scripts.

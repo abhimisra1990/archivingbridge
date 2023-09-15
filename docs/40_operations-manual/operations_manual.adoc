@@ -29,7 +29,7 @@ include::03_system_architecture_and_interfaces/00_system_architecture_and_interf
 
 include::04_system_requirements/00_system_requirements.adoc[]
 
-include::05_install_and_setup_prodarchive_smb_share/00_install_and_setup_prodarchive_smb_share.adoc[]
+include::05_install_and_setup_prodarchive_smb_share/00_setup_prodarchive_smb_share.adoc[]
 
 include::06_migration_from_previous_versions/00_migration_from_previous_versions.adoc[]
 

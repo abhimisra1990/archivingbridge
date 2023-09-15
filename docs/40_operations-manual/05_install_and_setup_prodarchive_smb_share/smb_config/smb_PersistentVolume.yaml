@@ -1,25 +1,25 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: pv-smb-prodarchive
-  annotations:
-    pv.kubernetes.io/provisioned-by: smb.csi.k8s.io
+  name: prodarchive-pv
+  namespace: <Namespace, e.g. argo-bci-ias-d-int11-ias-parttrace>
 spec:
-  accessModes:
-  - ReadWriteMany
+  storageClassName: ""
   capacity:
-    storage: 10Gi
+    storage: 5Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - vers=3.0
   csi:
     driver: smb.csi.k8s.io
-    nodeStageSecretRef:
-      name: smbcreds
-      namespace: parttrace
+    readOnly: false
+    volumeHandle: prodarchive-vh
     volumeAttributes:
-      source: //<Server1>/<ProdArchiveShareName>
-    volumeHandle: <Server1>/<ProdArchiveShareName>##
-  mountOptions:
-  - dir_mode=0777
-  - file_mode=0777
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: smb-prodarchive
-  volumeMode: Filesystem
+      source: //<ServerName>/<ProdArchiveShareName>
+    nodeStageSecretRef:
+      name: smbtestsecret
+      namespace: <Namespace, e.g. argo-bci-ias-d-int11-ias-parttrace>
