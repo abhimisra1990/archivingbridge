@@ -22,7 +22,7 @@ https://inside-docupedia.bosch.com/confluence/pages/viewpage.action?pageId=30294
 
 image:ItServiceCenterTicketFwc3.png[ItServiceCenterTicketFwc3]
 
-For e.g. INT11 there are two ip addresses that needs to be provided in combination with the Prod.Archive smb share server address (in this case is is: 10.4.15.102) :
+For e.g. INT11 there are two ip addresses that needs to be provided in combination with the Prod.Archive smb share server address (in this case the last of the ip address is : 102) :
 
 image:ItServiceCenterTicketFwc4.png[ItServiceCenterTicketFwc4]
 
