@@ -1,4 +1,0 @@
-== Installation Of CIFS Plugin And Setup Of Production Archive SMB Share Usage
-
-include::01_0_install_cifs_plugin.adoc[]
-include::01_1_setup_podarchive_smb_share.adoc[]

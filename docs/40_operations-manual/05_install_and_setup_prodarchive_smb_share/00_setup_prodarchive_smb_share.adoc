@@ -1,0 +1,3 @@
+== Setup Of Production Archive SMB Share Usage
+
+include::01_1_setup_podarchive_smb_share.adoc[]
