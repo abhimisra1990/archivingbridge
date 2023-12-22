@@ -14,9 +14,9 @@ public class MessagePublisher : MessageHandlerBase, IMessagePublisher
 {
   private readonly IPublisher _publisher;
 
-  public MessagePublisher(ILogger<MessagePublisher> logger, 
-    IConnector connector, 
-    IPublisher publisher, 
+  public MessagePublisher(ILogger<MessagePublisher> logger,
+    IConnector connector,
+    IPublisher publisher,
     IOptions<MessageTopicConfig> options) : base(logger, connector, options)
   {
     _publisher = publisher;

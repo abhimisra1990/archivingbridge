@@ -20,11 +20,11 @@ public class ExportMessageProcessor : IExportMessageProcessor
   private readonly ILogger<ExportMessageProcessor> _logger;
   private readonly ISchemaValidator _schemaValidator;
   private List<ModuleDefinition> _moduleDefinitions = null!;
-  private readonly List<Tuple<ModuleDefinition, ExportRequestWorker>> _moduleWorkers = new ();
+  private readonly List<Tuple<ModuleDefinition, ExportRequestWorker>> _moduleWorkers = new();
   private bool _initialized;
   private readonly IMediator _mediator;
 
-  public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger, 
+  public ExportMessageProcessor(ILogger<ExportMessageProcessor> logger,
                                 IMediator mediator,
                                 ISchemaValidator schemaValidator)
   {
@@ -50,14 +50,14 @@ public class ExportMessageProcessor : IExportMessageProcessor
     {
       _moduleWorkers.ForEach(mw => mw.Item2.Stop());
     }
-    
+
     try
     {
       foreach (var md in _moduleDefinitions)
       {
         _moduleWorkers.Add(
           new Tuple<ModuleDefinition, ExportRequestWorker>(
-            md, 
+            md,
             new ExportRequestWorker(_logger, md, _mediator, _schemaValidator)
             {
               Notification = OnItemProcessed
@@ -79,11 +79,11 @@ public class ExportMessageProcessor : IExportMessageProcessor
     return _initialized;
   }
 
-  
+
   //public async Task<ProcResult> ProcessRequestAsync2(WorkItem<ArchivingExportRequest> request)
   //{
   //  var finalRes = new ProcResult();
-    
+
   //  if (!_initialized)
   //  {
   //    _logger.LogWarning("ExportMessageProcessor is not initialized. Export request.Context messages cannot be processed. Message from sender [ {sender} ] skipped.", request.Context.MsgSender);
@@ -202,7 +202,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
                              string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.Context.MsgId, request.Context.MsgSender));
     }
 
-    
+
     // #
     // # Tenant validation: check if provided owner ID equals the tenant ID from related module configuration record
     // #
@@ -218,7 +218,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     // ### Initial request validation FINISHED
 
     // Add 'request' to appropriate workers' processing queue
-    var accepted =  modWorker.Item2.AddTask(request);
+    var accepted = modWorker.Item2.AddTask(request);
 
     finalRes.ErrorCode = accepted ? ResponseCodes.Accepted : ResponseCodes.ArchivingExportRequest.NotInitialized;
 
@@ -226,7 +226,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   }
 
   #endregion
-  
+
   protected virtual void OnItemProcessed(ExportNotification e)
   {
     ItemProcessed?.Invoke(this, e);

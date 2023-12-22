@@ -9,7 +9,8 @@ public class DatasourceInfo : ConfigurationDbSettings
   /// <summary>
   /// Gets or sets the migration assembly.
   /// </summary>
-  public string MigrationAssembly {
+  public string MigrationAssembly
+  {
     get => Get(nameof(MigrationAssembly));
     set => Set(nameof(MigrationAssembly), value);
   }
@@ -25,7 +26,7 @@ public class DatasourceInfo : ConfigurationDbSettings
 
   /// <inheritdoc />
   public DatasourceInfo() : base(string.Empty)
-  {}
+  { }
 
   /// <inheritdoc />
   protected DatasourceInfo(string minimumConnectionString, string? additionalPlaceholderSplitter = null) : base(minimumConnectionString, additionalPlaceholderSplitter) { }

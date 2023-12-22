@@ -4,5 +4,5 @@ namespace ArchivingBridge.Shared.Abstraction.Repository;
 
 public interface IExternalAdapterRepo
 {
-  
+
 }

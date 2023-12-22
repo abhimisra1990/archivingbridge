@@ -201,7 +201,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
       get { return _deleted; }
       set { _deleted = value; }
     }
-   
+
     #endregion
   }
 }

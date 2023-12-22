@@ -3,7 +3,7 @@
   public class RestoreBinaryDataEventArgs : EventArgs
   {
     #region Private Members
-    
+
     /// <summary>
     /// SystemKey
     /// </summary>

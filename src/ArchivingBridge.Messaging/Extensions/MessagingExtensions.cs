@@ -35,7 +35,7 @@ public static class MessagingExtensions
     {
       obj.CorrelationId = id;
     }
-    catch 
+    catch
     { }
   }
 
@@ -62,7 +62,7 @@ public static class MessagingExtensions
 
     services.AddSingleton<IPublisher, RabbitMqPublisher>();
 
-    
+
   }
 
 }

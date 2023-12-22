@@ -14,7 +14,7 @@ public static class ModelExtensions
   /// </summary>
   /// <param name="obj"><see cref="ProcResult"/> instance.</param>
   /// <returns><c>True</c> if current <see cref="ProcResult.ErrorCode"/> equals 0 (SUCCESS), otherwise <c>false</c>.</returns>
-  public static bool Success (this ProcResult obj)
+  public static bool Success(this ProcResult obj)
   {
     return obj.ErrorCode == 0;
   }

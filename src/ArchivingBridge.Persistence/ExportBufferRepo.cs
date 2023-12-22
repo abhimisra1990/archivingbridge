@@ -21,7 +21,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     AddTransactionItem(recordId, instanceId);
     await _dbContext.SaveChangesAsync(CancellationToken.None);
-    
+
     var res = await _dbContext.ExportBuffer.FindAsync(recordId);
     if (res != null)
     {
@@ -92,7 +92,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       LastChanged = DateTimeOffset.Now
     };
 
-    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", "+ 
+    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
                      $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
 
     var item = _dbContext.ExportBuffer.Add(entity);
@@ -159,7 +159,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     var sourceBundles = from b in _dbContext.ExportBundles
                         where b.ConfigKey.Equals(configKey)
                         select b;
-    
+
     // Return if no data was found
     if (!sourceBundles.Any()) return new List<ExportDataBundle>();
 
@@ -170,20 +170,20 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (state != null)
     {
       res = from b in sourceBundles
-                where b.ProcState == (short)state.Value
-                select b;
+            where b.ProcState == (short)state.Value
+            select b;
     }
     else
     {
       res = from b in sourceBundles
-                where b.ProcState < (short) ExportBundleState.Committed
-                select b;
+            where b.ProcState < (short)ExportBundleState.Committed
+            select b;
     }
 
     // Apply "age" filter
     res = res.If(minAge != null,
-                           q => 
-                             q.Where(b => 
+                           q =>
+                             q.Where(b =>
                                        b.LastChanged < DateTimeOffset.Now.AddHours(-minAge!.Value)));
 
     if (res.Any())
@@ -191,7 +191,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     if (bundles == null) return new List<ExportDataBundle>();
 
-    
+
     var resList = new List<ExportDataBundle>();
 
     foreach (var bundle in bundles)
@@ -318,7 +318,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     ICollection<ExportBufferItem>? items = null;
 
-    if (bufferItemIds == null)  return items;
+    if (bufferItemIds == null) return items;
 
     var bi = from b in _dbContext.ExportBuffer
              where bufferItemIds.Contains(b.Identifier)

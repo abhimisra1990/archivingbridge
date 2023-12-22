@@ -7,9 +7,8 @@ using System.Xml;
 using ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Model;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
-using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
-
+using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 using ICSharpCode.SharpZipLib.Zip;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
@@ -684,7 +683,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         HasErrorOccurred = true;
       }
-      
+
     }
 
     /// <summary>
@@ -1011,8 +1010,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             foreach (var fi in binFiles)
             {
               binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-              binFile = new byte[(int) binStream.Length];
-              binStream.Read(binFile, 0, (int) binStream.Length);
+              binFile = new byte[(int)binStream.Length];
+              binStream.Read(binFile, 0, (int)binStream.Length);
               binStream.Close();
               binStream.Dispose();
 
@@ -1074,7 +1073,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       try
       {
         resultXmlFile = new MemoryStream(file);
-        
+
         // Check if it is as real result-file.
         if (!CheckResultXmlFile(resultXmlFile, ref newProcLog))
         {
@@ -1108,7 +1107,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           if (OnErrorOccurred != null)
             OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
         }
-        
+
       }
       catch (Exception ex)
       {
@@ -1167,7 +1166,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        
+
         using (var importZipFile = new ZipFile(memoryStream))
         {
 
@@ -1386,8 +1385,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           inbuf = null;
           binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
 
-          inbuf = new byte[(int) zipEntrybinFile.Size];
-          binFileStream.Read(inbuf, 0, (int) zipEntrybinFile.Size);
+          inbuf = new byte[(int)zipEntrybinFile.Size];
+          binFileStream.Read(inbuf, 0, (int)zipEntrybinFile.Size);
           bfs.AddFiletoHash(inbuf);
           binFileStream.Close();
           binFileStream.Dispose();
@@ -1402,8 +1401,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         if (checksumFile != null)
         {
           checksumstream = importZipFile.GetInputStream(checksumFile);
-          inbuf = new byte[(int) checksumFile.Size];
-          checksumstream.Read(inbuf, 0, (int) checksumFile.Size);
+          inbuf = new byte[(int)checksumFile.Size];
+          checksumstream.Read(inbuf, 0, (int)checksumFile.Size);
 
           checksumstream.Close();
           checksumstream.Dispose();
@@ -1451,7 +1450,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           {
             resultXmlFile = importZipEntry;
             newProcLog.ResultXmlFound = true;
-          } 
+          }
           else
           {
             // Bin file, add to list.

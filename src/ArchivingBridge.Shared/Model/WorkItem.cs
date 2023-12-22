@@ -12,7 +12,7 @@ public class WorkItem<T> : WorkItem
     Context = context;
   }
 
-  public WorkItem(T context, object transactionId) : this (context) 
+  public WorkItem(T context, object transactionId) : this(context)
   {
     TransactionId = transactionId;
   }
@@ -24,5 +24,5 @@ public class WorkItem
 
   public object TransactionId { get; set; }
 
-  public string? ResponseTopic {get; set; }
+  public string? ResponseTopic { get; set; }
 }

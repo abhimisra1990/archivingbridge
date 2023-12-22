@@ -32,7 +32,7 @@ public class MetaDataValidator : ISchemaValidator
   /// <inheritdoc />
   public void RegisterSchema(Guid schemaId, JsonDocument sourceSchema)
   {
-    
+
     _schemas[schemaId] = JsonSchema.FromJsonAsync(sourceSchema.RootElement.GetRawText()).GetAwaiter().GetResult();
   }
 

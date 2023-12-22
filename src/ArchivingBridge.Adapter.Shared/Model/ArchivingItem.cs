@@ -1,9 +1,7 @@
 ﻿using System.Text.Json;
-
-using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
-
 using ArchivingBridge.Adapter.Shared.Exceptions;
+using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
@@ -148,7 +146,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The content hash.
     /// </value>
-    public string? ContentHash { get; set; } 
+    public string? ContentHash { get; set; }
 
     /// <summary>
     /// Gets the parsed archive path.
@@ -343,7 +341,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       var parsedPattern = datePattern;
 
-      var dateFunctionPrefixes = new [] { YearPrefix, MonthPrefix, DayPrefix, HourPrefix };
+      var dateFunctionPrefixes = new[] { YearPrefix, MonthPrefix, DayPrefix, HourPrefix };
       var dateFunctionFormatStrings = new[] { "yyyy", "MM", "dd", "HH" };
 
       for (var idx = 0; idx < dateFunctionPrefixes.Length; idx++)
@@ -384,7 +382,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         var idxFoundCloseBracket = pathPattern.IndexOf('}', idxFoundOpenBracket + 1);
         if (idxFoundCloseBracket == -1)
         {
-          throw new JsonPropertyParseException(PathPatternJsonName,$"Character '}}' expected after position {idxFoundOpenBracket}.");
+          throw new JsonPropertyParseException(PathPatternJsonName, $"Character '}}' expected after position {idxFoundOpenBracket}.");
         }
 
         var propertyName = pathPattern.Substring(idxFoundOpenBracket + 1, idxFoundCloseBracket - (idxFoundOpenBracket + 1));

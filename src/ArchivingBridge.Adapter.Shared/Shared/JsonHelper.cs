@@ -18,30 +18,30 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
         switch (curProperty.Value.ValueKind)
         {
           case JsonValueKind.Array:
-          {
-            if (elementName == propertyName)
             {
-              // Return array is specifically requested.
-              return curProperty.Value;
-            }
+              if (elementName == propertyName)
+              {
+                // Return array is specifically requested.
+                return curProperty.Value;
+              }
 
-            var jsonArray = curProperty.Value;
-            foreach (var item in jsonArray.EnumerateArray())
-            {
-              GetJsonValue(item, propertyName);
-            }
+              var jsonArray = curProperty.Value;
+              foreach (var item in jsonArray.EnumerateArray())
+              {
+                GetJsonValue(item, propertyName);
+              }
 
-            break;
-          }
+              break;
+            }
           default:
-          {
-            if (elementName == propertyName)
             {
-              return curProperty.Value;
-            }
+              if (elementName == propertyName)
+              {
+                return curProperty.Value;
+              }
 
-            break;
-          }
+              break;
+            }
         }
       }
 

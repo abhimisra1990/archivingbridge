@@ -24,14 +24,14 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   private readonly IMediator _mediator;
   private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
-  public MessageSubscriber(ILogger<MessageSubscriber> logger, 
-    IConnector connector, 
-    ISubscriber<ArchivingExportRequest> exportRequestSubscriber, 
-    ISubscriber<ImportCompleteNotification> importCompleteSubscriber, 
-    IMessagePublisher publisher, 
+  public MessageSubscriber(ILogger<MessageSubscriber> logger,
+    IConnector connector,
+    ISubscriber<ArchivingExportRequest> exportRequestSubscriber,
+    ISubscriber<ImportCompleteNotification> importCompleteSubscriber,
+    IMessagePublisher publisher,
     IMediator mediator,
     ICorrelationIdAccessor correlationIdAccessor,
-    IOptions<MessageTopicConfig> options) : base (logger, connector, options)
+    IOptions<MessageTopicConfig> options) : base(logger, connector, options)
   {
     _exportRequestSubscriber = exportRequestSubscriber;
     _importCompleteSubscriber = importCompleteSubscriber;
@@ -39,7 +39,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _mediator = mediator;
     _correlationIdAccessor = correlationIdAccessor;
   }
-  
+
   private async Task SubscribeMessageReceivedEvents()
   {
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
@@ -73,7 +73,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     // TODO: Add message to an internal queue and create a defined number of worker threads!!!
 
-    
+
 
     //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
     var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
@@ -89,7 +89,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     var res = await _mediator.Send(new ExportMessageProcessingRequest
     {
       Source = workItem
-       
+
     });
 
 
@@ -111,32 +111,32 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
       //await PublishResponse(response, topic);
     }
 
-      //try
-      //{
-      //  // ### Eval processing result
-      //  if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
-      //  {
-      //    response.AckCode = ResponseCodes.Success;
-      //    response.PayLoad = new MessagePayload();
-      //  }
-      //  else // FAILED
-      //  {
-      //    response.AckCode = ResponseCodes.Failed;
-      //    response.SetError(res.ErrorCode, res.Message);
-      //  }
+    //try
+    //{
+    //  // ### Eval processing result
+    //  if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
+    //  {
+    //    response.AckCode = ResponseCodes.Success;
+    //    response.PayLoad = new MessagePayload();
+    //  }
+    //  else // FAILED
+    //  {
+    //    response.AckCode = ResponseCodes.Failed;
+    //    response.SetError(res.ErrorCode, res.Message);
+    //  }
 
-      //}
-      //catch (Exception ex)
-      //{
-      //  _logger.LogError(ex, null);
+    //}
+    //catch (Exception ex)
+    //{
+    //  _logger.LogError(ex, null);
 
-      //  response.AckCode = ResponseCodes.InternalError;
-      //}
-      //finally
-      //{
-      //  // ### Commit message to underlying messaging system
-      //  _exportRequestSubscriber.Acknowledge(e.TransactionId);
-      //}
+    //  response.AckCode = ResponseCodes.InternalError;
+    //}
+    //finally
+    //{
+    //  // ### Commit message to underlying messaging system
+    //  _exportRequestSubscriber.Acknowledge(e.TransactionId);
+    //}
     //  // ### Finally send response message
     //await PublishResponse(response, topic);
   }
@@ -148,12 +148,12 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   public override async Task StartAsync()
   {
     await SubscribeMessageReceivedEvents();
-    
+
     await base.StartAsync();
   }
 
   /// <inheritdoc />
-  public override async Task StopAsync ()
+  public override async Task StopAsync()
   {
     //await _exportRequestSubscriber.DetachSubscriptionHandler();
     //await _importCompleteSubscriber.DetachSubscriptionHandler();
