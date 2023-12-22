@@ -38,5 +38,5 @@ public class MessageTopicConfig
     ArchivingRequest = TOPIC_REQUESTS;
     ArchivingRequestAckFormat = TOPIC_REQUEST_ACK;
   }
-  
+
 }

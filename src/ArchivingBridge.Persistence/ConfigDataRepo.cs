@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDataRepo
 {
   /// <inheritdoc />
-  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext,IMapper mapper ) : base(logger, dbContext, mapper) { }
+  public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
 
   #region IConfigDataRepo Members
 
@@ -79,10 +79,10 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     item = new ConfigSetting
     {
-      Identifier = config.Identifier, 
+      Identifier = config.Identifier,
       TenantId = Guid.Parse(tenantId),
-      ModuleId = config.ModuleId, 
-      AdapterType = config.AdapterType, 
+      ModuleId = config.ModuleId,
+      AdapterType = config.AdapterType,
       ConfigData = JsonSerializer.Serialize(config.Settings)
 
     };
@@ -178,7 +178,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
   private ConfigSetting? Get(string moduleId, string tenantId)
   {
-    
+
     return _dbContext.ConfigSettings.FirstOrDefault(c => c.ModuleId.Equals(moduleId) && c.TenantId.Equals(Guid.Parse(tenantId)));
   }
 
@@ -188,7 +188,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     item.ConfigData = System.Text.Json.JsonSerializer.Serialize(newItem.Settings);
     _dbContext.ConfigSettings.Update(item);
 
-    
+
   }
 
   private async Task Delete(ConfigSetting item)
@@ -203,7 +203,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     {
       Identifier = record.Identifier,
       AdapterType = record.AdapterType,
-      
+
       ModuleId = record.ModuleId,
       Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData)
     };

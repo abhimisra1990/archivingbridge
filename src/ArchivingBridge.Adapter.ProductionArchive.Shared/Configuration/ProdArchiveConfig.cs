@@ -28,7 +28,7 @@ public class ProdArchiveConfig
   public Dictionary<string, string> DataTypes { get; set; }
 
   [JsonPropertyName("ixAttribSettings")]
-  public IxAttribSettings IxAttrib{ get; set; }
+  public IxAttribSettings IxAttrib { get; set; }
 
   [JsonPropertyName("cmdSettings")]
   public CmdSettings Commmands { get; set; }
@@ -110,7 +110,7 @@ public class IxAttribSettings
 
   [JsonPropertyName("archiveIdType")]
   public string ArchiveIdType { get; set; }
-  
+
   [JsonPropertyName("dateTimeFormat")]
   public string DateTimeFormat { get; set; }
 }

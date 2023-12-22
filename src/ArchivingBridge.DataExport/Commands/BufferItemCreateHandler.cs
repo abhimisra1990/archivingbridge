@@ -12,7 +12,7 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
 {
   /// <inheritdoc />
   public BufferItemCreateHandler(ILogger<BufferItemCreateHandler> logger, IServiceScopeFactory serviceScopeFactory) : base(logger, serviceScopeFactory)
-  {}
+  { }
 
   /// <inheritdoc />
   public async Task<Guid> Handle(BufferItemCreate request, CancellationToken cancellationToken)

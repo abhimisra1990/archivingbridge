@@ -4,7 +4,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Model;
 
 public class ProcResult<T> : ProcResult
 {
- public T? Data { get; set; }
+  public T? Data { get; set; }
 }
 
 public class ProcResult

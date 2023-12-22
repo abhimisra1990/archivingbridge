@@ -13,5 +13,5 @@ public interface IExportMessageProcessor
 
   bool Configure(List<ModuleDefinition> moduleDefinitions);
 
-  Task<ProcResult> ProcessRequestAsync (WorkItem<ArchivingExportRequest> request);
+  Task<ProcResult> ProcessRequestAsync(WorkItem<ArchivingExportRequest> request);
 }

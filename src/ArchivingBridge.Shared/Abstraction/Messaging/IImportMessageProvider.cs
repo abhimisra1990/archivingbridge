@@ -4,5 +4,5 @@ namespace ArchivingBridge.Shared.Abstraction.Messaging;
 
 public interface IImportMessageProvider
 {
-  
+
 }

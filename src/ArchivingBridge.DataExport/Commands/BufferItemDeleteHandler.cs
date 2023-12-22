@@ -12,7 +12,7 @@ public class BufferItemDeleteHandler : CommandHandlerBase, IRequestHandler<Buffe
 {
   /// <inheritdoc />
   public BufferItemDeleteHandler(ILogger<BufferItemDeleteHandler> logger, IServiceScopeFactory serviceScopeFactory) : base(logger, serviceScopeFactory)
-  {}
+  { }
 
   /// <inheritdoc />
   public async Task<bool?> Handle(BufferItemDelete request, CancellationToken cancellationToken)

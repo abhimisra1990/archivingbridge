@@ -71,7 +71,7 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
     {
       entity.HasKey(e => e.Identifier);
 
-     
+
       entity.ToTable(_options.ImportOrders.Name);
 
       entity.Property(e => e.Identifier)

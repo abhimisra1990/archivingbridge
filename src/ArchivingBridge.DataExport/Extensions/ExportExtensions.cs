@@ -21,6 +21,6 @@ public static class ExportExtensions
     services.AddSingleton<IExportManager, ExportManager>();
 
     services.AddAuthenticatedHttpClients(configuration, logger);
-    
+
   }
 }

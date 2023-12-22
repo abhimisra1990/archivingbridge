@@ -6,17 +6,14 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
-
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler;
-using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
+using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
-
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
-
-using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
 
 #endregion Using Directives
@@ -112,7 +109,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         throw new ArgumentException($"The directory {workingTempDirectory} for the key {ZfhConstants.SettingsKeyIxarTempDir} does not allow write access.");
 
       _ciInputShare = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare);
-      
+
       if (IsPathInvalid(_ciInputShare))
         throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} is invalid!");
 
@@ -207,7 +204,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
               _logger.LogWarning($"Export data bundle entry \"{curBundle.Identifier}\" does not contain a bundle zip file name.");
               continue;
             }
-            
+
             var bundleCustomData = JsonSerializer.Deserialize<BundleCustomData>(curBundle.CustomData);
 
             var bundleFName = bundleCustomData!.BundleName;
@@ -217,7 +214,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
               _logger.LogWarning($"Bundle zip file name for export data bundle entry \"{curBundle.Identifier}\" is null or empty.");
               continue;
             }
-            
+
             var bundleFPath = Path.Combine(_bundlesCachePath, bundleFName);
 
             MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
@@ -667,9 +664,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
     }
 
-      /// <summary>Verifies the archive files.</summary>
-      /// <returns><c>true</c>, if successful, otherwise <c>false</c></returns>
-      protected bool VerifyArchiveFiles(CiProdArchiveHandler ciProdArchiveAccessor)
+    /// <summary>Verifies the archive files.</summary>
+    /// <returns><c>true</c>, if successful, otherwise <c>false</c></returns>
+    protected bool VerifyArchiveFiles(CiProdArchiveHandler ciProdArchiveAccessor)
     {
       var lastTwentyDocIds = ciProdArchiveAccessor.GetLastTwentyDocIds();
 
@@ -685,7 +682,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
     }
 
-#endregion Protected Methods
+    #endregion Protected Methods
 
     /// <summary>
     /// Initializes the ixar attributes.
@@ -954,7 +951,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       var random = new Random();
       for (var idx = 0; idx < 4; idx++)
       {
-        var character = (random.Next() % 2 == 0) ? (char) random.Next(65, 90) : (char) random.Next(97, 122);
+        var character = (random.Next() % 2 == 0) ? (char)random.Next(65, 90) : (char)random.Next(97, 122);
         uuidSb.Append(character);
       }
 
@@ -1108,26 +1105,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         switch (_ixarAttributes.DataTypeMappings[curAttribute.Key])
         {
           case "3":
-          {
-            //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
-            // Value is of type date (3).
-            if (!DateTime.TryParse(curAttribute.Value, out DateTime dateTime))
             {
-              _logger.LogWarning($"Meta data value \"{curAttribute.Key}\" contains no valid date string: \"{curAttribute.Value}\".");
-            }
-            else
-            {
-              var timeStampString = dateTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture); //.Replace('T', ' ').Replace("+", " +");
-              builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
-            }
+              //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
+              // Value is of type date (3).
+              if (!DateTime.TryParse(curAttribute.Value, out DateTime dateTime))
+              {
+                _logger.LogWarning($"Meta data value \"{curAttribute.Key}\" contains no valid date string: \"{curAttribute.Value}\".");
+              }
+              else
+              {
+                var timeStampString = dateTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture); //.Replace('T', ' ').Replace("+", " +");
+                builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
+              }
 
-            break;
-          }
+              break;
+            }
           default:
-          {
-            builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|{_ixarAttributes.DataTypeMappings[curAttribute.Key]}|{curAttribute.Value}|");
-            break;
-          }
+            {
+              builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curAttribute.Key}|{_ixarAttributes.DataTypeMappings[curAttribute.Key]}|{curAttribute.Value}|");
+              break;
+            }
         }
       }
     }
@@ -1147,34 +1144,34 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           case JsonValueKind.String:
           case JsonValueKind.Number:
-          {
-            if (curJsonAttribute.Key.EndsWith("_DATE"))
             {
-              //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
-              // Value is ot type date (3).
-              if (!DateTime.TryParse(curJsonAttribute.Value.ToString(), out DateTime dateTime))
+              if (curJsonAttribute.Key.EndsWith("_DATE"))
               {
-                _logger.LogWarning($"Meta data value \"{curJsonAttribute.Key}\" contains no valid date string: \"{curJsonAttribute.Value}\".");
+                //TO_TIMESTAMP_TZ('2015-02-26 02:03:53.558167 +00:00', 'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM')
+                // Value is ot type date (3).
+                if (!DateTime.TryParse(curJsonAttribute.Value.ToString(), out DateTime dateTime))
+                {
+                  _logger.LogWarning($"Meta data value \"{curJsonAttribute.Key}\" contains no valid date string: \"{curJsonAttribute.Value}\".");
+                }
+                else
+                {
+                  var timeStampString = dateTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture);//.Replace('T', ' ').Replace("+", " +");
+                  builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curJsonAttribute.Key}|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
+                }
               }
               else
               {
-                var timeStampString = dateTime.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.000000 zzz", CultureInfo.CurrentCulture);//.Replace('T', ' ').Replace("+", " +");
-                builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curJsonAttribute.Key}|3|TO_TIMESTAMP_TZ('{timeStampString}', '{dateTimeFormat}')|");
+                // Value is of type number or string (1).
+                builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curJsonAttribute.Key}|1|{curJsonAttribute.Value}|");
               }
-            }
-            else
-            {
-              // Value is of type number or string (1).
-              builder.AppendLine($"ATTRIBUTES {ixarDatabaseTable}|{curJsonAttribute.Key}|1|{curJsonAttribute.Value}|");
-            }
 
-            break;
-          }
+              break;
+            }
           default:
-          {
-            _logger.LogWarning($"Json value type \"{curJsonAttribute.Value.ValueKind}\" is not supported.");
-            break;
-          }
+            {
+              _logger.LogWarning($"Json value type \"{curJsonAttribute.Value.ValueKind}\" is not supported.");
+              break;
+            }
         }
       }
     }

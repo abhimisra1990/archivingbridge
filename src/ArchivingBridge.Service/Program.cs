@@ -71,15 +71,15 @@ builder.Services.AddArchivingSystemAdapters();
 // Add services to the container.
 builder.Services.AddControllers(options =>
     {
-        options.RespectBrowserAcceptHeader = true;
-        options.ReturnHttpNotAcceptable = true;
+      options.RespectBrowserAcceptHeader = true;
+      options.ReturnHttpNotAcceptable = true;
     })
     .AddWebApiControllers()
     .AddControllersAsServices();
 
 
 builder.Services.AddCorrelationIdAccessor(builder.Configuration);
-  
+
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)

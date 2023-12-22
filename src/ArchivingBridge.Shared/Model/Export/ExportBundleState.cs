@@ -8,5 +8,5 @@ public enum ExportBundleState : short
   InProgress = 1,
   Committed = 10,
   Failed = 20
-  
+
 }
