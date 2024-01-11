@@ -1,6 +1,4 @@
-﻿using System;
-using System.Diagnostics.Metrics;
-using System.Text;
+﻿using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -39,16 +37,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                              "  USING INDEX \r\n\r\n");
       pkBufferBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
       migrationBuilder.Sql(pkBufferBuilder.ToString());
-      // TODO MAX Extend
 
       // ABR_EXP_BUFFER FK
       StringBuilder fkBufferBuilder = new StringBuilder();
       fkBufferBuilder.Append("ALTER TABLE " + TableNameBuffer + "\r\n\r\n" +
                              "  ADD CONSTRAINT " + TableNameBuffer + "_FK01 FOREIGN KEY (BUNDLEID)\r\n\r\n" +
                              "  REFERENCES " + TableNameBundle + "(IDENTIFIER)\r\n\r\n");
-      migrationBuilder.Sql(fkBufferBuilder.ToString());
-      // TODO 	on delete cascade'; ?
-
+      migrationBuilder.Sql(fkBufferBuilder.ToString()); // No delete cascade, because buffer-items deleted first. 
+      
       // ABR_EXP_BUFFER Additional Index
       StringBuilder ixBufferBuilder = new StringBuilder();
       ixBufferBuilder.Append("CREATE INDEX " + TableNameBuffer + "_I01 ");
@@ -73,8 +69,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       fkTransactionBuilder.Append("ALTER TABLE " + TableNameTransaction + "\r\n\r\n" +
                                   "  ADD CONSTRAINT " + TableNameTransaction + "_FK01 FOREIGN KEY (EXPORTITEMID)\r\n\r\n" +
                                   "  REFERENCES " + TableNameBuffer + "(IDENTIFIER)\r\n\r\n");
-      migrationBuilder.Sql(fkTransactionBuilder.ToString());
-      // TODO 	on delete cascade'; ?
+      migrationBuilder.Sql(fkTransactionBuilder.ToString()); // No delete on cascade, because Transactions are like a journal and should not deleted.
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
