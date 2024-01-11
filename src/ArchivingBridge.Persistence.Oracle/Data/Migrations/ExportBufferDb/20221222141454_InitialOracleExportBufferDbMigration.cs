@@ -46,7 +46,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       fkBufferBuilder.Append("ALTER TABLE " + TableNameBuffer + "\r\n\r\n" +
                              "  ADD CONSTRAINT " + TableNameBuffer + "_FK01 FOREIGN KEY (BUNDLEID)\r\n\r\n" +
                              "  REFERENCES " + TableNameBundle + "(IDENTIFIER)\r\n\r\n");
-      fkBufferBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
       migrationBuilder.Sql(fkBufferBuilder.ToString());
       // TODO 	on delete cascade'; ?
 
@@ -54,7 +53,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       StringBuilder ixBufferBuilder = new StringBuilder();
       ixBufferBuilder.Append("CREATE INDEX " + TableNameBuffer + "_I01 ");
       ixBufferBuilder.Append("ON " + TableNameBuffer + "(BUNDLEID)");
-      ixBufferBuilder.AppendDefaultBlockStorageParameter();
+      ixBufferBuilder.AppendTableSpace(TableNameBuffer);
       migrationBuilder.Sql(ixBufferBuilder.ToString());
 
 
@@ -66,7 +65,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       pkTransactionBuilder.Append("ALTER TABLE " + TableNameTransaction + "\r\n\r\n" +
                                   "  ADD CONSTRAINT " + TableNameTransaction + "_PK PRIMARY KEY (EXPORTITEMID)\r\n\r\n" +
                                   "  USING INDEX \r\n\r\n");
-      pkTransactionBuilder.AppendDefaultBlockStorageParameter();
       pkTransactionBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
       migrationBuilder.Sql(pkTransactionBuilder.ToString());
 
@@ -75,7 +73,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       fkTransactionBuilder.Append("ALTER TABLE " + TableNameTransaction + "\r\n\r\n" +
                                   "  ADD CONSTRAINT " + TableNameTransaction + "_FK01 FOREIGN KEY (EXPORTITEMID)\r\n\r\n" +
                                   "  REFERENCES " + TableNameBuffer + "(IDENTIFIER)\r\n\r\n");
-      fkTransactionBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
       migrationBuilder.Sql(fkTransactionBuilder.ToString());
       // TODO 	on delete cascade'; ?
     }
@@ -102,7 +99,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                                   " PROCSTATE              NUMBER(5) NOT NULL,\r\n" +
                                   " CUSTOMDATA             NVARCHAR2(1024),\r\n" +
                                   " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,\r\n " +
-                                  " DATACREATED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
+                                  " DATECREATED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
       bundleTableBuilder.Append(")");
 
       bundleTableBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);

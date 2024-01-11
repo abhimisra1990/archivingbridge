@@ -1,9 +1,7 @@
-﻿using System.Security.Cryptography.X509Certificates;
-using System.Text;
+﻿using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Microsoft.Extensions.Primitives;
 
 #nullable disable
 
@@ -30,6 +28,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       StringBuilder ixCfgSettingsBuilder = new StringBuilder();
       ixCfgSettingsBuilder.Append("CREATE UNIQUE INDEX " + TableNameCfgSettings + "_U01 ");
       ixCfgSettingsBuilder.Append("ON " + TableNameCfgSettings + "(TENANTID, MODULEID)");
+      ixCfgSettingsBuilder.AppendTableSpace(TableNameCfgSettings);
       migrationBuilder.Sql(ixCfgSettingsBuilder.ToString());
     }
 
@@ -41,8 +40,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 
     private string CreateCfgSettingsTable()
     {
-      #region Build PTR_ABR01_PART_TELEGRAMS table SQL script
-
       StringBuilder partTelegramTableSql = new StringBuilder();
       partTelegramTableSql.Append("Create table " + TableNameCfgSettings + " (\r\n" +
                                  " IDENTIFIER             RAW(16) DEFAULT SYS_GUID() NOT NULL,\r\n" +
@@ -50,13 +47,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                                  " MODULEID               NVARCHAR2(80) NOT NULL,\r\n" +
                                  " ADAPTERTYPE            NVARCHAR2(30) NOT NULL,\r\n" +
                                  " CONFIGDATA             CLOB,\r\n" +
-                                 " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT (CURRENT_TIMESTAMP) NOT NULL,\r\n ");
+                                 " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,\r\n ");
       partTelegramTableSql.Append(")");
 
       partTelegramTableSql.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
-
-      #endregion
-
+      
       return partTelegramTableSql.ToString();
     }
   }
