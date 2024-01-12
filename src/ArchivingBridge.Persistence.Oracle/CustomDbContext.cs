@@ -25,6 +25,7 @@ public class CustomConfigSettingsDbContextDesigner : IDesignTimeDbContextFactory
   public ConfigSettingsDbContext CreateDbContext(string[] args)
   {
     var opt = new DbContextOptionsBuilder<ConfigSettingsDbContext>();
+    opt.UseUpperCaseNamingConvention();
     opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomConfigSettingsDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomConfigSettingsDbContext(opt.Options, new ConfigSettingsOptions());
   }
@@ -47,6 +48,7 @@ public class CustomExportBufferDbContextDesigner : IDesignTimeDbContextFactory<E
   public ExportBufferDbContext CreateDbContext(string[] args)
   {
     var opt = new DbContextOptionsBuilder<ExportBufferDbContext>();
+    opt.UseUpperCaseNamingConvention();
     opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomExportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomExportBufferDbContext(opt.Options, new ExportBufferOptions());
   }
@@ -69,6 +71,7 @@ public class CustomImportBufferDbContextDesigner : IDesignTimeDbContextFactory<I
   public ImportBufferDbContext CreateDbContext(string[] args)
   {
     var opt = new DbContextOptionsBuilder<ImportBufferDbContext>();
+    opt.UseUpperCaseNamingConvention();
     opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomImportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomImportBufferDbContext(opt.Options, new ImportBufferOptions());
   }

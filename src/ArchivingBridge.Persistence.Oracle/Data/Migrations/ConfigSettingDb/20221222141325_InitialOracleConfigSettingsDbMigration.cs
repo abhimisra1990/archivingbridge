@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Text;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -7,29 +8,27 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 {
   public partial class InitialOracleConfigSettingsDbMigration : Migration
   {
+    private const string TableNameCfgSettings = "ABR_CFG_SETTINGS";
+
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-      migrationBuilder.CreateTable(
-          name: "ABR_CFG_SETTINGS",
-          columns: table => new
-          {
-            Identifier = table.Column<Guid>(type: "RAW(16)", nullable: false, defaultValueSql: "sys_guid()"),
-            TenantId = table.Column<Guid>(type: "RAW(16)", nullable: false),
-            ModuleId = table.Column<string>(type: "NVARCHAR2(80)", maxLength: 80, nullable: false),
-            AdapterType = table.Column<string>(type: "NVARCHAR2(30)", maxLength: 30, nullable: false),
-            ConfigData = table.Column<string>(type: "LONG", nullable: true),
-            LastChanged = table.Column<DateTimeOffset>(type: "TIMESTAMP(7) WITH TIME ZONE", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
-          },
-          constraints: table =>
-          {
-            table.PrimaryKey("PK_ABR_CFG_SETTINGS", x => x.Identifier);
-          });
+      // Create Table ABR_CFG_SETTINGS
+      migrationBuilder.Sql(CreateCfgSettingsTable());
 
-      migrationBuilder.CreateIndex(
-          name: "IX_ConfigSettings",
-          table: "ABR_CFG_SETTINGS",
-          columns: new[] { "TenantId", "ModuleId" },
-          unique: true);
+      //  ABR_CFG_SETTINGS PK
+      StringBuilder pkCfgSettingsBuilder = new StringBuilder();
+      pkCfgSettingsBuilder.Append("ALTER TABLE " + TableNameCfgSettings +"\r\n\r\n" +
+                                         "  ADD CONSTRAINT " + TableNameCfgSettings + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
+                                         "  USING INDEX \r\n\r\n");
+      pkCfgSettingsBuilder.AppendTableSpace();
+      migrationBuilder.Sql(pkCfgSettingsBuilder.ToString());
+
+      //  ABR_CFG_SETTINGS Additional Index
+      StringBuilder ixCfgSettingsBuilder = new StringBuilder();
+      ixCfgSettingsBuilder.Append("CREATE UNIQUE INDEX " + TableNameCfgSettings + "_U01 ");
+      ixCfgSettingsBuilder.Append("ON " + TableNameCfgSettings + "(TENANTID, MODULEID)");
+      ixCfgSettingsBuilder.AppendTableSpace();
+      migrationBuilder.Sql(ixCfgSettingsBuilder.ToString());
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
@@ -37,5 +36,24 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       migrationBuilder.DropTable(
           name: "ABR_CFG_SETTINGS");
     }
+
+    private string CreateCfgSettingsTable()
+    {
+      StringBuilder partTelegramTableSql = new StringBuilder();
+      partTelegramTableSql.Append("Create table " + TableNameCfgSettings + " (\r\n" +
+                                 " IDENTIFIER             RAW(16) DEFAULT SYS_GUID() NOT NULL,\r\n" +
+                                 " TENANTID               RAW(16) NOT NULL,\r\n" +
+                                 " MODULEID               NVARCHAR2(80) NOT NULL,\r\n" +
+                                 " ADAPTERTYPE            NVARCHAR2(30) NOT NULL,\r\n" +
+                                 " CONFIGDATA             CLOB,\r\n" +
+                                 " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
+      partTelegramTableSql.Append(")");
+
+      partTelegramTableSql.AppendTableSpace();
+      
+      return partTelegramTableSql.ToString();
+    }
   }
+
+
 }

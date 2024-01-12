@@ -13,6 +13,6 @@ public interface IDatasourceActivator<in T>
   /// Initializes the context of a specific database for entityframework usage.
   /// </summary>
   /// <param name="dbContextOptionsBuilder">The database context options builder.</param>
-  /// <param name="connectionString">The database connection string.</param>
-  void Initialize(T dbContextOptionsBuilder, string connectionString);
+  /// <param name="datasourceInfo">The database configuration.</param>
+  void Initialize(T dbContextOptionsBuilder, IDataSourceInfo datasourceInfo);
 }
