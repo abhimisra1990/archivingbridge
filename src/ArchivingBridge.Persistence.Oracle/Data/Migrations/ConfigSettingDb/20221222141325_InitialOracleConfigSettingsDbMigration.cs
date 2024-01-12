@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -21,14 +20,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       pkCfgSettingsBuilder.Append("ALTER TABLE " + TableNameCfgSettings +"\r\n\r\n" +
                                          "  ADD CONSTRAINT " + TableNameCfgSettings + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
                                          "  USING INDEX \r\n\r\n");
-      pkCfgSettingsBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      pkCfgSettingsBuilder.AppendTableSpace();
       migrationBuilder.Sql(pkCfgSettingsBuilder.ToString());
 
       //  ABR_CFG_SETTINGS Additional Index
       StringBuilder ixCfgSettingsBuilder = new StringBuilder();
       ixCfgSettingsBuilder.Append("CREATE UNIQUE INDEX " + TableNameCfgSettings + "_U01 ");
       ixCfgSettingsBuilder.Append("ON " + TableNameCfgSettings + "(TENANTID, MODULEID)");
-      ixCfgSettingsBuilder.AppendTableSpace(TableNameCfgSettings);
+      ixCfgSettingsBuilder.AppendTableSpace();
       migrationBuilder.Sql(ixCfgSettingsBuilder.ToString());
     }
 
@@ -47,10 +46,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                                  " MODULEID               NVARCHAR2(80) NOT NULL,\r\n" +
                                  " ADAPTERTYPE            NVARCHAR2(30) NOT NULL,\r\n" +
                                  " CONFIGDATA             CLOB,\r\n" +
-                                 " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,\r\n ");
+                                 " LASTCHANGED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
       partTelegramTableSql.Append(")");
 
-      partTelegramTableSql.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      partTelegramTableSql.AppendTableSpace();
       
       return partTelegramTableSql.ToString();
     }

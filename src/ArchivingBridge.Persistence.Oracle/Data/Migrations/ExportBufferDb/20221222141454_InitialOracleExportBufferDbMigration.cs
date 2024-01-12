@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -23,7 +22,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       pkBundleBuilder.Append("ALTER TABLE " + TableNameBundle + "\r\n\r\n" +
                                   "  ADD CONSTRAINT " + TableNameBundle + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
                                   "  USING INDEX \r\n\r\n");
-      pkBundleBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      pkBundleBuilder.AppendTableSpace();
       migrationBuilder.Sql(pkBundleBuilder.ToString());
 
 
@@ -35,7 +34,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       pkBufferBuilder.Append("ALTER TABLE " + TableNameBuffer + "\r\n\r\n" +
                              "  ADD CONSTRAINT " + TableNameBuffer + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
                              "  USING INDEX \r\n\r\n");
-      pkBufferBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      pkBufferBuilder.AppendTableSpace();
       migrationBuilder.Sql(pkBufferBuilder.ToString());
 
       // ABR_EXP_BUFFER FK
@@ -43,13 +42,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       fkBufferBuilder.Append("ALTER TABLE " + TableNameBuffer + "\r\n\r\n" +
                              "  ADD CONSTRAINT " + TableNameBuffer + "_FK01 FOREIGN KEY (BUNDLEID)\r\n\r\n" +
                              "  REFERENCES " + TableNameBundle + "(IDENTIFIER)\r\n\r\n");
-      migrationBuilder.Sql(fkBufferBuilder.ToString()); // No delete cascade, because buffer-items deleted first. 
+      migrationBuilder.Sql(fkBufferBuilder.ToString()); // No delete cascade, because of implementation in ExportBundleDeleteHandler. 
       
       // ABR_EXP_BUFFER Additional Index
       StringBuilder ixBufferBuilder = new StringBuilder();
       ixBufferBuilder.Append("CREATE INDEX " + TableNameBuffer + "_I01 ");
       ixBufferBuilder.Append("ON " + TableNameBuffer + "(BUNDLEID)");
-      ixBufferBuilder.AppendTableSpace(TableNameBuffer);
+      ixBufferBuilder.AppendTableSpace();
       migrationBuilder.Sql(ixBufferBuilder.ToString());
 
 
@@ -61,7 +60,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       pkTransactionBuilder.Append("ALTER TABLE " + TableNameTransaction + "\r\n\r\n" +
                                   "  ADD CONSTRAINT " + TableNameTransaction + "_PK PRIMARY KEY (EXPORTITEMID)\r\n\r\n" +
                                   "  USING INDEX \r\n\r\n");
-      pkTransactionBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      pkTransactionBuilder.AppendTableSpace();
       migrationBuilder.Sql(pkTransactionBuilder.ToString());
 
       // ABR_EXP_TRANSACTIONS FK
@@ -97,7 +96,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                                   " DATECREATED            TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
       bundleTableBuilder.Append(")");
 
-      bundleTableBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      bundleTableBuilder.AppendTableSpace();
       
       return bundleTableBuilder.ToString();
     }
@@ -123,7 +122,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                                   " CUSTOMDATA             NVARCHAR2(1024)\r\n ");
       bufferTableBuilder.Append(")");
 
-      bufferTableBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      bufferTableBuilder.AppendTableSpace();
 
       return bufferTableBuilder.ToString();
     }
@@ -137,7 +136,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                                   " CREATEDDATE              TIMESTAMP(7) WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL\r\n ");
       transactionTableBuilder.Append(")");
 
-      transactionTableBuilder.AppendTableSpace(DatabaseCreationContext.TableSpaceName);
+      transactionTableBuilder.AppendTableSpace();
 
       return transactionTableBuilder.ToString();
     }

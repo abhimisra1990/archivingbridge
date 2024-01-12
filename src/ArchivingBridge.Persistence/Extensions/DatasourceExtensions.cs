@@ -69,7 +69,7 @@ public static class DatasourceExtensions
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;
 
-    return builder => inst?.Initialize(builder, ds.CreateConnectionString());
+    return builder => inst?.Initialize(builder, ds);
   }
 
   //private static EntityTypeBuilder<TEntity> ToTable<TEntity>(this EntityTypeBuilder<TEntity> entityTypeBuilder, DbTableConfig configuration) where TEntity : class

@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.Extensions.Primitives;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
@@ -12,9 +13,10 @@ public static class StringBuilderExtensions
     return builder;
   }
 
-  public static StringBuilder AppendTableSpace(this StringBuilder builder, string tablespaceName)
+  public static StringBuilder AppendTableSpace(this StringBuilder builder)
   {
-    if (!string.IsNullOrEmpty(tablespaceName))
+    string tablespaceName = DatabaseCreationContext.TableSpaceName;
+    if (!string.IsNullOrWhiteSpace(tablespaceName))
     {
       builder.Append("\r\n TABLESPACE " + tablespaceName );
     }
