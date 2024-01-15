@@ -1,6 +1,4 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Entities;
-using Bosch.Nexeed.ArchivingBridge.Persistence;
-using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
