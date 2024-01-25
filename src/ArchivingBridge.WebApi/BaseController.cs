@@ -20,5 +20,5 @@ public abstract class BaseController : Microsoft.AspNetCore.Mvc.Controller
     _mediator = mediator;
     _tenantAccessor = tenantAccessor;
   }
- 
+
 }

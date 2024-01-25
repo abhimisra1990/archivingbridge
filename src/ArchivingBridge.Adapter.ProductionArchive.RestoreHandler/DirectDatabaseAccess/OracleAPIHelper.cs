@@ -1,6 +1,5 @@
-﻿using System.Data.Common;
-using System.Data;
-
+﻿using System.Data;
+using System.Data.Common;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 
@@ -36,7 +35,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Machine);
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Process);
       }
-      catch {}
+      catch { }
     }
 
     /// <summary>
@@ -307,7 +306,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       {
         return (T)parameter.Value;
       }
-      catch {
+      catch
+      {
         return default(T);
       }
     }

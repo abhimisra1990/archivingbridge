@@ -6,6 +6,6 @@ internal static class MessagingConstants
 {
   public const string DEFAULT_SENDER = "nx-archiving-bridge";
 
-  
+
 
 }

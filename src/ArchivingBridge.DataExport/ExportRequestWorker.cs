@@ -1,17 +1,17 @@
 ﻿// Copyright (C) 2023 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
-using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
+using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model;
+using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
-using System.Text.Json;
-using Bosch.Nexeed.ArchivingBridge.Extensions;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
 
@@ -28,7 +28,7 @@ internal class ExportRequestWorker
   private readonly IMediator _mediator;
   private readonly ISchemaValidator _schemaValidator;
 
-  private readonly List<Task> _tasks = new ();
+  private readonly List<Task> _tasks = new();
   private readonly BlockingCollection<WorkItem<ArchivingExportRequest>> _queue = new();
 
   private bool _running;
@@ -102,14 +102,14 @@ internal class ExportRequestWorker
         continue;
       }
 
-      if (!_queue.TryTake (out var item, TimeSpan.FromMilliseconds(100))) continue;
+      if (!_queue.TryTake(out var item, TimeSpan.FromMilliseconds(100))) continue;
 
       item.Result = await ProcessItem(item.Context);
 
       await PublishResult(item);
     }
   }
-  
+
   internal async Task<ProcResult> ProcessItem(ArchivingExportRequest item)
   {
     var finalRes = new ProcResult();
@@ -163,7 +163,7 @@ internal class ExportRequestWorker
         finalRes.ErrorCode = ResponseCodes.ArchivingExportRequest.StoreFailed;
         finalRes.Message = "Failed to store provided data to buffering storage.";
 
-       
+
       }
 
       // #### END store data

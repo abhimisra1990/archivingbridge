@@ -2,15 +2,15 @@
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities
 {
-    public partial class ExportTransactionItem
-    {
-        public Guid ExportItemId { get; set; }
-        
-        public DateTimeOffset CreatedDate { get; set; }
+  public partial class ExportTransactionItem
+  {
+    public Guid ExportItemId { get; set; }
 
-        public string? InstanceId { get; set; } = null!;
+    public DateTimeOffset CreatedDate { get; set; }
 
-        public virtual ExportBufferItem ExportItem { get; set; } = null!;
+    public string? InstanceId { get; set; } = null!;
+
+    public virtual ExportBufferItem ExportItem { get; set; } = null!;
 
   }
 }

@@ -8,7 +8,7 @@
     /// Counter
     /// </summary>
     private int _counter;
-    
+
     #endregion Private Members
 
     #region Public Properties

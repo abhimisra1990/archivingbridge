@@ -34,5 +34,5 @@ public class CommandHandlerBase
     _logger = logger;
     _serviceScopeFactory = serviceScopeFactory;
   }
-  
+
 }

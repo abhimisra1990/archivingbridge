@@ -138,7 +138,7 @@ public class ExportManager : IExportManager
   }
 
 
-  internal bool? InitializeAdapter (ModuleConfig item, Guid? configKey = null)
+  internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
     IArchivingAdapter? adapter = null;
     if (configKey != null)

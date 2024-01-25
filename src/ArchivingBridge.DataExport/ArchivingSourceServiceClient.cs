@@ -28,13 +28,13 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   private readonly JsonSerializerOptions? _serializerOptions;
 
   #endregion
-  
+
 
   public ArchivingSourceServiceClient(ILogger<ArchivingSourceServiceClient> logger,
     IHttpClientFactory httpClientFactory,
     ITenantAccessor tenantAccessor,
     ICorrelationIdAccessor? correlationIdAccessor = null,
-    JsonSerializerOptions? serializerOptions = null) 
+    JsonSerializerOptions? serializerOptions = null)
   {
     _logger = logger;
     _httpClientFactory = httpClientFactory;
@@ -73,14 +73,14 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
       pr.Message = $"An internal error occurred while downloading archive content data for ID [ {id} ]";
     }
-    
+
     return pr;
   }
-  
+
   private static string SetUriParameter(string url, string val, string placeholder)
   {
     return url.Replace(placeholder, val);
   }
 
-  
+
 }

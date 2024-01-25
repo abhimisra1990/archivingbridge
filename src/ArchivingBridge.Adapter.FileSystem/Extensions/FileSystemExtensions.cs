@@ -1,8 +1,8 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Reflection;
-using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 

@@ -57,7 +57,7 @@ public static class DatasourceExtensions
                                          opt.ConfigureDbContext = dsOpt;
                                        });
   }
-  
+
   /// <summary>
   /// Loads the currently configured data-layer type assembly and initializes an appropriate builder context.
   /// </summary>
@@ -69,9 +69,9 @@ public static class DatasourceExtensions
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;
 
-    return builder => inst?.Initialize(builder, ds.CreateConnectionString());
+    return builder => inst?.Initialize(builder, ds);
   }
-  
+
   //private static EntityTypeBuilder<TEntity> ToTable<TEntity>(this EntityTypeBuilder<TEntity> entityTypeBuilder, DbTableConfig configuration) where TEntity : class
   //{
   //  if (!string.IsNullOrWhiteSpace(configuration.Schema))

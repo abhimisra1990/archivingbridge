@@ -8,5 +8,5 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 public interface IConfigSettingsDbContext : ICustomDbContext
 {
   DbSet<ConfigSetting> ConfigSettings { get; set; }
-  
+
 }

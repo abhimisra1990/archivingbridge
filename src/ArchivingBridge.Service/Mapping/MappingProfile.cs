@@ -9,7 +9,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Mapping;
 public class MappingProfile : Profile
 {
   /// <inheritdoc />
-  public MappingProfile() 
+  public MappingProfile()
   {
     CreateMap<ExportBufferItem, ExportDataRecord>()
       .ForMember(dest => dest.Identifier, opt => opt.MapFrom(src => src.Identifier))

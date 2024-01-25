@@ -2,11 +2,9 @@
 using System.Globalization;
 using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess;
+using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
-
-using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
-
 using OracleAPIHelper = Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess.OracleAPIHelperInternal;
 
 
@@ -153,7 +151,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       var archivingItemsList = archivingItems.ToList();
 
       var failedArchivingItems = GetArchivingItemsNotImported(_connectionString, archivingItemsList);
-      
+
       return failedArchivingItems;
     }
 
@@ -180,8 +178,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           //var identifier = res.Tables[0].Rows[index]["UNIQUEPART_ID"] as string;
 
           var foundArchivingItems = from ai in archivingItemsList
-                                 where (ai.Identifier == identifier) /* && (up.ResultDateDt == resultDate) */
-                                 select ai;
+                                    where (ai.Identifier == identifier) /* && (up.ResultDateDt == resultDate) */
+                                    select ai;
 
           var archItems = foundArchivingItems as ArchivingItem[] ?? foundArchivingItems.ToArray();
           if (archItems.Any())
@@ -311,8 +309,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             var identifier = res.Tables[0].Rows[index][IdentifierColumnName] as string;
 
             var importedArchivingItem = new List<ArchivingItem>(from ai in archivingItemsArray
-              where (ai.Identifier == identifier)
-              select ai);
+                                                                where (ai.Identifier == identifier)
+                                                                select ai);
 
             if (importedArchivingItem.Count > 0)
             {
