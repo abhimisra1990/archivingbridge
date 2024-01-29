@@ -24,16 +24,16 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
-    <PackageReference Include="Bosch.Foundation.Diagnostics" Version="3.0.1" />
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="3.0.2" />
-    <PackageReference Include="Bosch.Foundation.Health" Version="4.0.0" />
-    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="3.0.1" />
-    <PackageReference Include="Bosch.Foundation.Messaging.Shared.Health" Version="2.0.2" />
-    <PackageReference Include="Bosch.Foundation.OpenId" Version="3.0.4" />
-    <PackageReference Include="Bosch.Foundation.OpenId.Authorization.Macma" Version="3.0.0" />
-    <PackageReference Include="Bosch.Foundation.Security.Api" Version="3.2.1" />
-    <PackageReference Include="Bosch.Foundation.Swagger" Version="3.0.0" />
-    <PackageReference Include="Bosch.Foundation.Tenant" Version="4.0.0" />
+    <PackageReference Include="Bosch.Foundation.Diagnostics" Version="2401.4.1" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2401.5.3" />
+    <PackageReference Include="Bosch.Foundation.Health" Version="2401.4.0" />
+    <PackageReference Include="Bosch.Foundation.Logging.Json" Version="2401.4.1" />
+    <PackageReference Include="Bosch.Foundation.Messaging.Shared.Health" Version="2401.3.2" />
+    <PackageReference Include="Bosch.Foundation.OpenId" Version="2401.3.0" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Authorization.Macma" Version="2401.3.0" />
+    <PackageReference Include="Bosch.Foundation.Security.Api" Version="2401.5.4" />
+    <PackageReference Include="Bosch.Foundation.Swagger" Version="2401.4.3" />
+    <PackageReference Include="Bosch.Foundation.Tenant" Version="2401.5.1" />
     <PackageReference Include="Elastic.Apm.AspNetCore" Version="1.25.3" />
     <PackageReference Include="Elastic.Apm.EntityFrameworkCore" Version="1.25.3" />
     <PackageReference Include="Elastic.Apm.SqlClient" Version="1.23.0" />

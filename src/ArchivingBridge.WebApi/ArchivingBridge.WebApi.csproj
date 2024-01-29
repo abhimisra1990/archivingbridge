@@ -15,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="3.0.2" />
-    <PackageReference Include="Bosch.Foundation.OpenId.Authorization" Version="4.0.0" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2401.5.3" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Authorization" Version="2401.4.0" />
     <PackageReference Include="MediatR" Version="12.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.1.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
