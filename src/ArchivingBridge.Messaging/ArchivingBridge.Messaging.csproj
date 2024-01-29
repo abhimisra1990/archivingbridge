@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Bosch.Nexeed.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
@@ -17,7 +17,7 @@
     <PackageReference Include="Bosch.Foundation.Abstractions" Version="5.0.0" />
     <PackageReference Include="Bosch.Foundation.Messaging.RabbitMQ" Version="2.5.1" />
     <PackageReference Include="Bosch.Foundation.Messaging.SubscriptionHandler" Version="2.0.2" />
-    <PackageReference Include="MediatR" Version="12.1.1" />
+    <PackageReference Include="MediatR" Version="12.2.0" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
   </ItemGroup>
 
