@@ -24,7 +24,6 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
-    <PackageReference Include="Azure.Identity" Version="1.10.4" />
     <PackageReference Include="Bosch.Foundation.Diagnostics" Version="2401.4.1" />
     <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2401.5.3" />
     <PackageReference Include="Bosch.Foundation.Health" Version="2401.8.2" />
