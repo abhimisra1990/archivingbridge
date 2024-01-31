@@ -91,7 +91,7 @@ builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAut
 // builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
 
 // ### Health checks
-builder.Services.AddFoundationHealth().AddFoundationMessagingHealthChecks();
+builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
 
 builder.Services.SetupSwagger(builder.Configuration);
 
