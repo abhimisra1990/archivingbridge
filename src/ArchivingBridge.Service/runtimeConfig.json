@@ -24,7 +24,7 @@
         "maxBundleSize": 1000,
         "ciInputShare": "\\\\rb-arc-ps-q01.de.bosch.com\\Opcon_test_zip",
         "tempDataPath": "C:\\Temp\\ArchivingBridgeTest\\WorkingTmpDir",
-        "targetDbConnectionString": "Data Source=rb0orarac35.de.bosch.com:38000/asb1273_RB0ORARAC35.DE.BOSCH.COM;Persist Security Info=True;User Id=T_NEXEED_TEST_USER;Password=ke4w_9w2g4;Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true",
+        "targetDbConnectionString": "Data Source=rb0orarac35.de.bosch.com:38000/asb1273_RB0ORARAC35.DE.BOSCH.COM;Persist Security Info=True;User Id=[ORACLE_USER];Password=[ORACLE_PASSWORD];Enlist=true;HA events=true;Min Pool Size=10;Decr Pool Size=3;Connection Lifetime=180;Connection Timeout=60;Validate Connection=true",
         "uniqueIdentifierPropertyName": "uniquepart_id",
         "uniqueIdentifierColumnName": "UNIQUEPART_ID",
         "uniqueDatePropertyName": "progress_date",
