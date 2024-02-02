@@ -13,6 +13,7 @@ using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 
@@ -22,10 +23,16 @@ public static class MessagingExtensions
   {
     JsonConvert.DefaultSettings = () => new JsonSerializerSettings().AddTypedJsonConverter();
 
+    services.AddSingleton(sp => new JsonLoadSettings
+    {
+      DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
+    });
+
     services.AddRabbitMqMessaging(configuration);
 
     services.AddSingleton<IMessageSubscriber, MessageSubscriber>();
     services.AddSingleton<IMessagePublisher, MessagePublisher>();
+
     return services;
   }
 
