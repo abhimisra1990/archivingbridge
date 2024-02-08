@@ -7,6 +7,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 
 public interface IConfigSettingsDbContext : ICustomDbContext
 {
+  void CheckBeforeMigrate();
+
   DbSet<ConfigSetting> ConfigSettings { get; set; }
 
 }

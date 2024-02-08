@@ -11,6 +11,11 @@ public class ExportBufferDbContext : ExportBufferDbContext<ExportBufferDbContext
 {
   /// <inheritdoc />
   public ExportBufferDbContext(DbContextOptions<ExportBufferDbContext> dbCtxOptions, ExportBufferOptions options) : base(dbCtxOptions, options) { }
+
+  public void CheckBeforeMigrate()
+  {
+    throw new NotImplementedException();
+  }
 }
 
 public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferDbContext where TContext : DbContext
@@ -135,4 +140,8 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
 
   partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 
+  public void CheckBeforeMigrate()
+  {
+    // do nothing
+  }
 }

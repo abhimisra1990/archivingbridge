@@ -3,8 +3,10 @@
 using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
@@ -13,7 +15,20 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
   internal const string CONN_STRING = @"User Id=BCI_TRC_CON_QDAB;Password=daFe61t_dAsPWort;Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)))";
-  
+
+  public override void CheckBeforeMigrate()
+  {
+    using var cnn = this.Database.GetDbConnection();
+    var cmd = cnn.CreateCommand();
+    cmd.CommandText =
+      "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
+    var cnt = (int)cmd.ExecuteScalar();
+    if (cnt > 0)
+    {
+      DatabaseCreationContext.MoveData = true;
+    }
+  }
+
   /// <inheritdoc />
   public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options, ConfigSettingsOptions csOptions) : base(options, csOptions) { }
 }
@@ -26,7 +41,7 @@ public class CustomConfigSettingsDbContextFactory : IDesignTimeDbContextFactory<
   {
     var opt = new DbContextOptionsBuilder<ConfigSettingsDbContext>();
     opt.UseUpperCaseNamingConvention();
-    opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomConfigSettingsDbContext).GetTypeInfo().Assembly.GetName().Name));
+    opt.EnableSensitiveDataLogging().UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomConfigSettingsDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomConfigSettingsDbContext(opt.Options, new ConfigSettingsOptions());
   }
 }
@@ -49,7 +64,7 @@ public class CustomExportBufferDbContextDesigner : IDesignTimeDbContextFactory<E
   {
     var opt = new DbContextOptionsBuilder<ExportBufferDbContext>();
     opt.UseUpperCaseNamingConvention();
-    opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomExportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
+    opt.EnableSensitiveDataLogging().UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomExportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomExportBufferDbContext(opt.Options, new ExportBufferOptions());
   }
 }
@@ -72,7 +87,7 @@ public class CustomImportBufferDbContextDesigner : IDesignTimeDbContextFactory<I
   {
     var opt = new DbContextOptionsBuilder<ImportBufferDbContext>();
     opt.UseUpperCaseNamingConvention();
-    opt.UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomImportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
+    opt.EnableSensitiveDataLogging().UseOracle(CustomConfigSettingsDbContext.CONN_STRING, sql => sql.MigrationsAssembly(typeof(CustomImportBufferDbContext).GetTypeInfo().Assembly.GetName().Name));
     return new CustomImportBufferDbContext(opt.Options, new ImportBufferOptions());
   }
 }

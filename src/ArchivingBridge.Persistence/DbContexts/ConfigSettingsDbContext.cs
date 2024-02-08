@@ -14,6 +14,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
   {
     private readonly ConfigSettingsOptions _options;
 
+
+    public virtual void CheckBeforeMigrate()
+    {
+      // Default is to do nothing
+    }
+
     public virtual DbSet<ConfigSetting> ConfigSettings { get; set; } = null!;
 
     /// <summary>
