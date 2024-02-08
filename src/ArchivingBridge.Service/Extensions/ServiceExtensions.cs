@@ -3,6 +3,7 @@
 using System.Reflection;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.OpenId.Authorization.Attributes;
+using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
@@ -97,7 +98,9 @@ public static class ServiceExtensions
 
   public static WebApplication UseHealthEndpoint(this WebApplication app)
   {
-    var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
+    var attribute = new Foundation.OpenId.Macma.Attributes.AuthorizeResourceAttribute(Privilege.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH, GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH);
+
+    //var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
 
     app.UseFoundationHealthEndpoint(authorizeResourceAttribute: attribute);
 

@@ -1,4 +1,6 @@
-﻿namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
+﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Exceptions;
+
+namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 
 /// <summary>
 /// Context for handling the values of the migration.
@@ -20,8 +22,9 @@ public static class DatabaseCreationContext
   {
     if (string.IsNullOrWhiteSpace(tableSpaceName))
     {
-      return;
+      throw new TablespaceNotProvidedException("The setting PersistenceConfiguration:TableSpaceName was not provided");
     }
+
     TableSpaceName = tableSpaceName;
   }
 

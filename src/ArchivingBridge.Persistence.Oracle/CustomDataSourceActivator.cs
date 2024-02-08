@@ -19,7 +19,7 @@ public class CustomDataSourceActivator : IDatasourceActivator<DbContextOptionsBu
   public void Initialize(DbContextOptionsBuilder dbContextOptionsBuilder, IDataSourceInfo datasourceInfo)
   {
     DatabaseCreationContext.Fill(datasourceInfo.GetTableSpace());
-    dbContextOptionsBuilder.EnableSensitiveDataLogging().UseOracle(datasourceInfo.CreateConnectionString(), sql => sql.MigrationsAssembly(GetType()
+    dbContextOptionsBuilder.UseOracle(datasourceInfo.CreateConnectionString(), sql => sql.MigrationsAssembly(GetType()
                                                                                       .Assembly.GetName()
                                                                                       .Name));
   }
