@@ -6,6 +6,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 
 public interface ICustomDbContext : IDisposable
 {
+  void CheckBeforeMigrate();
+
   EntityEntry<T> Entry<T>(T entity) where T : class;
 
   int SaveChanges();

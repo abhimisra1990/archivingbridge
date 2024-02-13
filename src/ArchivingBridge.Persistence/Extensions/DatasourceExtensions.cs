@@ -24,11 +24,13 @@ public static class DatasourceExtensions
     using (var serviceScope = serviceProvider.GetService<IServiceScopeFactory>()
                                              .CreateScope())
     {
-      serviceScope.ServiceProvider.GetRequiredService<ConfigSettingsDbContext>()
-                  .Database.Migrate();
+      var configCtx = serviceScope.ServiceProvider.GetRequiredService<ConfigSettingsDbContext>();
+      configCtx.CheckBeforeMigrate();
+      configCtx.Database.Migrate();
 
-      serviceScope.ServiceProvider.GetRequiredService<ExportBufferDbContext>()
-                  .Database.Migrate();
+      var exportCtx = serviceScope.ServiceProvider.GetRequiredService<ExportBufferDbContext>();
+      exportCtx.CheckBeforeMigrate();
+      exportCtx.Database.Migrate();
     }
 
   }
