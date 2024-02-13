@@ -21,4 +21,8 @@
     <ProjectReference Include="..\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Data\Exceptions\" />
+  </ItemGroup>
+
 </Project>
