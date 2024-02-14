@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
@@ -18,6 +19,19 @@ public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
   public void CheckBeforeMigrateAbs(ConfigSettingsDbContext<ConfigSettingsDbContext> ctx)
   {
     using var cnn = ctx.Database.GetDbConnection();
+    var cmd = cnn.CreateCommand();
+    cmd.CommandText =
+      "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
+    var cnt = (int)cmd.ExecuteScalar();
+    if (cnt > 0)
+    {
+      DatabaseCreationContext.MoveData = true;
+    }
+  }
+
+  public override void CheckBeforeMigrate()
+  {
+    using var cnn = this.Database.GetDbConnection();
     var cmd = cnn.CreateCommand();
     cmd.CommandText =
       "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
