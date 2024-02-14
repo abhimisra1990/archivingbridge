@@ -6,7 +6,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
@@ -77,6 +76,8 @@ public class CustomImportBufferDbContext : ImportBufferDbContext
 {
   /// <inheritdoc />
   public CustomImportBufferDbContext(DbContextOptions<ImportBufferDbContext> options, ImportBufferOptions csOptions) : base(options, csOptions) { }
+
+
 }
 
 public class CustomImportBufferDbContextDesigner : IDesignTimeDbContextFactory<ImportBufferDbContext>

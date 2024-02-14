@@ -12,6 +12,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer;
 
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
+  public override void CheckBeforeMigrate()
+  {
+    // Default is to do nothing
+  }
+
   public const string CONN_STRING = @"Data Source=(local);Initial Catalog=AB_TEMP;Integrated Security=True";
 
   /// <inheritdoc />
