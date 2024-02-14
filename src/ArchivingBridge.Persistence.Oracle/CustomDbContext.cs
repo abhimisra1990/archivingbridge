@@ -29,19 +29,6 @@ public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
     }
   }
 
-  public override void CheckBeforeMigrate()
-  {
-    using var cnn = this.Database.GetDbConnection();
-    var cmd = cnn.CreateCommand();
-    cmd.CommandText =
-      "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
-    var cnt = (int)cmd.ExecuteScalar();
-    if (cnt > 0)
-    {
-      DatabaseCreationContext.MoveData = true;
-    }
-  }
-
   /// <inheritdoc />
   public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options,
     ConfigSettingsOptions csOptions) : base(options, csOptions)
