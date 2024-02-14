@@ -23,7 +23,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
 
     public void CheckBeforeMigrate()
     {
-      _checkBeforeAction(this);
+      if (_checkBeforeAction != null)
+      {
+        _checkBeforeAction(this);
+      }
     }
 
     public void SetCheckBeforeAction(Action<ConfigSettingsDbContext<TContext>> a)
