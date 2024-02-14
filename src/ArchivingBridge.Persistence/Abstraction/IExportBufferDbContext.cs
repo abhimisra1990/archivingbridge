@@ -7,6 +7,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 
 public interface IExportBufferDbContext : ICustomDbContext
 {
+
   DbSet<ExportBundle> ExportBundles { get; set; }
 
   DbSet<ExportBufferItem> ExportBuffer { get; set; }

@@ -12,14 +12,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+      CreateNewStructure(migrationBuilder);
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+      migrationBuilder.DropTable(
+          name: "ABR_CFG_SETTINGS");
+    }
+
+    public static void CreateNewStructure(MigrationBuilder migrationBuilder)
+    {
       // Create Table ABR_CFG_SETTINGS
       migrationBuilder.Sql(CreateCfgSettingsTable());
 
       //  ABR_CFG_SETTINGS PK
       StringBuilder pkCfgSettingsBuilder = new StringBuilder();
-      pkCfgSettingsBuilder.Append("ALTER TABLE " + TableNameCfgSettings +"\r\n\r\n" +
-                                         "  ADD CONSTRAINT " + TableNameCfgSettings + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
-                                         "  USING INDEX \r\n\r\n");
+      pkCfgSettingsBuilder.Append("ALTER TABLE " + TableNameCfgSettings + "\r\n\r\n" +
+                                  "  ADD CONSTRAINT " + TableNameCfgSettings + "_PK PRIMARY KEY (IDENTIFIER)\r\n\r\n" +
+                                  "  USING INDEX \r\n\r\n");
       pkCfgSettingsBuilder.AppendTableSpace();
       migrationBuilder.Sql(pkCfgSettingsBuilder.ToString());
 
@@ -30,14 +41,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       ixCfgSettingsBuilder.AppendTableSpace();
       migrationBuilder.Sql(ixCfgSettingsBuilder.ToString());
     }
-
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-      migrationBuilder.DropTable(
-          name: "ABR_CFG_SETTINGS");
-    }
-
-    private string CreateCfgSettingsTable()
+    private static string CreateCfgSettingsTable()
     {
       StringBuilder partTelegramTableSql = new StringBuilder();
       partTelegramTableSql.Append("Create table " + TableNameCfgSettings + " (\r\n" +

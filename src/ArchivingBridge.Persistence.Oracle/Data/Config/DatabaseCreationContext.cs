@@ -12,6 +12,8 @@ public static class DatabaseCreationContext
   /// </summary>
   public static string TableSpaceName { get; private set; } = string.Empty;
 
+  public static bool MoveData { get; set; }
+
   /// <summary>
   /// Fill the config in start up before execute database migration.
   /// </summary>
