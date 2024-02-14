@@ -14,11 +14,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
-  internal const string CONN_STRING = @"<INSERT VALID DB CONN-STRING DURING DEV>";
+  internal const string CONN_STRING = @"User Id=BCI_TRC_CON_QDAB;Password=daFe61t_dAsPWort;Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)))";
 
-  public override void CheckBeforeMigrate()
+  public void CheckBeforeMigrateAbs(ConfigSettingsDbContext<ConfigSettingsDbContext> ctx)
   {
-    using var cnn = this.Database.GetDbConnection();
+    using var cnn = ctx.Database.GetDbConnection();
     var cmd = cnn.CreateCommand();
     cmd.CommandText =
       "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
@@ -30,7 +30,11 @@ public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
   }
 
   /// <inheritdoc />
-  public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options, ConfigSettingsOptions csOptions) : base(options, csOptions) { }
+  public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options,
+    ConfigSettingsOptions csOptions) : base(options, csOptions)
+  {
+    base.SetCheckBeforeAction(CheckBeforeMigrateAbs);
+  }
 }
 
 public class CustomConfigSettingsDbContextFactory : IDesignTimeDbContextFactory<ConfigSettingsDbContext>
@@ -77,6 +81,8 @@ public class CustomImportBufferDbContext : ImportBufferDbContext
 {
   /// <inheritdoc />
   public CustomImportBufferDbContext(DbContextOptions<ImportBufferDbContext> options, ImportBufferOptions csOptions) : base(options, csOptions) { }
+
+
 }
 
 public class CustomImportBufferDbContextDesigner : IDesignTimeDbContextFactory<ImportBufferDbContext>
