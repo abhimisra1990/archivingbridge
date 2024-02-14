@@ -41,25 +41,32 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
       if (!string.IsNullOrWhiteSpace(_options.DefaultSchema))
         modelBuilder.HasDefaultSchema(_options.DefaultSchema);
 
-      modelBuilder.Entity<ConfigSetting>(entity =>
+        modelBuilder.Entity<ConfigSetting>(entity =>
                                          {
                                            entity.HasKey(e => e.Identifier);
 
                                            entity.ToTable(_options.ConfigSetting.Name);
-
-                                           entity.Property(e => e.Identifier)
-                                                 .HasColumnName("Identifier");
-
+                                           
                                            entity.Property(e => e.AdapterType)
-                                                 .HasMaxLength(30);
+                                             .HasColumnName("ADAPTERTYPE")
+                                             .HasMaxLength(30);
 
                                            entity.Property(e => e.ConfigData)
-                                            .HasColumnType("text");
+                                             .HasColumnName("CONFIGDATA")
+                                             .HasColumnType("text");
 
-                                           entity.Property(e => e.LastChanged);
+                                           entity.Property(e => e.LastChanged)
+                                             .HasColumnName("LASTCHANGED");
 
                                            entity.Property(e => e.ModuleId)
-                                                 .HasMaxLength(80);
+                                              .HasColumnName("MODULEID")
+                                              .HasMaxLength(80);
+
+                                           entity.Property(e => e.TenantId)
+                                             .HasColumnName("TENANTID");
+
+                                           entity.Property(e => e.Identifier)
+                                             .HasColumnName("IDENTIFIER");
 
                                            entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
                                             .IsUnique();

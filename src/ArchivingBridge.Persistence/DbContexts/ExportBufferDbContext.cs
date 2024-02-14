@@ -14,7 +14,7 @@ public class ExportBufferDbContext : ExportBufferDbContext<ExportBufferDbContext
 
   public void CheckBeforeMigrate()
   {
-    throw new NotImplementedException();
+    // do noting
   }
 }
 
@@ -51,36 +51,50 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                             entity.ToTable(_options.ExportBufferData.Name);
 
                                             entity.Property(e => e.Identifier)
-                                                  .HasColumnName("Identifier");
+                                                  .HasColumnName("IDENTIFIER");
 
                                             entity.Property(e => e.ConfigKey)
-                                                  .HasColumnName("ConfigKey");
-
-                                            entity.Property(e => e.ContentData)
-                                                  .HasColumnName("ContentData");
+                                                  .HasColumnName("CONFIGKEY");
 
                                             entity.Property(e => e.ContentId)
+                                                  .HasColumnName("CONTENTID")
                                                   .HasMaxLength(80);
 
-                                            entity.Property(e => e.ContentType)
-                                                  .HasMaxLength(40);
+                                            entity.Property(e => e.ContentData)
+                                                  .HasColumnName("CONTENTDATA");
 
                                             entity.Property(e => e.ContentMetaInfo)
-                                                  .HasColumnName("ContentMetaInfo");
+                                                  .HasColumnName("CONTENTMETAINFO");
 
+                                            entity.Property(e => e.ContentType)
+                                                  .HasColumnName("CONTENTTYPE")
+                                                  .HasMaxLength(40);
+                                            
                                             entity.Property(e => e.ContentHash)
+                                                  .HasColumnName("CONTENTHASH")
                                                   .HasMaxLength(1024);
 
+                                            entity.Property(e => e.ArchivingState)
+                                                  .HasColumnName("ARCHIVINGSTATE");
+
+                                            entity.Property(e => e.ArchivingDate)
+                                                  .HasColumnName("ARCHIVINGDATE");
+
                                             entity.Property(e => e.LastChanged)
-                                                  .HasColumnName("LastChanged");
+                                                  .HasColumnName("LASTCHANGED");
+
+                                            entity.Property(e => e.RetryCount)
+                                                  .HasColumnName("RETRYCOUNT");
 
                                             entity.Property(e => e.LastMessage)
+                                                  .HasColumnName("LASTMESSAGE")
                                                   .HasMaxLength(1024);
 
                                             entity.Property(e => e.BundleId)
-                                                  .HasColumnName("BundleId");
+                                                  .HasColumnName("BUNDLEID");
 
                                             entity.Property(e => e.CustomData)
+                                                  .HasColumnName("CUSTOMDATA")
                                                   .HasMaxLength(1024);
 
                                             entity.HasOne(d => d.Bundle)
@@ -97,18 +111,24 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
 
                                         entity.ToTable(_options.ExportBundles.Name);
 
+                                        entity.Property(e => e.Identifier)
+                                          .HasColumnName("IDENTIFIER");
+
                                         entity.Property(e => e.ConfigKey)
-                                              .HasColumnName("ConfigKey");
+                                              .HasColumnName("CONFIGKEY");
+
+                                        entity.Property(e => e.ProcState)
+                                              .HasColumnName("PROCSTATE");
 
                                         entity.Property(e => e.LastChanged)
-                                              .HasColumnName("LastChanged");
+                                              .HasColumnName("LASTCHANGED");
+
+                                        entity.Property(e => e.DateCreated)
+                                              .HasColumnName("DATECREATED");
 
                                         entity.Property(e => e.CustomData)
+                                              .HasColumnName("CUSTOMDATA")
                                               .HasMaxLength(1024);
-
-                                        entity.Property(e => e.DateCreated);
-
-
                                       });
 
     modelBuilder.Entity<ExportTransactionItem>(entity =>
@@ -118,12 +138,14 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                                  entity.ToTable(_options.ExportTransactions.Name);
 
                                                  entity.Property(e => e.ExportItemId)
+                                                       .HasColumnName("EXPORTITEMID")
                                                        .ValueGeneratedNever();
 
                                                  entity.Property(e => e.CreatedDate)
-                                                       .HasColumnName("CreatedDate");
+                                                       .HasColumnName("CREATEDDATE");
 
                                                  entity.Property(e => e.InstanceId)
+                                                       .HasColumnName("INSTANCEID")
                                                        .HasMaxLength(80);
 
                                                  entity.HasOne(d => d.ExportItem)

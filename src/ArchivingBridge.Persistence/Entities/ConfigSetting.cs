@@ -1,10 +1,11 @@
 ﻿
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities
 {
-  public partial class ConfigSetting
+  public class ConfigSetting
   {
     public Guid TenantId { get; set; }
     public string ModuleId { get; set; } = null!;
+
     /// <summary>
     /// Supported types: prod-archive, filesystem
     /// </summary>
