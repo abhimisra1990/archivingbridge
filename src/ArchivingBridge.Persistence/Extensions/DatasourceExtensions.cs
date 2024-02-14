@@ -29,7 +29,6 @@ public static class DatasourceExtensions
       configCtx.Database.Migrate();
 
       var exportCtx = serviceScope.ServiceProvider.GetRequiredService<ExportBufferDbContext>();
-      exportCtx.CheckBeforeMigrate();
       exportCtx.Database.Migrate();
     }
 

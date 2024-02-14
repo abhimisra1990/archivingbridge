@@ -46,18 +46,34 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
       entity.ToTable(_options.ImportBufferData.Name);
 
       entity.Property(e => e.Identifier)
+            .HasColumnName("IDENTIFIER")
             .ValueGeneratedNever();
 
+      entity.Property(e => e.OrderId)
+        .HasColumnName("ORDERID");
+
+      entity.Property(e => e.ContentData)
+        .HasColumnName("CONTENTDATA");
+      
+      entity.Property(e => e.ImportState)
+        .HasColumnName("IMPORTSTATE");
+
+      entity.Property(e => e.ImportDate)
+        .HasColumnName("IMPORTDATE");
+
       entity.Property(e => e.ContentHash)
+            .HasColumnName("CONTENTHASH")
             .HasMaxLength(1024);
 
       entity.Property(e => e.LastChanged)
-            .HasColumnName("LastChanged");
+            .HasColumnName("LASTCHANGED");
 
       entity.Property(e => e.LastMessage)
+            .HasColumnName("LASTMESSAGE")
             .HasMaxLength(1024);
 
       entity.Property(e => e.RecordId)
+            .HasColumnName("RECORDID")
             .HasMaxLength(80);
 
       entity.HasOne(d => d.Order)

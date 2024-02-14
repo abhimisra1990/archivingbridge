@@ -185,7 +185,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   public void Update(ConfigSetting item, ModuleConfig newItem)
   {
     item.AdapterType = newItem.AdapterType;
-    item.ConfigData = System.Text.Json.JsonSerializer.Serialize(newItem.Settings);
+    item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
     _dbContext.ConfigSettings.Update(item);
 
 
