@@ -11,11 +11,6 @@ public class ExportBufferDbContext : ExportBufferDbContext<ExportBufferDbContext
 {
   /// <inheritdoc />
   public ExportBufferDbContext(DbContextOptions<ExportBufferDbContext> dbCtxOptions, ExportBufferOptions options) : base(dbCtxOptions, options) { }
-
-  public void CheckBeforeMigrate()
-  {
-    // do noting
-  }
 }
 
 public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferDbContext where TContext : DbContext
