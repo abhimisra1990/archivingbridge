@@ -8,16 +8,27 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
   public class ConfigSettingsDbContext : ConfigSettingsDbContext<ConfigSettingsDbContext>
   {
     public ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions, ConfigSettingsOptions options) : base(dbCtxOptions, options) { }
+
+    public void SetCheckBeforeAction(Action<ConfigSettingsDbContext> a)
+    {
+      base.SetCheckBeforeAction(t => a((ConfigSettingsDbContext) t));
+    }
   }
 
   public partial class ConfigSettingsDbContext<TContext> : DbContext, IConfigSettingsDbContext where TContext : DbContext
   {
     private readonly ConfigSettingsOptions _options;
 
+    private Action<ConfigSettingsDbContext<TContext>> _checkBeforeAction;
 
-    public virtual void CheckBeforeMigrate()
+    public void CheckBeforeMigrate()
     {
-      // Default is to do nothing
+      _checkBeforeAction(this);
+    }
+
+    public void SetCheckBeforeAction(Action<ConfigSettingsDbContext<TContext>> a)
+    {
+      _checkBeforeAction = a;
     }
 
     public virtual DbSet<ConfigSetting> ConfigSettings { get; set; } = null!;
@@ -33,8 +44,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
     {
       _options = options ?? throw new ArgumentNullException(nameof(options));
     }
-
-
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -76,5 +85,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+
   }
 }
