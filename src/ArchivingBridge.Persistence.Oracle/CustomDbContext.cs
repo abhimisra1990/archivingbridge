@@ -6,7 +6,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
@@ -14,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
-  internal const string CONN_STRING = @"User Id=BCI_TRC_CON_QDAB;Password=daFe61t_dAsPWort;Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)))";
+  internal const string CONN_STRING = @"noConnectionString";
 
   public void CheckBeforeMigrateAbs(ConfigSettingsDbContext<ConfigSettingsDbContext> ctx)
   {
