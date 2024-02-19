@@ -80,13 +80,10 @@ public class CustomImportBufferDbContext : ImportBufferDbContext
 {
   /// <inheritdoc />
   public CustomImportBufferDbContext(DbContextOptions<ImportBufferDbContext> options, ImportBufferOptions csOptions) : base(options, csOptions) { }
-
-
 }
 
 public class CustomImportBufferDbContextDesigner : IDesignTimeDbContextFactory<ImportBufferDbContext>
 {
-
   /// <inheritdoc />
   public ImportBufferDbContext CreateDbContext(string[] args)
   {
