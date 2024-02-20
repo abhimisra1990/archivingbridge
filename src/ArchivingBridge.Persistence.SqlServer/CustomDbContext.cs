@@ -12,8 +12,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer;
 
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
-
-  public const string CONN_STRING = @"Data Source=(local);Initial Catalog=AB_TEMP;Integrated Security=True";
+  public const string CONN_STRING = @"noConnectionString";
 
   /// <inheritdoc />
   public CustomConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> options, ConfigSettingsOptions csOptions) : base(options, csOptions) { }
