@@ -66,6 +66,8 @@ public static class GlobalConst
     /// Prefix for service related environment variables.
     /// </summary>
     public const string Prefix = "NEXEED_AB_SVC_";
+
+    public const string SWAGGER_PREFIX = "SWAGGER:PREFIX";
   }
 
   /// <summary>
