@@ -47,6 +47,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Fil
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Shared", "src\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj", "{A5204861-405B-4AA1-A697-E01DA3CD392B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp1", "ConsoleApp1\ConsoleApp1.csproj", "{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -121,6 +123,10 @@ Global
 		{A5204861-405B-4AA1-A697-E01DA3CD392B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A5204861-405B-4AA1-A697-E01DA3CD392B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A5204861-405B-4AA1-A697-E01DA3CD392B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -143,6 +149,7 @@ Global
 		{EC04366F-D6C7-4AC5-9ADE-B7AB92DFE5CA} = {4B4D8552-E22F-45A3-8812-B559370FE10A}
 		{E9D2B025-16C0-4E61-AAAA-C7BFB6269419} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
 		{A5204861-405B-4AA1-A697-E01DA3CD392B} = {55595C51-694A-4544-8578-0DFFA1F39AB7}
+		{5C4CDA79-CC69-47C3-81B3-4EBD8E83FFF9} = {F6C5F172-B040-4D33-8EDB-F9F11BDE179E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {29DC602B-BA0B-4742-B14A-9854B7C56A5B}
