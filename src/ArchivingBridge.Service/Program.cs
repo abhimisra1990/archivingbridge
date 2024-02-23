@@ -129,12 +129,13 @@ app.UseApm(builder.Configuration);
 app.UseLifeCycleLogging();
 
 ////Add security headers
+app.UseDefaultSecurityHeaders(true);
 var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
 cspOptions.DefaultSourcesSupportSelf = true;
 cspOptions.FormActionsSupportSelf = true;
 cspOptions.FrameAncestorsSupportSelf = true;
 //Avoid "refused to execute inline script" - error:
-cspOptions.ScriptCustomSources = new[] { "sha256-Tui7QoFlnLXkJCSl1/JvEZdIXTmBttnWNxzJpXomQjg=", "sha256-9zjG/jyx1/O0uaZjpD0gqDIGiysMaoqLPmHCk1cAV+c=" };
+cspOptions.ScriptCustomSources = new[] { "sha256-Tui7QoFlnLXkJCSl1/JvEZdIXTmBttnWNxzJpXomQjg=", "sha256-Mm0ODzI3cReRQ5rXN1WVD5sD23E6me7+nYruiBAExuI=" };
 app.UseDefaultSecurityHeaders(true, cspOptions: cspOptions);
 
 app.UseRouting();

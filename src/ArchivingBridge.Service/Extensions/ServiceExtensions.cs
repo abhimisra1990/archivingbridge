@@ -26,19 +26,20 @@ public static class ServiceExtensions
   public static void SetupSwagger(this WebApplicationBuilder app, IConfiguration configuration)
   {
     var services = app.Services;
-    if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       var scopes = new Dictionary<string, string>
       {
-        { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", "ArchivingBridge-API" }
+          { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", GlobalConst.ApiName }
       };
-      services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>("OIDC:Configuration:TokenEndpoint"),
-        new OpenApiInfo
-        {
-                                                  Title = "PartTraceability Databrowser",
-          Version = "v1",
-          Description = "ArchivingBridge"
-        }, scopes: scopes);
+
+      services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME),
+                                                new OpenApiInfo
+                                                {
+                                                  Title = GlobalConst.ApiName,
+                                                  Version = "v1",
+                                                  Description = GlobalConst.ApiName,
+                                                }, scopes: scopes);
 
       services.AddSwaggerGen(options =>
       {
@@ -53,30 +54,30 @@ public static class ServiceExtensions
           return newId;
         });
       });
-
-
-      #region Versioning
-      services.AddApiVersioning(options =>
-      {
-        options.ApiVersionReader = new UrlSegmentApiVersionReader();
-        options.DefaultApiVersion = new ApiVersion(1, 0);
-        options.AssumeDefaultVersionWhenUnspecified = false;
-        options.ReportApiVersions = true;
-        options.UseApiBehavior = true;
-      });
-      services.AddVersionedApiExplorer(options =>
-      {
-        options.SubstituteApiVersionInUrl = true;
-        options.GroupNameFormat = @"'v'VVV";
-      });
-      #endregion
     }
+
+    #region Versioning
+    services.AddApiVersioning(options =>
+    {
+      options.ApiVersionReader = new UrlSegmentApiVersionReader();
+      options.DefaultApiVersion = new ApiVersion(1, 0);
+      options.AssumeDefaultVersionWhenUnspecified = false;
+      options.ReportApiVersions = true;
+      options.UseApiBehavior = true;
+    });
+    services.AddVersionedApiExplorer(options =>
+    {
+      options.SubstituteApiVersionInUrl = true;
+      options.GroupNameFormat = @"'v'VVV";
+    });
+    #endregion
   }
 
   public static WebApplication UseFoundationSwagger(this WebApplication app)
   {
-    if (app.Environment.IsDevelopment() || app.Configuration.GetValue("Swagger:Enabled", false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
+
       app.UseSwagger(options =>
       {
         options.PreSerializeFilters.Add((swagger, httpReq) =>
@@ -111,7 +112,6 @@ public static class ServiceExtensions
                                                              typeof(IExportBufferDbContext).Assembly,
                                                              typeof(MessageSubscriber).Assembly)
     );
-
   }
 
   public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)
