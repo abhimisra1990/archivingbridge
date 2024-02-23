@@ -35,7 +35,7 @@ public static class ServiceExtensions
       services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>("OIDC:Configuration:TokenEndpoint"),
         new OpenApiInfo
         {
-          Title = "ArchivingBridge",
+                                                  Title = "PartTraceability Databrowser",
           Version = "v1",
           Description = "ArchivingBridge"
         }, scopes: scopes);
