@@ -50,7 +50,15 @@ builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
 builder.Services.AddFoundationInformationDefaultImplementation();
 
 //Configure security headers
-builder.Services.AddDefaultSecurityHeaders();
+var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
+cspOptions.ScriptSupportUnsafeInline = true;
+
+cspOptions.DefaultSourcesSupportSelf = true;
+cspOptions.FormActionsSupportSelf = true;
+cspOptions.FrameAncestorsSupportSelf = true;
+var sHeaderOpt = new RecommendedSecurityHeaderOptions();
+sHeaderOpt.CspOptions = cspOptions;
+builder.Services.AddSecurityHeaders(sHeaderOpt);
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
@@ -130,15 +138,11 @@ app.UseLifeCycleLogging();
 
 ////Add security headers
 //app.UseDefaultSecurityHeaders(true);
-var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
-cspOptions.DefaultSourcesSupportSelf = true;
-cspOptions.FormActionsSupportSelf = true;
-cspOptions.FrameAncestorsSupportSelf = true;
-cspOptions.ScriptSupportUnsafeInline = true;
-cspOptions.ScriptSupportUnsafeEval = true;
+
+
+
 //Avoid "refused to execute inline script" - error:
-cspOptions.ScriptCustomSources = new[] { "sha256-Tui7QoFlnLXkJCSl1/JvEZdIXTmBttnWNxzJpXomQjg=", "sha256-9zjG/jyx1/O0uaZjpD0gqDIGiysMaoqLPmHCk1cAV+c=", "sha256-Mm0ODzI3cReRQ5rXN1WVD5sD23E6me7+nYruiBAExuI=", "sha256-g8hgCVIEvUbTDpbKCLepwkimZbUb9KU6Wv40R46hQOk=", "sha256-GLvbiQ7w1UhCQQWiFadtWXxF4xs3BSBeK2vHvzOm76o=" };
-app.UseDefaultSecurityHeaders(true, cspOptions: cspOptions);
+app.UseSecurityHeaders(sHeaderOpt);
 
 app.UseApm(builder.Configuration);
 

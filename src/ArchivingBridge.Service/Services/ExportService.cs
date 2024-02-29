@@ -19,8 +19,8 @@ public class ExportService : BackgroundService
   /// <inheritdoc />
   protected override Task ExecuteAsync(CancellationToken stoppingToken)
   {
-    if (!_exportManager.Start())
-      throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
+    //if (!_exportManager.Start())
+//      throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
 
     _started = true;
 
