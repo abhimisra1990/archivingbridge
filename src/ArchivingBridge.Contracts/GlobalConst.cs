@@ -15,6 +15,7 @@ public static class GlobalConst
   {
     public const string SWAGGER_ENABLED = "SWAGGER:ENABLED";
   }
+
   /// <summary>
   /// Internal error message texts (EN only) that can be used for response- or log-messages regarding appropriate issues
   /// </summary>
