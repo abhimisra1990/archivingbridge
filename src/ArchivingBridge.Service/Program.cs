@@ -52,7 +52,6 @@ builder.Services.AddFoundationInformationDefaultImplementation();
 //Configure security headers
 var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
 cspOptions.ScriptSupportUnsafeInline = true;
-
 cspOptions.DefaultSourcesSupportSelf = true;
 cspOptions.FormActionsSupportSelf = true;
 cspOptions.FrameAncestorsSupportSelf = true;
@@ -95,9 +94,6 @@ builder.Services.AddOpenIdAuthentication(builder.Configuration);
 builder.Services.AddAclAuthorization();
 builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
 
-// Config as source for ACL Uploading
-// builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
-
 // ### Health checks
 builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
 
@@ -137,11 +133,6 @@ var app = builder.Build();
 app.UseLifeCycleLogging();
 
 ////Add security headers
-//app.UseDefaultSecurityHeaders(true);
-
-
-
-//Avoid "refused to execute inline script" - error:
 app.UseSecurityHeaders(sHeaderOpt);
 
 app.UseApm(builder.Configuration);
@@ -168,7 +159,6 @@ app.UseHttpCommunicationExceptionHandler();
 
 // Swagger
 app.UseFoundationSwagger();
-
 
 // Configure the HTTP request pipeline.
 app.UseHttpsRedirection();
