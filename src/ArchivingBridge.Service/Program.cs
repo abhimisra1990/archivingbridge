@@ -50,7 +50,14 @@ builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
 builder.Services.AddFoundationInformationDefaultImplementation();
 
 //Configure security headers
-builder.Services.AddDefaultSecurityHeaders();
+var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
+cspOptions.ScriptSupportUnsafeInline = true;
+cspOptions.DefaultSourcesSupportSelf = true;
+cspOptions.FormActionsSupportSelf = true;
+cspOptions.FrameAncestorsSupportSelf = true;
+var sHeaderOpt = new RecommendedSecurityHeaderOptions();
+sHeaderOpt.CspOptions = cspOptions;
+builder.Services.AddSecurityHeaders(sHeaderOpt);
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
@@ -87,13 +94,10 @@ builder.Services.AddOpenIdAuthentication(builder.Configuration);
 builder.Services.AddAclAuthorization();
 builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
 
-// Config as source for ACL Uploading
-// builder.Services.AddAclUploaderConfigurationFileProvider(builder.Configuration);
-
 // ### Health checks
 builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
 
-builder.Services.SetupSwagger(builder.Configuration);
+builder.SetupSwagger(builder.Configuration);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -123,14 +127,15 @@ builder.Services.AddMessaging(builder.Configuration);
 
 var app = builder.Build();
 
-app.UseApm(builder.Configuration);
+
 
 // ### Enable lifecycle logging
 app.UseLifeCycleLogging();
 
 ////Add security headers
-var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
-app.UseDefaultSecurityHeaders(true, cspOptions: cspOptions);
+app.UseSecurityHeaders(sHeaderOpt);
+
+app.UseApm(builder.Configuration);
 
 app.UseRouting();
 
@@ -154,7 +159,6 @@ app.UseHttpCommunicationExceptionHandler();
 
 // Swagger
 app.UseFoundationSwagger();
-
 
 // Configure the HTTP request pipeline.
 app.UseHttpsRedirection();
