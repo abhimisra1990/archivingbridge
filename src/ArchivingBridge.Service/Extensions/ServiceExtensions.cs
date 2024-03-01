@@ -75,25 +75,25 @@ public static class ServiceExtensions
 
   public static WebApplication UseFoundationSwagger(this WebApplication app)
   {
+    app.UseSwagger(options =>
+    {
+      options.PreSerializeFilters.Add((swagger, httpReq) =>
+      {
+        if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
+        {
+          var prefix = httpReq.Headers["X-Forwarded-Prefix"];
+          if (string.IsNullOrEmpty(prefix))
+          {
+            prefix = app.Configuration.GetValue(GlobalConst.Environment.SWAGGER_PREFIX, "");
+          }
+          var serverUrl = $"https://{httpReq.Headers["X-Forwarded-Server"]}{prefix}";
+          swagger.Servers = new List<OpenApiServer> { new OpenApiServer { Url = serverUrl } };
+        }
+      });
+    });
+
     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
-
-      app.UseSwagger(options =>
-      {
-        options.PreSerializeFilters.Add((swagger, httpReq) =>
-        {
-          if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
-          {
-            var prefix = httpReq.Headers["X-Forwarded-Prefix"];
-            if (string.IsNullOrEmpty(prefix))
-            {
-              prefix = app.Configuration.GetValue(GlobalConst.Environment.SWAGGER_PREFIX, "");
-            }
-            var serverUrl = $"https://{httpReq.Headers["X-Forwarded-Server"]}{prefix}";
-            swagger.Servers = new List<OpenApiServer> { new OpenApiServer { Url = serverUrl } };
-          }
-        });
-      });
       app.UseSwaggerUI(c =>
       {
         c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
