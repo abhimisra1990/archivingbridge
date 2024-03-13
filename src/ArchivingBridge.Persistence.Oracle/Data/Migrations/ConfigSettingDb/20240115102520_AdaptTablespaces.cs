@@ -7,19 +7,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 {
     public partial class AdaptTablespaces : Migration
     {
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-          if (DatabaseCreationContext.MoveData)
-          {
-            // 1. Rename to old
-            migrationBuilder.Sql("ALTER TABLE ABR_CFG_SETTINGS RENAME TO OLD_ABR_CFG_SETTINGS; COMMIT;");
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+      if (DatabaseCreationContext.MoveData)
+      {
+        migrationBuilder.RenameTable(name: "ABR_CFG_SETTINGS", newName: "OLD_ABR_CFG_SETTINGS");
+        migrationBuilder.DropIndex("ABR_CFG_SETTINGS_PK");
+        migrationBuilder.DropIndex("ABR_CFG_SETTINGS_U01");
+      }
+    }
 
-            // 2. Create New_tables
-            InitialOracleConfigSettingsDbMigration.CreateNewStructure(migrationBuilder);
-          }
-        }
-
-        protected override void Down(MigrationBuilder migrationBuilder)
+    protected override void Down(MigrationBuilder migrationBuilder)
         {
 
         }

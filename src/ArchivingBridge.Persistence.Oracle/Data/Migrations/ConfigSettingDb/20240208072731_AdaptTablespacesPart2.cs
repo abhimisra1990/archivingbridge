@@ -12,7 +12,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
         {
           if (DatabaseCreationContext.MoveData)
           {
-            migrationBuilder.Sql("DECLARE\r\n  " +
+       
+        InitialOracleConfigSettingsDbMigration.CreateNewStructure(migrationBuilder);
+
+        migrationBuilder.Sql("DECLARE\r\n  " +
                                  "CURSOR c_table_data IS\r\n" +
                                  "    SELECT \r\n" +
                                  "       \"Identifier\",\r\n" +
