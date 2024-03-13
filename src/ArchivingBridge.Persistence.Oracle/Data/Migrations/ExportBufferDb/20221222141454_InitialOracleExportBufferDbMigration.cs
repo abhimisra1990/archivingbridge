@@ -14,6 +14,23 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
 
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+      CreateNewStructure(migrationBuilder);
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+      migrationBuilder.DropTable(
+          name: "ABR_EXP_TRANSACTIONS");
+
+      migrationBuilder.DropTable(
+          name: "ABR_EXP_BUFFER");
+
+      migrationBuilder.DropTable(
+          name: "ABR_EXP_BUNDLE");
+    }
+
+    public static void CreateNewStructure(MigrationBuilder migrationBuilder)
+    {
       // ABR_EXP_BUNDLE Table
       migrationBuilder.Sql(CreateBundleTable());
 
@@ -43,7 +60,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                              "  ADD CONSTRAINT " + TableNameBuffer + "_FK01 FOREIGN KEY (BUNDLEID)\r\n\r\n" +
                              "  REFERENCES " + TableNameBundle + "(IDENTIFIER)\r\n\r\n");
       migrationBuilder.Sql(fkBufferBuilder.ToString()); // No delete cascade, because of implementation in ExportBundleDeleteHandler. 
-      
+
       // ABR_EXP_BUFFER Additional Index
       StringBuilder ixBufferBuilder = new StringBuilder();
       ixBufferBuilder.Append("CREATE INDEX " + TableNameBuffer + "_I01 ");
@@ -71,19 +88,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       migrationBuilder.Sql(fkTransactionBuilder.ToString()); // No delete on cascade, because Transactions are like a journal and should not deleted.
     }
 
-    protected override void Down(MigrationBuilder migrationBuilder)
-    {
-      migrationBuilder.DropTable(
-          name: "ABR_EXP_TRANSACTIONS");
-
-      migrationBuilder.DropTable(
-          name: "ABR_EXP_BUFFER");
-
-      migrationBuilder.DropTable(
-          name: "ABR_EXP_BUNDLE");
-    }
-
-    private string CreateBundleTable()
+    private static string CreateBundleTable()
     {
       
       StringBuilder bundleTableBuilder = new StringBuilder();
@@ -101,7 +106,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       return bundleTableBuilder.ToString();
     }
 
-    private string CreateBufferTable()
+    private static string CreateBufferTable()
     {
 
       StringBuilder bufferTableBuilder = new StringBuilder();
@@ -127,7 +132,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       return bufferTableBuilder.ToString();
     }
 
-    private string CreateTransactionTable()
+    private static string CreateTransactionTable()
     {
       StringBuilder transactionTableBuilder = new StringBuilder();
       transactionTableBuilder.Append("Create table " + TableNameTransaction + " (\r\n" +
