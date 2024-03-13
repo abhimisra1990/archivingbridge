@@ -1,7 +1,5 @@
-﻿using System.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
+﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Oracle.ManagedDataAccess.Client;
 
 #nullable disable
 

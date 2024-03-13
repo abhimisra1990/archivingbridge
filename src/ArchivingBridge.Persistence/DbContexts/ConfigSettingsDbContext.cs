@@ -1,37 +1,46 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
+﻿using Bosch.Foundation.Database.EfHelpers.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
 {
   public class ConfigSettingsDbContext : ConfigSettingsDbContext<ConfigSettingsDbContext>
   {
-    public ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions, ConfigSettingsOptions options) : base(dbCtxOptions, options) { }
-
-    public void SetCheckBeforeAction(Action<ConfigSettingsDbContext> a)
+    public ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions,
+      ConfigSettingsOptions options) : base(dbCtxOptions, options)
     {
-      base.SetCheckBeforeAction(t => a((ConfigSettingsDbContext) t));
+     
     }
+
+    public void CheckBeforeMigrateAbs()
+    {
+      
+    }
+
   }
 
   public partial class ConfigSettingsDbContext<TContext> : DbContext, IConfigSettingsDbContext where TContext : DbContext
   {
     private readonly ConfigSettingsOptions _options;
-
-    private Action<ConfigSettingsDbContext<TContext>> _checkBeforeAction;
+    
 
     public void CheckBeforeMigrate()
     {
-      if (_checkBeforeAction != null)
+      if (DatabaseCreationContext.DatabaseType == DatasourceTypes.ORACLE)
       {
-        _checkBeforeAction(this);
+        using var cnn = Database.GetDbConnection();
+        var cmd = cnn.CreateCommand();
+        cmd.CommandText =
+          "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
+        var cnt = (int)cmd.ExecuteScalar();
+        if (cnt > 0)
+        {
+          DatabaseCreationContext.MoveData = true;
+        }
       }
-    }
-
-    public void SetCheckBeforeAction(Action<ConfigSettingsDbContext<TContext>> a)
-    {
-      _checkBeforeAction = a;
     }
 
     public virtual DbSet<ConfigSetting> ConfigSettings { get; set; } = null!;

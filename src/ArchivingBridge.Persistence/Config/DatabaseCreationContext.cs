@@ -1,4 +1,5 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Exceptions;
+﻿using Bosch.Foundation.Database.EfHelpers.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Exceptions;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 
@@ -7,6 +8,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 /// </summary>
 public static class DatabaseCreationContext
 {
+  /// <summary>
+  /// Type of the database.
+  /// </summary>
+  public static DatasourceTypes DatabaseType { get; set; }
+
   /// <summary>
   /// Name of the tablespace for the migration.
   /// </summary>
