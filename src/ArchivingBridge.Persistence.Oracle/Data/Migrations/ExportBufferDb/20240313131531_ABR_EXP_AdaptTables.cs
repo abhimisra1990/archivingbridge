@@ -14,19 +14,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
           if (DatabaseCreationContext.MoveData)
           {
             migrationBuilder.RenameTable("ABR_EXP_TRANSACTIONS", newName: "OLD_ABR_EXP_TRANSACTIONS");
-            migrationBuilder.DropUniqueConstraint("ABR_EXP_TRANSACTIONS_PK", "OLD_ABR_EXP_TRANSACTIONS");
-            migrationBuilder.DropForeignKey("ABR_EXP_TRANSACTIONS_FK01", "OLD_ABR_EXP_TRANSACTIONS");
-            migrationBuilder.DropIndex("ABR_EXP_TRANSACTIONS_PK");
-            migrationBuilder.DropIndex("ABR_EXP_TRANSACTIONS_PK");
+            migrationBuilder.DropUniqueConstraint("PK_ABR_EXP_TRANSACTIONS", "OLD_ABR_EXP_TRANSACTIONS");
+            migrationBuilder.DropForeignKey("PK_ABR_EXP_BUFFER", "OLD_ABR_EXP_TRANSACTIONS");
+            migrationBuilder.DropIndex("PK_ABR_EXP_TRANSACTIONS");
 
             migrationBuilder.RenameTable("ABR_EXP_BUFFER", newName: "OLD_ABR_EXP_BUFFER");
-            migrationBuilder.DropUniqueConstraint("ABR_EXP_BUFFER_PK", "OLD_ABR_EXP_BUFFER");
-            migrationBuilder.DropForeignKey("ABR_EXP_BUFFER_FK01", "OLD_ABR_EXP_BUFFER");
-            migrationBuilder.DropIndex("ABR_EXP_BUFFER_PK");
+            migrationBuilder.DropUniqueConstraint("PK_ABR_EXP_BUFFER", "OLD_ABR_EXP_BUFFER");
+            migrationBuilder.DropForeignKey("FK_ExportBuffer_Bundles", "OLD_ABR_EXP_BUFFER");
+            migrationBuilder.DropIndex("PK_ABR_EXP_BUFFER");
 
             migrationBuilder.RenameTable("ABR_EXP_BUNDLE", newName: "OLD_ABR_EXP_BUNDLE");
-            migrationBuilder.DropUniqueConstraint("ABR_EXP_BUNDLE_PK", "OLD_ABR_EXP_BUNDLE");
-            migrationBuilder.DropIndex("ABR_EXP_BUNDLE_PK");
+            migrationBuilder.DropUniqueConstraint("PK_ABR_EXP_BUNDLE", "OLD_ABR_EXP_BUNDLE");
+            migrationBuilder.DropIndex("PK_ABR_EXP_BUNDLE");
+            migrationBuilder.DropIndex("IX_ABR_EXP_BUFFER_BundleId");
           }
         }
 
