@@ -32,6 +32,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
       if (DatabaseCreationContext.DatabaseType == DatasourceTypes.ORACLE)
       {
         using var cnn = Database.GetDbConnection();
+        if (cnn.State != System.Data.ConnectionState.Open)
+        {
+          cnn.Open();
+        }
         var cmd = cnn.CreateCommand();
         cmd.CommandText =
           "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier';";
