@@ -10,8 +10,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Configuration;
 public class SourceModuleConfig
 {
   private const short MAX_WORKERS = 10;
-  private const short DL_RETRY_COUNT = 3;
-  private const int DL_RETRY_DELAY = 2000;
+  private const short DL_RETRY_COUNT = 50;
+  private const int DL_RETRY_DELAY = 10000;
 
   /// <summary>
   /// Gets or sets the clients' URL to archiving repo download.
