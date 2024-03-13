@@ -12,8 +12,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       if (DatabaseCreationContext.MoveData)
       {
         migrationBuilder.RenameTable(name: "ABR_CFG_SETTINGS", newName: "OLD_ABR_CFG_SETTINGS");
-        migrationBuilder.DropIndex("ABR_CFG_SETTINGS_PK");
+        migrationBuilder.DropUniqueConstraint("ABR_CFG_SETTINGS_PK", "OLD_ABR_CFG_SETTINGS");
         migrationBuilder.DropIndex("ABR_CFG_SETTINGS_U01");
+
+        migrationBuilder.DropIndex("ABR_CFG_SETTINGS_PK");
       }
     }
 
