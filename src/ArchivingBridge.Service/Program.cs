@@ -167,7 +167,6 @@ app.UseEndpoints(endpoints => endpoints.MapControllers());
 
 
 // Execute DB migrations
-// TODO: Check error handling
 app.Services.SetupDatasources();
 
 app.Run();
