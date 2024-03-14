@@ -27,7 +27,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                     b.Property<Guid>("Identifier")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("RAW(16)")
-                        .HasColumnName("Identifier");
+                        .HasColumnName("IDENTIFIER");
 
                     b.Property<string>("AdapterType")
                         .IsRequired()
