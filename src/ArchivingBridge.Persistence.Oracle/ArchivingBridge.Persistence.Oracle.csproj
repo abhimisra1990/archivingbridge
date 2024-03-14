@@ -9,8 +9,24 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Data\Migrations\ExportBufferDb\Sql\AdaptTables\01_UpdateBundle.sql" />
+    <None Remove="Data\Migrations\ExportBufferDb\Sql\AdaptTables\02_UpdateBuffer.sql" />
+    <None Remove="Data\Migrations\ExportBufferDb\Sql\AdaptTables\03_UpdateTransactions.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\Migrations\ExportBufferDb\Sql\AdaptTables\03_UpdateTransactions.sql" />
+    <EmbeddedResource Include="Data\Migrations\ExportBufferDb\Sql\AdaptTables\02_UpdateBuffer.sql" />
+    <EmbeddedResource Include="Data\Migrations\ExportBufferDb\Sql\AdaptTables\01_UpdateBundle.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Bosch.Foundation.Database.EfHelpers" Version="2401.4.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
