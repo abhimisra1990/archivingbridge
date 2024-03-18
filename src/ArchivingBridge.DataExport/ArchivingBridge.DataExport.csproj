@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.OpenId.Authentication.Client" Version="2401.7.2" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Authentication.Client" Version="2402.8.2" />
     <PackageReference Include="Bosch.Foundation.ServiceClient" Version="2401.5.1" />
     <PackageReference Include="MediatR" Version="12.2.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" />
