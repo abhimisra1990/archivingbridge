@@ -1,5 +1,4 @@
-﻿using System.Configuration;
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using Bosch.Foundation.Abstractions.Defaults;
 using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;
@@ -23,8 +22,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
-using Elastic.Apm.Api;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,7 +62,6 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
-
 // ### DAL accessors
 builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
 builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
@@ -78,13 +74,12 @@ builder.Services.AddArchivingSystemAdapters();
 
 // Add services to the container.
 builder.Services.AddControllers(options =>
-    {
-      options.RespectBrowserAcceptHeader = true;
-      options.ReturnHttpNotAcceptable = true;
-    })
-    .AddWebApiControllers()
-    .AddControllersAsServices();
-
+{
+  options.RespectBrowserAcceptHeader = true;
+  options.ReturnHttpNotAcceptable = true;
+})
+.AddWebApiControllers()
+.AddControllersAsServices();
 
 builder.Services.AddCorrelationIdAccessor(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
@@ -97,7 +92,7 @@ builder.Services.Configure<DefaultTenantConfig>(t =>
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
-// builder.Services.AddAuthenticatedHttpClients(builder.Configuration);
+//builder.Services.AddAuthenticatedHttpClients(builder.Configuration);
 builder.Services.AddMacmaAclAuth(builder.Configuration);
 //builder.Services.AddHealthEndpoint(builder.Configuration);
 
@@ -109,23 +104,20 @@ builder.SetupSwagger(builder.Configuration);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-
 // API Versioning
 builder.Services.AddFullApiVersioning();
 
-
 // ### Export Data Handling
 builder.Services.AddDataExportHandling(builder.Configuration);
-
 
 builder.Services.AddMvc().AddValidationResponseHandler();
 builder.Services.AddExceptionHandlerContainer();
 
 builder.Services.AddRouting(options =>
-                            {
-                              options.LowercaseUrls = true;
-                              options.LowercaseQueryStrings = true;
-                            });
+{
+  options.LowercaseUrls = true;
+  options.LowercaseQueryStrings = true;
+});
 
 builder.Services.AddHostedService<ExportService>();
 
@@ -150,13 +142,7 @@ app.UseMiddleware<ErrorResponseMiddleware>();
 app.UseDefaultExceptionHandlers();
 app.UseHttpCommunicationExceptionHandler();
 
-//app.UseOpenId();
-
 app.UseResponseCaching();
-
-// Health
-//app.AddHealthEndpoint(builder.Configuration);
-//app.UseHealthEndpoint();
 
 app.UseRouting();
 
