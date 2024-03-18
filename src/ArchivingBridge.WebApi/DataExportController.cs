@@ -2,7 +2,8 @@
 #if DEBUG
 
 using Bosch.Foundation.Abstractions;
-using Bosch.Foundation.OpenId.Authorization.Attributes;
+using Bosch.Foundation.OpenId.Common;
+using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
@@ -43,7 +44,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(AuthorizeResourceAttribute.Access.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Process([FromRoute] string moduleId, [FromBody] List<Guid> bufferItems)
   {
     if (moduleId == null)
@@ -86,7 +87,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(AuthorizeResourceAttribute.Access.Read, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
     EvalCorrelationId();
@@ -104,7 +105,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(AuthorizeResourceAttribute.Access.Delete, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
     EvalCorrelationId();

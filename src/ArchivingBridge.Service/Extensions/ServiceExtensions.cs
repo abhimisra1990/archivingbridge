@@ -134,17 +134,6 @@ public static class ServiceExtensions
     return app;
   }
 
-  //public static WebApplication UseHealthEndpoint(this WebApplication app)
-  //{
-  //  var attribute = new Foundation.OpenId.Macma.Attributes.AuthorizeResourceAttribute(Privilege.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH, GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH);
-
-  //  //var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
-
-  //  app.UseFoundationHealthEndpoint(authorizeResourceAttribute: attribute);
-
-  //  return app;
-  //}
-
   /// <summary>
   /// Add Health endpoint
   /// </summary>
@@ -158,6 +147,6 @@ public static class ServiceExtensions
     var healthCheckBuilder = services.AddFoundationHealth(configuration);
 
     healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
-      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { "/api/v1/process", "/api/v1/configuration" });
+      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> {  });
   }
 }
