@@ -134,14 +134,30 @@ public static class ServiceExtensions
     return app;
   }
 
-  public static WebApplication UseHealthEndpoint(this WebApplication app)
+  //public static WebApplication UseHealthEndpoint(this WebApplication app)
+  //{
+  //  var attribute = new Foundation.OpenId.Macma.Attributes.AuthorizeResourceAttribute(Privilege.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH, GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH);
+
+  //  //var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
+
+  //  app.UseFoundationHealthEndpoint(authorizeResourceAttribute: attribute);
+
+  //  return app;
+  //}
+
+  /// <summary>
+  /// Add Health endpoint
+  /// </summary>
+  /// <param name="services"></param>
+  /// <param name="configuration"></param>
+  public static void AddHealthEndpoint(this IServiceCollection services, IConfiguration configuration)
   {
-    var attribute = new Foundation.OpenId.Macma.Attributes.AuthorizeResourceAttribute(Privilege.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH, GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH);
+    var oidcHealthEndpoint = configuration.GetSection("OIDC:ServiceUrl").Value;
 
-    //var attribute = new AuthorizeResourceAttribute(AuthorizeResourceAttribute.Access.Execute, GlobalConst.AuthResources.RESOURCE_ID_HEALTH) { ResourceType = GlobalConst.AuthResources.RESOURCE_TYPE_HEALTH };
+    //disable the helth services for oidc when in development
+    var healthCheckBuilder = services.AddFoundationHealth(configuration);
 
-    app.UseFoundationHealthEndpoint(authorizeResourceAttribute: attribute);
-
-    return app;
+    healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
+      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { "/api/v1/process", "/api/v1/configuration" });
   }
 }

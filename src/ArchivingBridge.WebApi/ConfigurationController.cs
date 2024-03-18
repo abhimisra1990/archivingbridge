@@ -3,6 +3,7 @@
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Authorization.Attributes;
+using Bosch.Foundation.OpenId.Common;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -47,6 +48,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(AuthorizeResourceAttribute.Access.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
+  //[AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, ResourceType = AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> ReloadConfig([FromRoute] Guid identifier)
   {
     try

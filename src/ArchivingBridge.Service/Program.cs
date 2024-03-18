@@ -6,9 +6,11 @@ using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
+using Bosch.Foundation.OpenId.Authentication.Client;
 using Bosch.Foundation.OpenId.Authorization.Extensions;
 using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
 using Bosch.Foundation.OpenId.Extensions;
+using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
@@ -90,9 +92,8 @@ builder.Services.AddCorrelationIdAccessor(builder.Configuration);
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
-builder.Services.AddOpenIdAuthentication(builder.Configuration);
-builder.Services.AddAclAuthorization();
-builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
+builder.Services.AddAuthenticatedHttpClients(builder.Configuration);
+builder.Services.AddMacmaAclAuth(builder.Configuration);
 
 // ### Health checks
 builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
@@ -142,7 +143,8 @@ app.UseRouting();
 app.UseTenantMiddleware();
 app.UseCorrelationIdMiddleware();
 
-app.UseOpenId();
+//app.UseOpenId();
+
 app.UseResponseCaching();
 
 // Auth
