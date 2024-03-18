@@ -2,7 +2,6 @@
 
 using System.Reflection;
 using Bosch.Foundation.Health;
-using Bosch.Foundation.OpenId.Authorization.Attributes;
 using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -16,47 +15,89 @@ using Elastic.Apm.AspNetCore;
 using Elastic.Apm.DiagnosticSource;
 using Elastic.Apm.EntityFrameworkCore;
 using Elastic.Apm.SqlClient;
+using Microsoft.AspNetCore.Mvc.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.OpenApi.Models;
 
 namespace Bosch.Nexeed.ArchivingBridge.Extensions;
 
 public static class ServiceExtensions
 {
-  public static void SetupSwagger(this IServiceCollection services, IConfiguration configuration)
+  public static void SetupSwagger(this WebApplicationBuilder app, IConfiguration configuration)
   {
-
-    var scopes = new Dictionary<string, string>
+    var services = app.Services;
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
-      { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", "ArchivingBridge-API" }
-    };
-    services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>("OIDC:Configuration:TokenEndpoint"),
-                                              new OpenApiInfo
-                                              {
-                                                Title = "ArchivingBridge",
-                                                Version = "v1",
-                                                Description = "ArchivingBridge"
-                                              }, scopes: scopes);
+      var scopes = new Dictionary<string, string>
+      {
+          { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", GlobalConst.ApiName }
+      };
 
-    services.AddSwaggerGen();
+      services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME),
+                                                new OpenApiInfo
+                                                {
+                                                  Title = GlobalConst.ApiName,
+                                                  Version = "v1",
+                                                  Description = GlobalConst.ApiName,
+                                                }, scopes: scopes);
+
+      services.AddSwaggerGen(options =>
+      {
+        options?.CustomSchemaIds(t =>
+        {
+          var id = t.FullName?.ToCharArray();
+          var cleanedId = id?.Select(c =>
+            c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '_'
+              ? c
+              : '_').ToArray();
+          var newId = new string(cleanedId);
+          return newId;
+        });
+      });
+    }
+
+    #region Versioning
+    services.AddApiVersioning(options =>
+    {
+      options.ApiVersionReader = new UrlSegmentApiVersionReader();
+      options.DefaultApiVersion = new ApiVersion(1, 0);
+      options.AssumeDefaultVersionWhenUnspecified = false;
+      options.ReportApiVersions = true;
+      options.UseApiBehavior = true;
+    });
+    services.AddVersionedApiExplorer(options =>
+    {
+      options.SubstituteApiVersionInUrl = true;
+      options.GroupNameFormat = @"'v'VVV";
+    });
+    #endregion
   }
 
   public static WebApplication UseFoundationSwagger(this WebApplication app)
   {
-    if (!app.Environment.IsProduction())
+    app.UseSwagger(options =>
     {
-      app.UseSwagger(GlobalConst.ApiName);
+      options.PreSerializeFilters.Add((swagger, httpReq) =>
+      {
+        if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
+        {
+          var prefix = httpReq.Headers["X-Forwarded-Prefix"];
+          if (string.IsNullOrEmpty(prefix))
+          {
+            prefix = app.Configuration.GetValue(GlobalConst.Environment.SWAGGER_PREFIX, "");
+          }
+          var serverUrl = $"https://{httpReq.Headers["X-Forwarded-Server"]}{prefix}";
+          swagger.Servers = new List<OpenApiServer> { new OpenApiServer { Url = serverUrl } };
+        }
+      });
+    });
 
-      //app.UseSwagger(options =>
-      //                 {
-      //                   options.PreSerializeFilters.Add((swagger, httpReq) =>
-      //                                                   {
-      //                                                     if (!httpReq.Headers.ContainsKey(Constants.HttpHeaders.X_FORWARDED_HOST))
-      //                                                     {
-      //                                                       return;
-      //                                                     }
-      //                                                     var serverUrl = $"{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PROTO]}://{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_HOST]}{httpReq.Headers[Constants.HttpHeaders.X_FORWARDED_PREFIX]}";
-      //                                                     swagger.Servers = new List<OpenApiServer> { new() { Url = serverUrl } };
-      //                                                   });
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    {
+      app.UseSwaggerUI(c =>
+      {
+        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+      });
     }
 
     return app;
@@ -64,8 +105,6 @@ public static class ServiceExtensions
 
   public static void AddMediatRAssemblies(this IServiceCollection services)
   {
-    //services.AddMediatR(Assembly.GetExecutingAssembly(), typeof(ExportManager).Assembly, typeof(IExportManager).Assembly, typeof(IExportBufferDbContext).Assembly);
-
     services.AddMediatR(cfg =>
                           cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly(),
                                                              typeof(ExportManager).Assembly,
@@ -73,7 +112,6 @@ public static class ServiceExtensions
                                                              typeof(IExportBufferDbContext).Assembly,
                                                              typeof(MessageSubscriber).Assembly)
     );
-
   }
 
   public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)

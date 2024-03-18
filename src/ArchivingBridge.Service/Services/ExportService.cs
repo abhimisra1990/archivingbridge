@@ -6,13 +6,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Services;
 
 public class ExportService : BackgroundService
 {
-  private readonly ILogger<ExportService> _logger;
   private readonly IExportManager _exportManager;
   private bool _started;
 
-  public ExportService(ILogger<ExportService> logger, IExportManager exportManager)
+  public ExportService(IExportManager exportManager)
   {
-    _logger = logger;
     _exportManager = exportManager;
   }
 
@@ -20,8 +18,9 @@ public class ExportService : BackgroundService
   protected override Task ExecuteAsync(CancellationToken stoppingToken)
   {
     if (!_exportManager.Start())
+    {
       throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
-
+    }
     _started = true;
 
     return Task.CompletedTask;

@@ -17,69 +17,76 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.12")
+                .HasAnnotation("ProductVersion", "8.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", b =>
                 {
                     b.Property<Guid>("Identifier")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("RAW(16)")
-                        .HasColumnName("Identifier")
-                        .HasDefaultValueSql("sys_guid()");
+                        .HasColumnName("IDENTIFIER");
 
                     b.Property<DateTimeOffset?>("ArchivingDate")
-                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE");
+                        .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
+                        .HasColumnName("ARCHIVINGDATE");
 
                     b.Property<short>("ArchivingState")
-                        .HasColumnType("NUMBER(5)");
+                        .HasColumnType("NUMBER(5)")
+                        .HasColumnName("ARCHIVINGSTATE");
 
                     b.Property<Guid?>("BundleId")
                         .HasColumnType("RAW(16)")
-                        .HasColumnName("BundleId");
+                        .HasColumnName("BUNDLEID");
 
                     b.Property<Guid>("ConfigKey")
                         .HasColumnType("RAW(16)")
-                        .HasColumnName("ConfigKey");
+                        .HasColumnName("CONFIGKEY");
 
                     b.Property<byte[]>("ContentData")
-                        .HasColumnType("BLOB")
-                        .HasColumnName("ContentData");
+                        .HasColumnType("RAW(2000)")
+                        .HasColumnName("CONTENTDATA");
 
                     b.Property<string>("ContentHash")
                         .HasMaxLength(1024)
-                        .HasColumnType("NVARCHAR2(1024)");
+                        .HasColumnType("NVARCHAR2(1024)")
+                        .HasColumnName("CONTENTHASH");
 
                     b.Property<string>("ContentId")
                         .IsRequired()
                         .HasMaxLength(80)
-                        .HasColumnType("NVARCHAR2(80)");
+                        .HasColumnType("NVARCHAR2(80)")
+                        .HasColumnName("CONTENTID");
 
                     b.Property<string>("ContentMetaInfo")
-                        .HasColumnType("LONG");
+                        .HasColumnType("NVARCHAR2(2000)")
+                        .HasColumnName("CONTENTMETAINFO");
 
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(40)
-                        .HasColumnType("NVARCHAR2(40)");
+                        .HasColumnType("NVARCHAR2(40)")
+                        .HasColumnName("CONTENTTYPE");
 
                     b.Property<string>("CustomData")
                         .HasMaxLength(1024)
-                        .HasColumnType("NVARCHAR2(1024)");
+                        .HasColumnType("NVARCHAR2(1024)")
+                        .HasColumnName("CUSTOMDATA");
 
                     b.Property<DateTimeOffset>("LastChanged")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("LASTCHANGED");
 
                     b.Property<string>("LastMessage")
                         .HasMaxLength(1024)
-                        .HasColumnType("NVARCHAR2(1024)");
+                        .HasColumnType("NVARCHAR2(1024)")
+                        .HasColumnName("LASTMESSAGE");
 
                     b.Property<short?>("RetryCount")
-                        .HasColumnType("NUMBER(5)");
+                        .HasColumnType("NUMBER(5)")
+                        .HasColumnName("RETRYCOUNT");
 
                     b.HasKey("Identifier");
 
@@ -92,28 +99,29 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                 {
                     b.Property<Guid>("Identifier")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("RAW(16)");
+                        .HasColumnType("RAW(16)")
+                        .HasColumnName("IDENTIFIER");
 
                     b.Property<Guid>("ConfigKey")
-                     .HasColumnType("RAW(16)")
-                     .HasColumnName("ConfigKey");
+                        .HasColumnType("RAW(16)")
+                        .HasColumnName("CONFIGKEY");
 
-                  b.Property<string>("CustomData")
+                    b.Property<string>("CustomData")
                         .HasMaxLength(1024)
-                        .HasColumnType("NVARCHAR2(1024)");
+                        .HasColumnType("NVARCHAR2(1024)")
+                        .HasColumnName("CUSTOMDATA");
 
                     b.Property<DateTimeOffset>("DateCreated")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("DATECREATED");
 
                     b.Property<DateTimeOffset>("LastChanged")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("LASTCHANGED");
 
                     b.Property<short>("ProcState")
-                        .HasColumnType("NUMBER(5)");
+                        .HasColumnType("NUMBER(5)")
+                        .HasColumnName("PROCSTATE");
 
                     b.HasKey("Identifier");
 
@@ -123,16 +131,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", b =>
                 {
                     b.Property<Guid>("ExportItemId")
-                        .HasColumnType("RAW(16)");
+                        .HasColumnType("RAW(16)")
+                        .HasColumnName("EXPORTITEMID");
 
                     b.Property<DateTimeOffset>("CreatedDate")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("CREATEDDATE");
 
                     b.Property<string>("InstanceId")
                         .HasMaxLength(80)
-                        .HasColumnType("NVARCHAR2(80)");
+                        .HasColumnType("NVARCHAR2(80)")
+                        .HasColumnName("INSTANCEID");
 
                     b.HasKey("ExportItemId");
 
@@ -154,8 +163,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
                     b.HasOne("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportBufferItem", "ExportItem")
                         .WithOne("ExportTrxItem")
                         .HasForeignKey("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ExportTransactionItem", "ExportItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("FK_ExBufferTrx_ExBuffer");
+                        .HasConstraintName("FK_ExportBufferTrx_ExportBuffer");
 
                     b.Navigation("ExportItem");
                 });

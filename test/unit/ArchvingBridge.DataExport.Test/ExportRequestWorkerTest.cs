@@ -251,6 +251,10 @@ public class ExportRequestWorkerTest
   public void ProcessRequestAsyncTest_DL_DELAY()
   {
     var modDefs = GetModuleDefinitions();
+   
+    modDefs[0].Source.DownloadRetryDelayMs = 2000;
+    modDefs[0].Source.DownloadRetryCount = 3;
+
     var target = new DownloadRepoHandler(TestHelpers.GetLoggerMock<DownloadRepoHandler>(), null);
     var request = new RepoDataDownload
     {
@@ -258,7 +262,7 @@ public class ExportRequestWorkerTest
       ClientConfig = modDefs[0].Source,
       TenantId = modDefs[0].TenantId,
     };
-    
+   
     var start = DateTime.UtcNow;
 
     target.Handle(request, CancellationToken.None)

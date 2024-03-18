@@ -11,6 +11,10 @@ public static class GlobalConst
   /// The public ArchivingBridge API name.
   /// </summary>
   public const string ApiName = "ArchivingBridge API";
+  public static class AppSettings
+  {
+    public const string SWAGGER_ENABLED = "SWAGGER:ENABLED";
+  }
 
   /// <summary>
   /// Internal error message texts (EN only) that can be used for response- or log-messages regarding appropriate issues
@@ -66,6 +70,8 @@ public static class GlobalConst
     /// Prefix for service related environment variables.
     /// </summary>
     public const string Prefix = "NEXEED_AB_SVC_";
+
+    public const string SWAGGER_PREFIX = "SWAGGER:PREFIX";
   }
 
   /// <summary>
