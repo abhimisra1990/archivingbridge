@@ -40,7 +40,7 @@ public class ExportRequestWorkerTest
   [TestInitialize]
   public void TestInit()
   {
-   
+
   }
 
   [TestMethod("ExportRequestWorker-ValidateHashcodeTest")]
@@ -77,7 +77,7 @@ public class ExportRequestWorkerTest
     svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
                   .Returns(() => new ProcResult());
 
-   
+
 
     var target = new ExportRequestWorker(_loggerMock, _modDef, new Mock<IMediator>().Object, svMock.Object);
 
@@ -149,7 +149,7 @@ public class ExportRequestWorkerTest
     var svMock = new Mock<ISchemaValidator>();
 
     var target = new ExportRequestWorker(_loggerMock, modDefs[0], new Mock<IMediator>().Object, svMock.Object);
-    
+
     svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
           .Returns(() => new ProcResult { ErrorCode = ResponseCodes.ArchivingExportRequest.SchemaValidationFailed });
 
@@ -172,7 +172,7 @@ public class ExportRequestWorkerTest
     modDefs[0].ContentValidation.ValidationEnabled = true;
 
     request = GetRequest();
-    
+
     res = target.ProcessItem(request)
                 .GetAwaiter()
                 .GetResult();
@@ -203,7 +203,7 @@ public class ExportRequestWorkerTest
     repoMock.Setup(mediator => mediator.Send(It.IsAny<RepoDataDownload>(), CancellationToken.None))
             .Returns(() => Task.Run(() => new ProcResult<byte[]>() { Data = data }));
 
-    
+
     modDefs[0]
       .ContentValidation.ValidationEnabled = true;
     modDefs[0]
@@ -251,7 +251,7 @@ public class ExportRequestWorkerTest
   public void ProcessRequestAsyncTest_DL_DELAY()
   {
     var modDefs = GetModuleDefinitions();
-   
+
     modDefs[0].Source.DownloadRetryDelayMs = 2000;
     modDefs[0].Source.DownloadRetryCount = 3;
 
@@ -262,7 +262,7 @@ public class ExportRequestWorkerTest
       ClientConfig = modDefs[0].Source,
       TenantId = modDefs[0].TenantId,
     };
-   
+
     var start = DateTime.UtcNow;
 
     target.Handle(request, CancellationToken.None)

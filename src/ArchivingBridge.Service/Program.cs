@@ -6,9 +6,7 @@ using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
-using Bosch.Foundation.OpenId.Authorization.Extensions;
-using Bosch.Foundation.OpenId.Authorization.Macma.Extensions;
-using Bosch.Foundation.OpenId.Extensions;
+using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
@@ -23,7 +21,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,7 +61,6 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
-
 // ### DAL accessors
 builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
 builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
@@ -77,22 +73,25 @@ builder.Services.AddArchivingSystemAdapters();
 
 // Add services to the container.
 builder.Services.AddControllers(options =>
-    {
-      options.RespectBrowserAcceptHeader = true;
-      options.ReturnHttpNotAcceptable = true;
-    })
-    .AddWebApiControllers()
-    .AddControllersAsServices();
-
+{
+  options.RespectBrowserAcceptHeader = true;
+  options.ReturnHttpNotAcceptable = true;
+})
+.AddWebApiControllers()
+.AddControllersAsServices();
 
 builder.Services.AddCorrelationIdAccessor(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
 
+string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
+builder.Services.Configure<DefaultTenantConfig>(t =>
+{
+  t.Tenant0 = defaultTenantNo;
+});
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
-builder.Services.AddOpenIdAuthentication(builder.Configuration);
-builder.Services.AddAclAuthorization();
-builder.Services.AddMacmaAuthorization(builder.Configuration, doNotAddGeneralAuthorizationServices: true);
+builder.Services.AddMacmaAclAuth(builder.Configuration);
 
 // ### Health checks
 builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
@@ -102,23 +101,20 @@ builder.SetupSwagger(builder.Configuration);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 
-
 // API Versioning
 builder.Services.AddFullApiVersioning();
 
-
 // ### Export Data Handling
 builder.Services.AddDataExportHandling(builder.Configuration);
-
 
 builder.Services.AddMvc().AddValidationResponseHandler();
 builder.Services.AddExceptionHandlerContainer();
 
 builder.Services.AddRouting(options =>
-                            {
-                              options.LowercaseUrls = true;
-                              options.LowercaseQueryStrings = true;
-                            });
+{
+  options.LowercaseUrls = true;
+  options.LowercaseQueryStrings = true;
+});
 
 builder.Services.AddHostedService<ExportService>();
 
@@ -127,44 +123,39 @@ builder.Services.AddMessaging(builder.Configuration);
 
 var app = builder.Build();
 
-
-
 // ### Enable lifecycle logging
 app.UseLifeCycleLogging();
 
 ////Add security headers
 app.UseSecurityHeaders(sHeaderOpt);
 
-app.UseApm(builder.Configuration);
-
-app.UseRouting();
+app.UseMiddleware<Tenant0Middleware>();
 
 app.UseTenantMiddleware();
 app.UseCorrelationIdMiddleware();
-
-app.UseOpenId();
-app.UseResponseCaching();
-
-// Auth
-app.UseAuthorization();
-
-// Health
-app.UseHealthEndpoint();
 
 // Setup error handling
 app.UseMiddleware<ErrorResponseMiddleware>();
 app.UseDefaultExceptionHandlers();
 app.UseHttpCommunicationExceptionHandler();
 
+app.UseResponseCaching();
 
-// Swagger
-app.UseFoundationSwagger();
+app.UseRouting();
+
+app.UseApm(builder.Configuration);
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseFoundationHealthEndpoint();
 
 // Configure the HTTP request pipeline.
 app.UseHttpsRedirection();
 
-app.UseEndpoints(endpoints => endpoints.MapControllers());
+app.MapControllers();
 
+// Swagger
+app.UseFoundationSwagger();
 
 // Execute DB migrations
 app.Services.SetupDatasources();

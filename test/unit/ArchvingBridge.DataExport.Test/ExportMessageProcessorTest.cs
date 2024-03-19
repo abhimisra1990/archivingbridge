@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -26,7 +26,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     [TestInitialize]
     public void TestInit()
     {
-    
+
     }
 
     //[TestMethod("ExportMessageProcessor-ValidateHashcodeTest")]
@@ -64,7 +64,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     //                .Returns(() => new ProcResult());
 
     //  var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, svMock.Object);
-      
+
 
     //  var modDef = new ModuleDefinition
     //  {
@@ -105,7 +105,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     //public void GetMetaInfoTest()
     //{
     //  var target = new ExportMessageProcessor(_loggerMock, new Mock<IMediator>().Object, new Mock<ISchemaValidator>().Object);
-      
+
     //  var request = new ArchivingExportRequest
     //  {
     //    MsgSender = TEST_MODULE_ID,
@@ -194,7 +194,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       var res = target.ProcessRequestAsync(wi)
                       .GetAwaiter()
                       .GetResult();
-      
+
       Assert.IsTrue(res.ErrorCode == ResponseCodes.ArchivingExportRequest.NotConfigured);
 
       var modDefs = GetModuleDefinitions();

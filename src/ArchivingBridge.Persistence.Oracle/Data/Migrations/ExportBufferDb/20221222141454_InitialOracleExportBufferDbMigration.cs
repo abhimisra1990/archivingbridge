@@ -90,7 +90,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
 
     private static string CreateBundleTable()
     {
-      
+
       StringBuilder bundleTableBuilder = new StringBuilder();
       bundleTableBuilder.Append("Create table " + TableNameBundle + " (\r\n" +
                                   " IDENTIFIER             RAW(16) NOT NULL,\r\n" +
@@ -102,7 +102,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
       bundleTableBuilder.Append(")");
 
       bundleTableBuilder.AppendTableSpace();
-      
+
       return bundleTableBuilder.ToString();
     }
 
