@@ -15,8 +15,8 @@ using Elastic.Apm.AspNetCore;
 using Elastic.Apm.DiagnosticSource;
 using Elastic.Apm.EntityFrameworkCore;
 using Elastic.Apm.SqlClient;
-using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.OpenApi.Models;
 
 namespace Bosch.Nexeed.ArchivingBridge.Extensions;
@@ -147,6 +147,6 @@ public static class ServiceExtensions
     var healthCheckBuilder = services.AddFoundationHealth(configuration);
 
     healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
-      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> {  });
+      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { });
   }
 }

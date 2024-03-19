@@ -54,7 +54,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
       partTelegramTableSql.Append(")");
 
       partTelegramTableSql.AppendTableSpace();
-      
+
       return partTelegramTableSql.ToString();
     }
   }
