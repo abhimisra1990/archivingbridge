@@ -1,12 +1,12 @@
 ﻿DECLARE
     CURSOR c_table_data IS
         SELECT
-            Identifier,
-            ConfigKey,
-            ProcState,
-            LastChanged,
-            DateCreated,
-            CustomData
+            "Identifier",
+            "ConfigKey",
+            "ProcState",
+            "LastChanged",
+            "DateCreated",
+            "CustomData"
         FROM OLD_ABR_EXP_BUNDLE;
     
     TYPE t_tableData IS TABLE OF OLD_ABR_EXP_BUNDLE%ROWTYPE;
