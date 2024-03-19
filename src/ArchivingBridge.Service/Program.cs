@@ -152,7 +152,7 @@ app.UseFoundationHealthEndpoint();
 // Configure the HTTP request pipeline.
 app.UseHttpsRedirection();
 
-app.UseEndpoints(endpoints => endpoints.MapControllers());
+app.MapControllers();
 
 // Swagger
 app.UseFoundationSwagger();
