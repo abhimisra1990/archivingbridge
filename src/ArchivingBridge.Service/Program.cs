@@ -6,7 +6,6 @@ using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.Messaging.Shared.Health.Extensions;
-using Bosch.Foundation.OpenId.Authentication.Client;
 using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
@@ -92,9 +91,7 @@ builder.Services.Configure<DefaultTenantConfig>(t =>
 builder.Services.AddTenantManagement();
 
 // ### Add Auth(z)
-//builder.Services.AddAuthenticatedHttpClients(builder.Configuration);
 builder.Services.AddMacmaAclAuth(builder.Configuration);
-//builder.Services.AddHealthEndpoint(builder.Configuration);
 
 // ### Health checks
 builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
