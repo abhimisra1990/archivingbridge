@@ -18,7 +18,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-
+      // nothing to do!
     }
   }
 }

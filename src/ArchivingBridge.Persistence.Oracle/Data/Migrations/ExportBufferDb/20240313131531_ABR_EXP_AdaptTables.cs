@@ -34,7 +34,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Export
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-
+      // nothing to do!
     }
   }
 }
