@@ -7,7 +7,7 @@ public static class StringBuilderExtensions
 {
   public static StringBuilder AppendDefaultBlockStorageParameter(this StringBuilder builder)
   {
-    
+
     builder.Append("\r\n");
     builder.Append(" PCTFREE 10 INITRANS 8 MAXTRANS 255 ");
     return builder;
@@ -18,7 +18,7 @@ public static class StringBuilderExtensions
     string tablespaceName = DatabaseCreationContext.TableSpaceName;
     if (!string.IsNullOrWhiteSpace(tablespaceName))
     {
-      builder.Append("\r\n TABLESPACE " + tablespaceName );
+      builder.Append("\r\n TABLESPACE " + tablespaceName);
     }
     builder.AppendDefaultBlockStorageParameter();
     return builder;

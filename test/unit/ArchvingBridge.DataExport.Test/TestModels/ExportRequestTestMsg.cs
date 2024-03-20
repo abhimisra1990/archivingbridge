@@ -1,10 +1,10 @@
 ﻿// Copyright (C) 2023 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.ComponentModel.DataAnnotations;
 using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Foundation.Messaging.Shared.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Newtonsoft.Json;
-using System.ComponentModel.DataAnnotations;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test.TestModels;
 
@@ -19,7 +19,7 @@ public class ExportRequestTestMsg : Message
 
   [JsonProperty("contentType")]
   public SupportedContentTypes ContentType { get; set; }
-  
+
 }
 
 

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Microsoft.Extensions.Logging;
 using Moq;

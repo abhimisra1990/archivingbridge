@@ -12,14 +12,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
     public ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions,
       ConfigSettingsOptions options) : base(dbCtxOptions, options)
     {
-     
+
     }
   }
 
   public partial class ConfigSettingsDbContext<TContext> : DbContext, IConfigSettingsDbContext where TContext : DbContext
   {
     private readonly ConfigSettingsOptions _options;
-    
+
 
     public void CheckBeforeMigrate()
     {
@@ -33,7 +33,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         var cmd = cnn.CreateCommand();
         cmd.CommandText =
           "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier'";
-        var cnt = (decimal) cmd.ExecuteScalar();
+        var cnt = (decimal)cmd.ExecuteScalar();
         if (cnt > 0)
         {
           DatabaseCreationContext.MoveData = true;
@@ -60,36 +60,36 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
       if (!string.IsNullOrWhiteSpace(_options.DefaultSchema))
         modelBuilder.HasDefaultSchema(_options.DefaultSchema);
 
-        modelBuilder.Entity<ConfigSetting>(entity =>
-                                         {
-                                           entity.HasKey(e => e.Identifier);
+      modelBuilder.Entity<ConfigSetting>(entity =>
+                                       {
+                                         entity.HasKey(e => e.Identifier);
 
-                                           entity.ToTable(_options.ConfigSetting.Name);
-                                           
-                                           entity.Property(e => e.AdapterType)
-                                             .HasColumnName("ADAPTERTYPE")
-                                             .HasMaxLength(30);
+                                         entity.ToTable(_options.ConfigSetting.Name);
 
-                                           entity.Property(e => e.ConfigData)
-                                             .HasColumnName("CONFIGDATA")
-                                             .HasColumnType("text");
+                                         entity.Property(e => e.AdapterType)
+                                           .HasColumnName("ADAPTERTYPE")
+                                           .HasMaxLength(30);
 
-                                           entity.Property(e => e.LastChanged)
-                                             .HasColumnName("LASTCHANGED");
+                                         entity.Property(e => e.ConfigData)
+                                           .HasColumnName("CONFIGDATA")
+                                           .HasColumnType("text");
 
-                                           entity.Property(e => e.ModuleId)
-                                              .HasColumnName("MODULEID")
-                                              .HasMaxLength(80);
+                                         entity.Property(e => e.LastChanged)
+                                           .HasColumnName("LASTCHANGED");
 
-                                           entity.Property(e => e.TenantId)
-                                             .HasColumnName("TENANTID");
+                                         entity.Property(e => e.ModuleId)
+                                            .HasColumnName("MODULEID")
+                                            .HasMaxLength(80);
 
-                                           entity.Property(e => e.Identifier)
-                                             .HasColumnName("IDENTIFIER");
+                                         entity.Property(e => e.TenantId)
+                                           .HasColumnName("TENANTID");
 
-                                           entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
-                                            .IsUnique();
-                                         });
+                                         entity.Property(e => e.Identifier)
+                                           .HasColumnName("IDENTIFIER");
+
+                                         entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
+                                          .IsUnique();
+                                       });
 
       OnModelCreatingPartial(modelBuilder);
     }

@@ -15,7 +15,7 @@ public class TestHelpers
     return reader.ReadToEnd();
   }
 
-  public static byte [] ReadBinData(string resourceName)
+  public static byte[] ReadBinData(string resourceName)
   {
     var str = typeof(MetaDataValidatorTest).Assembly.GetManifestResourceStream(resourceName);
     using var reader = new MemoryStream();

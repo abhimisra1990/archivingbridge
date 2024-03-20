@@ -54,7 +54,7 @@ public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferD
 
       entity.Property(e => e.ContentData)
         .HasColumnName("CONTENTDATA");
-      
+
       entity.Property(e => e.ImportState)
         .HasColumnName("IMPORTSTATE");
 

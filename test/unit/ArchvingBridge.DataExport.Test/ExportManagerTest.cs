@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -18,19 +18,19 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     private static string TEST_MODULE_ID = "TestModule";
 
     private ILogger<ExportManager> _loggerMock = TestHelpers.GetLoggerMock<ExportManager>();
-   
+
 
     [TestInitialize]
     public void TestInit()
     {
-    
+
     }
 
-    [TestMethod ("ExportManager-InitializeTest_NoConfig")]
+    [TestMethod("ExportManager-InitializeTest_NoConfig")]
     public void InitializeTest_NoConfig()
     {
       var cfgMock = new Mock<IConfigDataRepo>();
-      
+
       var expMan = new ExportManager(_loggerMock, cfgMock.Object, new Mock<IExportMessageProcessor>().Object, AdapterResolver);
 
       cfgMock.Setup(repo => repo.ReadAll())
@@ -175,7 +175,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
                          .Returns(true);
           break;
-        
+
         default:
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
                          .Returns(false);
@@ -192,7 +192,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private async Task<List<ModuleConfig?>> ReadAll(string adapterType = "ok")
     {
-      var list = new List<ModuleConfig?> { CreateModuleConfig (adapterType) };
+      var list = new List<ModuleConfig?> { CreateModuleConfig(adapterType) };
 
       return list;
     }

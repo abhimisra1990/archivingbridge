@@ -64,7 +64,7 @@ public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferD
                                             entity.Property(e => e.ContentType)
                                                   .HasColumnName("CONTENTTYPE")
                                                   .HasMaxLength(40);
-                                            
+
                                             entity.Property(e => e.ContentHash)
                                                   .HasColumnName("CONTENTHASH")
                                                   .HasMaxLength(1024);
