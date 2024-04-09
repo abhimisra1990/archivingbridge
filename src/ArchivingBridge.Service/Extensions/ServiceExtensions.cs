@@ -2,7 +2,6 @@
 
 using System.Reflection;
 using Bosch.Foundation.Health;
-using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
@@ -11,10 +10,7 @@ using Bosch.Nexeed.ArchivingBridge.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Services;
-using Elastic.Apm.AspNetCore;
-using Elastic.Apm.DiagnosticSource;
-using Elastic.Apm.EntityFrameworkCore;
-using Elastic.Apm.SqlClient;
+using Elastic.Apm.NetCoreAll;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.OpenApi.Models;
@@ -126,11 +122,7 @@ public static class ServiceExtensions
   public static WebApplication? UseApm(this WebApplication? app, IConfiguration configuration)
   {
     // NOTE: The call to UseAllElasticApm MUST be the first in the pipeline to catch all requests.
-    app.UseElasticApm(configuration,
-                      new HttpDiagnosticsSubscriber(), /* Enable tracing of outgoing HTTP requests */
-                      new SqlClientDiagnosticSubscriber(), /* Enable tracing of Sql Queries*/
-                      new EfCoreDiagnosticsSubscriber() /* Enable tracing of database calls through EF Core*/
-    );
+    app.UseAllElasticApm(configuration);
     return app;
   }
 
