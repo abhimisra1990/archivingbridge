@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.Messaging.Shared" Version="2401.3.2" />
+    <PackageReference Include="Bosch.Foundation.Messaging.Shared" Version="2401.3.3" />
   </ItemGroup>
 
 </Project>
