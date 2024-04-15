@@ -16,7 +16,7 @@
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
     <PackageReference Include="Bosch.Foundation.Diagnostics" Version="2402.5.0" />
     <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2402.6.2" />
-    <PackageReference Include="Bosch.Foundation.Health" Version="2401.8.2" />
+    <PackageReference Include="Bosch.Foundation.Health" Version="2401.8.7" />
     <PackageReference Include="Bosch.Foundation.Logging.Json" Version="2402.5.0" />
     <PackageReference Include="Bosch.Foundation.Messaging.Shared.Health" Version="2401.3.2" />
     <PackageReference Include="Bosch.Foundation.OpenId" Version="2401.3.0" />
@@ -29,6 +29,7 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.5" />
     <PackageReference Include="System.Private.Uri" Version="4.3.2" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="7.4.0" />
+    <PackageReference Include="Azure.Identity" Version="1.11.0" />
   </ItemGroup>
 
   <ItemGroup>
