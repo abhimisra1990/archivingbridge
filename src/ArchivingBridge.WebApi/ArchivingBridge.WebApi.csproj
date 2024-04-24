@@ -15,12 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2402.6.2" />
+    <PackageReference Include="Bosch.Foundation.ErrorHandling" Version="2402.6.4" />
     <PackageReference Include="Bosch.Foundation.OpenId" Version="2401.3.0" />
-    <PackageReference Include="Bosch.Foundation.OpenId.Macma" Version="2401.4.4" />
+    <PackageReference Include="Bosch.Foundation.OpenId.Macma" Version="2402.5.2" />
     <PackageReference Include="MediatR" Version="12.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.1.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.1" />
   </ItemGroup>
 
   <ItemGroup>
