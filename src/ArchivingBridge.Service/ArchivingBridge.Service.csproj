@@ -24,7 +24,7 @@
     <PackageReference Include="Bosch.Foundation.OpenId.Macma" Version="2402.5.4" />
     <PackageReference Include="Bosch.Foundation.Security.Api" Version="2402.6.0" />
     <PackageReference Include="Bosch.Foundation.Swagger" Version="2402.5.1" />
-    <PackageReference Include="Elastic.Apm.NetCoreAll" Version="1.26.0" />
+    <PackageReference Include="Elastic.Apm.NetCoreAll" Version="1.27.0" />
     <PackageReference Include="MediatR" Version="12.2.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.0" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.60.3" />
