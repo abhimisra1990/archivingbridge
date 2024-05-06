@@ -42,10 +42,6 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
-// ### DAL accessors
-builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
-builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
-
 var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
 // Just use essential config if migrating only
@@ -54,8 +50,6 @@ if (!migrateOnly)
 {
   // ### Configure general runtime settings
   builder.Services.Configure<RuntimeConfig>(builder.Configuration);
-
-  builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
 
   // ### Default service info
   builder.Services.AddFoundationInformationDefaultImplementation();
@@ -96,6 +90,10 @@ if (!migrateOnly)
 
   // ### Add Auth(z)
   builder.Services.AddMacmaAclAuth(builder.Configuration);
+
+  // ### DAL accessors
+  builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
+  builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
 
   // ### Health checks
   builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();

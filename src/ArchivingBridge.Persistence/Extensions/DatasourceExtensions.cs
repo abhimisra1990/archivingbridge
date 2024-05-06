@@ -4,7 +4,6 @@ using System.Reflection;
 using Bosch.Foundation.Database.EfHelpers;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
-using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
@@ -31,7 +30,7 @@ public static class DatasourceExtensions
     var exportCtx = serviceScope?.ServiceProvider.GetRequiredService<ExportBufferDbContext>();
     exportCtx?.Database.Migrate();
 
-    var logger = serviceProvider.GetRequiredService<ILogger<SourceModuleConfig>>();
+    var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SetupDataSources");
     logger.LogWarning("The service will now exit because it is configured with [Migrate=true].");
   }
 
