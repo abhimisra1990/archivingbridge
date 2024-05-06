@@ -37,25 +37,6 @@ else
 }
 
 builder.Services.AddLogging();
-
-// ### Configure general runtime settings
-builder.Services.Configure<RuntimeConfig>(builder.Configuration);
-
-builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
-
-// ### Default service info
-builder.Services.AddFoundationInformationDefaultImplementation();
-
-//Configure security headers
-var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
-cspOptions.ScriptSupportUnsafeInline = true;
-cspOptions.DefaultSourcesSupportSelf = true;
-cspOptions.FormActionsSupportSelf = true;
-cspOptions.FrameAncestorsSupportSelf = true;
-var sHeaderOpt = new RecommendedSecurityHeaderOptions();
-sHeaderOpt.CspOptions = cspOptions;
-builder.Services.AddSecurityHeaders(sHeaderOpt);
-
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // ### Init data sources
@@ -65,102 +46,131 @@ builder.Services.AddDatasources(builder.Configuration);
 builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
 builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
 
-// MediatR
-builder.Services.AddMediatRAssemblies();
+var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
-// ### Archiving "Target system adapters"
-builder.Services.AddArchivingSystemAdapters();
-
-// Add services to the container.
-builder.Services.AddControllers(options =>
+// Just use essential config if migrating only
+var migrateOnly = builder.Configuration.GetSection("Migrate").Value?.ToLower() == "true";
+if (!migrateOnly)
 {
-  options.RespectBrowserAcceptHeader = true;
-  options.ReturnHttpNotAcceptable = true;
-})
-.AddWebApiControllers()
-.AddControllersAsServices();
+  // ### Configure general runtime settings
+  builder.Services.Configure<RuntimeConfig>(builder.Configuration);
 
-builder.Services.AddCorrelationIdAccessor(builder.Configuration);
-builder.Services.AddHttpContextAccessor();
+  builder.Configuration.AddEnvironmentVariables(GlobalConst.Environment.Prefix);
 
-string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
-builder.Services.Configure<DefaultTenantConfig>(t =>
-{
-  t.Tenant0 = defaultTenantNo;
-});
-builder.Services.AddTenantManagement();
+  // ### Default service info
+  builder.Services.AddFoundationInformationDefaultImplementation();
 
-// ### Add Auth(z)
-builder.Services.AddMacmaAclAuth(builder.Configuration);
+  //Configure security headers
+  var cspOptions = SwaggerExtensions.GetDefaultCspOptionsForSwagger(builder.Configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME));
+  cspOptions.ScriptSupportUnsafeInline = true;
+  cspOptions.DefaultSourcesSupportSelf = true;
+  cspOptions.FormActionsSupportSelf = true;
+  cspOptions.FrameAncestorsSupportSelf = true;
+  sHeaderOpt.CspOptions = cspOptions;
+  builder.Services.AddSecurityHeaders(sHeaderOpt);
 
-// ### Health checks
-builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
+  // MediatR
+  builder.Services.AddMediatRAssemblies();
 
-builder.SetupSwagger(builder.Configuration);
+  // ### Archiving "Target system adapters"
+  builder.Services.AddArchivingSystemAdapters();
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
+  // Add services to the container.
+  builder.Services.AddControllers(options =>
+  {
+    options.RespectBrowserAcceptHeader = true;
+    options.ReturnHttpNotAcceptable = true;
+  })
+  .AddWebApiControllers()
+  .AddControllersAsServices();
 
-// API Versioning
-builder.Services.AddFullApiVersioning();
+  builder.Services.AddCorrelationIdAccessor(builder.Configuration);
+  builder.Services.AddHttpContextAccessor();
 
-// ### Export Data Handling
-builder.Services.AddDataExportHandling(builder.Configuration);
+  string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
+  builder.Services.Configure<DefaultTenantConfig>(t =>
+  {
+    t.Tenant0 = defaultTenantNo;
+  });
+  builder.Services.AddTenantManagement();
 
-builder.Services.AddMvc().AddValidationResponseHandler();
-builder.Services.AddExceptionHandlerContainer();
+  // ### Add Auth(z)
+  builder.Services.AddMacmaAclAuth(builder.Configuration);
 
-builder.Services.AddRouting(options =>
-{
-  options.LowercaseUrls = true;
-  options.LowercaseQueryStrings = true;
-});
+  // ### Health checks
+  builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
 
-builder.Services.AddHostedService<ExportService>();
+  builder.SetupSwagger(builder.Configuration);
 
-// ### Add messaging environment
-builder.Services.AddMessaging(builder.Configuration);
+  // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+  builder.Services.AddEndpointsApiExplorer();
+
+  // API Versioning
+  builder.Services.AddFullApiVersioning();
+
+  // ### Export Data Handling
+  builder.Services.AddDataExportHandling(builder.Configuration);
+
+  builder.Services.AddMvc().AddValidationResponseHandler();
+  builder.Services.AddExceptionHandlerContainer();
+
+  builder.Services.AddRouting(options =>
+  {
+    options.LowercaseUrls = true;
+    options.LowercaseQueryStrings = true;
+  });
+
+  builder.Services.AddHostedService<ExportService>();
+
+  // ### Add messaging environment
+  builder.Services.AddMessaging(builder.Configuration);
+}
 
 var app = builder.Build();
 
-// ### Enable lifecycle logging
-app.UseLifeCycleLogging();
+if (migrateOnly)
+{
+  // Execute DB migrations
+  app.Services.SetupDatasources();
+}
+else
+{
+  // ### Enable lifecycle logging
+  app.UseLifeCycleLogging();
 
-////Add security headers
-app.UseSecurityHeaders(sHeaderOpt);
+  ////Add security headers
+  app.UseSecurityHeaders(sHeaderOpt);
 
-app.UseMiddleware<Tenant0Middleware>();
+  app.UseMiddleware<Tenant0Middleware>();
 
-app.UseTenantMiddleware();
-app.UseCorrelationIdMiddleware();
+  app.UseTenantMiddleware();
+  app.UseCorrelationIdMiddleware();
 
-// Setup error handling
-app.UseMiddleware<ErrorResponseMiddleware>();
-app.UseDefaultExceptionHandlers();
-app.UseHttpCommunicationExceptionHandler();
+  // Setup error handling
+  app.UseMiddleware<ErrorResponseMiddleware>();
+  app.UseDefaultExceptionHandlers();
+  app.UseHttpCommunicationExceptionHandler();
 
-app.UseResponseCaching();
+  app.UseResponseCaching();
 
-app.UseRouting();
+  app.UseRouting();
 
-app.UseApm(builder.Configuration);
+  app.UseApm(builder.Configuration);
 
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseFoundationHealthEndpoint();
+  app.UseAuthentication();
+  app.UseAuthorization();
+  app.UseFoundationHealthEndpoint();
 
-// Configure the HTTP request pipeline.
-app.UseHttpsRedirection();
+  // Configure the HTTP request pipeline.
+  app.UseHttpsRedirection();
 
-app.MapControllers();
+  app.MapControllers();
 
-// Swagger
-app.UseFoundationSwagger();
+  // Swagger
+  app.UseFoundationSwagger();
 
-// Execute DB migrations
-app.Services.SetupDatasources();
-
-app.Run();
+  app.Run();
+}
 
 [ExcludeFromCodeCoverage]
-public partial class Program { }
+public static partial class Program { }

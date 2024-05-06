@@ -7,19 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
 {
-  public class ConfigSettingsDbContext : ConfigSettingsDbContext<ConfigSettingsDbContext>
+  public class ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions,
+    ConfigSettingsOptions options) : ConfigSettingsDbContext<ConfigSettingsDbContext>(dbCtxOptions, options)
   {
-    public ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions,
-      ConfigSettingsOptions options) : base(dbCtxOptions, options)
-    {
-
-    }
   }
 
   public partial class ConfigSettingsDbContext<TContext> : DbContext, IConfigSettingsDbContext where TContext : DbContext
   {
     private readonly ConfigSettingsOptions _options;
-
 
     public void CheckBeforeMigrate()
     {
@@ -61,35 +56,35 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         modelBuilder.HasDefaultSchema(_options.DefaultSchema);
 
       modelBuilder.Entity<ConfigSetting>(entity =>
-                                       {
-                                         entity.HasKey(e => e.Identifier);
+      {
+        entity.HasKey(e => e.Identifier);
 
-                                         entity.ToTable(_options.ConfigSetting.Name);
+        entity.ToTable(_options.ConfigSetting.Name);
 
-                                         entity.Property(e => e.AdapterType)
-                                           .HasColumnName("ADAPTERTYPE")
-                                           .HasMaxLength(30);
+        entity.Property(e => e.AdapterType)
+          .HasColumnName("ADAPTERTYPE")
+          .HasMaxLength(30);
 
-                                         entity.Property(e => e.ConfigData)
-                                           .HasColumnName("CONFIGDATA")
-                                           .HasColumnType("text");
+        entity.Property(e => e.ConfigData)
+          .HasColumnName("CONFIGDATA")
+          .HasColumnType("text");
 
-                                         entity.Property(e => e.LastChanged)
-                                           .HasColumnName("LASTCHANGED");
+        entity.Property(e => e.LastChanged)
+          .HasColumnName("LASTCHANGED");
 
-                                         entity.Property(e => e.ModuleId)
-                                            .HasColumnName("MODULEID")
-                                            .HasMaxLength(80);
+        entity.Property(e => e.ModuleId)
+          .HasColumnName("MODULEID")
+          .HasMaxLength(80);
 
-                                         entity.Property(e => e.TenantId)
-                                           .HasColumnName("TENANTID");
+        entity.Property(e => e.TenantId)
+          .HasColumnName("TENANTID");
 
-                                         entity.Property(e => e.Identifier)
-                                           .HasColumnName("IDENTIFIER");
+        entity.Property(e => e.Identifier)
+          .HasColumnName("IDENTIFIER");
 
-                                         entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
-                                          .IsUnique();
-                                       });
+        entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
+        .IsUnique();
+      });
 
       OnModelCreatingPartial(modelBuilder);
     }
