@@ -11,6 +11,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 
@@ -21,17 +22,16 @@ public static class DatasourceExtensions
 
   public static void SetupDatasources(this IServiceProvider serviceProvider)
   {
-    using (var serviceScope = serviceProvider.GetService<IServiceScopeFactory>()
-                                             .CreateScope())
-    {
-      var configCtx = serviceScope.ServiceProvider.GetRequiredService<ConfigSettingsDbContext>();
-      configCtx.CheckBeforeMigrate();
-      configCtx.Database.Migrate();
+    using var serviceScope = serviceProvider.GetService<IServiceScopeFactory>()?.CreateScope();
+    var configCtx = serviceScope?.ServiceProvider.GetRequiredService<ConfigSettingsDbContext>();
+    configCtx?.CheckBeforeMigrate();
+    configCtx?.Database.Migrate();
 
-      var exportCtx = serviceScope.ServiceProvider.GetRequiredService<ExportBufferDbContext>();
-      exportCtx.Database.Migrate();
-    }
+    var exportCtx = serviceScope?.ServiceProvider.GetRequiredService<ExportBufferDbContext>();
+    exportCtx?.Database.Migrate();
 
+    var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SetupDataSources");
+    logger.LogWarning("The service will now exit because it is configured with [Migrate=true].");
   }
 
   public static void AddDatasources(this IServiceCollection services, IConfiguration configuration)
