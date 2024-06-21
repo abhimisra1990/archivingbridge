@@ -14,7 +14,7 @@ public interface IConfigDataRepo
   Task<JsonDocument?> ReadSection(Guid identifier, string section);
 
   Task<List<ModuleConfig?>> ReadAll();
-
+  Task<List<ModuleConfig?>> ReadModuleConfig(string moduleId, string tenantId);
   Task<Guid> Create(ModuleConfig config, string tenantId);
 
   Task<bool> Update(ModuleConfig config, string tenantId);

@@ -61,6 +61,35 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     }
 
     return res;
+
+  }
+
+  /// <summary>
+  /// Read the configuration from database based on module ID and tenantid
+  /// </summary>
+  /// <param name="moduleId"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
+  public async Task<List<ModuleConfig?>> ReadModuleConfig(string moduleId, string tenantId)
+  {  
+    var configSettings = _dbContext.ConfigSettings
+        .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
+        .ToList();
+    if (!configSettings.Any())
+    {
+      return new List<ModuleConfig?>();
+    }
+    var res = configSettings
+        .Select(cs => new ModuleConfig
+        {
+          Identifier = cs.Identifier,
+          AdapterType = cs.AdapterType,
+          ModuleId = cs.ModuleId,
+          TenantId = cs.TenantId.ToString(),
+          Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
+        })
+        .ToList();
+    return res;
   }
 
   /// <inheritdoc />

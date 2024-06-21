@@ -308,4 +308,42 @@ public class ConfigurationController : BaseController
     }
   }
 
+  /// <summary>
+  /// Gets configuration settings by module Id.
+  /// </summary>
+  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <returns>Structure of the requested configuration section.</returns>
+  [HttpGet("moduleconfig/{moduleId}")]
+  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+  [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  {
+    try
+    {
+      if (string.IsNullOrEmpty(moduleId))
+      {
+        return BadRequest("Wrong moduleId value - value cannot be empty.");
+      }
+
+      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      if (res != null)
+        return Ok(res);
+
+      return NotFound(moduleId);
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+
 }
