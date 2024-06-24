@@ -1,4 +1,0 @@
-== Known Limitations
-
-- in 2023.01 only archiving export available
-- from 2023.02 full functionality (epxort, query, re-import) available
