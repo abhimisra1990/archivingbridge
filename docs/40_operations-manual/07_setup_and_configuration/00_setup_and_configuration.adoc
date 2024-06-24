@@ -1,13 +1,3 @@
 == Setup and Configuration
 
-
-// add and include one page per docker image
-// this might be automated later, as soon as the descriptor approach is finalized and supported
-
-include::01_0_archivingbridge-service.adoc[]
-include::01_1_archivingbridge-service.adoc[]
-include::02_archivingbridge-database.adoc[]
-include::03_0_archivingbridge-service_runtime.adoc[]
-include::03_1_archivingbridge-service_prod-archive.adoc[]
-include::03_2_archivingbridge-service_filesystem.adoc[]
-include::04_0_resoures.adoc[]
+Migrate from PartTraceability Docs
