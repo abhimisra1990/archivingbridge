@@ -1,8 +1,3 @@
 == Regular Operations
 
-[source,bash]
-----
-command -flag argument<1>
-----
-<1> argument is used to ...
-
+Migrate from PartTraceability Docs
