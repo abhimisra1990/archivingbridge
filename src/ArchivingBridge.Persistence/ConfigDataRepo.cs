@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
@@ -71,14 +72,16 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <param name="tenantId"></param>
   /// <returns></returns>
   public async Task<List<ModuleConfig?>> ReadModuleConfig(string moduleId, string tenantId)
-  {  
-    var configSettings = _dbContext.ConfigSettings
+  {
+    var configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
-        .ToList();
+        .ToListAsync();
+
     if (!configSettings.Any())
     {
       return new List<ModuleConfig?>();
     }
+
     var res = configSettings
         .Select(cs => new ModuleConfig
         {
@@ -89,9 +92,9 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
           Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
         })
         .ToList();
+
     return res;
   }
-
   /// <inheritdoc />
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
