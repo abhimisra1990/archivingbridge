@@ -1,31 +1,3 @@
 == Introduction
 
-The ArchivingBridge is a base module supporting customers to fulfill their product liability for manufactured products. It provides and handles the data exchange between Nexeed IAS modules and a Long-Term storage system.
-
-=== Main Features
-
-The IAS Archiving Bridge supports the export of data (starting with IAS 2023.01) as well as the (re-)import of data (IAS 2023.02). It offers a bridge functionality between the source Nexeed IAS module and a 3rd party Long-Term storage system.
-
-The processed data covers the following main content:
-
-* Meta-Data (for identification of data)
-* Checksum (for security reasons → identify manipulation during processing)
-* Payload (Custom archiving repository data in any format, e.g. binary or ASCII based)
-
-"Adapters" are available to connect to the following: 3rd party Long-Term storage system.
-
-* File share (for further processing through customer) 
-* CI Production.Archive (Bosch internal)
-
-
-==== Main Use Cases
-
-Usually customers which have to fulfill product liability for their manufactured products and its data, need to pass their data to a "read-only" system to ensure that data are available for e.g. 35 years in case of any quality issues or call-back scenarios.
-
-Coming from the past, mainly data like QualityData or Part Traceability are relevant for product liability, but more and more data will be added to the scope.
-
-==== Advantages for customers
-
-* Product liability can be fulfilled together with a Long-Term storage system
-* Further adapters can be developed on customer request to connect individual Long-Term storage systems
-
+Migrate from PartTraceability Docs

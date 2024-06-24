@@ -1,13 +1,3 @@
 == Overview
 
-The *{MODULE_NAME}* consists of the following docker images.
-
-[cols="4,4,^1"]
-|===
-^| Docker Image ^| Description ^| Required
-
-|{archivingbridge-root}/{archivingbridge-image}:{archivingbridge-imageversion}
-|Provides APIs (sync / async) for exporting / querying / importing  (archive-) data (incl. meta information) to specific long-term archiving systems.
-|x
-
-|===
+Migrate from PartTraceability Docs
