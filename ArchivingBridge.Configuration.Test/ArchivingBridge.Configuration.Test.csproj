@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\src\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
     <ProjectReference Include="..\src\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj" />
   </ItemGroup>
 

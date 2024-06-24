@@ -62,7 +62,7 @@ namespace ArchivingBridge.WebApi.Tests
       string TenantId = "645FA83F17576245B3FC2C963F66AFA6";
 
       //setup
-      _configStoreMock.Setup(repo=>repo.ReadModuleConfig(moduleId, TenantId)).Returns(new List<ModuleConfig?>());
+      _configStoreMock.Setup(repo=>repo.ReadModuleConfig(moduleId, TenantId)).ReturnsAsync(new List<ModuleConfig?>());
 
       //act
       var Result= await _controller.ReadModuleConfig(moduleId);
