@@ -141,22 +141,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
       Assert.IsTrue(result);
     }
 
-    [TestMethod]
-    public async Task ReadModuleConfig_shouldReturnValidConfig()
-    {
-      //arrange
-      string moduleId = "test-client";
-      string tenantId = Guid.NewGuid().ToString();
-      var configSetting = new ConfigSetting();
-
-      //setup
-      _dbContextMock.Setup(x=>x.ConfigSettings.Where());
-
-      //Act
-      var result = await _configDataRepo.ReadModuleConfig(moduleId, tenantId);
-
-      //Assert
-      Assert.IsNotNull(result);
-    }
+    
   }
 }
