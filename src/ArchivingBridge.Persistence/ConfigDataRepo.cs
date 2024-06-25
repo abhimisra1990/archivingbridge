@@ -95,7 +95,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     return res;
   }
-  /// <inheritdoc />
+  /// <summary>
+  /// create the configuration to database based on Identifier and tenantId
+  /// </summary>
+  /// <param name="config"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
     var item = Get(config.ModuleId, tenantId);
@@ -126,7 +131,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     return res.Entity.Identifier;
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  ///  update the configuration to database based on Identifier and tenantId
+  /// </summary>
+  /// <param name="config"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
   public async Task<bool> Update(ModuleConfig config, string tenantId)
   {
     var item = Get(config.ModuleId, tenantId);
@@ -134,7 +144,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     {
       return false;
     }
-
     Update(item, config);
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
