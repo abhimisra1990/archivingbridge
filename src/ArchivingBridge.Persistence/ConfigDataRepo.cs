@@ -66,12 +66,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <summary>
-  /// Read the configuration from database based on module ID and tenantid
+  /// Read the configuration from database based on moduleId and tenantId.
   /// </summary>
   /// <param name="moduleId"></param>
   /// <param name="tenantId"></param>
   /// <returns></returns>
-  public async Task<List<ModuleConfig?>> ReadModuleConfig(string moduleId, string tenantId)
+  public async Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId)
   {
     var configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
@@ -79,7 +79,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     if (!configSettings.Any())
     {
-      return new List<ModuleConfig?>();
+      return new List<ModuleConfig>();
     }
 
     var res = configSettings

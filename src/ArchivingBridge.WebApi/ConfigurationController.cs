@@ -327,11 +327,18 @@ public class ConfigurationController : BaseController
   {
     try
     {
+      #region Input Validations. 
       if (string.IsNullOrEmpty(moduleId))
       {
         return BadRequest("Wrong moduleId value - value cannot be empty.");
       }
+      if(string.IsNullOrEmpty(TenantId) && !Guid.TryParse(TenantId,out _))
+      {
+        return BadRequest("Tenant Id must be a valid GUID.");
+      }
+      #endregion
 
+      //Get Configurations form the database for the given module id. 
       var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
       if (res != null)
         return Ok(res);
