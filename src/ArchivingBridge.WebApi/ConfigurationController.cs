@@ -340,10 +340,12 @@ public class ConfigurationController : BaseController
 
       //Get Configurations form the database for the given module id. 
       var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
-      if (res != null)
+      if (res != null && res.Count > 0)
+      {
         return Ok(res);
+      }
 
-      return NotFound(moduleId);
+      return NotFound($"No archiving configuration found for the specified module ID:{moduleId}");
     }
     catch (Exception ex)
     {
