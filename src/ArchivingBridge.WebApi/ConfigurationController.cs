@@ -313,7 +313,7 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
-  [HttpGet("moduleconfig/{moduleId}")]
+  [HttpGet("module-config/{moduleId}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -322,7 +322,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  //[AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
   {
     try
@@ -330,11 +330,11 @@ public class ConfigurationController : BaseController
       #region Input Validations. 
       if (string.IsNullOrEmpty(moduleId))
       {
-        return BadRequest("Wrong moduleId value - value cannot be empty.");
+        return BadRequest("Invalid moduleId value - it cannot be empty.");
       }
-      if(string.IsNullOrEmpty(TenantId) && !Guid.TryParse(TenantId,out _))
+      if(string.IsNullOrEmpty(TenantId) || !Guid.TryParse(TenantId,out _))
       {
-        return BadRequest("Tenant Id must be a valid GUID.");
+        return BadRequest("TenantId must be a valid GUID.");
       }
       #endregion
 

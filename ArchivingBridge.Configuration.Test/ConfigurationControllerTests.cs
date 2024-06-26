@@ -1,17 +1,12 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Moq;
-using System;
-using System.Threading.Tasks;
-using Bosch.Nexeed.ArchivingBridge.WebApi;
+﻿using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
-using Microsoft.Extensions.Logging;
-using MediatR;
-using Bosch.Foundation.OpenId.Common;
-using Microsoft.AspNetCore.Mvc;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
-using System.Text.Json;
-using Bosch.Foundation.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.WebApi;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace ArchivingBridge.WebApi.Tests
 {
