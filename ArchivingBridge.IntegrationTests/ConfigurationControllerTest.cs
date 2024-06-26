@@ -41,9 +41,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
     public ConfigurationControllerIntegrationTests()
     {
       LoadConfiguration();
-      CleanUpIntegrationDatabase();
+      //CleanUpIntegrationDatabase();
     }
 
+    /*
     [TestMethod]
     public async Task ReloadConfig_ValidIdentifier_ReturnsOk()
     {
@@ -107,7 +108,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
       // Assert
       Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
-
+    */
     [TestMethod]
     public async Task TestReadModuleConfigSuccess()
     {

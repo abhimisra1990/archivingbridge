@@ -5,30 +5,7 @@ create or replace PROCEDURE DeleteDataSetsFromTables_BuildAzure AS
   CURSOR curUserTables IS
     SELECT table_name
       FROM user_tables
-     WHERE table_name IN ('UNIQUEPARTS',
-                          'LOCATION_RESULTS',
-                          'RESULTS',
-                          'ERRORS',
-                          'ERRORLOG',
-                          'TIMELOG',
-                          'JSON_RESULTS',
-                          'PACKAGING_RESULTS',
-                          'BATCH',
-                          'BATCH_INFO',
-                          'ADDITIONAL_DATA',
-                          'PACKAGE_INFORMATION',
-                          'SETUPS',
-                          'BLOCKS',
-                          'SESSION_RESULTS',
-                          'PARTS',
-                          'SETUP_UNIQUEPARTS',
-                          'PARTS_PACKAGING_HISTORY',
-                          'COMPONENTS',
-                          'BOARDS',
-                          'REFERENCES',
-                          'BOARDRESULTS',
-                          'TRANSFER_MSG_QUEUE',
-                          'DISPATCH');
+     WHERE table_name IN ('ABR_CONFIG_SETTINGS');
 
 BEGIN
 
