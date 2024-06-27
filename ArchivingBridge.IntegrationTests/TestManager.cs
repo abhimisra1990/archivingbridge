@@ -35,19 +35,19 @@ namespace ArchivingBridge.IntegrationTests
     internal void CleanUpIntegrationDatabase(IServiceProvider serviceProvider)
     {
 
-      using (var scope = serviceProvider.CreateScope())
-      {
-        using (var context = scope.ServiceProvider.GetService<ConfigSettingsDbContext>())
-        {
-          var conn = context.Database.GetDbConnection();
-          var cmd = conn.CreateCommand();
-          cmd.CommandType = CommandType.StoredProcedure;
-          cmd.CommandText = "DeleteDataSetsFromTables_BuildAzure";
-          conn.Open();
-          cmd.ExecuteNonQuery();
-          conn.Close();
-        }
-      }
+      //using (var scope = serviceProvider.CreateScope())
+      //{
+      //  using (var context = scope.ServiceProvider.GetService<ConfigSettingsDbContext>())
+      //  {
+      //    var conn = context.Database.GetDbConnection();
+      //    var cmd = conn.CreateCommand();
+      //    cmd.CommandType = CommandType.StoredProcedure;
+      //    cmd.CommandText = "DeleteDataSetsFromTables_BuildAzure";
+      //    conn.Open();
+      //    cmd.ExecuteNonQuery();
+      //    conn.Close();
+      //  }
+      //}
     }
 
     #endregion
