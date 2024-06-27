@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Bosch.Foundation.Abstractions" Version="2402.7.2" />
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.6" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
@@ -21,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\src\ArchivingBridge.Persistence.Oracle\ArchivingBridge.Persistence.Oracle.csproj" />
     <ProjectReference Include="..\src\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
+    <ProjectReference Include="..\src\ArchivingBridge.Service\ArchivingBridge.Service.csproj" />
     <ProjectReference Include="..\src\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj" />
   </ItemGroup>
 
@@ -29,14 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="SQL\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <None Update="appTestApiSettings.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="SQL\DeleteProcedureForIntegrationTests.sql">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
