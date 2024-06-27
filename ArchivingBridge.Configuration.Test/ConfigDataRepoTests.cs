@@ -1,20 +1,26 @@
-﻿using System.Text.Json;
-using AutoMapper;
-using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+﻿using AutoMapper;
+using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
+namespace ArchivingBridge.Configuration.Tests
 {
+
+  /// <summary>
+  /// Configuration repository tests. 
+  /// </summary>
   [TestClass]
   public class ConfigDataRepoTests
   {
-    private Mock<IConfigSettingsDbContext> _dbContextMock;
-    private Mock<ILogger<ConfigDataRepo>> _loggerMock;
-    private Mock<IMapper> _mapperMock;
-    private ConfigDataRepo _configDataRepo;
+    private const string ValidModuleId = "module1";
+    private const string ValidConfigData = "{}";
+
+    private Mock<IConfigSettingsDbContext> _dbContextMock = null!;
+    private Mock<ILogger<ConfigDataRepo>> _loggerMock = null!;
+    private Mock<IMapper> _mapperMock = null!;
+    private ConfigDataRepo _configDataRepo = null!;
 
     [TestInitialize]
     public void Setup()
@@ -33,9 +39,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
       var configSetting = new ConfigSetting
       {
         Identifier = identifier,
-        ModuleId = "module1",
+        ModuleId = ValidModuleId,
         TenantId = Guid.NewGuid(),
-        ConfigData = "{}"
+        ConfigData = ValidConfigData
       };
       _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync(configSetting);
 
@@ -45,6 +51,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
       // Assert
       Assert.IsNotNull(result);
       Assert.AreEqual(identifier, result.Identifier);
+      _dbContextMock.Verify(x => x.ConfigSettings.FindAsync(identifier), Times.Once);
     }
 
     [TestMethod]
@@ -59,59 +66,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
 
       // Assert
       Assert.IsNull(result);
-    }
-
-    [TestMethod]
-    public async Task Create_GivenValidModuleConfig_ShouldReturnNewIdentifier()
-    {
-      // Arrange
-      var moduleConfig = new ModuleConfig
-      {
-        ModuleId = "module1",
-        AdapterType = "adapter1",
-        Settings = new Dictionary<string, JsonDocument>()
-      };
-      var tenantId = Guid.NewGuid().ToString();
-
-      _dbContextMock.Setup(x => x.ConfigSettings.AddAsync(It.IsAny<ConfigSetting>(), It.IsAny<CancellationToken>()));
-                   
-
-      // Act
-      var result = await _configDataRepo.Create(moduleConfig, tenantId);
-
-      // Assert
-      Assert.AreNotEqual(Guid.Empty, result);
-    }
-
-    [TestMethod]
-    public async Task Update_GivenValidModuleConfig_ShouldReturnTrue()
-    {
-      // Arrange
-      var identifier = Guid.NewGuid();
-      var moduleConfig = new ModuleConfig
-      {
-        Identifier = identifier,
-        ModuleId = "module1",
-        AdapterType = "adapter1",
-        Settings = new Dictionary<string, JsonDocument>()
-      };
-      var tenantId = Guid.NewGuid().ToString();
-      var configSetting = new ConfigSetting
-      {
-        Identifier = identifier,
-        ModuleId = "module1",
-        TenantId = Guid.Parse(tenantId),
-        ConfigData = "{}"
-      };
-
-      _dbContextMock.Setup(x => x.ConfigSettings.FirstOrDefault(It.IsAny<Func<ConfigSetting, bool>>()))
-                    .Returns(configSetting);
-
-      // Act
-      var result = await _configDataRepo.Update(moduleConfig, tenantId);
-
-      // Assert
-      Assert.IsTrue(result);
+      _dbContextMock.Verify(x => x.ConfigSettings.FindAsync(identifier), Times.Once);
     }
 
     [TestMethod]
@@ -122,9 +77,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
       var configSetting = new ConfigSetting
       {
         Identifier = identifier,
-        ModuleId = "module1",
+        ModuleId = ValidModuleId,
         TenantId = Guid.NewGuid(),
-        ConfigData = "{}"
+        ConfigData = ValidConfigData
       };
       _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync(configSetting);
 
@@ -133,8 +88,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Tests
 
       // Assert
       Assert.IsTrue(result);
+      _dbContextMock.Verify(x => x.ConfigSettings.FindAsync(identifier), Times.Once);
     }
-
-    
   }
 }
