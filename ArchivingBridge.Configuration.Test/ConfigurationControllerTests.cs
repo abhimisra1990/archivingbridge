@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace ArchivingBridge.WebApi.Tests
+namespace ArchivingBridge.Configuration.Tests
 {
   /// <summary>
   /// Tests for ConfigurationController.
@@ -17,12 +17,16 @@ namespace ArchivingBridge.WebApi.Tests
   [TestClass]
   public class ConfigurationControllerTests
   {
-    private Mock<ILogger<ConfigurationController>> _loggerMock;
-    private Mock<IConfigDataRepo> _configStoreMock;
-    private Mock<IMediator> _mediatorMock;
-    private Mock<ITenantAccessor> _tenantAccessorMock;
-    private Mock<IExportManager> _exportManagerMock;
-    private ConfigurationController _controller;
+    private const string ValidModuleId = "validModuleId";
+    private const string InvalidTenantId = "mockTenantId";
+    private const string ValidTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
+
+    private Mock<ILogger<ConfigurationController>> _loggerMock = null!;
+    private Mock<IConfigDataRepo> _configStoreMock = null!;
+    private Mock<IMediator> _mediatorMock = null!;
+    private Mock<ITenantAccessor> _tenantAccessorMock = null!;
+    private Mock<IExportManager> _exportManagerMock = null!;
+    private ConfigurationController _controller = null!;
 
     [TestInitialize]
     public void Setup()
@@ -33,7 +37,7 @@ namespace ArchivingBridge.WebApi.Tests
       _tenantAccessorMock = new Mock<ITenantAccessor>();
       _exportManagerMock = new Mock<IExportManager>();
 
-      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns("7311ea8c-5d48-43fe-acf9-980eedf24b6c");
+      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
       _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object);
     }
     /// <summary>
@@ -43,13 +47,13 @@ namespace ArchivingBridge.WebApi.Tests
     [TestMethod]
     public async Task ReadModuleConfig_ReturnsOk_WhenModuleConfigExists()
     {
-      //Arrange
-      string moduleId = "test-client";
-      string tenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
-      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), tenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
-      //Act
-      var result = await _controller.ReadModuleConfig(moduleId);
-      //Assert
+      // Arrange
+      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
+
+      // Act
+      var result = await _controller.ReadModuleConfig(ValidModuleId);
+
+      // Assert
       Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
 
@@ -60,9 +64,10 @@ namespace ArchivingBridge.WebApi.Tests
     [TestMethod]
     public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsEmpty()
     {
-      ///Act
+      // Act
       var result = await _controller.ReadModuleConfig(string.Empty);
-      ///Assert
+
+      // Assert
       Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
     }
 
@@ -73,14 +78,14 @@ namespace ArchivingBridge.WebApi.Tests
     [TestMethod]
     public async Task ReadModuleConfig_ReturnsBadRequest_WhenTenantIdIsInvalid()
     {
-      ///Arrange
-      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns("mockTenantId");
-      var configController = new ConfigurationController(_loggerMock.Object,
-        _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object);
+      // Arrange
+      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(InvalidTenantId);
+      var configController = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object);
 
-      ///Act
-      var result = await configController.ReadModuleConfig("validModuleId");
-      ///Assert
+      // Act
+      var result = await configController.ReadModuleConfig(ValidModuleId);
+
+      // Assert
       Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
     }
 
@@ -91,21 +96,29 @@ namespace ArchivingBridge.WebApi.Tests
     [TestMethod]
     public async Task ReadModuleConfig_ReturnsNotFound_WhenModuleConfigDoesNotExist()
     {
+      // Arrange
       _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
-      var result = await _controller.ReadModuleConfig("validModuleId");
+
+      // Act
+      var result = await _controller.ReadModuleConfig(ValidModuleId);
+
+      // Assert
       Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
     /// <summary>
-    /// UnitTests for exception
+    /// Test for exception
     /// </summary>
     /// <returns></returns>
     [TestMethod]
     public async Task ReadModuleConfig_ReturnsInternalServerError_WhenExceptionIsThrown()
     {
-      _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>()))
-          .ThrowsAsync(new Exception());
+      // Arrange
+      _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
 
-      var result = await _controller.ReadModuleConfig("validModuleId");
+      // Act
+      var result = await _controller.ReadModuleConfig(ValidModuleId);
+
+      // Assert
       Assert.IsInstanceOfType(result, typeof(ObjectResult));
       Assert.AreEqual(StatusCodes.Status500InternalServerError, ((ObjectResult)result).StatusCode);
     }
