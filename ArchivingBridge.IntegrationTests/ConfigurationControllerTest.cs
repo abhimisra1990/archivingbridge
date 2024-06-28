@@ -32,7 +32,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
             {
               collection.ConfigureDbContext();
             });
-      });}
+      });
+
+      _webAppFactory.RunMigrations();
+    }
     #endregion
 
     [TestMethod]
