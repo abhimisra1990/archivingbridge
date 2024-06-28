@@ -1,0 +1,22 @@
+# ----------------------------------------------------------------------------
+# -------------------------------- Upstreams ---------------------------------
+# ----------------------------------------------------------------------------
+
+set $uiservice      http://<CHARTNAME>-service.{{ include "utility-toolkit.getNamespaceForModule" (list . "<CHARTNAME>") }}.svc.cluster.local;
+set $domainservice  http://<CHARTNAME>-service-two.{{ include "utility-toolkit.getNamespaceForModule" (list . "<CHARTNAME>") }}.svc.cluster.local;
+
+# ----------------------------------------------------------------------------
+# -------------------------------- Services ----------------------------------
+# ----------------------------------------------------------------------------
+
+# ui service
+location ~ ^/({{ .Values.global.modules.<CHARTNAME>.contextPath }}/)?(ui|app|standalone)(/.*)?$ {
+    proxy_pass $uiservice;
+    proxy_set_header Host $host;
+
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_cache off;
+
+    client_max_body_size 28M;
+}

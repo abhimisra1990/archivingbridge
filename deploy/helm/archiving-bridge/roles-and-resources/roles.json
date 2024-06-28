@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "example-module_Admin",
+      "displayName": "example-module Administrator",
+      "description": "Administrator with full access to example-module's resources.",
+      "permissions": [
+        {
+          "resourceId": "example-module-Events",
+          "resourceType": "api",
+          "privileges": [
+            "read",
+            "add",
+            "modify",
+            "delete",
+            "execute"
+          ]
+        }
+      ]
+    }
+  ]
+}

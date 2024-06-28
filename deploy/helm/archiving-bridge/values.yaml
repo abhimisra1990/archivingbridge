@@ -1,0 +1,241 @@
+# Default values for archivingbridge.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+image:
+  registry: bcidockerregistry.azurecr.io
+  pullPolicy: Always
+
+# Local variables used only in this chart
+# The values for the keys are either strings or dictionaries
+local: # This object is used to store custom log level variables, see https://bos.ch/jaqty (Helmchart Hitchhikers Guide - Standardized log levels)
+  logging:
+    microsoft: WARN
+  oidc:
+    acl:
+      refreshInterval: "15"
+    introspection:
+      enableCaching: "true"
+      cachingDuration: "15"
+
+export:
+  databases:
+    archivingbridge:
+      name: "ab"
+      userName: "ab"
+      secretUserKey: userNamePtAb
+      secretPasswordKey: passwordPtAb
+      type: ORACLE
+      programmingLanguage: NET
+      permissions: 
+          oracle:
+            - NEXEED_BASIC_ROLE
+            - NEXEED_EXTENDED_ROLE 
+      roles: [ ]
+      secretName: data-source-secret-ab
+  messaging:
+    archivingbridge:
+      type: RABBITMQ
+      userName: ab
+      vhost: /
+      module: archivingbridge
+      tag: policymaker
+      secretUserKey: RABBITMQ_USERNAME
+      secretPasswordKey: RABBITMQ_PASSWORD
+      secretName: rabbitmq-secret
+  contextPath: archivingbridge 
+  namespaceSuffix: archivingbridge
+  swaggerEnabled: "false"
+  enabled: false
+  iasHelmSchemaVersion: 2.3
+  macmaConfiguration:
+    display_name: "Nexeed archiving bridge"
+    public_client: True
+    redirect_uris:
+      - "{{ include \"utility-toolkit.moduleUrl\" (list . \"archivingbridge\") }}/*"
+      - "http://localhost:4210/*"
+    web_origins:
+      - "{{ include \"utility-toolkit.moduleRootUrl\" (list . \"archivingbridge\") }}"
+      - "http://localhost:4210/"
+    audience_mapper: False
+    admin_roles:
+      - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
+      - archivingbridge-admin
+    service_account_roles: 
+    - module: macma
+      name: user-reader
+      bci_only: True
+      #PAQ bci_only: False
+    - module: mmpd
+      name: User
+      bci_only: True
+    - module: portal
+      name: Portal_Registration
+      bci_only: True
+    - module: archivingbridge
+      name: archivingbridge-admin
+      bci_only: True
+    - module: mat
+      name: MaterialManagement_User
+      bci_only: True
+    - module: paco
+      name: PackagingReporter
+      bci_only: True
+    secrets:
+    - namespace: "{{ include \"utility-toolkit.getNamespaceForModule\" (list . \"archivingbridge\") }}"
+      secret_name: archivingbridge-client-secret
+      user_key: archivingbridge_CLIENT_ID
+      password_key: archivingbridge_CLIENT_SECRET
+    foreignSecrets:
+    - module: "portal"
+      secret_name: portal-client-id-secret
+      user_key: PORTAL_CLIENT_ID
+    - module: mmpd
+      secret_name: mmpd-client-id
+      user_key: MMPD_CLIENT_ID
+    - module: mat
+      secret_name: mat-client-id
+      user_key: NEXEED_MAT_MACMA_CLIENT_ID
+    - module: paco
+      secret_name: paco-client-secret
+      user_key: PACO_CLIENT_ID
+
+deployments:
+  archivingbridge-gateway-service:
+    image: bci-app/nginx:1.23.4-rev4944597 #bci-app/nginx:1.23.4-rev4523137 or later
+    envConfigMaps:
+      - gateway-configmap
+      - global-configmap
+    env:
+      NGINX_TLS_DISABLE: "true"
+      NGINX_IPV6_DISABLE: "true"
+      NGINX_HEADER_SIZE: "8k"
+      NGINX_LOG_LEVEL: "warn"
+      NGINX_LOG_ENABLE_ACCESS_LOGS: "false"
+      NGINX_RESOLVER: "kube-dns.kube-system.svc.cluster.local ipv6=off"
+    mountedConfigmaps:
+      - name: nginx-configmap
+        mountPath: /etc/nginx/conf.location.d
+        defaultMode: 0644
+        keys:
+          - svr_nginx.conf.template  #nginx.traceability.conf.template - for archiving bridge
+    labels:
+      app: gateway-service-pod
+    ports:
+      - name: gw-http-8080
+        protocol: TCP
+        value: 8080
+        expose:
+          service:
+            type: ClusterIP
+            port: 80
+          ingresses:
+            - annotations:
+                kubernetes.io/ingress.class: nginx
+                nginx.ingress.kubernetes.io/rewrite-target: /$2
+                nginx.ingress.kubernetes.io/ssl-redirect: "false"
+              name: archivingbridge-ingress
+              path: "/{{ .Values.global.modules.archivingbridge.contextPath }}(/|$)(.*)"
+    replicaCount: 1
+    securityContext:
+      allowPrivilegeEscalation: false
+      runAsUser: 2501
+      runAsNonRoot: true
+      readOnlyRootFilesystem: false
+    resources:
+      limits:
+        memory: "2048M"
+        cpu: "1000m"
+      requests:
+        memory: "500M"
+        cpu: "100m"
+
+  archivingbridge-service:
+    image: archiving-bridge/archivingbridge-service:2.2.1-dev
+    args:
+      - sh
+      - -c
+      - while :; do echo -e "HTTP/1.0 200 OK\n\n"|nc -l -p 80; done &
+    envConfigMaps: 
+      - global-configmap
+      - monitoring-configmap
+    env:
+      MODULE_NAME: archivingbridge
+      LOG_LEVEL: "Warn"
+      Portal_Client_Secret_ID: "$(PORTAL_CLIENT_ID)"
+    envSecrets: 
+      - archivingbridge-client-secret
+      - portal-client-id-secret
+      - monitoring-secrets
+      - sql-data-source-secret
+    envSecretKeys: []
+    labels:
+      app: archivingbridge-service-pod
+    ports:
+      - name: http
+        protocol: TCP
+        value: 80
+        expose:
+          service:
+            type: ClusterIP
+            port: 80
+        probes:
+          readiness:
+            path: /
+            initialDelaySeconds: 90
+            timeoutSeconds: 1
+            periodSeconds: 10
+            failureThreshold: 3
+          liveness:
+            path: /
+            initialDelaySeconds: 90
+            timeoutSeconds: 1
+            periodSeconds: 10
+            failureThreshold: 3
+    replicaCount: 1
+    resources:
+      limits:
+        memory: "2048M"
+        cpu: "1000m"
+      requests:
+        memory: "500M"
+        cpu: "100m"
+    mountedConfigmaps:
+      - name: nginx-configmaps
+        mountPath: /etc/nginx/conf.location.d
+        defaultMode: 0644
+        keys:
+          - nginx.traceability.conf.template
+
+# Configmaps definitions
+configmaps:
+  global-configmap:
+    NEXEED_GLOBAL_ENVIRONMENT_NAME: "{{ .Values.global.nexeedGlobalEnvironmentName }}"
+    NEXEED_GLOBAL_SYSTEM_NAME: "{{ .Values.global.nexeedGlobalSystemName }}"
+  monitoring-configmap:
+    ELASTIC_APM_ENABLED: "{{ .Values.global.monitoringApmEnabled }}"
+    ELASTIC_APM_ENVIRONMENT: "{{ printf \"%.63s\" .Values.global.nexeedGlobalEnvironmentName }}"
+    ELASTIC_APM_SERVER_URLS: "{{ .Values.global.nexeedMonitoringApmUrl }}"
+    ELASTIC_APM_CAPTURE_BODY: "{{ .Values.local.apmCaptureBody }}"
+    ELASTIC_APM_CAPTURE_HEADERS: "{{ .Values.local.apmCaptureHeaders }}"
+  ca-certificates-configmap: |
+    ca-cert.pem: |{{ .Values.global.nexeedCACerts | nindent 2 }}
+
+  nginx-configmap: "{{ tpl (.Files.Glob \"files/nginx.traceability.conf.template\").AsConfig . }}"
+
+# Secrets definitions
+secrets:
+  monitoring-secrets:
+    ELASTIC_APM_SECRET_TOKEN: "{{ .Values.global.elasticApmSecretToken }}"
+  configuration-secrets:
+    Sensitive__Seed: "{{ .Values.global.modules.archivingbridge.passwordEncryptSeed }}"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
