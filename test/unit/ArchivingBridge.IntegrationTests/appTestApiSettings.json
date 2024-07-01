@@ -31,10 +31,10 @@
   "dataSources": {
     "bufferOra": {
       "Type": "ORACLE",
-      "ConnectionString": "User Id=BCI_TRC_CON_QDAB;Password=daFe61t_dAsPWort;Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)))",
+      "ConnectionString": "Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)));User Id=BCI_TRC_UT_QLTYMOD;Password=Welcome$123;",
       "InitTypeName": "Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.CustomDataSourceActivator",
       "MigrationAssembly": "Bosch.Nexeed.ArchivingBridge.Persistence.Oracle",
-      "TableSpaceName": "BCI_TRC_CON_QDABDATA"
+      "TableSpaceName": "BCI_TRC_UT_QLTYMODTRACE"
     }
   },
 
