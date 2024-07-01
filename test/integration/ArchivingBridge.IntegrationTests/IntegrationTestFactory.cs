@@ -26,7 +26,7 @@ namespace ArchivingBridge.IntegrationTests
     /// </summary>
     /// <param name="services"></param>
     /// <param name="enableRabbitMq"></param>
-    private void ConfigureServices(IServiceCollection services, bool enableRabbitMq = false)
+    private void ConfigureServices(IServiceCollection services )
     {
       var config = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
 

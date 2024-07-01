@@ -25,7 +25,7 @@ namespace ArchivingBridge.IntegrationTests
       using (var serviceScope = webApplicationFactory.Services.GetRequiredService<IServiceScopeFactory>().CreateScope())
       {
         var context = serviceScope.ServiceProvider.GetService<ConfigSettingsDbContext>();
-        if (context.Database.GetPendingMigrations().Any())
+        if (context != null && context.Database.GetPendingMigrations().Any())
         {
           context.Database.Migrate();
         }

@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
 {
   /// <summary>
-  /// tests for ConfigurationController api
+  /// tests for ConfigurationController API
   /// </summary>
   [TestClass]
   public class ConfigurationControllerIntegrationTests : IntegrationTestBase
@@ -38,8 +38,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
     }
     #endregion
 
+    #region TestMethods
     [TestMethod]
-    public async Task TestReadModuleConfigSuccess()
+    public async Task Int_ReadModuleConfig_ReturnsOk_WhenModuleConfigExists()
     {
       // Arrange
       HttpResponseMessage response;
@@ -51,7 +52,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
         ConfigSetting configSetting = new ConfigSetting
         {
           TenantId = TenantId,
-          AdapterType = "filesystem",
+          AdapterType = "FileSystem",
           ModuleId = MODULEID
         };
 
@@ -71,7 +72,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
     }
 
     [TestMethod]
-    public async Task TestReadModuleConfigNotFound()
+    public async Task Int_ReadModuleConfig_ReturnsNotFound_WhenModuleConfigDoesNotExist()
     {
       // Arrange
       HttpResponseMessage response;
@@ -84,7 +85,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
         ConfigSetting configSetting = new ConfigSetting
         {
           TenantId = TenantId,
-          AdapterType = "filesystem",
+          AdapterType = "FileSystem",
           ModuleId = moduleId
         };
 
@@ -102,5 +103,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Tests.Integration
       //Assert
       Assert.AreEqual(HttpStatusCode.NotFound.ToString(), responseStatus);
     }
+    #endregion
   }
 }

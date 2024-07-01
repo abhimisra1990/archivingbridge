@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 namespace ArchivingBridge.IntegrationTests
 {
   /// <summary>
-  /// common class for all intregration testClasses
+  /// common class for all integration testClasses
   /// </summary>
   public class IntegrationTestBase
   {
