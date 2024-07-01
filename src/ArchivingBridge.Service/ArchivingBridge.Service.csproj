@@ -41,6 +41,7 @@
     <ProjectReference Include="..\ArchivingBridge.Persistence.SqlServer\ArchivingBridge.Persistence.SqlServer.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.WebApi\ArchivingBridge.WebApi.csproj" />
+    <ProjectReference Include="..\test\unit\ArchivingBridge.Configuration.Test\ArchivingBridge.Configuration.Test.csproj"/>
   </ItemGroup>
 
   <ItemGroup>
