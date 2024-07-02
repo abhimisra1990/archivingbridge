@@ -1,0 +1,73 @@
+{
+  "Migrate": "true",
+  "General": {
+    "ArchivingEnabled": true,
+    "PublishDataEnabled": true,
+    "OlapTransferEnabled": true,
+    "ParameterSerializationLimit": 50000000
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "Kestrel": {
+    "EndpointDefaults": {
+      "Protocols": "Http2"
+    },
+    "Endpoints": {
+      "Http": {
+        "Url": "https://localhost:5174",
+        "Protocols": "Http1AndHttp2"
+      },
+      "gRPC": {
+        "Url": "http://localhost:5173",
+        "Protocols": "Http2"
+      }
+    }
+  },
+  "dataSources": {
+    "bufferOra": {
+      "Type": "ORACLE",
+      "ConnectionString": "Data Source=(DESCRIPTION=(ADDRESS_LIST=(ADDRESS=(PROTOCOL=TCP)(HOST=rb0orarac37.de.bosch.com)(PORT=38000)))(CONNECT_DATA=(SERVER=DEDICATED)(SERVICE_NAME=BCIDEV02_app.de.bosch.com)));User Id=BCI_TRC_UT_QLTYMOD;Password=Welcome$123;",
+      "InitTypeName": "Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.CustomDataSourceActivator",
+      "MigrationAssembly": "Bosch.Nexeed.ArchivingBridge.Persistence.Oracle",
+      "TableSpaceName": "BCI_TRC_UT_QLTYMODTRACE"
+    }
+  },
+  "activeDataSource": "bufferOra",
+  "OIDC": {
+    "ServiceUrl": "https://si0vmc4560.de.bosch.com/iam",
+    "HttpsRequired": false, // if not https is used in service URL
+
+    "ClientId": "bzchcdxd3lk21osy96m7y7nj8",
+    "ClientSecret": "be8bcafc-ded7-49a7-9ded-e829a80303af",
+    "ServiceScope": "aud:bzchcdxd3lk21osy96m7y7nj8",
+    "ApplicationName": "bzchcdxd3lk21osy96m7y7nj81",
+    "TenantId": "7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+    "Introspection": {
+      "EnableCaching": false, //only for local testing, should be set via env. vars for production
+      "CachingDuration": 30 //only for local testing, should be set via env. vars for production
+    },
+    "Acl": {
+      "TenantId": "7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+      "RefreshInterval": 60,
+      "ServiceScope": null,
+      "aud": "macma"
+    },
+    "NamedHttpClients": {
+      "DefaultTokenEndpoint": "https://si0vmc4560.de.bosch.com/iam/access-management/v1/tenants/7311ea8c-5d48-43fe-acf9-980eedf24b6c/openid-connect/token",
+      "Clients": {
+        "MacmaClient": {
+          "Scopes": [ "aud:macma" ],
+          "TokenEndpoint": "https://si0vmc4560.de.bosch.com/iam/access-management/v1/tenants/7311ea8c-5d48-43fe-acf9-980eedf24b6c/openid-connect/token"
+        }
+      }
+    }
+  },
+  "TENANTCONFIG": {
+    "Tenant0": "7311ea8c-5d48-43fe-acf9-980eedf24b6c"
+  }
+}

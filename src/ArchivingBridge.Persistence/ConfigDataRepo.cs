@@ -73,11 +73,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <returns></returns>
   public async Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId)
   {
-    var configSettings = await _dbContext.ConfigSettings
+    List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
         .ToListAsync();
 
-    if (!configSettings.Any())
+    if (configSettings.Count == 0)
     {
       return new List<ModuleConfig>();
     }

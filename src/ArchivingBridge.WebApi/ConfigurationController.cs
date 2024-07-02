@@ -343,12 +343,11 @@ public class ConfigurationController : BaseController
         return Ok(res);
       }
 
-      return NotFound($"No archiving configuration found for the specified module ID:{moduleId}");
+      return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
-
+      _logger.LogError(ex, ex.Message);
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
