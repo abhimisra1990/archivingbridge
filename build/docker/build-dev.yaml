@@ -1,0 +1,14 @@
+version: v1.1.0
+steps:
+  # $Registry will be automatically replaced by ACR task with the registry specified
+  # __variable__ will be replaced during build time with the corresponding DevOps build variable
+  # first, docker images are built with condition "when: [-]" to parallelize builds
+  # afterwards, built docker images are pushed using the same tags 
+  - id: archiving_bridge
+    build: -t $Registry/__ContainerRegistryPrefix__/configuratorservice:__software_version____image_suffix__ -t $Registry/__ContainerRegistryPrefix__/configuratorservice:__software_version____static_version_suffix__ -t $Registry/__ContainerRegistryPrefix__/configuratorservice:latest -f ./linux64/Dockerfiles/ArchivingBridgeService/DOCKERFILE .
+    when: ["-"]
+  - push:
+      - $Registry/__ContainerRegistryPrefix__/configuratorservice:__software_version____image_suffix__
+      - $Registry/__ContainerRegistryPrefix__/configuratorservice:__software_version____static_version_suffix__
+      - $Registry/__ContainerRegistryPrefix__/configuratorservice:latest
+    when: ["archiving_bridge"]
