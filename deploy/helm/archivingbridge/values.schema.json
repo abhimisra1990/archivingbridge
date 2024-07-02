@@ -33,7 +33,7 @@
                     "modules": {
                         "type": "object",
                         "properties": {
-                            ",archivingbridge": { 
+                            "archivingbridge": { 
                                 "type":"object",
                                 "properties": {
                                     "databases": {
