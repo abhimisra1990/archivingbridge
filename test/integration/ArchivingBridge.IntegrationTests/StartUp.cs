@@ -1,5 +1,4 @@
 ﻿using Bosch.Foundation.Diagnostics;
-using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -15,7 +14,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
 
 var builder = WebApplication.CreateBuilder();
 builder.Configuration
@@ -42,8 +40,6 @@ builder.Services.AddVersionedApiExplorer(o =>
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddMediatRAssemblies();
 builder.Services.AddArchivingSystemAdapters();
-builder.Services.AddSingleton(new Mock<IPublisher>().Object);
-builder.Services.AddSingleton(new Mock<IConnector>().Object);
 builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
 builder.Services.AddDataExportHandling(builder.Configuration);
 
@@ -55,7 +51,6 @@ builder.Services.AddControllers(options =>
   options.RespectBrowserAcceptHeader = true;
   options.ReturnHttpNotAcceptable = true;
 });
-builder.Services.AddCorrelationIdAccessor(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddTenantManagement();
