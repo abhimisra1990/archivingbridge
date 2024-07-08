@@ -1,8 +1,0 @@
-descriptor:
-  type: ModuleDescriptor
-  version: 1.0
-module:
-  name: Nexeed Archiving Bridge
-  version: <VersionSetAutomatically>
-  provider: Robert Bosch Manufacturing Solutions GmbH
-  description: Archiving Bridge platform for modules
