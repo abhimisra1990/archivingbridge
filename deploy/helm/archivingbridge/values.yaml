@@ -100,56 +100,7 @@ export:
       secret_name: paco-client-secret
       user_key: PACO_CLIENT_ID
 
-deployments:
-  archivingbridge-gateway-service:
-    image: bci-app/nginx:1.23.4-rev4944597 #bci-app/nginx:1.23.4-rev4523137 or later
-    envConfigMaps:
-      - gateway-configmap
-      - global-configmap
-    env:
-      NGINX_TLS_DISABLE: "true"
-      NGINX_IPV6_DISABLE: "true"
-      NGINX_HEADER_SIZE: "8k"
-      NGINX_LOG_LEVEL: "warn"
-      NGINX_LOG_ENABLE_ACCESS_LOGS: "false"
-      NGINX_RESOLVER: "kube-dns.kube-system.svc.cluster.local ipv6=off"
-    mountedConfigmaps:
-      - name: nginx-configmap
-        mountPath: /etc/nginx/conf.location.d
-        defaultMode: 0644
-        keys:
-          - svr_nginx.conf.template  #nginx.traceability.conf.template - for archiving bridge
-    labels:
-      app: gateway-service-pod
-    ports:
-      - name: gw-http-8080
-        protocol: TCP
-        value: 8080
-        expose:
-          service:
-            type: ClusterIP
-            port: 80
-          ingresses:
-            - annotations:
-                kubernetes.io/ingress.class: nginx
-                nginx.ingress.kubernetes.io/rewrite-target: /$2
-                nginx.ingress.kubernetes.io/ssl-redirect: "false"
-              name: archivingbridge-ingress
-              path: "/{{ .Values.global.modules.archivingbridge.contextPath }}(/|$)(.*)"
-    replicaCount: 1
-    securityContext:
-      allowPrivilegeEscalation: false
-      runAsUser: 2501
-      runAsNonRoot: true
-      readOnlyRootFilesystem: false
-    resources:
-      limits:
-        memory: "2048M"
-        cpu: "1000m"
-      requests:
-        memory: "500M"
-        cpu: "100m"
-
+deployments: 
   archivingbridge-service:
     image: archiving-bridge/archivingbridge-service:2.2.1-dev
     args:
