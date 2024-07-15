@@ -25,7 +25,7 @@ export:
       userName: "ab"
       secretUserKey: userNamePtAb
       secretPasswordKey: passwordPtAb
-      type: ORACLE
+      type: ORACLE|MSSQL
       programmingLanguage: NET
       permissions: 
           oracle:
