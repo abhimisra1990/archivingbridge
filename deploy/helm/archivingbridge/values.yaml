@@ -102,7 +102,7 @@ export:
 
 deployments: 
   archivingbridge-service:
-    image: archiving-bridge/archivingbridge-service:2.2.1-dev
+    image: archivingbridge/archivingbridgeservice:2.2.1-dev
     args:
       - sh
       - -c
