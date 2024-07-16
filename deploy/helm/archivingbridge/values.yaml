@@ -1095,9 +1095,17 @@ deployments:
       Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
 
       # Database connections
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      activeDatasource: "bufferOra"
+      # PersistenceConfiguration__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}'
+      # dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      
+      # Database connections
+      dataSources__bufferOra__datasources__DB__Type: "{{ include \"utility-toolkit.serverInstanceType\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"    
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+
+
+      # activeDatasource: "bufferOra"
+      # dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
       # dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.pt.databases.pt4) }}"
       
       # RabbitMQ -> configmap
@@ -1532,8 +1540,10 @@ jobs:
       TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
 
       # Database connections
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      activeDatasource: "bufferOra"
+      # dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      # activeDatasource: "bufferOra"
+      dataSources__bufferOra__datasources__DB__Type: "{{ include \"utility-toolkit.serverInstanceType\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"    
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
     labels:
       dependencyid: "migrate-db-ab"
