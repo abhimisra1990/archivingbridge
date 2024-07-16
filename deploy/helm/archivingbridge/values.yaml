@@ -1,4 +1,6 @@
-# Default values for archivingbridge.
+  # yaml-language-server: $schema=https://bcidevschemas.blob.core.windows.net/helm/v1/module-chart.schema.json
+
+# Default values for Archiving Bridge.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
@@ -11,21 +13,121 @@ image:
 local: # This object is used to store custom log level variables, see https://bos.ch/jaqty (Helmchart Hitchhikers Guide - Standardized log levels)
   logging:
     microsoft: WARN
-  oidc:
-    acl:
-      refreshInterval: "15"
-    introspection:
-      enableCaching: "true"
-      cachingDuration: "15"
+  # oidc:
+  #   acl:
+      # refreshInterval: "15"
+    # introspection:
+      # enableCaching: "true"
+      # cachingDuration: "15"
 
 export:
+  iasHelmSchemaVersion: 2.3
+  contextPath: parttrace
+  namespaceSuffix: parttrace
+  swaggerEnabled: "true"
+  enabled: true
+  
+  #PAQ are they really necessary ?
+  aspNetCoreEnvironment: "Production"
+  disablePortalRegistration: false
+  disableResouroceAuthorization: false
+  defaultLogLevel: "Warning"
+  useJsonLogging: true
+  # PAQ -----------------------------
+  general:
+    archivingEnabled: true # Enable, that the messages, will be archived
+    # publishDataEnabled: true #  Enable, that the messages, will be published for DataPublisher.
+    # olapTransferEnabled: true # Enable, that the messages added to olap.
+  datasources:
+    # qdarchivingbridge:
+    #   tablespacename: ""
+    archivingbridge:
+      tablespacename: ""
+    # parttraceability:
+    #   tablespacename: ""
+  archiving:
+    exportbuffer: 168 # hours = 7 Days
+    msgSender: "test-client" # DEPRECATED, will be moved to configScopeSettings. // moduleId
+    ownerId: "3fa85f64-5717-4562-b3fc-2c963f66afa6" # DEPRECATED, will be removed (get from request). // tenantId 
   databases:
+
+# Required: This is the mandatory DB for Part Traceability to start up and to register itself to Portal
+# This database will be setup automatically on service startup. No manual interaction required
+    # parttraceability:
+    #   name: parttraceability
+    #   userName: parttrace
+    #   secretUserKey: PQ_DB_USER
+    #   secretPasswordKey: PQ_DB_PASSWORD
+    #   type: ORACLE|MSSQL
+    #   programmingLanguage: NET
+    #   roles:
+    #     - db_owner
+    #   permissions: 
+    #       oracle:
+    #         - NEXEED_BASIC_ROLE
+    #         - NEXEED_EXTENDED_ROLE 
+    #   secretName: pq-sql-data-source-secret
+
+# This database can be configured now or later at runtime by using the configuration ui of Part Traceabiliy.
+# This database is necessarry that DataCollector works.
+# This database connection will be automatically associated to the DEFAULT_SCOPE of the DEFAULT_TENANT 
+# NOTE: You must intall the correct database packages using the MES installer. Also use the OPS manual for detailed information.
+    # oltp:
+    #   name: "oltp"
+    #   userName: "oltp"
+    #   secretUserKey: userNamePtOltp
+    #   secretPasswordKey: passwordPtOltp
+    #   type: ORACLE
+    #   programmingLanguage: NET
+    #   permissions: 
+    #       oracle:
+    #         - NEXEED_BASIC_ROLE
+    #         - NEXEED_EXTENDED_ROLE 
+    #   roles: [ ]
+    #   secretName: data-source-secret-oltp
+
+# This database can be configured here or later at runtime by using the configuration ui of Part Traceabiliy.
+# This database is necessarry that DataCollector works
+# This database connection will be automatically associated to the DEFAULT_SCOPE of the DEFAULT_TENANT 
+# NOTE: You must intall the correct database packages using the MES installer. Also use the OPS manual for detailed information.
+    # olap:
+    #   name: "olap"
+    #   userName: "olap"
+    #   secretUserKey: userNamePtOlap
+    #   secretPasswordKey: passwordPtOlap
+    #   type: ORACLE
+    #   programmingLanguage: NET
+    #   permissions: 
+    #       oracle:
+    #         - NEXEED_BASIC_ROLE
+    #         - NEXEED_EXTENDED_ROLE 
+    #   roles: [ ]
+    #   secretName: data-source-secret-olap
+
+# Required: This database is mandatory to be configure if the archiving of parts is required
+# This database will be setup automatically on service startup. No manual interaction required.
+    # qdarchivingbridge:
+    #   name: "qdab"
+    #   userName: "qdab"
+    #   secretUserKey: userNamePtQdab
+    #   secretPasswordKey: passwordPtQdab
+    #   type: ORACLE
+    #   programmingLanguage: NET
+    #   permissions: 
+    #       oracle:
+    #         - NEXEED_BASIC_ROLE
+    #         - NEXEED_EXTENDED_ROLE 
+    #   roles: [ ]
+    #   secretName: data-source-secret-qdab
+
+# Required: This database is mandatory for to be configure if the archiving of parts is required.
+# This database will be setup automatically on service startup. No manual interaction required.
     archivingbridge:
       name: "ab"
       userName: "ab"
       secretUserKey: userNamePtAb
       secretPasswordKey: passwordPtAb
-      type: ORACLE|MSSQL
+      type: ORACLE
       programmingLanguage: NET
       permissions: 
           oracle:
@@ -33,35 +135,36 @@ export:
             - NEXEED_EXTENDED_ROLE 
       roles: [ ]
       secretName: data-source-secret-ab
+
+
   messaging:
-    archivingbridge:
+    parttrace:
       type: RABBITMQ
-      userName: ab
+      userName: parttrace
       vhost: /
-      module: archivingbridge
+      module: parttrace
       tag: policymaker
       secretUserKey: RABBITMQ_USERNAME
       secretPasswordKey: RABBITMQ_PASSWORD
       secretName: rabbitmq-secret
-  contextPath: archivingbridge 
-  namespaceSuffix: archivingbridge
-  swaggerEnabled: "false"
-  enabled: false
-  iasHelmSchemaVersion: 2.3
   macmaConfiguration:
-    display_name: "Nexeed archiving bridge"
+    display_name: "Archiving Bridge"
     public_client: True
-    redirect_uris:
+    redirect_uris: 
       - "{{ include \"utility-toolkit.moduleUrl\" (list . \"archivingbridge\") }}/*"
       - "http://localhost:4210/*"
-    web_origins:
+    web_origins: 
       - "{{ include \"utility-toolkit.moduleRootUrl\" (list . \"archivingbridge\") }}"
       - "http://localhost:4210/"
+    use_single_audience_tokens: False
+    #PAQ use_single_audience_tokens: True
     audience_mapper: False
     admin_roles:
-      - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
-      - archivingbridge-admin
-    service_account_roles: 
+      # - parttrace-admin
+      # - PartQuality-Admin
+        - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
+        - archivingbridge-admin
+    service_account_roles:
     - module: macma
       name: user-reader
       bci_only: True
@@ -72,8 +175,11 @@ export:
     - module: portal
       name: Portal_Registration
       bci_only: True
-    - module: archivingbridge
-      name: archivingbridge-admin
+    - module: parttrace
+      name: parttrace-admin
+      bci_only: True
+    - module: parttrace
+      name: PartQuality-Admin
       bci_only: True
     - module: mat
       name: MaterialManagement_User
@@ -100,47 +206,969 @@ export:
       secret_name: paco-client-secret
       user_key: PACO_CLIENT_ID
 
-deployments: 
+deployments:
+  # gateway-service:
+  #   image: bci-app/nginx:1.23.4-rev4944597
+  #   envConfigMaps:
+  #     - gateway-configmap
+  #     - global-configmap
+  #   mountedConfigmaps:
+  #     - name: nginx-configmaps
+  #       mountPath: /etc/nginx/conf.location.d
+  #       defaultMode: 0644
+  #       keys:
+  #         - nginx.traceability.conf.template
+  #   labels:
+  #     app: gateway-service-pod
+  #   ports:
+  #     - name: gw-http
+  #       protocol: TCP
+  #       probes:
+  #         readiness:
+  #           initialDelaySeconds: 30
+  #           periodSeconds: 10
+  #           failureThreshold: 1
+  #         liveness:
+  #           initialDelaySeconds: 30
+  #           periodSeconds: 10
+  #           failureThreshold: 1
+  #         startup:            
+  #           initialDelaySeconds: 30
+  #           periodSeconds: 10
+  #           failureThreshold: 1
+  #       value: 8080
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #         ingresses:
+  #           - annotations:
+  #               kubernetes.io/ingress.class: nginx
+  #               #PAQ nginx.ingress.kubernetes.io/rewrite-target: /$2
+  #               nginx.ingress.kubernetes.io/ssl-redirect: "false"
+  #               nginx.ingress.kubernetes.io/use-regex: "true"
+  #             name: parttrace-ingress
+  #             path: "/{{ .Values.global.modules.parttrace.contextPath }}/.*"
+  #   replicaCount: 1
+  #   securityContext:
+  #     allowPrivilegeEscalation: false
+  #     runAsUser: 2501
+  #     runAsNonRoot: true
+  #     readOnlyRootFilesystem: false
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+
+  # reporting-service:
+  #   image: part-traceability/reporting-service:2.2.1-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-reporting-service"
+      
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+
+
+  #     # Database connections
+  #     ## Default OLAP connection
+  #     NEXEED_PARTTRACE_SERVICE_DATABASE_URL_2: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.olap) }}"
+  #     dataSources__QLTY_OLAP__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.olap) }}"
+
+  #     ## Persistence Configuration / Module DB
+  #     PersistenceConfiguration__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     PersistenceConfiguration__ConnectionString : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+      
+  #     #Cache Configuration
+  #     CacheConfiguration__IsEnabled: "True"
+  #     CacheConfiguration__AbsoluteExpirationInMinutes: "1440"
+  #     CacheConfiguration__AbsoluteExpirationInMinutes: "720"
+
+  #     #Matcontrol client
+  #     MatControlService__Url: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"mat\") }}"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "False"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MatControlClient__Scopes__0: "aud:$(NEXEED_MAT_MACMA_CLIENT_ID)"
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "parttrace.reporting-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"reporting-service\") }}"
+      
+  #     OpenID__DefaultClient__AuthenticationServerURL: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OpenID__DefaultClient__HttpsRequired: "False"
+  #     OpenID__DefaultClient__ClientID: "$(parttrace_CLIENT_ID)"
+  #     OpenID__DefaultClient__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+      
+  #     AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+      
+  #     #Quartz
+  #     Quartz__General__quartz.scheduler.instanceName: "MatSync Quartz schedule"
+  #     Quartz__General__quartz.scheduler.instanceId: "AUTO"
+  #     Quartz__General__quartz.jobStore.tablePrefix: "JS_"
+  #     Quartz__General__quartz.jobStore.type: "Quartz.Impl.AdoJobStore.JobStoreTX, Quartz"
+  #     Quartz__General__quartz.scheduler.idleWaitTime: "5000"
+  #     Quartz__UseAdoJobStore: "true"
+  #     Quartz__JobGroupName: "MatSync"
+  #     Quartz__Jobs__0__Name: "MatControlSyncJob"
+  #     Quartz__Jobs__0__Description: "Synch MatControl data with OLAP DB"
+  #     Quartz__Jobs__0__CronExpression: "*/30 * * ? * * *"
+
+  #   envSecrets:
+  #     - data-source-secret-olap
+  #     - parttrace-client-secret
+  #     - portal-client-id-secret
+  #     - monitoring-secrets
+  #     - configuration-secrets
+  #     - mat-client-id
+  #     - pq-sql-data-source-secret
+  #   envSecretKeys: []
+  #   labels:
+  #     app: reporting-pod
+  #   ports:
+  #     - name: reporting-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # ui-service:
+  #   image: part-traceability/ui-service:2.2.1-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     Portal_Client_Secret_ID: "$(PORTAL_CLIENT_ID)"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-ui-service"
+
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+    
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__HttpsRequired: "false"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__PublicClientId: "$(parttrace_CLIENT_ID)-frontend"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(parttrace_CLIENT_ID)"
+  #     OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__Configuration__AuthEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/auth"
+
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__Acl__RefreshInterval: "{{ .Values.local.oidc.acl.refreshInterval}}"
+  #     OIDC__Introspection__EnableCaching: "{{ .Values.local.oidc.introspection.enableCaching }}"
+  #     OIDC__Introspection__CachingDuration: "{{ .Values.local.oidc.introspection.cachingDuration }}"
+      
+  #     OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__BaseAddress: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__NamedHttpClients__Clients__MasterDataManagement__Scopes__0: "aud:$(MMPD_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0:  "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__BaseAddress: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"portal\") }}"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__UseDefaultClientValues: "true"
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "parttrace.ui-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"ui-service\") }}"
+
+  #     Portal__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     Portal__Url: '{{ include "utility-toolkit.moduleUrl"  (list . "portal") }}'
+  #     Portal__Info__Id: "$(parttrace_CLIENT_ID)"
+  #     Portal__Info__Name: "Part Traceability"
+  #     Portal__Info__BaseUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"parttrace\") }}"
+  #     Portal__Info__AuthProviderClientId: "$(parttrace_CLIENT_ID)"      
+  #     Portal__Info__Version: "{{ include \"utility-toolkit.imageTag\" (list . \"ui-service\") }}"
+    
+  #     AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     MasterDataInteraction__InactiveCacheLifeTimeHours: "48"
+  #     MasterDataInteraction__CacheRefreshIntervalMinutes: "60"
+  #     MasterDataInteraction__CacheExpirationMinutes: "120"
+  #     MasterDataInteraction__CacheRefreshTriggerIntervalMilliseconds: "1000"
+    
+  #     NEXEED_PARTTRACE_UISERVICE_QualityDatabaseTargetKeys: "2"
+  #     NEXEED_PARTTRACE_UISERVICE_serviceReferences_urls_PartTraceabilityService: "http://reporting-service"
+  #     NEXEED_PARTTRACE_UISERVICE_serviceReferences_urls_MDM: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"mmpd\") }}"
+  #     SwaggerUI__Enabled: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+  #     Test: "{{ include \"utility-toolkit.getNamespaceForModule\" (list . \"parttrace\") }}"
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - portal-client-id-secret
+  #     - monitoring-secrets
+  #     - mmpd-client-id
+  #   envSecretKeys: []
+  #   labels:
+  #     app: ui-service-pod
+  #   ports:
+  #     - name: ui-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+  
+  # databrowser-service:
+  #   image: part-traceability/databrowser-service:2.2.1-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-dbr-service"
+  #     IdentityModelEventSource__ShowPII: "True"
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
+  #     SWAGGER__ENABLED: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+          
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "False"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+
+  #     # Database connections
+  #     ## Module
+  #     dataSources__Module__DatabaseType : '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+      
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "parttrace.databrowser-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"databrowser-service\") }}"
+      
+  #     AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+            
+  #     #Runtime Settings
+  #     RunTimeSettings__UseRunTimeConfig: "false"
+  #     RunTimeSettings__SaveAsJson: "false"
+  #     RunTimeSettings__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - monitoring-secrets
+  #     - configuration-secrets      
+  #     - data-source-secret-oltp
+  #     - data-source-secret-olap
+  #     - pq-sql-data-source-secret
+  #   envSecretKeys: []
+  #   labels:
+  #     app: databrowser-pod
+  #   ports:
+  #     - name: browser-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # datacollector-service:
+  #   image: part-traceability/datacollector-service:2.2.1-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - rabbitmq-configmap-dc
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-dc-service"
+      
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     SWAGGER__ENABLED : "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+
+  #     # General
+  #     General__ArchivingEnabled: "{{ .Values.global.modules.parttrace.general.archivingEnabled }}"
+  #     General__PublishDataEnabled: "{{ .Values.global.modules.parttrace.general.publishDataEnabled }}"
+  #     General__OlapTransferEnabled: "{{ .Values.global.modules.parttrace.general.olapTransferEnabled }}"
+  
+  #     # Default Tenant
+  #     TENANTCONFIG__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+      
+  #     # Database connections
+  #     ## Module
+  #     dataSources__Module__type : '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__DatabaseType : '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+      
+  #     # RuntimeSettings
+  #     RUNTIMESETTINGS__DatabaseType : "ORACLE"
+  #     RUNTIMESETTINGS__CONNECTIONSTRING : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.oltp) }}"
+  #     RUNTIMESETTINGS__USERUNTIMECONFIG: "true"
+
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "parttrace.datacollector-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"datacollector-service\") }}"
+
+  #     # rabbit MQ
+  #     MESSAGEQUEUES__Enabled: "true"
+  #     MESSAGEQUEUES__DATAPUBLISHER__EXCHANGE__NAME: "x.parttrace.datapublisher"
+  #     MESSAGEQUEUES__DATAPUBLISHER__EXCHANGE__TYPE: "Topic"
+  #     MESSAGEQUEUES__DATAPUBLISHER__EXCHANGE__Durable: "true"
+  #     MESSAGEQUEUES__DATAPUBLISHER__EXCHANGE__AutoDelete: "false"
+  #     MESSAGEQUEUES__DATAPUBLISHER__EXCHANGE__Ttl: "-1"
+  #     MESSAGEQUEUES__DATAPUBLISHER__Queue__Name: "q.parttrace.datapublisher"
+  #     MESSAGEQUEUES__DATAPUBLISHER__Queue__AutoAcknowledge: "false"
+  #     MESSAGEQUEUES__DATAPUBLISHER__Queue__Durable: "true"
+  #     MESSAGEQUEUES__DATAPUBLISHER__Queue__Ttl: "-1"
+  #     MESSAGEQUEUES__DATAPUBLISHER__Topics__0: "nexeed.parttrace.datapublisher"
+  #     MESSAGEQUEUES__QualityDataArchiving__EXCHANGE__NAME: "x.parttrace.qualitydata-archiving"
+  #     MESSAGEQUEUES__QualityDataArchiving__EXCHANGE__TYPE: "Topic"
+  #     MESSAGEQUEUES__QualityDataArchiving__EXCHANGE__Durable: "true"
+  #     MESSAGEQUEUES__QualityDataArchiving__EXCHANGE__AutoDelete: "false"
+  #     MESSAGEQUEUES__QualityDataArchiving__EXCHANGE__Ttl: "-1"
+  #     MESSAGEQUEUES__QualityDataArchiving__Queue__Name: "q.parttrace.qdab-telegrams"
+  #     MESSAGEQUEUES__QualityDataArchiving__Queue__AutoAcknowledge: "false"
+  #     MESSAGEQUEUES__QualityDataArchiving__Queue__Durable: "true"
+  #     MESSAGEQUEUES__QualityDataArchiving__Queue__Ttl: "-1"
+  #     MESSAGEQUEUES__QualityDataArchiving__Topics__0: "nexeed.parttrace.internal.parttelegrams"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "False"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+
+
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - monitoring-secrets
+  #     - configuration-secrets      
+  #     - data-source-secret-oltp
+  #     - data-source-secret-olap
+  #     - pq-sql-data-source-secret
+  #   envSecretKeys:
+  #     - variable: MessageQueues__DataPublisher__UserName 
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_USERNAME
+  #     - variable: MessageQueues__DataPublisher__Password
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_PASSWORD
+  #     - variable: MessageQueues__QualityDataArchiving__UserName 
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_USERNAME
+  #     - variable: MessageQueues__QualityDataArchiving__Password
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_PASSWORD
+  #   labels:
+  #     app: datacollector-pod
+  #   ports:
+  #     - name: collector-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #     - name: collector-grpc
+  #       protocol: TCP
+  #       value: 5173
+  #       #expose:
+  #       #  service:
+  #       #    type: ClusterIP
+  #       #    port: 80
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # datacollector-olap-service:
+  #   image: part-traceability/datacollector-olap-service:1.0.0-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - rabbitmq-configmap-dc
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-dc-olap-service"
+      
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+
+  #     # Database connections
+  #     RUNTIMESETTINGS__CONNECTIONSTRING : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.oltp) }}"
+  #     SWAGGER__ENABLED : "False"
+
+  #     # Default Tenant
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     # General - Please do not add here some one, because these are overriden by the service.
+
+  #     # Database connections
+  #     ## Module
+  #     dataSources__Module__type : '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__DatabaseType : '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString : "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+      
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "ias.parttrace.datacollector-olap-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"datacollector-olap-service\") }}"
+
+  #     # rabbit MQ
+  #     MessageQueues__Enabled: "false"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "False"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__ServiceScope: "aud:$(parttrace_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+      
+
+  #     OpenID__DefaultClient__AuthenticationServerURL: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OpenID__DefaultClient__HttpsRequired: "False"
+  #     OpenID__DefaultClient__ClientID: "$(parttrace_CLIENT_ID)"
+  #     OpenID__DefaultClient__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+      
+  #     AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - monitoring-secrets
+  #     - configuration-secrets
+  #     - data-source-secret-oltp
+  #     - data-source-secret-olap
+  #     - pq-sql-data-source-secret
+  #   envSecretKeys:
+  #     - variable: MessagingEnvironment__RabbitMq__Connectors__0__Username 
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_USERNAME
+  #     - variable: MessagingEnvironment__RabbitMq__Connectors__0__Password
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_PASSWORD
+  #   labels:
+  #     app: datacollector-olap-pod
+  #   ports:
+  #     - name: collector-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 5
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #     - name: collector-grpc
+  #       protocol: TCP
+  #       value: 5173
+  #       #expose:
+  #       #  service:
+  #       #    type: ClusterIP
+  #       #    port: 80
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # qdarchivingbridge-service:
+  #   image: part-traceability/qdarchivingbridge-service:2.2.1-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-qdab"
+  #           onlyLatestJob: true
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - rabbitmq-configmap-qdab
+  #   env:
+  #     MODULE_NAME: "parttrace"
+  #     DOTNET_APP_HTTP_PORT: "2501"
+  #     ASPNETCORE_URLS: "http://+:2501"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "parttrace-qdab-service"
+  #     DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"
+  #     SSL_CERT_DIR: "/app/ssl"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+
+  #     # Database connections
+  #     dataSources__db__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.qdarchivingbridge) }}"
+  #     dataSources__db__Enabled: "true"
+  #     dataSources__db__Interval: "WEEKLY"
+  #     dataSources__db__IntervalCounter: "12"
+  #     dataSources__db__OwnerUsername: "{{ .Values.global.modules.parttrace.databases.qdarchivingbridge.userName }}"
+  #     dataSources__db__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.qdarchivingbridge.tablespacename }}"
+  #     dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.oltp) }}"
+      
+  #     # APM
+  #     ELASTIC_APM_SERVICE_NAME: "ias.parttrace.qdarchivingbridge-service"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"qdarchivingbridge-service\") }}"
+      
+  #     # OIDC
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "False"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(parttrace_CLIENT_ID)"
+  #     OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+  #     AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+  #     ExportRequest__MsgTopic: "bfde11f9-318a-a964-e053-ff398b0ab7d2"
+  #     ExportRequest__MsgSender: "{{ .Values.global.modules.parttrace.databases.msgSender }}"
+  #     ExportRequest__OwnerId: "{{ .Values.global.modules.parttrace.archiving.ownerId }}"
+  #     ExportBatchSize: "10000"
+  #     ExportStatus__ExportBuffer: "{{ .Values.global.modules.parttrace.archiving.exportbuffer }}"
+
+  #     ENFORCERELOAD: "true"
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - monitoring-secrets
+  #     - configuration-secrets
+  #     - data-source-secret-qdab
+  #     - data-source-secret-oltp
+  #     - configuration-secrets
+  #   envSecretKeys:
+  #     - variable: MessagingEnvironment__RabbitMq__Connectors__0__Username
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_USERNAME
+  #     - variable: MessagingEnvironment__RabbitMq__Connectors__0__Password
+  #       secretName: rabbitmq-secret
+  #       key: RABBITMQ_PASSWORD
+  #   labels:
+  #     app: qdarchivingbridge-pod
+  #   ports:
+  #     - name: browser-http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: "/health/ready"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: "/health/live"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #         startup:
+  #           path: "/health/startup"
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 30
+  #           failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "500M"
+  #       cpu: "100m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
   archivingbridge-service:
     image: archivingbridge/archivingbridgeservice:2.2.1-dev
-    args:
-      - sh
-      - -c
-      - while :; do echo -e "HTTP/1.0 200 OK\n\n"|nc -l -p 80; done &
+    dependencies:
+      - module: "parttrace"
+        jobs:
+          - jobLabels:
+              dependencyid: "migrate-db-ab"
+            onlyLatestJob: true
     envConfigMaps: 
       - global-configmap
       - monitoring-configmap
+      - rabbitmq-configmap-ab
     env:
-      MODULE_NAME: archivingbridge
-      LOG_LEVEL: "Warn"
-      Portal_Client_Secret_ID: "$(PORTAL_CLIENT_ID)"
+      MODULE_NAME: "parttrace"
+      DOTNET_APP_HTTP_PORT: "2501"
+      ASPNETCORE_URLS: "http://+:2501"
+      NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "ab-service"
+      DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
+      SSL_CERT_DIR: "/app/ssl"
+      
+      SWAGGER__ENABLED : "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+
+      Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+      Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+      Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+
+      # Database connections
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.archivingbridge) }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.archivingbridge.tablespacename }}"
+      # dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.pt.databases.pt4) }}"
+      
+      # RabbitMQ -> configmap
+      MessageQueue__Queue__Name: "q.parttrace.archiving.request"
+      MessageQueue__Exchange__Name: "x.parttrace.archiving"
+
+      # APM
+      ELASTIC_APM_SERVICE_NAME: "ias.parttrace.archivingbridge-service"
+      ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"archivingbridge-service\") }}"
+
+      OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+      OIDC__RequireHttps: "False"
+      OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+      OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+      OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+      OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      OIDC__ServiceScope: "aud:$(parttrace_CLIENT_ID)"
+      OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+
+      OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+      
+      OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+      OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+      OIDC__NamedHttpClients__Clients__qdab_client__ClientId: "$(parttrace_CLIENT_ID)"
+      OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+      OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(parttrace_CLIENT_ID)"
+      OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+
+      TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+      AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+      AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
     envSecrets: 
-      - archivingbridge-client-secret
-      - portal-client-id-secret
+      - parttrace-client-secret
       - monitoring-secrets
-      - sql-data-source-secret
-    envSecretKeys: []
+      - data-source-secret-ab
+    envSecretKeys:
+      - variable: MessageQueue__Username
+        secretName: rabbitmq-secret
+        key: RABBITMQ_USERNAME
+      - variable: MessageQueue__Password
+        secretName: rabbitmq-secret
+        key: RABBITMQ_PASSWORD
     labels:
-      app: archivingbridge-service-pod
+      app: archivingbridge-pod
     ports:
-      - name: http
+      - name: browser-http
         protocol: TCP
-        value: 80
+        value: 2501
         expose:
           service:
             type: ClusterIP
             port: 80
         probes:
           readiness:
-            path: /
+            path: "/health/ready"
             initialDelaySeconds: 90
-            timeoutSeconds: 1
+            timeoutSeconds: 3
             periodSeconds: 10
             failureThreshold: 3
           liveness:
-            path: /
+            path: "/health/live"
             initialDelaySeconds: 90
-            timeoutSeconds: 1
+            timeoutSeconds: 3
+            periodSeconds: 10
+            failureThreshold: 3
+          startup:
+            path: "/health/startup"
+            initialDelaySeconds: 90
+            timeoutSeconds: 3
             periodSeconds: 10
             failureThreshold: 3
     replicaCount: 1
@@ -152,34 +1180,479 @@ deployments:
         memory: "500M"
         cpu: "100m"
     mountedConfigmaps:
-      - name: nginx-configmaps
-        mountPath: /etc/nginx/conf.location.d
-        defaultMode: 0644
+      - name: ca-certificates-configmap
+        mountPath: /app/ssl
+        defaultMode: 0744
         keys:
-          - nginx.traceability.conf.template
+          - ca-cert.pem
+
+  # partquality-service:
+  #   image: partquality/partquality-ui-service:1.0.0-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - partquality-shared-configmap
+  #   env:
+  #     ELASTIC_APM_SERVICE_NAME: "ias_partquality_ui"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"partquality-service\") }}"
+  #     DisablePortalRegistration: "{{ .Values.global.modules.parttrace.disablePortalRegistration }}"
+  #     SwaggerUiEnabled: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+   
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      
+  #     DefaultConnectionStrings__OLAP__Type: "ORACLE"
+  #     DefaultConnectionStrings__OLAP__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.olap) }}"
+  #     DefaultConnectionStrings__OLTP__Type: "ORACLE"
+  #     DefaultConnectionStrings__OLTP__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.oltp) }}"
+
+  #     AnonymousAccess__Active: "false"
+
+  #     UnwantedTestFiles__0: "OpCon.Diagnostics.Config.xml"
+  #     UnwantedTestFiles__1: "OpCon.Settings.xml"
+  #     UnwantedTestFiles__2: "OraConfigSettings.xml"
+  #     UnwantedTestFiles__3: "Orchestration.endpoints.xml"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "false"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+
+  #     dataSources__Module__TablespaceName: "{{ .Values.global.modules.parttrace.datasources.parttraceability.tablespacename }}"
+  #     dataSources__Module__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - portal-client-id-secret
+  #     - monitoring-secrets
+  #     - pq-sql-data-source-secret
+  #     - configuration-secrets
+  #     - data-source-secret-oltp
+  #     - data-source-secret-olap
+      
+  #   envSecretKeys: []
+  #   labels:
+  #     app: partquality-service-pod
+  #   ports:
+  #     - name: http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: /health/ready
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 1
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: /health/live
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 1
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         startup:
+  #           path: /health/startup
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3  
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "150M"
+  #       cpu: "99m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /etc/ssl/trusted
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # qualitygate-service:
+  #   image: partquality/qualitygate-service:1.0.0-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - partquality-shared-configmap
+  #   env:
+  #     MODULE_NAME: qualitygate
+  #     ELASTIC_APM_SERVICE_NAME: "ias_partquality_qualitygate"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"qualitygate-service\") }}"
+  #     DisablePortalRegistration: "true"
+  #     SwaggerUiEnabled: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+      
+  #     dataSources__Module__TablespaceName: "{{ .Values.global.modules.parttrace.datasources.parttraceability.tablespacename }}"
+  #     dataSources__Module__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     #PackagingControlService client
+  #     PackagingControlServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"paco\") }}"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "false"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__SYSTEMID: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__acl__ServiceScope: "{{ .Values.global.nexeedMacmaAudienceScope }}"
+
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}" 
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+  #     OIDC__NamedHttpClients__Clients__PacoClient__Scopes__0: "aud:$(PACO_CLIENT_ID)"
+
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - portal-client-id-secret
+  #     - monitoring-secrets
+  #     - pq-sql-data-source-secret
+  #     - configuration-secrets
+  #     - paco-client-secret
+  #   envSecretKeys: []
+  #   labels:
+  #     app: qualitygate-service-pod
+  #   ports:
+  #     - name: http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       probes:
+  #         readiness:
+  #           path: /health/ready
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 1
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         liveness:
+  #           path: /health/live
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 1
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #         startup:
+  #           path: /health/startup
+  #           initialDelaySeconds: 90
+  #           timeoutSeconds: 3
+  #           periodSeconds: 10
+  #           failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "150M"
+  #       cpu: "99m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl/cacerts
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+  # qualitygate-facade-service:
+  #   image: partquality/qualitygate-facade-service:1.0.0-dev
+  #   dependencies:
+  #     - module: "parttrace"
+  #       jobs:
+  #         - jobLabels:
+  #             dependencyid: "migrate-db-module-quartz"
+  #           onlyLatestJob: true
+  #   envConfigMaps: 
+  #     - global-configmap
+  #     - monitoring-configmap
+  #     - partquality-shared-configmap
+  #   env:
+  #     MODULE_NAME: qualitygatefacade
+  #     ELASTIC_APM_SERVICE_NAME: "ias_partquality_qualitygatefacade"
+  #     ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"qualitygate-facade-service\") }}"
+  #     DisablePortalRegistration: "true"
+  #     SwaggerUiEnabled: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+
+  #     dataSources__Module__TablespaceName: "{{ .Values.global.modules.parttrace.datasources.parttraceability.tablespacename }}"
+  #     dataSources__Module__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+  #     OIDC__RequireHttps: "false"
+  #     OIDC__ClientId: "$(parttrace_CLIENT_ID)"
+  #     OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
+  #     OIDC__SYSTEMID: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+  #     OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__ServiceScope: "aud:$(PORTAL_CLIENT_ID)"
+  #     OIDC__acl__ServiceScope: "{{ .Values.global.nexeedMacmaAudienceScope }}"
+
+  #     OIDC__Acl__RefreshInterval: "60"
+  #     OIDC__Acl__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+  #     OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+  #     OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(MACMA_PORTAL_CLIENT_ID)"
+  #     OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+      
+
+  #     FacadeConfig__QgWcfClient: "http://fe0bci-test28.de.bosch.com:55035/OpCon.MES.QualityGate.Service/"
+  #   envSecrets: 
+  #     - parttrace-client-secret
+  #     - portal-client-id-secret
+  #     - monitoring-secrets
+  #     - pq-sql-data-source-secret
+  #     - configuration-secrets
+  #   envSecretKeys: []
+  #   labels:
+  #     app: qualitygate-facade-service-pod
+  #   ports:
+  #     - name: http
+  #       protocol: TCP
+  #       value: 2501
+  #       expose:
+  #         service:
+  #           type: ClusterIP
+  #           port: 80
+  #       #probes:
+  #        # readiness:
+  #         #  path: /health/ready
+  #          # initialDelaySeconds: 90
+  #           #timeoutSeconds: 1
+  #           #periodSeconds: 10
+  #           #failureThreshold: 3
+  #         #liveness:
+  #          # path: /health/live
+  #           #initialDelaySeconds: 90
+  #           #timeoutSeconds: 1
+  #           #periodSeconds: 10
+  #           #failureThreshold: 3
+  #   replicaCount: 1
+  #   resources:
+  #     limits:
+  #       memory: "2048M"
+  #       cpu: "1000m"
+  #     requests:
+  #       memory: "150M"
+  #       cpu: "99m"
+  #   mountedConfigmaps:
+  #     - name: ca-certificates-configmap
+  #       mountPath: /app/ssl/cacerts
+  #       defaultMode: 0744
+  #       keys:
+  #         - ca-cert.pem
+
+# Job definitions
+jobs:
+  # qdarchiving-bridge-database-migration:
+  #   image: "part-traceability/qdarchivingbridge-service:2.2.1-dev"
+  #   envSecrets:
+  #     - data-source-secret-qdab
+  #   env:
+  #     Migrate: "true"
+  #     MODULE_NAME: "parttrace"
+  #     NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "qdarchiving-bridge-database-migration"
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+  #     Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+  #     Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #     Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+  #     # Database connections
+  #     dataSources__db__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.qdarchivingbridge) }}"
+  #     dataSources__db__Enabled: "true"
+  #     dataSources__db__Interval: "WEEKLY"
+  #     dataSources__db__IntervalCounter: "12"
+  #     dataSources__db__OwnerUsername: "{{ .Values.global.modules.parttrace.databases.qdarchivingbridge.userName }}"
+  #     dataSources__db__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.qdarchivingbridge.tablespacename }}"
+  #   labels:
+  #     dependencyid: "migrate-db-qdab"
+  #   restartPolicy: Never
+  #   backoffLimit: 0
+  #   securityContext:
+  #     allowPrivilegeEscalation: false
+  #   resources:
+  #     limits:
+  #       memory: "1000M"
+  #       cpu: "600m"
+  #     requests:
+  #       memory: "100M"
+  #       cpu: "200m"
+  archiving-bridge-database-migration:
+    image: "part-traceability/archivingbridge-service:2.2.1-dev"
+    envSecrets:
+      - data-source-secret-ab
+    env:
+      Migrate: "true"
+      MODULE_NAME: "parttrace"
+      NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "archiving-bridge-database-migration"
+      Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+      Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+      Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      
+      TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+
+      # Database connections
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.archivingbridge) }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.archivingbridge.tablespacename }}"
+    labels:
+      dependencyid: "migrate-db-ab"
+    restartPolicy: Never
+    backoffLimit: 0
+    securityContext:
+      allowPrivilegeEscalation: false
+    resources:
+      limits:
+        memory: "1000M"
+        cpu: "600m"
+      requests:
+        memory: "100M"
+        cpu: "200m"
+  # module-and-quartz-database-migration:
+  #   image: "partquality/partquality-ui-service:1.0.0-dev"
+  #   envSecrets:
+  #     - pq-sql-data-source-secret
+  #     - configuration-secrets
+  #   env:
+  #     Migrate: "true"
+
+  #     Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      
+  #     TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+  #     dataSources__Module__TablespaceName: "{{ .Values.global.modules.parttrace.datasources.parttraceability.tablespacename }}"
+  #     dataSources__Module__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     dataSources__Module__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+      
+  #     # TODO Remove
+  #     PersistenceConfiguration__TablespaceName: "{{ .Values.global.modules.parttrace.datasources.parttraceability.tablespacename }}"
+  #     PersistenceConfiguration__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.parttrace.databases.parttraceability) }}'
+  #     PersistenceConfiguration__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.parttrace.databases.parttraceability) }}"
+  #   labels:
+  #     dependencyid: "migrate-db-module-quartz"
+  #   restartPolicy: Never
+  #   backoffLimit: 0
+  #   securityContext:
+  #     allowPrivilegeEscalation: false
+  #   resources:
+  #     limits:
+  #       memory: "1000M"
+  #       cpu: "600m"
+  #     requests:
+  #       memory: "100M"
+  #       cpu: "200m"
 
 # Configmaps definitions
 configmaps:
   global-configmap:
     NEXEED_GLOBAL_ENVIRONMENT_NAME: "{{ .Values.global.nexeedGlobalEnvironmentName }}"
+    NEXEED__GLOBAL__ENVIRONMENT__NAME: "{{ .Values.global.nexeedGlobalEnvironmentName }}" #do you really need this? 
     NEXEED_GLOBAL_SYSTEM_NAME: "{{ .Values.global.nexeedGlobalSystemName }}"
+    NEXEED__GLOBAL__SYSTEM__NAME: "{{ .Values.global.nexeedGlobalSystemName }}" #do you really need this? 
+    NEXEED_HOSTNAME: "{{ .Values.global.nexeedHost }}"
   monitoring-configmap:
     ELASTIC_APM_ENABLED: "{{ .Values.global.monitoringApmEnabled }}"
     ELASTIC_APM_ENVIRONMENT: "{{ printf \"%.63s\" .Values.global.nexeedGlobalEnvironmentName }}"
     ELASTIC_APM_SERVER_URLS: "{{ .Values.global.nexeedMonitoringApmUrl }}"
-    ELASTIC_APM_CAPTURE_BODY: "{{ .Values.local.apmCaptureBody }}"
-    ELASTIC_APM_CAPTURE_HEADERS: "{{ .Values.local.apmCaptureHeaders }}"
   ca-certificates-configmap: |
     ca-cert.pem: |{{ .Values.global.nexeedCACerts | nindent 2 }}
-
-  nginx-configmap: "{{ tpl (.Files.Glob \"files/nginx.traceability.conf.template\").AsConfig . }}"
+  # gateway-configmap:
+  #   NGINX_TLS_DISABLE: "true"
+  #   APP_TLS_DISABLE: "true"
+  #   NGINX_IPV6_DISABLE: "true"
+  #   NGINX_HEADER_SIZE: "8k"
+  #   NGINX_WAF_DISABLE: "true"
+  #   NGINX_RESOLVER: "{{ include \"utility-toolkit.dnsResolver\" . }} ipv6=off"
+  #   NGINX_LOG_LEVEL: "debug"
+  #   #PAQ NGINX_LOG_ENABLE_ACCESS_LOGS: "false"
+  #   PARTTRACEABILITY_NAMESPACE: "{{ include \"utility-toolkit.getNamespaceForModule\" (list . \"parttrace\") }}"
+  # nginx-configmaps: "{{ tpl (.Files.Glob \"files/nginx.traceability.conf.template\").AsConfig . }}"
+  # partquality-shared-configmap:
+  #   SSL_CERT_DIR: /etc/ssl/trusted
+  #   LOG_LEVEL: "Warn"
+  #   ASPNETCORE_ENVIRONMENT: "{{ .Values.global.modules.parttrace.aspNetCoreEnvironment }}"
+  #   Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+  #   UseNiasJsonLogging: "{{ .Values.global.modules.parttrace.useJsonLogging }}"
+  #   EnableSwagger: "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+  #   DisableResourceAuthorization: "{{ .Values.global.modules.parttrace.disableResouroceAuthorization }}"
+  #   CorsConfiguration__AllowedOrigins__0: '{{ include "utility-toolkit.moduleUrl"  (list . "portal") }}'
+  #   CorsConfiguration__AllowedOrigins__1: "http://localhost:4200"
+  #   CorsConfiguration__AllowedOrigins__2: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"partquality\") }}"
+  # rabbitmq-configmap-dc:
+  #   MessageQueues__DataPublisher__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__DataPublisher__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
+  #   MessageQueues__DataPublisher__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__DataPublisher__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__DataPublisher__SslVersion: Tls12
+  #   MessageQueues__QualityDataArchiving__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__QualityDataArchiving__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
+  #   MessageQueues__QualityDataArchiving__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__QualityDataArchiving__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessageQueues__QualityDataArchiving__SslVersion: Tls12
+  #   MessagingEnvironment__RabbitMq__Connectors__0__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__SslVersion: TLS12
+  # rabbitmq-configmap-qdab:
+  #   MessagingEnvironment__RabbitMq__Connectors__0__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+  #   MessagingEnvironment__RabbitMq__Connectors__0__SslVersion: TLS12
+  rabbitmq-configmap-ab:
+    MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+    MessageQueue__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
+    MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+    MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+    MessageQueue__SslVersion: TLS12
 
 # Secrets definitions
 secrets:
+  #currently not used since directly referenced in services:
   monitoring-secrets:
     ELASTIC_APM_SECRET_TOKEN: "{{ .Values.global.elasticApmSecretToken }}"
   configuration-secrets:
-    Sensitive__Seed: "{{ .Values.global.modules.archivingbridge.passwordEncryptSeed }}"
+    Sensitive__Seed: "{{ .Values.global.modules.parttrace.passwordEncryptSeed }}"
 
 serviceAccount:
   # Specifies whether a service account should be created
