@@ -163,7 +163,7 @@ export:
       # - parttrace-admin
       # - PartQuality-Admin
         # - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
-        - ArchivingBridgeConfigAdmin
+      - ArchivingBridgeConfigAdmin
     service_account_roles:
     - module: macma
       name: user-reader
