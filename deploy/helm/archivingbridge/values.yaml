@@ -22,8 +22,8 @@ local: # This object is used to store custom log level variables, see https://bo
 
 export:
   iasHelmSchemaVersion: 2.3
-  contextPath: parttrace
-  namespaceSuffix: parttrace
+  contextPath: archivingbridge
+  namespaceSuffix: archivingbridge
   swaggerEnabled: "true"
   enabled: true
   
@@ -138,11 +138,11 @@ export:
 
 
   messaging:
-    parttrace:
+    archivingbridge:
       type: RABBITMQ
-      userName: parttrace
+      userName: archivingbridge
       vhost: /
-      module: parttrace
+      module: archivingbridge
       tag: policymaker
       secretUserKey: RABBITMQ_USERNAME
       secretPasswordKey: RABBITMQ_PASSWORD
@@ -156,14 +156,14 @@ export:
     web_origins: 
       - "{{ include \"utility-toolkit.moduleRootUrl\" (list . \"archivingbridge\") }}"
       - "http://localhost:4210/"
-    use_single_audience_tokens: False
+    use_single_audience_tokens: true
     #PAQ use_single_audience_tokens: True
     audience_mapper: False
     admin_roles:
       # - parttrace-admin
       # - PartQuality-Admin
-        - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
-        - archivingbridge-admin
+        # - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
+        - ArchivingBridgeConfigAdmin
     service_account_roles:
     - module: macma
       name: user-reader
@@ -1069,7 +1069,7 @@ deployments:
   archivingbridge-service:
     image: archivingbridge/archivingbridgeservice:2.2.1-dev
     dependencies:
-      - module: "parttrace"
+      - module: "archivingbridge"
         jobs:
           - jobLabels:
               dependencyid: "migrate-db-ab"
@@ -1079,14 +1079,14 @@ deployments:
       - monitoring-configmap
       - rabbitmq-configmap-ab
     env:
-      MODULE_NAME: "parttrace"
+      MODULE_NAME: "archivingbridge"
       DOTNET_APP_HTTP_PORT: "2501"
       ASPNETCORE_URLS: "http://+:2501"
       NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "ab-service"
       DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
       SSL_CERT_DIR: "/app/ssl"
       
-      SWAGGER__ENABLED : "{{ .Values.global.modules.parttrace.swaggerEnabled }}"
+      SWAGGER__ENABLED : "{{ .Values.global.modules.archivingbridge.swaggerEnabled }}"
 
       Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
       Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
@@ -1095,9 +1095,9 @@ deployments:
       Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
 
       # Database connections
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.archivingbridge) }}"
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       activeDatasource: "bufferOra"
-      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.archivingbridge.tablespacename }}"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
       # dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.pt.databases.pt4) }}"
       
       # RabbitMQ -> configmap
@@ -1105,31 +1105,31 @@ deployments:
       MessageQueue__Exchange__Name: "x.parttrace.archiving"
 
       # APM
-      ELASTIC_APM_SERVICE_NAME: "ias.parttrace.archivingbridge-service"
+      ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
       ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"archivingbridge-service\") }}"
 
       OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
       OIDC__RequireHttps: "False"
-      OIDC__ClientId: "$(parttrace_CLIENT_ID)"
-      OIDC__ClientSecret: "$(parttrace_CLIENT_SECRET)"
-      OIDC__ApplicationName: "$(parttrace_CLIENT_ID)"
+      OIDC__ClientId: "$(archivingbridge_CLIENT_ID)"
+      OIDC__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      OIDC__ApplicationName: "$(archivingbridge_CLIENT_ID)"
       OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
-      OIDC__ServiceScope: "aud:$(parttrace_CLIENT_ID)"
+      OIDC__ServiceScope: "aud:$(archivingbridge_CLIENT_ID)"
       OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
 
       OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
       
       OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
       OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
-      OIDC__NamedHttpClients__Clients__qdab_client__ClientId: "$(parttrace_CLIENT_ID)"
-      OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(parttrace_CLIENT_SECRET)"
-      OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(parttrace_CLIENT_ID)"
+      OIDC__NamedHttpClients__Clients__qdab_client__ClientId: "$(archivingbridge_CLIENT_ID)"
+      OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
       OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
 
       TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       
-      AclConfigurations__ApplicationInfo__ApplicationName: "$(parttrace_CLIENT_ID)"
+      AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
       AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
     envSecrets: 
       - parttrace-client-secret
@@ -1521,7 +1521,7 @@ jobs:
       - data-source-secret-ab
     env:
       Migrate: "true"
-      MODULE_NAME: "parttrace"
+      MODULE_NAME: "archivingbridge"
       NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "archiving-bridge-database-migration"
       Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
       Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
@@ -1532,9 +1532,9 @@ jobs:
       TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
 
       # Database connections
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.parttrace.databases.archivingbridge) }}"
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       activeDatasource: "bufferOra"
-      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.parttrace.datasources.archivingbridge.tablespacename }}"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
     labels:
       dependencyid: "migrate-db-ab"
     restartPolicy: Never
@@ -1640,10 +1640,10 @@ configmaps:
   #   MessagingEnvironment__RabbitMq__Connectors__0__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
   #   MessagingEnvironment__RabbitMq__Connectors__0__SslVersion: TLS12
   rabbitmq-configmap-ab:
-    MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
-    MessageQueue__VirtualHost: "{{ .Values.global.modules.parttrace.messaging.parttrace.vhost }}"
-    MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
-    MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.parttrace.messaging.parttrace) }}"
+    MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    MessageQueue__VirtualHost: "{{ .Values.global.modules.archivingbridge.messaging.archivingbridge.vhost }}"
+    MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
     MessageQueue__SslVersion: TLS12
 
 # Secrets definitions
@@ -1651,8 +1651,8 @@ secrets:
   #currently not used since directly referenced in services:
   monitoring-secrets:
     ELASTIC_APM_SECRET_TOKEN: "{{ .Values.global.elasticApmSecretToken }}"
-  configuration-secrets:
-    Sensitive__Seed: "{{ .Values.global.modules.parttrace.passwordEncryptSeed }}"
+  # configuration-secrets:
+  #   Sensitive__Seed: "{{ .Values.global.modules.parttrace.passwordEncryptSeed }}"
 
 serviceAccount:
   # Specifies whether a service account should be created
