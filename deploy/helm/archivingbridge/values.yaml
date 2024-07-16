@@ -1516,7 +1516,7 @@ jobs:
   #       memory: "100M"
   #       cpu: "200m"
   archiving-bridge-database-migration:
-    image: "part-traceability/archivingbridge-service:2.2.1-dev"
+    image: "archivingbridge/archivingbridgeservice:2.2.1-dev"
     envSecrets:
       - data-source-secret-ab
     env:
