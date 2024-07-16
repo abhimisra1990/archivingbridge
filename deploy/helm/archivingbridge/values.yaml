@@ -1067,7 +1067,7 @@ deployments:
   #         - ca-cert.pem
 
   archivingbridge-service:
-    image: archivingbridge/archivingbridgeservice:2.2.1-dev
+    image: "archivingbridge/archivingbridgeservice:2.2.1-dev"
     dependencies:
       - module: "archivingbridge"
         jobs:
