@@ -1107,7 +1107,7 @@ deployments:
 
       activeDatasource: "bufferOra"
       dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
       MessageQueue__Queue__Name: "q.parttrace.archiving.request"
@@ -1552,7 +1552,7 @@ jobs:
       # dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
       activeDatasource: "bufferOra"
       dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      dataSources_bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
 
 
     labels:
