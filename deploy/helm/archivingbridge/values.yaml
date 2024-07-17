@@ -50,78 +50,6 @@ export:
     msgSender: "test-client" # DEPRECATED, will be moved to configScopeSettings. // moduleId
     ownerId: "3fa85f64-5717-4562-b3fc-2c963f66afa6" # DEPRECATED, will be removed (get from request). // tenantId 
   databases:
-
-# Required: This is the mandatory DB for Part Traceability to start up and to register itself to Portal
-# This database will be setup automatically on service startup. No manual interaction required
-    # parttraceability:
-    #   name: parttraceability
-    #   userName: parttrace
-    #   secretUserKey: PQ_DB_USER
-    #   secretPasswordKey: PQ_DB_PASSWORD
-    #   type: ORACLE|MSSQL
-    #   programmingLanguage: NET
-    #   roles:
-    #     - db_owner
-    #   permissions: 
-    #       oracle:
-    #         - NEXEED_BASIC_ROLE
-    #         - NEXEED_EXTENDED_ROLE 
-    #   secretName: pq-sql-data-source-secret
-
-# This database can be configured now or later at runtime by using the configuration ui of Part Traceabiliy.
-# This database is necessarry that DataCollector works.
-# This database connection will be automatically associated to the DEFAULT_SCOPE of the DEFAULT_TENANT 
-# NOTE: You must intall the correct database packages using the MES installer. Also use the OPS manual for detailed information.
-    # oltp:
-    #   name: "oltp"
-    #   userName: "oltp"
-    #   secretUserKey: userNamePtOltp
-    #   secretPasswordKey: passwordPtOltp
-    #   type: ORACLE
-    #   programmingLanguage: NET
-    #   permissions: 
-    #       oracle:
-    #         - NEXEED_BASIC_ROLE
-    #         - NEXEED_EXTENDED_ROLE 
-    #   roles: [ ]
-    #   secretName: data-source-secret-oltp
-
-# This database can be configured here or later at runtime by using the configuration ui of Part Traceabiliy.
-# This database is necessarry that DataCollector works
-# This database connection will be automatically associated to the DEFAULT_SCOPE of the DEFAULT_TENANT 
-# NOTE: You must intall the correct database packages using the MES installer. Also use the OPS manual for detailed information.
-    # olap:
-    #   name: "olap"
-    #   userName: "olap"
-    #   secretUserKey: userNamePtOlap
-    #   secretPasswordKey: passwordPtOlap
-    #   type: ORACLE
-    #   programmingLanguage: NET
-    #   permissions: 
-    #       oracle:
-    #         - NEXEED_BASIC_ROLE
-    #         - NEXEED_EXTENDED_ROLE 
-    #   roles: [ ]
-    #   secretName: data-source-secret-olap
-
-# Required: This database is mandatory to be configure if the archiving of parts is required
-# This database will be setup automatically on service startup. No manual interaction required.
-    # qdarchivingbridge:
-    #   name: "qdab"
-    #   userName: "qdab"
-    #   secretUserKey: userNamePtQdab
-    #   secretPasswordKey: passwordPtQdab
-    #   type: ORACLE
-    #   programmingLanguage: NET
-    #   permissions: 
-    #       oracle:
-    #         - NEXEED_BASIC_ROLE
-    #         - NEXEED_EXTENDED_ROLE 
-    #   roles: [ ]
-    #   secretName: data-source-secret-qdab
-
-# Required: This database is mandatory for to be configure if the archiving of parts is required.
-# This database will be setup automatically on service startup. No manual interaction required.
     archivingbridge:
       name: "ab"
       userName: "ab"
@@ -132,12 +60,10 @@ export:
       roles:
         - db_owner      
       permissions: 
-          oracle:
-            - NEXEED_BASIC_ROLE
-            - NEXEED_EXTENDED_ROLE 
+        oracle:
+          - NEXEED_BASIC_ROLE
+          - NEXEED_EXTENDED_ROLE 
       secretName: data-source-secret-ab
-
-
   messaging:
     archivingbridge:
       type: RABBITMQ
