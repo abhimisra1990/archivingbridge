@@ -1,4 +1,4 @@
-FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:deps-20231024-rev2
+FROM bcidockerregistry.azurecr.io/bci-base/ubuntu-dotnetcore:8.0.2-rev1
 COPY --chown=$APP_USER_ID:$APP_GROUP_ID linux64/ArchivingBridge.Service/. /app
 RUN chmod +x ./Bosch.Nexeed.ArchivingBridge.Service
 
