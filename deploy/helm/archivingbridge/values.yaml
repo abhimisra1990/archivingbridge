@@ -127,7 +127,7 @@ export:
       userName: "ab"
       secretUserKey: userNamePtAb
       secretPasswordKey: passwordPtAb
-      type: ORACLE|MSSQL
+      type: ORACLE
       programmingLanguage: NET
       permissions: 
           oracle:
@@ -1101,13 +1101,13 @@ deployments:
       # Database connections for MSSQL
       # activeDatasource: "bufferSQL"
       # dataSources__bufferSQL__datasources__DB__Type: "{{ include \"utility-toolkit.serverInstanceType\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"    
-      dataSources__bufferSQL__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      # dataSources__bufferSQL__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      # dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
 
 
-      # activeDatasource: "bufferOra"
-      # dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      # dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.pt.databases.pt4) }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
       MessageQueue__Queue__Name: "q.parttrace.archiving.request"
@@ -1548,8 +1548,13 @@ jobs:
       # dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
       # activeDatasource: "bufferSQL"
       # dataSources__bufferSQL__datasources__DB__Type: "{{ include \"utility-toolkit.serverInstanceType\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"    
-      dataSources__bufferSQL__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      # dataSources__bufferSQL__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      # dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      dataSources__Oltp__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+
+
     labels:
       dependencyid: "migrate-db-ab"
     restartPolicy: Never
