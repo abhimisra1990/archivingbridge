@@ -129,11 +129,12 @@ export:
       secretPasswordKey: passwordPtAb
       type: ORACLE
       programmingLanguage: NET
+      roles:
+        - db_owner      
       permissions: 
           oracle:
             - NEXEED_BASIC_ROLE
             - NEXEED_EXTENDED_ROLE 
-      roles: [ ]
       secretName: data-source-secret-ab
 
 
