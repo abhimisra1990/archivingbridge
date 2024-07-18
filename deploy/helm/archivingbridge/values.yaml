@@ -66,14 +66,14 @@ export:
       secretName: data-source-secret-ab
   messaging:
     archivingbridge:
-      type: RABBITMQ
-      userName: archivingbridge
-      vhost: /
-      module: archivingbridge
-      tag: policymaker
-      secretUserKey: RABBITMQ_USERNAME
-      secretPasswordKey: RABBITMQ_PASSWORD
-      secretName: rabbitmq-secret
+     type: RABBITMQ
+     userName: archivingbridge
+     vhost: /
+     module: archivingbridge
+     tag: policymaker
+     secretUserKey: RABBITMQ_USERNAME
+     secretPasswordKey: RABBITMQ_PASSWORD
+     secretName: rabbitmq-secret
   macmaConfiguration:
     display_name: "Archiving Bridge"
     public_client: True
