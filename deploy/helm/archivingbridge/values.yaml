@@ -174,8 +174,8 @@ deployments:
       dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
-      MessageQueue__Queue__Name: "q.parttrace.archiving.request"
-      MessageQueue__Exchange__Name: "x.parttrace.archiving"
+      MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
+      MessageQueue__Exchange__Name: "x.archivingbridge.archiving"
 
       # APM
       ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
