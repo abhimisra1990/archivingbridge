@@ -1068,7 +1068,7 @@ deployments:
       AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
       AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
     envSecrets: 
-      - parttrace-client-secret
+      - archivingbridge-client-secret
       - monitoring-secrets
       - data-source-secret-ab
     envSecretKeys:
