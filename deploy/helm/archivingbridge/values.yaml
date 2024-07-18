@@ -1072,7 +1072,7 @@ deployments:
       - monitoring-secrets
       - data-source-secret-ab
     envSecretKeys:
-      - variable: MessageQueue__Username
+      - variable: MessageQueue__UserName
         secretName: rabbitmq-secret
         key: RABBITMQ_USERNAME
       - variable: MessageQueue__Password
