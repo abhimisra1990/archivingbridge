@@ -47,8 +47,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Fil
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Shared", "src\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj", "{A5204861-405B-4AA1-A697-E01DA3CD392B}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{5760BABF-597B-497D-9A3E-47C0D31D6235}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.FileSystem.Test", "test\unit\ArchivingBridge.Adapter.FileSystem.Test\ArchivingBridge.Adapter.FileSystem.Test.csproj", "{07AE7F23-F520-457E-8364-33DCBAFD5FD9}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.Test", "test\unit\ArchivingBridge.Adapter.ProductionArchive.Test\ArchivingBridge.Adapter.ProductionArchive.Test.csproj", "{F3FD81B0-216C-48A2-BDF4-AAFC96D4A66C}"
@@ -58,6 +56,10 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Messaging.Test", "test\unit\ArchivingBridge.Messaging.Test\ArchivingBridge.Messaging.Test.csproj", "{D9A7EEAA-6979-47D8-A74B-DC350DCCD30F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.DataExport.Test", "test\unit\ArchvingBridge.DataExport.Test\ArchivingBridge.DataExport.Test.csproj", "{4F9476E4-7352-40BE-91AB-054A085A0301}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.IntegrationTests", "test\integration\ArchivingBridge.IntegrationTests\ArchivingBridge.IntegrationTests.csproj", "{C2D139D2-C304-4597-B17E-E68A6B9026C6}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Configuration.Test", "test\unit\ArchivingBridge.Configuration.Test\ArchivingBridge.Configuration.Test.csproj", "{2996E499-1C37-409F-943B-939FF2D85E2D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -153,6 +155,14 @@ Global
 		{4F9476E4-7352-40BE-91AB-054A085A0301}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4F9476E4-7352-40BE-91AB-054A085A0301}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4F9476E4-7352-40BE-91AB-054A085A0301}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C2D139D2-C304-4597-B17E-E68A6B9026C6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C2D139D2-C304-4597-B17E-E68A6B9026C6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C2D139D2-C304-4597-B17E-E68A6B9026C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C2D139D2-C304-4597-B17E-E68A6B9026C6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2996E499-1C37-409F-943B-939FF2D85E2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2996E499-1C37-409F-943B-939FF2D85E2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2996E499-1C37-409F-943B-939FF2D85E2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2996E499-1C37-409F-943B-939FF2D85E2D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

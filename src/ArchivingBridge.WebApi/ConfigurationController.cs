@@ -308,4 +308,48 @@ public class ConfigurationController : BaseController
     }
   }
 
+  /// <summary>
+  /// Gets configuration settings by module Id.
+  /// </summary>
+  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <returns>Structure of the requested configuration section.</returns>
+  [HttpGet("module-config/{moduleId}")]
+  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  {
+    try
+    {
+      #region Input Validations. 
+      if (string.IsNullOrEmpty(moduleId))
+      {
+        return BadRequest("Invalid moduleId value - it cannot be empty.");
+      }
+      if(string.IsNullOrEmpty(TenantId) || !Guid.TryParse(TenantId,out _))
+      {
+        return BadRequest("TenantId must be a valid GUID.");
+      }
+      #endregion
+
+      //Get Configurations form the database for the given module id. 
+      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      if (res != null && res.Count > 0)
+      {
+        return Ok(res);
+      }
+
+      return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, ex.Message);
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+
 }
