@@ -22,7 +22,7 @@ local: # This object is used to store custom log level variables, see https://bo
 
 export:
   iasHelmSchemaVersion: 2.3
-  contextPath: archivingbridge
+  contextPath: archiving-bridge
   namespaceSuffix: archivingbridge
   swaggerEnabled: "true"
   enabled: true
@@ -225,6 +225,13 @@ deployments:
           service:
             type: ClusterIP
             port: 80
+          ingresses:
+            - annotations:
+                kubernetes.io/ingress.class: nginx
+                nginx.ingress.kubernetes.io/use-regex: "true"
+                nginx.ingress.kubernetes.io/ssl-redirect: "false"
+              name: archiving-ingress
+              path: "/{{ .Values.global.modules.configurator.contextPath }}/.*"  
         probes:
           readiness:
             path: "/health/ready"
@@ -314,6 +321,9 @@ configmaps:
     MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
     MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
     MessageQueue__SslVersion: TLS12
+
+  nginx-configmap: "{{ tpl (.Files.Glob \"files/svr_nginx.conf.template\").AsConfig . }}"
+
 
 # Secrets definitions
 secrets:
