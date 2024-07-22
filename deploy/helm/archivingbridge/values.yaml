@@ -231,7 +231,7 @@ deployments:
                 nginx.ingress.kubernetes.io/use-regex: "true"
                 nginx.ingress.kubernetes.io/ssl-redirect: "false"
               name: archiving-ingress
-              path: "/{{ .Values.global.modules.configurator.contextPath }}/.*"  
+              path: "/{{ .Values.global.modules.archivingbridge.contextPath }}/.*"  
         probes:
           readiness:
             path: "/health/ready"
