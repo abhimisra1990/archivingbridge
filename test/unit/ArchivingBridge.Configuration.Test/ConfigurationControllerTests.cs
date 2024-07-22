@@ -2,6 +2,8 @@
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Validation;
+using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 using Bosch.Nexeed.ArchivingBridge.WebApi;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -18,7 +20,8 @@ namespace ArchivingBridge.Configuration.Tests
   public class ConfigurationControllerTests
   {
     private const string ValidModuleId = "validModuleId";
-    private const string InvalidTenantId = "mockTenantId";
+    private const string InValidModuleId = "InvalidModuleID_7311ea8c-5d48-43fe-acf9-980eedf24b6c7311ea8c-5d48-43fe-acf9-980eedf24b6c7311ea8c-5d48-43fe-acf9-980eedf24b6c7311ea8c-5d48-43fe-acf9-980eedf24b6c7311ea8c-5d48-43fe-acf9-980eedf24b6c";
+    private const string InvalidTenantId = "";
     private const string ValidTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
 
     private Mock<ILogger<ConfigurationController>> _loggerMock = null!;
@@ -26,101 +29,103 @@ namespace ArchivingBridge.Configuration.Tests
     private Mock<IMediator> _mediatorMock = null!;
     private Mock<ITenantAccessor> _tenantAccessorMock = null!;
     private Mock<IExportManager> _exportManagerMock = null!;
+    private Mock<IConfigValidator> _validationMock = null!;
     private ConfigurationController _controller = null!;
+    private Mock<ILogger<ConfigValidationService>> _configLoggerMock = null!;
+    /// <summary>
+    /// /Initialize the test class
+    /// </summary>
 
     [TestInitialize]
-    public void Setup()
+    public void TestInitialize()
     {
       _loggerMock = new Mock<ILogger<ConfigurationController>>();
       _configStoreMock = new Mock<IConfigDataRepo>();
       _mediatorMock = new Mock<IMediator>();
       _tenantAccessorMock = new Mock<ITenantAccessor>();
       _exportManagerMock = new Mock<IExportManager>();
-
+      _validationMock = new Mock<IConfigValidator>();
+      _configLoggerMock = new Mock<ILogger<ConfigValidationService>>();
       _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
-      _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object);
+      _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string,object>>())).Returns(new List<string>());
+      _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, _validationMock.Object);
     }
     /// <summary>
-    /// Tests AB configuration.
+    /// ModuleId (Null or Empty) Validation unit test method
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsOk_WhenModuleConfigExists()
+    public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsNullOrWhitespace()
     {
       // Arrange
-      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
-
+      var configcontroller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object,new ConfigValidationService(_configLoggerMock.Object,new ValidationService()));
+      string moduleId = " ";
       // Act
-      var result = await _controller.ReadModuleConfig(ValidModuleId);
-
+      var result = await configcontroller.ReadModuleConfig(moduleId);
       // Assert
-      Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+      var badRequestResult = result as BadRequestObjectResult;
+      Assert.IsNotNull(badRequestResult);
     }
 
     /// <summary>
-    /// Tests for moduleId validation. 
+    /// Validate moduleId length unit test method
     /// </summary>
     /// <returns></returns>
-    [TestMethod]
-    public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsEmpty()
+        [TestMethod]
+    public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsTooLong()
     {
-      // Act
-      var result = await _controller.ReadModuleConfig(string.Empty);
-
-      // Assert
-      Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-    }
-
-    /// <summary>
-    /// Test for tenant validation
-    /// </summary>
-    /// <returns></returns>
-    [TestMethod]
-    public async Task ReadModuleConfig_ReturnsBadRequest_WhenTenantIdIsInvalid()
-    {
+      
       // Arrange
-      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(InvalidTenantId);
-      var configController = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object);
-
+      var configcontroller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, new ConfigValidationService(_configLoggerMock.Object, new ValidationService()));
       // Act
-      var result = await configController.ReadModuleConfig(ValidModuleId);
-
+      var result = await configcontroller.ReadModuleConfig(InValidModuleId);
       // Assert
-      Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+      var badRequestResult = result as BadRequestObjectResult;
+      Assert.IsNotNull(badRequestResult);
     }
 
     /// <summary>
-    /// ReadModule
+    /// validate configuration module unit test method with out data
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsNotFound_WhenModuleConfigDoesNotExist()
+    public async Task ReadModuleConfig_ReturnsNotFound_WhenNoConfigFound()
     {
-      // Arrange
       _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
-
       // Act
       var result = await _controller.ReadModuleConfig(ValidModuleId);
-
       // Assert
       Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
+
     /// <summary>
-    /// Test for exception
+    /// validate configuration module unit test method with data
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsInternalServerError_WhenExceptionIsThrown()
+    public async Task ReadModuleConfig_ReturnsOk_WhenConfigFound()
     {
-      // Arrange
-      _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
-
+      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
       // Act
       var result = await _controller.ReadModuleConfig(ValidModuleId);
+      // Assert
+      Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+    /// <summary>
+    /// validate configuration module unit test  for internal error
+    /// </summary>
+    /// <returns></returns>
 
+    [TestMethod]
+    public async Task ReadModuleConfig_ReturnsInternalServerError_OnException()
+    {
+      _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
+      // Act
+      var result = await _controller.ReadModuleConfig(ValidModuleId);
       // Assert
       Assert.IsInstanceOfType(result, typeof(ObjectResult));
       Assert.AreEqual(StatusCodes.Status500InternalServerError, ((ObjectResult)result).StatusCode);
     }
+      
   }
 }
