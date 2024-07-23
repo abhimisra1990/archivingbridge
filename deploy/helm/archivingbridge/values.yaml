@@ -22,7 +22,7 @@ local: # This object is used to store custom log level variables, see https://bo
 
 export:
   iasHelmSchemaVersion: 2.3
-  contextPath: archiving-bridge
+  contextPath: archiving-api
   namespaceSuffix: archivingbridge
   swaggerEnabled: "true"
   enabled: true
