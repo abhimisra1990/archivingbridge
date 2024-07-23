@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Shared.Logger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -84,7 +85,7 @@ public class ExportManager : IExportManager
       var moduleConfigs = _configDataRepo.ReadAll()
                                          .GetAwaiter()
                                          .GetResult();
-      _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs);
+      _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
 
       if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
@@ -156,19 +157,28 @@ public class ExportManager : IExportManager
       }
     }
 
-    if (adapter == null)
-      adapter = _adapterResolver.Invoke(item.AdapterType);
-
-
-    if (!adapter.Initialize(item))
+    try
     {
-      _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
-      return false;
+      if (adapter == null)
+
+        adapter = _adapterResolver.Invoke(item.AdapterType);
+
+
+      if (!adapter.Initialize(item))
+      {
+        _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
+        return false;
+      }
+
+      if (!_adapters.ContainsKey(item.Identifier))
+        _adapters.Add(item.Identifier, adapter);
+
+
     }
-
-    if (!_adapters.ContainsKey(item.Identifier))
-      _adapters.Add(item.Identifier, adapter);
-
+    catch (Exception ex)
+    {
+      _logger.LogError("_adapterResolver.Invoke- {0}", ex.Message);
+    }
     return true;
   }
 
