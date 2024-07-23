@@ -21,7 +21,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
 
     [Required]
     [JsonPropertyName("exportWorkers")]
-    public int ExportWorkers { get; set; }
+    public int? ExportWorkers { get; set; }
 
     [Required(AllowEmptyStrings = false)]
     [JsonPropertyName("pathPattern")]
@@ -72,9 +72,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
     [JsonPropertyName("name")]
     public string Name { get; set; }
 
-    [Required(AllowEmptyStrings = false)]
+    [Required]
     [JsonPropertyName("exportWorkers")]
-    public int ExportWorkers { get; set; }
+    public int? ExportWorkers { get; set; }
 
     [Required(AllowEmptyStrings = false)]
     [JsonPropertyName("archiveId")]
