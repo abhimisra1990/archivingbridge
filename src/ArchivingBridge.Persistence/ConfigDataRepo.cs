@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
@@ -48,7 +49,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     var res = new List<ModuleConfig?>();
     //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
-    foreach (var cs in (from m in _dbContext.ConfigSettings select m))
+    foreach (var cs in (from m in _dbContext.ConfigSettings.AsNoTracking() select m))
     {
       res.Add(new ModuleConfig()
       {
