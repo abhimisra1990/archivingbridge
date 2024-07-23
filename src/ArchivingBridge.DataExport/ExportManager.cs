@@ -84,6 +84,7 @@ public class ExportManager : IExportManager
       var moduleConfigs = _configDataRepo.ReadAll()
                                          .GetAwaiter()
                                          .GetResult();
+      _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs);
 
       if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
