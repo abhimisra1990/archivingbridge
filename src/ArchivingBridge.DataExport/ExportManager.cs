@@ -85,6 +85,7 @@ public class ExportManager : IExportManager
       var moduleConfigs = _configDataRepo.ReadAll()
                                          .GetAwaiter()
                                          .GetResult();
+      Console.WriteLine("New Deployment =================== ");
       _logger.LogInformation("New Deployment =================== ");
 
       _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
@@ -99,7 +100,8 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        _logger.LogInformation("New Deployment =================== {0} " , item!.AdapterType);
+        Console.WriteLine("New Deployment =================== {0} ", item!.AdapterType);
+        _logger.LogInformation("New Deployment =================== {0} ", item!.AdapterType);
 
         var res = InitializeAdapter(item!, configKey);
 
