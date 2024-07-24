@@ -131,7 +131,7 @@ export:
 
 deployments:
   archivingbridge-service:
-    image: "archivingbridge/archivingbridgeservice:1.0.0-dev"
+    image: archivingbridge/archivingbridgeservice:1.0.0-dev
     dependencies:
       - module: "archivingbridge"
         jobs:
@@ -269,7 +269,7 @@ deployments:
 # Job definitions
 jobs:
   archiving-bridge-database-migration:
-    image: "archivingbridge/archivingbridgeservice:1.0.0-dev"
+    image: archivingbridge/archivingbridgeservice:1.0.0-dev
     envSecrets:
       - data-source-secret-ab
     env:
