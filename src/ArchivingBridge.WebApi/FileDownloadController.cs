@@ -1,0 +1,57 @@
+﻿using Bosch.Foundation.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using MediatR;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace Bosch.Nexeed.ArchivingBridge.WebApi
+{
+  [ApiVersion("1.0")]
+  [ApiController]
+  [Produces("application/json")]
+  [Route("archiving-api/v{version:apiVersion}/filedownload")]
+  public class FileDownloadController : BaseController
+  {
+    private readonly IConfigDataRepo _configStore;
+    private readonly IExportManager _exportManager;
+    public FileDownloadController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager) : base(logger, mediator, tenantAccessor)
+    {
+      _configStore = configStore;
+      _exportManager = exportManager;
+    }
+    [HttpGet("{fileName}")]
+    [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+    [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public IActionResult DownloadFile(string fileName)
+    {
+      try
+      {
+        string slash = "\\";
+        var filePath = $"\\{slash}FE0BCI-TEST08.de.bosch.com\\ShareRadium\\AB_Source_Folder\\{fileName}";
+
+        if (!System.IO.File.Exists(filePath))
+        {
+          return NotFound();
+        }
+
+        var fileBytes = System.IO.File.ReadAllBytes(filePath);
+        return File(fileBytes, "application/octet-stream", fileName);
+      }
+      catch (Exception ex)
+      {
+        Console.WriteLine(ex.Message);
+        return StatusCode(StatusCodes.Status500InternalServerError);
+      }
+
+    }
+  }
+}
