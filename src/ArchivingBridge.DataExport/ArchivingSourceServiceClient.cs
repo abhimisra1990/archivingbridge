@@ -62,12 +62,14 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       }
       else
       {
+        Console.WriteLine("ArchivingSourceServiceClient.GetData() Failed to download archiving resource. ");
         pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
         pr.Message = $"Failed to download archiving resource. HttpCode: {res.StatusCode} - Message: {res.ReasonPhrase}";
       }
     }
     catch (Exception ex)
     {
+      Console.WriteLine("ArchivingSourceServiceClient.GetData() Exception: {0}", ex.Message);
       _logger.LogError(ex, null);
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;

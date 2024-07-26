@@ -126,7 +126,7 @@ internal class ExportRequestWorker
       // # Schema validation
       if (!Validate(ValidateMetaInfo, _moduleDef, metaInfoRes.Data!.Item1, ref finalRes)) return finalRes;
 
-
+      Console.WriteLine("Schema validation");
       // #### Download appropriate archiving repo
       var downloadRes = await _mediator.Send(new RepoDataDownload
       {
@@ -143,7 +143,7 @@ internal class ExportRequestWorker
       // #
       // #### END validation & data download
 
-
+      Console.WriteLine("after validation & data download");
       // #### Store data to buffer DB
       var recordId = await _mediator.Send(new BufferItemCreate
       {
@@ -175,6 +175,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine("ExportRequestWorker.ProcessItem() Exception: {0}", ex.Message);
       _logger.LogError(ex, null);
     }
 
@@ -208,6 +209,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"ExportRequestWorker.GetMetaInfo() Exception: {0}", ex.Message);
       _logger.LogError(ex, null);
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
@@ -241,6 +243,7 @@ internal class ExportRequestWorker
 
   internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
   {
+
     var pr = new ProcResult();
 
     try
@@ -255,6 +258,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"ExportRequestWorker.ValidateMetaInfo() Exception: {0}", ex.Message);
       _logger.LogWarning(ex, null);
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
       pr.Message = ERR_MSG_VALIDATION_FAILED;

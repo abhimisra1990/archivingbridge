@@ -70,6 +70,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
+      Console.WriteLine("ExportMessageProcessor.cs : Configure: " + ex.Message);
       _logger.LogError(ex, null);
 
       return false;

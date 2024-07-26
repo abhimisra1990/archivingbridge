@@ -124,6 +124,7 @@ public class ExportManager : IExportManager
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
       {
+        Console.WriteLine("")
         _logger.LogError("Failed to setup and configure source module definitions. For detailed information, please check related log messages");
         return false;
       }

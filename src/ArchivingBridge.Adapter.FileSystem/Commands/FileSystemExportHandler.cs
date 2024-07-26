@@ -183,6 +183,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception exc)
       {
+        Console.WriteLine("FileSystemExportHandler.StoreZipFile  {0}", exc.Message);
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
         _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
 
@@ -324,7 +325,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
         Thread.Sleep(ThreadSleepTimeFileOps);
       }
-      catch (Exception exc)
+      catch (Exception)
       {
         return false;
       }
