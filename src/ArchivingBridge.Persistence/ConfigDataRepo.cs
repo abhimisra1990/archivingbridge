@@ -87,7 +87,8 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       ConfigData = JsonSerializer.Serialize(config.Settings)
 
     };
-
+    Console.WriteLine($"identifier value : {item.Identifier}");
+    Console.WriteLine($"tenant  id : {item.TenantId}");
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
     await _dbContext.SaveChangesAsync(CancellationToken.None);

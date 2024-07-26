@@ -90,6 +90,7 @@ public class ConfigurationController : BaseController
   {
     try
     {
+      Console.WriteLine("before create config");
       var res = await _configStore.Create(settings, TenantId);
       if (res == Guid.Empty)
         return Conflict($"Configuration for module [ {settings.ModuleId} ] already exists.");
