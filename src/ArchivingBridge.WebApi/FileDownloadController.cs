@@ -35,14 +35,15 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     {
       try
       {
+        Console.WriteLine("file download started..");
         string slash = "\\";
         var filePath = $"\\{slash}FE0BCI-TEST08.de.bosch.com\\ShareRadium\\AB_Source_Folder\\{fileName}";
 
-        if (!System.IO.File.Exists(filePath))
-        {
-          return NotFound();
-        }
-
+        //if (!System.IO.File.Exists(filePath))
+        //{
+        //  return NotFound();
+        //}
+        Console.WriteLine("Filepath - " + filePath);
         var fileBytes = System.IO.File.ReadAllBytes(filePath);
         return File(fileBytes, "application/octet-stream", fileName);
       }
