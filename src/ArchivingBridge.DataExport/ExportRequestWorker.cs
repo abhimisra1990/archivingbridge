@@ -119,6 +119,7 @@ internal class ExportRequestWorker
 
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
+      Console.WriteLine($"meta metaInfoRes : {metaInfoRes}");
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)
         return finalRes.Update(metaInfoRes.ErrorCode, metaInfoRes.Message);
 

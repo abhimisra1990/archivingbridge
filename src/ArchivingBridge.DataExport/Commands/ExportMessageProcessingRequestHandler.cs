@@ -20,6 +20,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
   /// <inheritdoc />
   public async Task<ProcResult> Handle(ExportMessageProcessingRequest request, CancellationToken cancellationToken)
   {
+    Console.WriteLine("exportMessageprrocessingRequestHandler..... - " + request.Source);
     var result = new ProcResult();
     try
     {

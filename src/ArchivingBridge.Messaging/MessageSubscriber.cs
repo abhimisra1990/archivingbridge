@@ -42,6 +42,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
   private async Task SubscribeMessageReceivedEvents()
   {
+    Console.WriteLine("In SubscribeMessageReceivedEvents...");
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
 
     _importCompleteSubscriber.MessageReceived += ImportCompleteNotificationHandler;
