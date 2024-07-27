@@ -49,5 +49,14 @@
     <Folder Include="Mapping\" />
     <Folder Include="Services\" />
   </ItemGroup>
-
+  <ItemGroup>
+    <None Update="resources\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="resources\96072063-8738-4268-8980-d2d95ef3934f">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 </Project>
