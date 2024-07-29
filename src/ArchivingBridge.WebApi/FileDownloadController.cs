@@ -36,11 +36,8 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
       try
       {
         Console.WriteLine("file download started..");
-        //string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");        
-        //var filePath = Path.Combine(resourceFolderPath, fileName);
-        
-        var basePath = $"//FE0BCI-TEST08.de.bosch.com/ShareRadium/AB_Source_Folder";
-        var filePath = Path.Combine(basePath, fileName);
+        string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");        
+        var filePath = Path.Combine(resourceFolderPath, fileName);              
 
         Console.WriteLine("Filepath - " + filePath);
         
