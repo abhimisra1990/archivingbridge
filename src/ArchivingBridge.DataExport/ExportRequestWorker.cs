@@ -234,7 +234,11 @@ internal class ExportRequestWorker
                     .ComputeHash(data);
     var hc = Convert.ToHexString(tmp);
 
-    if (hashcode.Equals(hc)) return pr;
+    if (hashcode.Equals(hc))
+    {
+      Console.WriteLine("hashcode.Equals(hc) : validated .. ");
+      return pr;
+    }
 
     return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
 
