@@ -95,6 +95,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         LastChanged = DateTimeOffset.Now
       };
 
+      Console.WriteLine($"ContentHash- : {record.ContentHash}");
       Console.WriteLine(($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
                        $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database."));
       _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
@@ -110,7 +111,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"ExportBufferRepo: create : {ex.Message}");
+      Console.WriteLine($"ExportBufferRepo: create : {ex}");
       return Guid.Empty;
     }
   }
