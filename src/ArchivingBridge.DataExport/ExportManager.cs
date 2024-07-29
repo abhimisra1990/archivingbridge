@@ -157,7 +157,7 @@ public class ExportManager : IExportManager
 
     if (adapter == null)
       adapter = _adapterResolver.Invoke(item.AdapterType);
-
+   
 
     if (!adapter.Initialize(item))
     {

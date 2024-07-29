@@ -41,11 +41,6 @@ public static class GlobalConst
     public const int IdLength = 80;
   }
 
-  //public static class SupportedValues
-  //{
-  //  public static readonly Dictionary<string, string> MimeTypes = new () { { "zip", "application/zip" } };
-  //}
-
   /// <summary>
   /// The names of all currently supported long-term archiving systems (target adapters)
   /// </summary>
