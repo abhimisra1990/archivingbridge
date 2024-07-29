@@ -19,15 +19,21 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<ExportDataRecord> Acquire(Guid recordId, string? instanceId)
   {
-    AddTransactionItem(recordId, instanceId);
-    await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-    var res = await _dbContext.ExportBuffer.FindAsync(recordId);
-    if (res != null)
+    try
     {
-      return _mapper.Map<ExportDataRecord>(res);
-    }
+      AddTransactionItem(recordId, instanceId);
+      await _dbContext.SaveChangesAsync(CancellationToken.None);
 
+      var res = await _dbContext.ExportBuffer.FindAsync(recordId);
+      if (res != null)
+      {
+        return _mapper.Map<ExportDataRecord>(res);
+      }
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine($"ExportBufferRepo.Acquire : {ex}");
+    }
     return null!;
   }
 
@@ -324,8 +330,15 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {
-    _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
-
+    try
+    {
+      Console.WriteLine("ExportBufferRepo: AddTransactionItem: inside...");
+      _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine("ExportBufferRepo: AddTransactionItem: " + ex);
+    }
   }
 
   private ICollection<ExportBufferItem>? GetBufferItems(ICollection<Guid>? bufferItemIds)
