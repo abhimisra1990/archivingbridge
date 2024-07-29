@@ -41,8 +41,13 @@ public class ExportManager : IExportManager
                  try
                  {
                    Console.WriteLine($"ExportManager.Process exportNotification.ConfigKey :  {exportNotification.ConfigKey}");
-                   Console.WriteLine($"ExportManager.Process  _adapters : {_adapters}");
+                   Console.WriteLine($"ExportManager.Process  _adapters : {_adapters.Count}");
                    Console.WriteLine($"ExportManager.Process  exportNotification : {exportNotification}");
+                   foreach (var item in _adapters)
+                   {
+                     Console.WriteLine($"ExportManager.Process  _adapters : {item.Key}");
+                   }
+
                    // get appropriate target arch object & notify for processing
                    var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
@@ -169,9 +174,10 @@ public class ExportManager : IExportManager
     try
     {
       if (adapter == null)
-
+      {
         adapter = _adapterResolver.Invoke(item.AdapterType);
-
+        Console.WriteLine($"InitializeAdapter adapter - {adapter}");
+      }
 
       if (!adapter.Initialize(item))
       {
@@ -180,7 +186,11 @@ public class ExportManager : IExportManager
       }
 
       if (!_adapters.ContainsKey(item.Identifier))
+      {
         _adapters.Add(item.Identifier, adapter);
+        Console.WriteLine($"_adapters.ContainsKey {_adapters.Count} identifier - {item.Identifier}");
+      }
+
 
 
     }
@@ -193,6 +203,7 @@ public class ExportManager : IExportManager
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
+    Console.WriteLine($"ArchivingItemProcessingRequested config key - {e.ConfigKey} identifier - {e.Identifier}");
     Process(e);
   }
 
