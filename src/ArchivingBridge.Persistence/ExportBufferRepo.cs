@@ -80,28 +80,39 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<Guid> Create(ExportDataRecord record)
   {
-    var entity = new ExportBufferItem
+    try
     {
-      Identifier = Guid.NewGuid(),
-      ConfigKey = record.ConfigKey,
-      ContentId = record.ContentId,
-      ContentHash = record.ContentHash,
-      ContentType = record.ContentType,
-      ContentData = record.ContentData,
-      ContentMetaInfo = record.ContentMetaInfo,
-      LastChanged = DateTimeOffset.Now
-    };
+      Console.WriteLine("ExportBufferRepo: create :Inside..");
+      var entity = new ExportBufferItem
+      {
+        Identifier = Guid.NewGuid(),
+        ConfigKey = record.ConfigKey,
+        ContentId = record.ContentId,
+        ContentHash = record.ContentHash,
+        ContentType = record.ContentType,
+        ContentData = record.ContentData,
+        ContentMetaInfo = record.ContentMetaInfo,
+        LastChanged = DateTimeOffset.Now
+      };
 
-    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
-                     $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
+      Console.WriteLine(($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
+                       $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database."));
+      _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
+                       $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
 
-    var item = _dbContext.ExportBuffer.Add(entity);
+      var item = _dbContext.ExportBuffer.Add(entity);
 
-    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+      var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-    if (res > 0) return item.Entity.Identifier;
+      if (res > 0) return item.Entity.Identifier;
 
-    return Guid.Empty;
+      return Guid.Empty;
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine($"ExportBufferRepo: create : {ex.Message}");
+      return Guid.Empty;
+    }
   }
 
   public async Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge)

@@ -19,6 +19,7 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
   {
     try
     {
+      Console.WriteLine("BufferItemCreateHandler: Handle : Inside..");
       using var scope = _serviceScopeFactory.CreateScope();
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
@@ -29,6 +30,7 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"BufferItemCreateHandler: Handle :  {ex.Message}");
       _logger.LogError(ex, null);
     }
 
