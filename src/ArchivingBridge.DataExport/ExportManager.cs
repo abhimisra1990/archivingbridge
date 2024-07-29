@@ -40,6 +40,9 @@ public class ExportManager : IExportManager
                {
                  try
                  {
+                   Console.WriteLine($"ExportManager.Process exportNotification.ConfigKey :  {exportNotification.ConfigKey}");
+                   Console.WriteLine($"ExportManager.Process  _adapters : {_adapters}");
+                   Console.WriteLine($"ExportManager.Process  exportNotification : {exportNotification}");
                    // get appropriate target arch object & notify for processing
                    var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
@@ -123,7 +126,7 @@ public class ExportManager : IExportManager
       }
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
-      {        
+      {
         _logger.LogError("Failed to setup and configure source module definitions. For detailed information, please check related log messages");
         return false;
       }
