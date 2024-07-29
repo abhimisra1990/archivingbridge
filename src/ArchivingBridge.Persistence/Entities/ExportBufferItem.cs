@@ -8,7 +8,7 @@ public class ExportBufferItem
   public Guid ConfigKey { get; set; }
 
   public string ContentId { get; set; } = null!;
-  public byte[]? ContentData { get; set; }
+  public byte[] ContentData { get; set; }
   public string? ContentMetaInfo { get; set; }
   public string ContentType { get; set; }
   public string? ContentHash { get; set; }

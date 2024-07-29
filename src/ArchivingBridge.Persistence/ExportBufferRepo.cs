@@ -90,12 +90,14 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         ContentId = record.ContentId,
         ContentHash = record.ContentHash,
         ContentType = record.ContentType,
-        //ContentData = record.ContentData,
+        ContentData = record.ContentData,
         ContentMetaInfo = record.ContentMetaInfo,
         LastChanged = DateTimeOffset.Now
       };
 
       Console.WriteLine($"ContentHash- : {record.ContentHash}");
+      Console.WriteLine($"record.ContentData : {record.ContentData}");
+      Console.WriteLine($"record.ContentData.length : {record.ContentData?.Length}");
       Console.WriteLine(($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
                        $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database."));
       _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
