@@ -233,7 +233,8 @@ internal class ExportRequestWorker
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
     var hc = Convert.ToHexString(tmp);
-
+    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : hashcode = {hashcode}");
+    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : HC = {hc}");
     if (hashcode.Equals(hc))
     {
       Console.WriteLine("hashcode.Equals(hc) : validated .. ");
