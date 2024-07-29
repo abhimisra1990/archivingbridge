@@ -90,7 +90,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         ContentId = record.ContentId,
         ContentHash = record.ContentHash,
         ContentType = record.ContentType,
-        ContentData = record.ContentData,
+        //ContentData = record.ContentData,
         ContentMetaInfo = record.ContentMetaInfo,
         LastChanged = DateTimeOffset.Now
       };
