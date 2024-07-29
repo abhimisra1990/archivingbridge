@@ -156,23 +156,29 @@ public class ExportManager : IExportManager
 
   internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
-    IArchivingAdapter? adapter = null;
-    if (configKey != null)
-    {
-      // Only process config set with provided config identifier - skip all others
-      if (configKey.Value != item.Identifier)
-      {
-        return null;
-      }
-
-      if (_adapters.ContainsKey(configKey.Value))
-      {
-        adapter = _adapters[configKey.Value];
-      }
-    }
-
     try
     {
+      Console.WriteLine($"ExportManager.InitializeAdapter item.ModuleId : {item.ModuleId}");
+      Console.WriteLine($"ExportManager.InitializeAdapter item.TenantId : {item.TenantId}");
+      Console.WriteLine($"ExportManager.InitializeAdapter item.Identifier : {item.Identifier}");
+      Console.WriteLine($"ExportManager.InitializeAdapter item.AdapterType : {item.AdapterType}");
+      Console.WriteLine($"ExportManager.InitializeAdapter configKey : {configKey}");
+      IArchivingAdapter? adapter = null;
+      if (configKey != null)
+      {
+        // Only process config set with provided config identifier - skip all others
+        if (configKey.Value != item.Identifier)
+        {
+          return null;
+        }
+
+        if (_adapters.ContainsKey(configKey.Value))
+        {
+          adapter = _adapters[configKey.Value];
+        }
+      }
+
+
       if (adapter == null)
       {
         adapter = _adapterResolver.Invoke(item.AdapterType);
@@ -196,6 +202,7 @@ public class ExportManager : IExportManager
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"ExportManager.InitializeAdapter ex {ex} ");
       _logger.LogError("_adapterResolver.Invoke- {0}", ex.Message);
     }
     return true;
