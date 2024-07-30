@@ -65,15 +65,14 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <inheritdoc />
-  public async Task<Guid[]> Create(ModuleConfig config, string tenantId)
+  public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
     var item = Get(config.ModuleId, tenantId);
     if (item != null)
     {
       // Note: return 0 guid to indicate, that record already exists!
       // (TODO: Replace with appropriate exception)
-      //return Guid.Empty;
-      return new[] { Guid.Empty };
+      return Guid.Empty;
     }
 
     if (config.Identifier == Guid.Empty)
@@ -94,8 +93,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-    //return res.Entity.Identifier;
-    return new[] { res.Entity.Identifier, res.Entity.TenantId };
+    return res.Entity.Identifier;
 
   }
 
