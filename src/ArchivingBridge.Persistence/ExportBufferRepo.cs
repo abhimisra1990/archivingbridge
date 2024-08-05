@@ -112,7 +112,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       var item = _dbContext.ExportBuffer.Add(entity);
 
       var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
-
+      Console.WriteLine($"after ExportBuffer savechanges- : {res}");
       if (res > 0) return item.Entity.Identifier;
 
       return Guid.Empty;
