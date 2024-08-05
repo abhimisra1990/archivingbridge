@@ -2,6 +2,8 @@
 
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.OpenId.Common;
+using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -283,7 +285,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Delete([FromRoute] Guid identifier)
   {
     try
@@ -298,6 +300,34 @@ public class ConfigurationController : BaseController
         return Ok(res);
 
       return NotFound(identifier);
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, null);
+
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+  /// <summary>
+  /// Gets the configuration-set for a specific client module.
+  /// </summary>
+  /// <param name="identifier">Identifier of the configuration-set.</param>
+  /// <returns>(Complete) configuration-set structure for a module.</returns>
+  [HttpGet("dummyread")]
+  [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
+  [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> DummyRead()
+  {
+    try
+    {
+      return Ok();
     }
     catch (Exception ex)
     {
