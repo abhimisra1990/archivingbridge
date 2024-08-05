@@ -1,5 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 
 public class ExportBufferItem
@@ -8,6 +10,7 @@ public class ExportBufferItem
   public Guid ConfigKey { get; set; }
 
   public string ContentId { get; set; } = null!;
+  [Column(TypeName = "BLOB")]
   public byte[] ContentData { get; set; }
   public string? ContentMetaInfo { get; set; }
   public string ContentType { get; set; }
