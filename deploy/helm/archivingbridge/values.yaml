@@ -150,7 +150,7 @@ deployments:
       DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
       SSL_CERT_DIR: "/app/ssl"
       
-      SWAGGER__ENABLED : "{{ .Values.global.modules.archivingbridge.swaggerEnabled }}"
+      SWAGGER__ENABLED : true
 
       Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
       Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
