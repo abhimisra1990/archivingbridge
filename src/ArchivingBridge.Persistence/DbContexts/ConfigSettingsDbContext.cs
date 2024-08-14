@@ -65,6 +65,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
           .HasColumnName("ADAPTERTYPE")
           .HasMaxLength(30);
 
+        entity.Property(e => e.RouteParams)
+          .HasColumnName("ROUTEPARAMS")
+          .HasMaxLength(400);
+
         entity.Property(e => e.ConfigData)
           .HasColumnName("CONFIGDATA")
           .HasColumnType("text");

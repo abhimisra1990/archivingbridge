@@ -10,6 +10,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities
     /// Supported types: prod-archive, filesystem
     /// </summary>
     public string AdapterType { get; set; } = null!;
+    /// <summary> 
+    /// Added RouteParams for handling Arch.Route parameters
+    /// </summary>
+    public string RouteParams { get; set; } = null!;
     public string? ConfigData { get; set; }
     public DateTimeOffset LastChanged { get; set; }
     public Guid Identifier { get; set; }
