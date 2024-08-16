@@ -17,7 +17,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.21")
+                .HasAnnotation("ProductVersion", "8.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
@@ -49,16 +49,22 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                         .HasColumnType("NVARCHAR2(80)")
                         .HasColumnName("MODULEID");
 
+                    b.Property<string>("RouteParams")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("NVARCHAR2(400)")
+                        .HasColumnName("ROUTEPARAMS");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("RAW(16)")
                         .HasColumnName("TENANTID");
 
-                    b.HasKey("Identifier")
-                        .HasName("PK_ABR_CFG_SETTINGS");
+                  b.HasKey("Identifier")
+                     .HasName("PK_ABR_CFG_SETTINGS");
 
-                    b.HasIndex(new[] { "TenantId", "ModuleId" }, "IX_ConfigSettings")
-                        .IsUnique()
-                        .HasDatabaseName("IX_ABR_CFG_SETTINGS_TENANTID_MODULEID");
+                  b.HasIndex(new[] { "TenantId", "ModuleId" }, "IX_ConfigSettings")
+                      .IsUnique()
+                      .HasDatabaseName("IX_ABR_CFG_SETTINGS_TENANTID_MODULEID");
 
                     b.ToTable("ABR_CFG_SETTINGS", (string)null);
                 });
