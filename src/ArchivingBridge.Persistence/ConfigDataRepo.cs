@@ -16,6 +16,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
 public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDataRepo
 {
+  #region Constants
+  protected const string ADAPTER = "adapter";
+  protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
+  #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
 
@@ -117,9 +121,9 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     if (config.Identifier == Guid.Empty)
       config.Identifier = Guid.NewGuid();
     var routeParams=string.Empty;
-   if (config.Settings.TryGetValue("adapter", out JsonDocument adaperJsonDocument))
+   if (config.Settings.TryGetValue(ADAPTER, out JsonDocument adaperJsonDocument))
     {
-       routeParams = adaperJsonDocument.RootElement.GetProperty("archiveRouteParameters").ToString();
+       routeParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
     }
     item = new ConfigSetting
     {
@@ -235,9 +239,9 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
-    if(newItem.Settings.TryGetValue("adapter",out JsonDocument adaperJsonDocument))
+    if(newItem.Settings.TryGetValue(ADAPTER,out JsonDocument adaperJsonDocument))
     {
-      item.RouteParams = adaperJsonDocument.RootElement.GetProperty("archiveRouteParameters").ToString();
+      item.RouteParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
     }
     _dbContext.ConfigSettings.Update(item);
   }

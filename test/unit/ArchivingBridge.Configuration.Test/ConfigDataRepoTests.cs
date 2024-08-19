@@ -16,6 +16,7 @@ namespace ArchivingBridge.Configuration.Tests
   {
     private const string ValidModuleId = "module1";
     private const string ValidConfigData = "{}";
+    private const string RouteParams = "plant: FeP, product: ABS8";
 
     private Mock<IConfigSettingsDbContext> _dbContextMock = null!;
     private Mock<ILogger<ConfigDataRepo>> _loggerMock = null!;
@@ -41,7 +42,8 @@ namespace ArchivingBridge.Configuration.Tests
         Identifier = identifier,
         ModuleId = ValidModuleId,
         TenantId = Guid.NewGuid(),
-        ConfigData = ValidConfigData
+        ConfigData = ValidConfigData,
+        RouteParams= RouteParams
       };
       _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync(configSetting);
 
