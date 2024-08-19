@@ -117,11 +117,16 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     if (config.Identifier == Guid.Empty)
       config.Identifier = Guid.NewGuid();
+
     var routeParams=string.Empty;
-   if (config.Settings.TryGetValue(ADAPTER, out JsonDocument adaperJsonDocument))
+    if (config.Settings != null)
     {
-       routeParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
+      if (config.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument))
+      {
+        routeParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
+      }
     }
+
     item = new ConfigSetting
     {
       Identifier = config.Identifier,
@@ -236,9 +241,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
-    if(newItem.Settings.TryGetValue(ADAPTER,out JsonDocument adaperJsonDocument))
+    if(newItem.Settings!=null)
     {
-      item.RouteParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
+      if (newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument))
+      {
+          item.RouteParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
+      }
     }
     _dbContext.ConfigSettings.Update(item);
   }
