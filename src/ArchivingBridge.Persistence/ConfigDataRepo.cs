@@ -1,13 +1,16 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Bosch.Nexeed.ArchivingBridge.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
@@ -113,14 +116,19 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     if (config.Identifier == Guid.Empty)
       config.Identifier = Guid.NewGuid();
-
+    var routeParams=string.Empty;
+   if (config.Settings.TryGetValue("adapter", out JsonDocument adaperJsonDocument))
+    {
+       routeParams = adaperJsonDocument.RootElement.GetProperty("archiveRouteParameters").ToString();
+    }
     item = new ConfigSetting
     {
       Identifier = config.Identifier,
       TenantId = Guid.Parse(tenantId),
       ModuleId = config.ModuleId,
       AdapterType = config.AdapterType,
-      ConfigData = JsonSerializer.Serialize(config.Settings)
+      ConfigData = JsonSerializer.Serialize(config.Settings),
+      RouteParams = routeParams
 
     };
 
@@ -227,9 +235,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
+    if(newItem.Settings.TryGetValue("adapter",out JsonDocument adaperJsonDocument))
+    {
+      item.RouteParams = adaperJsonDocument.RootElement.GetProperty("archiveRouteParameters").ToString();
+    }
     _dbContext.ConfigSettings.Update(item);
-
-
   }
 
   private async Task Delete(ConfigSetting item)
