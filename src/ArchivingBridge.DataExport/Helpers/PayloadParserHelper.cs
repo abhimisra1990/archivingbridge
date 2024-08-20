@@ -1,4 +1,5 @@
 ﻿using Bosch.Foundation.Messaging.Shared.Model;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
@@ -11,17 +12,17 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
     /// <param name="payload"></param>
     /// <param name="archiveRouteParamsFromDb"></param>
     /// <returns>true/false</returns>
-    public static bool ValidateAndCompareArchiveRouteParameters(ExtendedEntityEventPayload payload,string archiveRouteParamsFromDb)
+    public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload payload,JToken? archiveRouteParamsFromDb)
     {
-      JToken telegramHeader = payload.ExtractTelegramHeader();
-      JToken? archiveRouteParameters = telegramHeader[Constants.ARCHIVE_ROUTE_PARAMS];
-      if (archiveRouteParameters == null)
+      JToken metaInfoItems = payload.ExtractMetaInfoItems();
+      JToken? archiveRouteParameters = metaInfoItems[Constants.ARCHIVE_ROUTE_PARAMS];
+      if (archiveRouteParameters == null || archiveRouteParamsFromDb == null)
       {
         //backward compatibility
         return true;
       }
 
-      return string.Equals(archiveRouteParameters.ToString(), archiveRouteParamsFromDb);
+      return archiveRouteParameters.Equals(archiveRouteParamsFromDb);
     }
   }
 }

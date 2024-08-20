@@ -3,6 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 
@@ -31,7 +32,7 @@ public class ModuleConfig
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }
 
-  public string RouteParams { get; set; } = string.Empty;
+  public JToken? RouteParams { get; set; }
 
   public static class Sections
   {

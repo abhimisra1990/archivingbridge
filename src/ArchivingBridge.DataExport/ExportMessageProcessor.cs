@@ -190,7 +190,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
                              string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.Context.MsgId, request.Context.MsgSender));
 
     }
-    var payload = (ExtendedEntityEventPayload)request.Context.PayLoad;
+    var payload = (ArchivingExportRequestPayload)request.Context.PayLoad;
 
     // ### Initial request validation
     // #
