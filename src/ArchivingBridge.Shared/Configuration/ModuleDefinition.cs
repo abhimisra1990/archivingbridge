@@ -13,4 +13,6 @@ public class ModuleDefinition
   public SourceModuleConfig Source { get; set; }
 
   public ContentDataConfig ContentValidation { get; set; }
+
+  public string RouteParams { get; set; }
 }

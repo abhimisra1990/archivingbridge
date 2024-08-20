@@ -1,9 +1,11 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
@@ -178,6 +180,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   public async Task<ProcResult> ProcessRequestAsync(WorkItem<ArchivingExportRequest> request)
   {
     var finalRes = new ProcResult();
+    string sPlant, sProduct = string.Empty;
 
     if (!_initialized)
     {
@@ -187,12 +190,14 @@ public class ExportMessageProcessor : IExportMessageProcessor
                              string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.Context.MsgId, request.Context.MsgSender));
 
     }
+    var payload = (ExtendedEntityEventPayload)request.Context.PayLoad;
 
     // ### Initial request validation
     // #
     // # Check if if there is an appropriate module configured for the current request
     // #
-    var modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase));
+    var modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
+                    && PayloadParserHelper.ValidateAndCompareArchiveRouteParameters(payload, m.Item1.RouteParams));
 
     if (modWorker == null)
     {

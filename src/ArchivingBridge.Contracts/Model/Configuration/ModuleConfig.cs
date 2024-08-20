@@ -31,6 +31,8 @@ public class ModuleConfig
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }
 
+  public string RouteParams { get; set; } = string.Empty;
+
   public static class Sections
   {
     public const string Adapter = "adapter";
