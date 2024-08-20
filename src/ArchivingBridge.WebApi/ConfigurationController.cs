@@ -7,6 +7,7 @@ using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -25,12 +26,14 @@ public class ConfigurationController : BaseController
 
   private readonly IConfigDataRepo _configStore;
   private readonly IExportManager _exportManager;
+  private readonly IConfigValidator _configValidator;
 
   /// <inheritdoc />
-  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager) : base(logger, mediator, tenantAccessor)
+  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IConfigValidator configValidator) : base(logger, mediator, tenantAccessor)
   {
     _configStore = configStore;
     _exportManager = exportManager;
+    _configValidator = configValidator;
   }
 
 
@@ -52,6 +55,13 @@ public class ConfigurationController : BaseController
   {
     try
     {
+      #region Input Validations.
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
       var cfg = await _configStore.Read(identifier);
 
       if (cfg == null) return NotFound(identifier);
@@ -92,7 +102,14 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      Console.WriteLine("before create config");
+      #region Input Validations.
+
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(settings), settings } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
       var res = await _configStore.Create(settings, TenantId);
       if (res == null)
         return Conflict($"Configuration for module [ {settings.ModuleId} ] already exists.");
@@ -127,11 +144,13 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      if (identifier == Guid.Empty)
-      {
-        return BadRequest("Wrong identifier value - value cannot be empty.");
-      }
+      #region Input Validations.
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(settings), settings } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
 
+      #endregion
       settings.Identifier = identifier;
 
       var cfg = await _configStore.Read(identifier);
@@ -173,12 +192,14 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      if (identifier == Guid.Empty)
-      {
-        return BadRequest("Wrong identifier value - value cannot be empty.");
-      }
+      #region Input Validations.
 
-      // TODO: validate section!!
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { section, content } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
       var res = await _configStore.UpdateSetting(identifier, section, content);
       if (res)
         return Ok();
@@ -211,11 +232,12 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      if (identifier == Guid.Empty)
-      {
-        return BadRequest("Wrong identifier value - value cannot be empty.");
-      }
-
+      #region Input Validations.
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+      #endregion
       var res = await _configStore.Read(identifier);
       if (res != null)
         return Ok(res);
@@ -251,12 +273,12 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      if (identifier == Guid.Empty)
-      {
-        return BadRequest("Wrong identifier value - value cannot be empty.");
-      }
-
-      // TODO: validate section!!
+      #region Input Validations.
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(section), section } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+      #endregion
       var res = await _configStore.ReadSection(identifier, section);
       if (res != null)
         return Ok(res);
@@ -290,11 +312,12 @@ public class ConfigurationController : BaseController
   {
     try
     {
-      if (identifier == Guid.Empty)
-      {
-        return BadRequest("Wrong identifier value - value cannot be empty.");
-      }
-
+      #region Input Validations.
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+      #endregion
       var res = await _configStore.Delete(identifier);
       if (res)
         return Ok(res);
@@ -333,6 +356,48 @@ public class ConfigurationController : BaseController
     {
       _logger.LogError(ex, null);
 
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+
+  /// <summary>
+  /// Gets configuration settings by module Id.
+  /// </summary>
+  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <returns>Structure of the requested configuration section.</returns>
+  [HttpGet("module-config/{moduleId}")]
+  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  {
+    try
+    {
+      #region Input Validations. 
+
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
+
+      //Get Configurations form the database for the given module id. 
+      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      if (res != null && res.Count > 0)
+      {
+        return Ok(res);
+      }
+
+      return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, ex.Message);
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }

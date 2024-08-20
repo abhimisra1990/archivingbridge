@@ -142,7 +142,6 @@ else
 
   app.UseMiddleware<Tenant0Middleware>();
 
-  app.UseTenantMiddleware();
   app.UseCorrelationIdMiddleware();
 
   // Setup error handling
@@ -154,6 +153,7 @@ else
   app.UseStaticFilesWithFileExtensionWhiteList();
 
   app.UseRouting();
+  app.UseTenantMiddleware();
 
   app.UseApm(builder.Configuration);
 

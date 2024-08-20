@@ -196,9 +196,6 @@ public class ExportManager : IExportManager
         _adapters.Add(item.Identifier, adapter);
         Console.WriteLine($"_adapters.ContainsKey {_adapters.Count} identifier - {item.Identifier}");
       }
-
-
-
     }
     catch (Exception ex)
     {

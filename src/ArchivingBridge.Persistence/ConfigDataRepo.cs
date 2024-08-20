@@ -62,9 +62,45 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     }
 
     return res;
+
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  /// Read the configuration from database based on moduleId and tenantId.
+  /// </summary>
+  /// <param name="moduleId"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
+  public async Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId)
+  {
+    List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
+        .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
+        .ToListAsync();
+
+    if (configSettings.Count == 0)
+    {
+      return new List<ModuleConfig>();
+    }
+
+    var res = configSettings
+        .Select(cs => new ModuleConfig
+        {
+          Identifier = cs.Identifier,
+          AdapterType = cs.AdapterType,
+          ModuleId = cs.ModuleId,
+          TenantId = cs.TenantId.ToString(),
+          Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
+        })
+        .ToList();
+
+    return res;
+  }
+  /// <summary>
+  /// create the configuration to database based on Identifier and tenantId
+  /// </summary>
+  /// <param name="config"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
     var item = Get(config.ModuleId, tenantId);
@@ -97,7 +133,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
   }
 
-  /// <inheritdoc />
+  /// <summary>
+  ///  update the configuration to database based on Identifier and tenantId
+  /// </summary>
+  /// <param name="config"></param>
+  /// <param name="tenantId"></param>
+  /// <returns></returns>
   public async Task<bool> Update(ModuleConfig config, string tenantId)
   {
     var item = Get(config.ModuleId, tenantId);
@@ -105,7 +146,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     {
       return false;
     }
-
     Update(item, config);
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
