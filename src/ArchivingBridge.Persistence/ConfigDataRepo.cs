@@ -118,25 +118,21 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     if (config.Identifier == Guid.Empty)
       config.Identifier = Guid.NewGuid();
 
-    var routeParams=string.Empty;
-    if (config.Settings != null)
-    {
-      if (config.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument))
-      {
-        routeParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
-      }
-    }
-
     item = new ConfigSetting
     {
       Identifier = config.Identifier,
       TenantId = Guid.Parse(tenantId),
       ModuleId = config.ModuleId,
       AdapterType = config.AdapterType,
-      ConfigData = JsonSerializer.Serialize(config.Settings),
-      RouteParams = routeParams
-
+      ConfigData = JsonSerializer.Serialize(config.Settings)
     };
+
+    if (config.Settings is not null
+    && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
+    && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
+    {
+      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
 
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
@@ -241,12 +237,13 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
-    if(newItem.Settings!=null)
+    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument) && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
     {
-      if (newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument))
-      {
-          item.RouteParams = adaperJsonDocument.RootElement.GetProperty(ARCHIVE_ROUTE_PARAMETERS).ToString();
-      }
+      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
+    else
+    {
+      item.RouteParams = null;
     }
     _dbContext.ConfigSettings.Update(item);
   }
