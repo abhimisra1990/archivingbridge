@@ -13,6 +13,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
 public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDataRepo
 {
+  #region Constants
+  protected const string ADAPTER = "adapter";
+  protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
+  #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
 
@@ -121,8 +125,14 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       ModuleId = config.ModuleId,
       AdapterType = config.AdapterType,
       ConfigData = JsonSerializer.Serialize(config.Settings)
-
     };
+
+    if (config.Settings is not null
+    && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
+    && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
+    {
+      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
 
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
@@ -227,9 +237,15 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
+    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument) && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
+    {
+      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
+    else
+    {
+      item.RouteParams = null;
+    }
     _dbContext.ConfigSettings.Update(item);
-
-
   }
 
   private async Task Delete(ConfigSetting item)
