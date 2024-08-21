@@ -6,7 +6,6 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Bosch.Nexeed.ArchivingBridge</RootNamespace>
     <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
-    <LangVersion>preview</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
