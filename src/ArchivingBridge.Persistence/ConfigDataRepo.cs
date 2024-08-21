@@ -8,6 +8,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
@@ -49,11 +50,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <inheritdoc />
   public async Task<List<ModuleConfig?>> ReadAll()
   {
-    if (!_dbContext.ConfigSettings.Any()) return new List<ModuleConfig?>();
+    if (!await _dbContext.ConfigSettings.AnyAsync()) return new List<ModuleConfig?>();
 
     var res = new List<ModuleConfig?>();
     //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
-    foreach (var cs in (from m in _dbContext.ConfigSettings select m))
+    foreach (var cs in (from m in _dbContext.ConfigSettings select m).OrderByDescending(x => x.LastChanged))
     {
       res.Add(new ModuleConfig()
       {
@@ -61,12 +62,12 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         AdapterType = cs.AdapterType,
         ModuleId = cs.ModuleId,
         TenantId = cs.TenantId.ToString(),
-        Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData)
+        Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData),
+        RouteParams = GetJToken(cs.RouteParams)
       });
     }
 
     return res;
-
   }
 
   /// <summary>
@@ -266,5 +267,15 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     };
 
     return mc;
+  }
+
+  private JToken? GetJToken(string? routeParams)
+  {
+    if (string.IsNullOrWhiteSpace(routeParams))
+    {
+      return null;
+    }
+
+    return JToken.Parse(routeParams);
   }
 }
