@@ -19,7 +19,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
       var archiveRouteParametersToken = payload?.ExtractMetaInfoItems()?[Constants.ARCHIVE_ROUTE_PARAMS];
 
       // If either the token or the parameters from the database are null, assume compatibility for backward compatibility
-      if (archiveRouteParametersToken == null || archiveRouteParamsFromDb == null)
+      if (archiveRouteParametersToken == null)
       {
         return true;
       }
@@ -29,8 +29,8 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
 
       // If the deserialization is successful, compare Plant and Product; otherwise, return false
       return archiveRouteParameters != null &&
-             archiveRouteParameters.Plant == archiveRouteParamsFromDb.Plant &&
-             archiveRouteParameters.Product == archiveRouteParamsFromDb.Product;
+             archiveRouteParameters.Plant == archiveRouteParamsFromDb?.Plant &&
+             archiveRouteParameters.Product == archiveRouteParamsFromDb?.Product;
     }
   }
 }
