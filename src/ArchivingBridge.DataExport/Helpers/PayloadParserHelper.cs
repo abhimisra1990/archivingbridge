@@ -8,6 +8,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
   {
     /// <summary>
     /// Validate & Compare Archive Route Parameters
+    /// Handled Backward Compatibility
     /// </summary>
     /// <param name="payload"></param>
     /// <param name="archiveRouteParamsFromDb"></param>
