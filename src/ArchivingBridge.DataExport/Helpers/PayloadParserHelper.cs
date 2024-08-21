@@ -1,4 +1,4 @@
-﻿using Bosch.Foundation.Messaging.Shared.Model;
+﻿// Copyright (C) 2024 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Newtonsoft.Json.Linq;
 

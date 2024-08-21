@@ -1,4 +1,5 @@
-﻿namespace Bosch.Nexeed.ArchivingBridge.DataExport.Exceptions
+﻿// Copyright (C) 2024 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+namespace Bosch.Nexeed.ArchivingBridge.DataExport.Exceptions
 {
   public class MessagePayloadFormatException : Exception
   {
