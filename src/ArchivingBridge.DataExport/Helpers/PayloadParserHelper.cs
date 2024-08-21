@@ -22,7 +22,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
         return true;
       }
 
-      return archiveRouteParameters.Equals(archiveRouteParamsFromDb);
+      return JToken.DeepEquals(archiveRouteParameters, archiveRouteParamsFromDb);
     }
   }
 }

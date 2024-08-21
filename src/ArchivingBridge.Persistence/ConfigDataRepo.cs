@@ -46,11 +46,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <inheritdoc />
   public async Task<List<ModuleConfig?>> ReadAll()
   {
-    if (!_dbContext.ConfigSettings.Any()) return new List<ModuleConfig?>();
+    if (!await _dbContext.ConfigSettings.AnyAsync()) return new List<ModuleConfig?>();
 
     var res = new List<ModuleConfig?>();
     //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
-    foreach (var cs in (from m in _dbContext.ConfigSettings select m))
+    foreach (var cs in (from m in _dbContext.ConfigSettings select m).OrderByDescending(x => x.LastChanged))
     {
       res.Add(new ModuleConfig()
       {
@@ -64,7 +64,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     }
 
     return res;
-
   }
 
   private JToken? GetJToken(string? routeParams)
