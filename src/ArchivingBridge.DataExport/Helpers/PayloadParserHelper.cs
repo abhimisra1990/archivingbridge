@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2024 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
 {
@@ -13,7 +14,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
     /// <param name="payload"></param>
     /// <param name="archiveRouteParamsFromDb"></param>
     /// <returns>true/false</returns>
-    public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload? payload, ArchiveRouteParameters? archiveRouteParamsFromDb)
+    public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload? payload, JToken? archiveRouteParamsFromDb)
     {
       // Extract the archive route parameters from the payload's meta info items
       var archiveRouteParametersToken = payload?.ExtractMetaInfoItems()?[Constants.ARCHIVE_ROUTE_PARAMS];
@@ -24,13 +25,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
         return true;
       }
 
-      // Deserialize the JSON token into an ArchiveRouteParameters object
-      var archiveRouteParameters = archiveRouteParametersToken.ToObject<ArchiveRouteParameters>();
-
-      // If the deserialization is successful, compare Plant and Product; otherwise, return false
-      return archiveRouteParameters != null &&
-             archiveRouteParameters.Plant == archiveRouteParamsFromDb?.Plant &&
-             archiveRouteParameters.Product == archiveRouteParamsFromDb?.Product;
+      return JToken.DeepEquals(archiveRouteParametersToken, archiveRouteParamsFromDb);
     }
   }
 }

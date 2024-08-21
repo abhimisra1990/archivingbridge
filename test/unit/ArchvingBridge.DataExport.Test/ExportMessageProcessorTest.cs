@@ -351,7 +351,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
         {
 
         },
-        RouteParams = JObject.FromObject(new {plant = "FeS",product = "ABS8" }).ToObject<ArchiveRouteParameters>()
+        RouteParams = JObject.FromObject(new {plant = "FeS",product = "ABS8" })
       });
 
       return modDefs;

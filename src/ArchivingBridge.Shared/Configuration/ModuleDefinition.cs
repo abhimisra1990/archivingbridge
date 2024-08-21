@@ -17,5 +17,5 @@ public class ModuleDefinition
 
   public ContentDataConfig ContentValidation { get; set; }
 
-  public ArchiveRouteParameters? RouteParams { get; set; }
+  public JToken? RouteParams { get; set; }
 }
