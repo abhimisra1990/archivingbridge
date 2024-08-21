@@ -8,7 +8,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
@@ -59,21 +58,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         ModuleId = cs.ModuleId,
         TenantId = cs.TenantId.ToString(),
         Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData),
-        RouteParams = GetJToken(cs.RouteParams)
+        RouteParams = string.IsNullOrWhiteSpace(cs.RouteParams) ? null : Newtonsoft.Json.JsonConvert.DeserializeObject<ArchiveRouteParameters>(cs.RouteParams)
       });
     }
 
     return res;
-  }
-
-  private JToken? GetJToken(string? routeParams)
-  {
-    if (string.IsNullOrWhiteSpace(routeParams))
-    {
-      return null;
-    }
-
-    return JObject.FromObject(JsonSerializer.Deserialize<Dictionary<string, string>>(routeParams)!);
   }
 
   /// <summary>

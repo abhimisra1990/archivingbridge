@@ -3,6 +3,7 @@ using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
@@ -350,7 +351,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
         {
 
         },
-        RouteParams = JObject.FromObject(new {plant = "FeS",product = "ABS8" })
+        RouteParams = JObject.FromObject(new {plant = "FeS",product = "ABS8" }).ToObject<ArchiveRouteParameters>()
       });
 
       return modDefs;

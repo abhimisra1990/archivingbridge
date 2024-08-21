@@ -1,6 +1,6 @@
 ﻿// Copyright (C) 2024 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
-using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
 {
@@ -12,17 +12,24 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
     /// <param name="payload"></param>
     /// <param name="archiveRouteParamsFromDb"></param>
     /// <returns>true/false</returns>
-    public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload payload,JToken? archiveRouteParamsFromDb)
+    public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload? payload, ArchiveRouteParameters? archiveRouteParamsFromDb)
     {
-      JToken metaInfoItems = payload.ExtractMetaInfoItems();
-      JToken? archiveRouteParameters = metaInfoItems[Constants.ARCHIVE_ROUTE_PARAMS];
-      if (archiveRouteParameters == null || archiveRouteParamsFromDb == null)
+      // Extract the archive route parameters from the payload's meta info items
+      var archiveRouteParametersToken = payload?.ExtractMetaInfoItems()?[Constants.ARCHIVE_ROUTE_PARAMS];
+
+      // If either the token or the parameters from the database are null, assume compatibility for backward compatibility
+      if (archiveRouteParametersToken == null || archiveRouteParamsFromDb == null)
       {
-        //backward compatibility
         return true;
       }
 
-      return JToken.DeepEquals(archiveRouteParameters, archiveRouteParamsFromDb);
+      // Deserialize the JSON token into an ArchiveRouteParameters object
+      var archiveRouteParameters = archiveRouteParametersToken.ToObject<ArchiveRouteParameters>();
+
+      // If the deserialization is successful, compare Plant and Product; otherwise, return false
+      return archiveRouteParameters != null &&
+             archiveRouteParameters.Plant == archiveRouteParamsFromDb.Plant &&
+             archiveRouteParameters.Product == archiveRouteParamsFromDb.Product;
     }
   }
 }

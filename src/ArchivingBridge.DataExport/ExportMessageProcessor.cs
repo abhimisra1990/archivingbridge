@@ -180,7 +180,6 @@ public class ExportMessageProcessor : IExportMessageProcessor
   public async Task<ProcResult> ProcessRequestAsync(WorkItem<ArchivingExportRequest> request)
   {
     var finalRes = new ProcResult();
-    string sPlant, sProduct = string.Empty;
 
     if (!_initialized)
     {

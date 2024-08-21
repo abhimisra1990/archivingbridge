@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -16,5 +17,5 @@ public class ModuleDefinition
 
   public ContentDataConfig ContentValidation { get; set; }
 
-  public JToken? RouteParams { get; set; }
+  public ArchiveRouteParameters? RouteParams { get; set; }
 }
