@@ -17,7 +17,7 @@ public interface IConfigDataRepo
   Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId);
   Task<Guid> Create(ModuleConfig config, string tenantId);
 
-  Task<bool> Update(ModuleConfig config, string tenantId);
+  Task<bool> Update(ModuleConfig config, Guid identifier);
 
   Task<bool> Delete(Guid identifier);
 

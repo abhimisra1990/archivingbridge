@@ -48,7 +48,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public string UniqueDatePropertyName { get; set; }
 
-    //[Required(AllowEmptyStrings = false)]
     [JsonPropertyName("archiveRouteParameters")]
     [ValidateDictionaryCount(5, nameof(ArchiveRouteParameters))]
     [ValidateDictionaryLength(400, nameof(ArchiveRouteParameters))]
