@@ -108,7 +108,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
     string? routeparams = null;
-    
+
     if (config.Settings is not null
  && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
  && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
@@ -166,7 +166,8 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
-    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument) && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
+    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument)
+      && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
     {
       item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
     }
