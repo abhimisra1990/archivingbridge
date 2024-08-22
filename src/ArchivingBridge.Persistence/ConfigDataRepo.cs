@@ -108,7 +108,16 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <returns></returns>
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
-    var item = Get(config.ModuleId, tenantId);
+    string? routeparams = null;
+
+    if (config.Settings is not null
+ && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
+ && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
+    {
+      routeparams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
+
+    var item = Get(config.ModuleId, tenantId, routeparams);
     if (item != null)
     {
       // Note: return 0 guid to indicate, that record already exists!
@@ -128,13 +137,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       ConfigData = JsonSerializer.Serialize(config.Settings)
     };
 
-    if (config.Settings is not null
-    && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
-    && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
-    {
-      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
-    }
-
+    item.RouteParams = routeparams;
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
     await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -143,22 +146,38 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <summary>
-  ///  update the configuration to database based on Identifier and tenantId
+  ///  Update the configuration based on the Identifier
   /// </summary>
   /// <param name="config"></param>
-  /// <param name="tenantId"></param>
+  /// <param name="identifier"></param>
   /// <returns></returns>
-  public async Task<bool> Update(ModuleConfig config, string tenantId)
+  public async Task<bool> Update(ModuleConfig config, Guid identifier)
   {
-    var item = Get(config.ModuleId, tenantId);
-    if (item == null)
-    {
-      return false;
-    }
+    var item = await _dbContext.ConfigSettings.FindAsync(config.Identifier);
+    if (item == null) return false;
     Update(item, config);
-    await _dbContext.SaveChangesAsync(CancellationToken.None);
-
     return true;
+  }
+  /// <summary>
+  /// Update the configuration in database.
+  /// </summary>
+  /// <param name="item"></param>
+  /// <param name="newItem"></param>
+  public void Update(ConfigSetting item, ModuleConfig newItem)
+  {
+    item.AdapterType = newItem.AdapterType;
+    item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
+    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument)
+      && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
+    {
+      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+    }
+    else
+    {
+      item.RouteParams = null;
+    }
+    _dbContext.ConfigSettings.Update(item);
+    _dbContext.SaveChangesAsync(CancellationToken.None);
   }
 
   /// <inheritdoc />
@@ -168,18 +187,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     if (res == null) return false;
 
     await Delete(res);
-
-    return true;
-  }
-
-  /// <inheritdoc />
-  public async Task<bool> Delete(string moduleId, string tenantId)
-  {
-    var item = Get(moduleId, tenantId);
-    if (item == null) return false;
-
-
-    await Delete(item);
 
     return true;
   }
@@ -228,25 +235,14 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   #endregion
 
 
-  private ConfigSetting? Get(string moduleId, string tenantId)
+  private ConfigSetting? Get(string moduleId, string tenantId, string? routeparams)
   {
-
-    return _dbContext.ConfigSettings.FirstOrDefault(c => c.ModuleId.Equals(moduleId) && c.TenantId.Equals(Guid.Parse(tenantId)));
-  }
-
-  public void Update(ConfigSetting item, ModuleConfig newItem)
-  {
-    item.AdapterType = newItem.AdapterType;
-    item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
-    if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument) && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
-    {
-      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
-    }
-    else
-    {
-      item.RouteParams = null;
-    }
-    _dbContext.ConfigSettings.Update(item);
+    var tenantGuid = Guid.Parse(tenantId);
+    return _dbContext.ConfigSettings
+                     .FirstOrDefault(c => c.ModuleId == moduleId &&
+                                          c.TenantId == tenantGuid &&
+                                          (c.RouteParams == routeparams ||
+                                           (c.RouteParams == null && routeparams == null)));
   }
 
   private async Task Delete(ConfigSetting item)

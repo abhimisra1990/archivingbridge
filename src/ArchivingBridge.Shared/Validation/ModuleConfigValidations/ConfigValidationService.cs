@@ -105,7 +105,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
       //Validate AdapterType
       string adapterType = moduleConfig.AdapterType.ToLower();
       validationResult.AddRange(ValidateAdapterSection(adapterType, moduleConfig.Settings));
-
+    
       return validationResult;
     }
 
