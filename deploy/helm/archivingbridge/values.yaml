@@ -230,6 +230,9 @@ deployments:
                 kubernetes.io/ingress.class: nginx
                 nginx.ingress.kubernetes.io/use-regex: "true"
                 nginx.ingress.kubernetes.io/ssl-redirect: "false"
+                kubernetes.io/managed-by: "Helm"
+                meta.helm.sh/release-name: "fe0vmc3136"
+                meta.helm.sh/release-namespace: "default"
               name: archiving-ingress
               path: "/{{ .Values.global.modules.archivingbridge.contextPath }}/.*"  
         probes:
