@@ -136,13 +136,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       ConfigData = JsonSerializer.Serialize(config.Settings)
     };
 
-    //if (config.Settings is not null
-    //&& config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
-    //&& adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
-    //{
-    //  item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
-    //}
-
     item.RouteParams = routeparams;
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
