@@ -52,7 +52,6 @@ public class FileSystemAdapter : IArchivingAdapter
     {
       _exportNotifications.Enqueue(exportNotification);
     }
-
     _logger.LogInformation("Export notification enqueued.");
     return true;
   }
@@ -139,8 +138,6 @@ public class FileSystemAdapter : IArchivingAdapter
         _logger.LogError(ex, "Error occurred while processing the queue.");
       }
     }
-
-    _logger.LogInformation("Archiving queue processing stopped!");
   }
 
   /// <summary>

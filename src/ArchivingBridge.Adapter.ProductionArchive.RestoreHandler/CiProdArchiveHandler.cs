@@ -218,7 +218,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        var restoreHandler = new RestoreHandler(String.Empty, RestoreOptions, new List<string>(listDocId),
+        var restoreHandler = new RestoreHandler(_logger, String.Empty, RestoreOptions, new List<string>(listDocId),
             _ixarRestorePoint, _ixarArchiveName);
 
         restoreHandler.OnErrorOccurred += (sender, args) =>
