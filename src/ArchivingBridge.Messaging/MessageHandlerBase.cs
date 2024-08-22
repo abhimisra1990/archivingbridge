@@ -39,6 +39,15 @@ public class MessageHandlerBase : IInternalService
   /// <inheritdoc />
   public virtual async Task StopAsync()
   {
-    await _connector.DisconnectAsync();
+    var res = await _connector.DisconnectAsync();
+    if (res == null || res.Successful == null) return;
+
+    if (res.Successful.Value)
+    {
+      _logger.LogInformation("Successfully disconnected from messaging system {host}", _connector.Name);
+      return;
+    }
+
+    _logger.LogError("Failed to disconnect from messaging system {host}", _connector.Name);
   }
 }

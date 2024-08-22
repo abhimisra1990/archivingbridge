@@ -10,6 +10,7 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 using ICSharpCode.SharpZipLib.Zip;
+using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
@@ -74,6 +75,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     #region Constants
 
+    private ILogger _logger;
     /// <summary>
     /// Trace category
     /// </summary>
@@ -266,8 +268,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <param name="listDocId">The DocId´s to restore</param>
     /// <param name="ixarRestorePoint">The name of the iXar Restore Point</param>
     /// <param name="ixarArchiveName">The name of the iXar archive</param>
-    public RestoreHandler(string systemKey, RestoreOptions restoreOptions, List<string> listDocId, string ixarRestorePoint, string ixarArchiveName) : this(systemKey, restoreOptions)
+    public RestoreHandler(ILogger logger, string systemKey, RestoreOptions restoreOptions, List<string> listDocId, string ixarRestorePoint, string ixarArchiveName) : this(systemKey, restoreOptions)
     {
+      _logger = logger;
       _listDocId = listDocId;
       _ixarRestorePoint = ixarRestorePoint;
       _ixarArchiveName = ixarArchiveName;
@@ -276,7 +279,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     #endregion Constructor(s)
 
     #region Private Callback Methods
-
     /// <summary>
     /// ProductionArchiveWorkers DoWork event
     /// Iterates through all docID´s, checks the files that can be imported and importes the files into DB (over WCF)
@@ -288,6 +290,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       if ((_listDocId == null) ||
           string.IsNullOrWhiteSpace(_ixarRestorePoint) || string.IsNullOrWhiteSpace(_ixarArchiveName))
       {
+        _logger.LogWarning("ListDocId is null or restore point/archive name is empty.");
         return;
       }
 
@@ -314,6 +317,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
                 ProcessXmlPartFile(file, docId, compId);
                 break;
               default:
+                _logger.LogWarning($"Unsupported file type for docId: {docId}");
                 OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
                 OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
                 break;
@@ -323,6 +327,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
+        _logger.LogError(ex, $"Error processing docId: {lastDocId}");
         OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
         OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
       }
@@ -376,6 +381,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
+        _logger.LogError(ex, "Error during Workers_DoWork");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
         if (OnDisplayErrorOccurred != null)
@@ -388,6 +394,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       // If no file is processed, show message
       if (ProcessLogs.Count == 0)
       {
+        _logger.LogInformation("No files processed in ProductionArchiveWorkers.");
         if (OnInfoOccurred != null)
           OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
       }
@@ -415,6 +422,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       // If no file is processed, show message
       if (ProcessLogs.Count == 0)
       {
+        _logger.LogInformation("No files processed in Workers.");
         if (OnInfoOccurred != null)
           OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
       }
@@ -433,6 +441,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
     {
+      _logger.LogInformation("ProductionArchiveWorkers progress changed.");
       if (OnProgressCounterChanged != null)
         OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
     }
@@ -445,6 +454,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <param name="e">The <see cref="ProgressChangedEventArgs"/> instance containing the event data.</param>
     private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
     {
+      _logger.LogInformation("Workers progress changed.");
       if (OnProgressCounterChanged != null)
         OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
     }
@@ -484,6 +494,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         // Copy Complete Folder.
         CopyFolder(log.Path, targetPath);
       }
+      _logger.LogInformation("Completed MoveFileFolder for {Path}", log.Path);
     }
 
     /// <summary>
@@ -510,11 +521,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
       {
         var dir = new DirectoryInfo(targetPath);
-
         if (!dir.Exists)
         {
           var dirPath = Path.GetDirectoryName(targetPath);
-
           if (dirPath != null) Directory.CreateDirectory(dirPath);
           File.Copy(log.Path, targetPath, true);
 
@@ -527,11 +536,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       {
         // Copy Complete Folder and the delete it.
         CopyFolder(log.Path, targetPath);
-
         if (DeleteFolder(log.Path))
           log.Deleted = true;
       }
+      _logger.LogInformation("Completed MoveAndDeleteFileFolder for {Path}", log.Path);
     }
+
 
     /// <summary>
     /// Copy the Complete folder with alle subfolder and files
@@ -554,6 +564,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       {
         curFileInfo.CopyTo(targetFolder + DOUBLE_BACKSLASH + curFileInfo.Name, true);
       }
+      _logger.LogInformation("Completed CopyFolder from {Source} to {Target}", sourceFolder, targetFolder);
     }
 
     /// <summary>
@@ -566,7 +577,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       {
         if (!String.IsNullOrEmpty(_restOptions.ProcessedPath))
         {
-          // Move the files.
           // Move the files.
           if (_restOptions.DeleteFiles)
           {
@@ -588,11 +598,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
+        _logger.LogError(ex, "Error in PostSingleFileProcessing for {Path}", log.Path);
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
         HasErrorOccurred = true;
       }
+      _logger.LogInformation("Completed PostSingleFileProcessing for {Path}", log.Path);
     }
 
     /// <summary>
@@ -620,13 +632,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
+        _logger.LogError(ex, "Error in DeleteFileFolder for {Path}", log.Path);
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
         if (OnDisplayErrorOccurred != null)
           OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
       }
+      _logger.LogInformation("Completed DeleteFileFolder for {Path}", log.Path);
     }
+
 
     /// <summary>
     /// Scan a directory for importable files (recursive call)
@@ -675,6 +690,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
+        _logger.LogError(ex, "Error in ScanDir for {Directory}", dir.FullName);
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
 
@@ -683,8 +699,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         HasErrorOccurred = true;
       }
-
+      _logger.LogInformation("Completed ScanDir for {Directory}", dir.FullName);
     }
+
 
     /// <summary>
     /// Check the directory for zip or xml file
