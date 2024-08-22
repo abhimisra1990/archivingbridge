@@ -172,18 +172,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   /// <inheritdoc />
-  public async Task<bool> Delete(string moduleId, string tenantId)
-  {
-    var item = Get(moduleId, tenantId,"");
-    if (item == null) return false;
-
-
-    await Delete(item);
-
-    return true;
-  }
-
-  /// <inheritdoc />
   public async Task<bool> UpdateSetting(Guid identifier, string section, JsonDocument content)
   {
     var item = await _dbContext.ConfigSettings.FindAsync(identifier);

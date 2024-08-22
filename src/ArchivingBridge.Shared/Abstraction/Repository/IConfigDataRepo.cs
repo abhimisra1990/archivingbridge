@@ -21,8 +21,6 @@ public interface IConfigDataRepo
 
   Task<bool> Delete(Guid identifier);
 
-  Task<bool> Delete(string moduleId, string tenantId);
-
   Task<bool> UpdateSetting(Guid identifier, string section, JsonDocument content);
 
   Task<bool> DeleteSetting(string moduleId, string key, string tenantId);
