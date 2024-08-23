@@ -1,7 +1,6 @@
 ﻿// Copyright (C) 2024 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Validation;
 
