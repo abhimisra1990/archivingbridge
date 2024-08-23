@@ -11,11 +11,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
   /// </summary>
   public class ContentFormat
   {
-    [Required]
+    [Required(ErrorMessage = "'schema' is required")]
     [JsonPropertyName("schema")]
     public Schema Schema { get; set; }
 
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'validationEnabled' is required")]
     [JsonPropertyName("validationEnabled")]
     public bool ValidationEnabled { get; set; }
   }
@@ -24,16 +24,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
   /// </summary>
   public class Schema
   {
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'type' is required")]
     [JsonPropertyName("type")]
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public string Type { get; set; }
 
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'properties' is required")]
     [JsonPropertyName("properties")]
     public Dictionary<string, object> Properties { get; set; }
 
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'required' is required")]
     [JsonPropertyName("required")]
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public List<string> Required { get; set; }
@@ -44,12 +44,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
   /// </summary>
   public class Module
   {
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'url' is required")]
     [JsonPropertyName("url")]
     [MaxLength(500)]
     public string Url { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "'clientName' is required")]
     [JsonPropertyName("clientName")]
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public string ClientName { get; set; }
@@ -73,12 +73,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
   /// </summary>
   public class UIInformation
   {
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'title' is required")]
     [JsonPropertyName("title")]
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public string Title { get; set; }
 
-    [Required(AllowEmptyStrings = false)]
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'description' is required")]
     [JsonPropertyName("description")]
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     public string Description { get; set; }
