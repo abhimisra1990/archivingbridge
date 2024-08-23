@@ -26,7 +26,7 @@ public class ExportBundleUpdateHandler : CommandHandlerBase, IRequestHandler<Exp
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while updating the export bundle.");
     }
 
     return false;

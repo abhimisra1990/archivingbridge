@@ -32,6 +32,7 @@ public class MetaDataValidator : ISchemaValidator
   /// <inheritdoc />
   public void RegisterSchema(Guid schemaId, JsonDocument sourceSchema)
   {
+    _logger.LogDebug("Registering schema with ID: {schemaId}", schemaId);
 
     _schemas[schemaId] = JsonSchema.FromJsonAsync(sourceSchema.RootElement.GetRawText()).GetAwaiter().GetResult();
   }
@@ -39,6 +40,8 @@ public class MetaDataValidator : ISchemaValidator
   /// <inheritdoc />
   public ProcResult Validate(Guid schemaId, string jsonData)
   {
+    _logger.LogDebug("Validating data against schema with ID: {schemaId}", schemaId);
+
     var res = new ProcResult();
     try
     {

@@ -28,7 +28,7 @@ public class PendingExportDataRequestHandler : CommandHandlerBase, IRequestHandl
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the pending export data request.");
     }
 
     return null;

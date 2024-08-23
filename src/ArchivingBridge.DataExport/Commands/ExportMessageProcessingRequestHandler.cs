@@ -29,7 +29,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     {
       _logger.LogError(ex, null);
 
-      result.Update(ResponseCodes.InternalError, "There was internal processing error. Please check the appropriate log for detailed information.");
+      result.Update(ResponseCodes.InternalError, "There was an internal processing error. Please check the appropriate log for detailed information.");
     }
 
     // Set final processing result to current "WorkItem"
