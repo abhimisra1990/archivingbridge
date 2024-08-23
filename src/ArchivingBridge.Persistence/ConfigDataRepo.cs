@@ -18,6 +18,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   #region Constants
   protected const string ADAPTER = "adapter";
   protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
+  protected const string ADAPTER_TYPE = "adapterType";
   #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
@@ -242,8 +243,8 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     res = configSettings
       .Select(cs => new JsonObject
       {
-        ["archiveRouteParams"] = cs.RouteParams,
-        ["adapterType"] = cs.AdapterType,
+        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.RouteParams),
+        [ADAPTER_TYPE] = cs.AdapterType,
       }).ToList();
 
     return res;
