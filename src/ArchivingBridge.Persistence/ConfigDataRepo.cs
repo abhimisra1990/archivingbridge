@@ -235,7 +235,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.RouteParams))
         .ToListAsync();
 
-    if (configSettings.Count == 0)
+    if (configSettings.Any())
     {
       return res;
     }
@@ -243,7 +243,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     res = configSettings
       .Select(cs => new JsonObject
       {
-        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.RouteParams),
+        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.RouteParams!),
         [ADAPTER_TYPE] = cs.AdapterType,
       }).ToList();
 
