@@ -3,7 +3,6 @@ using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
@@ -14,10 +13,10 @@ namespace ArchivingBridge.Messaging.Test
   [TestClass]
   public class ExportBufferRepoTests
   {
-    private Mock<ILogger<ExportBufferRepo>> _loggerMock;
-    private Mock<IExportBufferDbContext> _dbContextMock;
-    private Mock<IMapper> _mapperMock;
-    private ExportBufferRepo _exportBufferRepo;
+    private Mock<ILogger<ExportBufferRepo>> _loggerMock = null!;
+    private Mock<IExportBufferDbContext> _dbContextMock = null!;
+    private Mock<IMapper> _mapperMock = null!;
+    private ExportBufferRepo _exportBufferRepo = null!;
 
     [TestInitialize]
     public void Setup()
