@@ -34,4 +34,3 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
     return null;
   }
 }
-}
