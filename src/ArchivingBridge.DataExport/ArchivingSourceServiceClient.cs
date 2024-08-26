@@ -61,17 +61,8 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
         pr.Data = await res.Content.ReadAsByteArrayAsync();
       }
       else
-      if (res.IsSuccessStatusCode)
-      {
-        pr.Data = await res.Content.ReadAsByteArrayAsync();
-      }
-      else
       {
         _logger.LogWarning($"Failed to download archiving resource. HttpCode: {res.StatusCode} - Message: {res.ReasonPhrase}");
-        pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
-        pr.Message = $"Failed to download archiving resource. HttpCode: {res.StatusCode} - Message: {res.ReasonPhrase}";
-      }
-      {
         pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
         pr.Message = $"Failed to download archiving resource. HttpCode: {res.StatusCode} - Message: {res.ReasonPhrase}";
       }
