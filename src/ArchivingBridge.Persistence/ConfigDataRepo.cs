@@ -235,7 +235,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.RouteParams))
         .ToListAsync();
 
-    if (configSettings.Any())
+    if (!configSettings.Any())
     {
       return res;
     }
