@@ -20,6 +20,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     private readonly ILogger<ConfigValidationService> _logger;
     private readonly IValidationService _validationService;
     #endregion
+
+    #region Constants
+    protected const string ADAPTER = "adapter";
+    protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
+    protected const string ADAPTER_TYPE = "adapterType";
+    #endregion
+
     #region Constructor
     /// <summary>
     /// Constructor
@@ -201,6 +208,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     /// <returns></returns>
     public List<ValidationResult> ValidateAdapterSection(string? adapterType, Dictionary<string, JsonDocument>? settings)
     {
+      bool IsArchParamvalidationRequired = false;
+      if (settings != null && settings.TryGetValue(ADAPTER, out var adaperJsonDocument)
+&& adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
+      {
+        IsArchParamvalidationRequired = true;
+      }
       List<ValidationResult> validationResults = new List<ValidationResult>();
       switch (adapterType)
       {
@@ -222,6 +235,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
           validationResults.AddRange(_validationService.Validate(fsAdapter));
           validationResults.AddRange(_validationService.Validate(fsAdapter.UIInformation));
           validationResults.AddRange(HandleAdditionalProperties(new List<ConfigDataModelValidation>() { fsAdapter, fsAdapter.UIInformation }));
+          if (IsArchParamvalidationRequired)
+          { validationResults.AddRange(_validationService.ValidateArchiveRouteParameters(fsAdapter.ArchiveRouteParameters)); }
           break;
         default:
           validationResults.Add(new ValidationResult("Invalid AdapterType"));

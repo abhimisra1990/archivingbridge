@@ -28,6 +28,31 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
       Validator.TryValidateObject(model, context, results, validateAllProperties: true);
       return results;
     }
+
+    /// <summary>
+    /// / validate archiveRouteParameters
+    /// </summary>
+    /// <param name="ArchiveRouteParameters"></param>
+    /// <returns></returns>
+    public List<ValidationResult> ValidateArchiveRouteParameters(Dictionary<string, string> ArchiveRouteParameters)
+    {
+      var results = new List<ValidationResult>();
+
+      // Validate the count of items in archiveRouteParameters
+      if (ArchiveRouteParameters != null)
+      {
+        if (ArchiveRouteParameters.Count == 0 && ArchiveRouteParameters.Count > 5)
+        {
+          results.Add(new ValidationResult("archiveRouteParameters must contain at least 1 items. and not greater than 5"));
+        }
+      }
+      else
+      {
+        results.Add(new ValidationResult("Invalid archiveRouteParameters "));
+      }
+      return results;
+    }
+
     /// <summary>
     /// Validate all Guid identifiers. 
     /// </summary>
