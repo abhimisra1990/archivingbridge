@@ -23,7 +23,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     /// <exception cref="NotImplementedException"></exception>
     public List<ValidationResult> Validate<T>(T model)
     {
-      var results = new List<ValidationResult>();
+      var results = new List<ValidationResult>();    
       var context = new ValidationContext(model, serviceProvider: null, items: null);
       Validator.TryValidateObject(model, context, results, validateAllProperties: true);
       return results;
