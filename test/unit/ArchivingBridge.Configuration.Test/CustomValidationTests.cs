@@ -401,7 +401,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
 
       // Assert
-      Assert.AreEqual(new ValidationResult("MyDictionary must be a non-empty dictionary if present in the request."), result);
+      Assert.AreEqual("MyDictionary must be a non-empty property if present in the request.", result.ErrorMessage);
     }
 
     [TestMethod]
@@ -423,7 +423,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
 
       // Assert
-      Assert.AreEqual(new ValidationResult("MyDictionary must be a non-empty dictionary if present in the request."), result);
+      Assert.AreEqual("MyDictionary must be a non-empty property if present in the request.", result.ErrorMessage);
     }
 
     [TestMethod]
@@ -466,7 +466,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
 
       // Assert
-      Assert.AreEqual(new ValidationResult("Invalid input. Please check the request and try again."), result);
+      Assert.AreEqual("Invalid input. Please check the request and try again.", result.ErrorMessage);
     }
 
     public class MyModel

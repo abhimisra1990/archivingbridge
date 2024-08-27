@@ -37,7 +37,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation.CustomValidations
           {
             return ValidationResult.Success!;
           }
-          return new ValidationResult($"{_propertyName} must be a non-empty dictionary if present in the request.");
+          return new ValidationResult($"{_propertyName} must be a non-empty property if present in the request.");
         }
       }
 
