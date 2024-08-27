@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+    <PackageReference Include="Moq" Version="4.20.70" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.3.1" />
     <PackageReference Include="MSTest.TestFramework" Version="3.3.1" />
     <PackageReference Include="coverlet.collector" Version="6.0.2">
@@ -20,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.csproj" />
+    <ProjectReference Include="..\..\..\src\ArchivingBridge.Adapter.ProductionArchive\ArchivingBridge.Adapter.ProductionArchive.csproj" />
     <ProjectReference Include="..\..\..\src\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj" />
   </ItemGroup>
 
