@@ -27,7 +27,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       result.Update(ResponseCodes.InternalError, "There was an internal processing error. Please check the appropriate log for detailed information.");
     }

@@ -71,7 +71,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return false;
     }
@@ -250,7 +250,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   //  }
   //  catch (Exception ex)
   //  {
-  //    _logger.LogError(ex, null);
+  //    _logger.LogError(ex, ex.Message);
 
   //    pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
   //    pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";
