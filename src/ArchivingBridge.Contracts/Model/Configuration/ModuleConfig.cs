@@ -32,6 +32,7 @@ public class ModuleConfig
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }
 
+  [JsonIgnore]
   public JToken? RouteParams { get; set; }
 
   public static class Sections
