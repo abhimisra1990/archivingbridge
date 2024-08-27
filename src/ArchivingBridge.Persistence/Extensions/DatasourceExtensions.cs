@@ -66,12 +66,10 @@ public static class DatasourceExtensions
   /// <returns>Context builder handler.</returns>
   public static Action<DbContextOptionsBuilder> GetOptions(this DatasourceInfo ds)
   {
-    var logger = LoggerFactory.Create(builder => builder.AddConsole()).CreateLogger("GetOptions");
 
     var type = Assembly.Load(ds.MigrationAssembly)?.GetType(ds.InitTypeName);
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;
-    logger.LogDebug($"Created instance of type: {type?.FullName}");
 
     return builder => inst?.Initialize(builder, ds);
   }
