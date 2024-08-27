@@ -13,6 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
 
     #region Constants
     private const int DEFAULT_STRING_LENGTH = 100;
+    private const string INPUT_JSON_KEY = "JsonString";
     #endregion
     /// <summary>
     /// Data Annotation validation method for models.
@@ -23,33 +24,32 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     /// <exception cref="NotImplementedException"></exception>
     public List<ValidationResult> Validate<T>(T model)
     {
-      var results = new List<ValidationResult>();    
+      var results = new List<ValidationResult>();
+      if (model == null)
+        return results;
       var context = new ValidationContext(model, serviceProvider: null, items: null);
       Validator.TryValidateObject(model, context, results, validateAllProperties: true);
       return results;
     }
-
     /// <summary>
-    /// / validate archiveRouteParameters
+    /// Data Annotation validation method for models
     /// </summary>
-    /// <param name="ArchiveRouteParameters"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <param name="model"></param>
+    /// <param name="inputData"></param>
     /// <returns></returns>
-    public List<ValidationResult> ValidateArchiveRouteParameters(Dictionary<string, string> ArchiveRouteParameters)
+    public List<ValidationResult> Validate<T>(T model, string? inputData)
     {
       var results = new List<ValidationResult>();
+      if (model == null)
+        return results;
 
-      // Validate the count of items in archiveRouteParameters
-      if (ArchiveRouteParameters != null)
-      {
-        if (ArchiveRouteParameters.Count == 0 && ArchiveRouteParameters.Count > 5)
+      var inputValue = new Dictionary<object, object?>()
         {
-          results.Add(new ValidationResult("archiveRouteParameters must contain at least 1 items. and not greater than 5"));
-        }
-      }
-      else
-      {
-        results.Add(new ValidationResult("Invalid archiveRouteParameters "));
-      }
+            { INPUT_JSON_KEY, inputData }
+        };
+      var context = new ValidationContext(model, serviceProvider: null, items: inputValue);
+      Validator.TryValidateObject(model, context, results, validateAllProperties: true);
       return results;
     }
 
@@ -79,7 +79,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     /// <returns>List<ValidationResult></returns>
     public List<ValidationResult> ValidateString(string paramName, string paramValue, List<ValidationResult> validationResults, int maxStringLength = DEFAULT_STRING_LENGTH)
     {
-      if(validationResults==null)
+      if (validationResults == null)
         validationResults = new List<ValidationResult>();
 
       if (string.IsNullOrWhiteSpace(paramValue) || paramValue.Length > maxStringLength)

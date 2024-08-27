@@ -3,6 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using Bosch.Nexeed.ArchivingBridge.Validation;
+using Bosch.Nexeed.ArchivingBridge.Validation.CustomValidations;
 
 namespace Bosch.Nexeed.ArchivingBridge.Settings
 {
@@ -49,9 +50,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
     public string UniqueDatePropertyName { get; set; } = null!;
 
     [JsonPropertyName("archiveRouteParameters")]
+    [ValidateIfPresent("archiveRouteParameters", ErrorMessage = "'archiveRouteParameters' must not be null if present.")]
     [ValidateDictionaryCount(5, nameof(ArchiveRouteParameters))]
     [ValidateDictionaryLength(400, nameof(ArchiveRouteParameters))]
-    public Dictionary<string, string> ArchiveRouteParameters { get; set; } = null!;
+    public Dictionary<string, string> ArchiveRouteParameters { get; set; } = new Dictionary<string, string>();
 
     [JsonPropertyName("uiInformation")]
     [Required(AllowEmptyStrings = false, ErrorMessage = "'uiInformation' field is required")]

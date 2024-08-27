@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Bosch.Nexeed.ArchivingBridge.Validation;
+using Bosch.Nexeed.ArchivingBridge.Validation.CustomValidations;
 
 namespace ArchivingBridge.Configuration.Validation.Tests
 {
@@ -343,4 +344,135 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       Assert.AreEqual(ValidationResult.Success, result, "Expected validation to pass for non-dictionary value.");
     }
   }
+
+
+  [TestClass]
+  public class ValidateIfPresentAttributeTests
+  {
+    public class TestableValidateIfPresentAttribute : ValidateIfPresentAttribute
+    {
+      public TestableValidateIfPresentAttribute(string properyName) : base(properyName)
+      {
+      }
+
+      public ValidationResult IsValidPublic(object? value, ValidationContext validationContext)
+      {
+        return IsValid(value, validationContext);
+      }
+    }
+    [TestMethod]
+    public void IsValid_ShouldReturnSuccess_WhenPropertyIsPresentAndNonEmptyDictionary()
+    {
+      // Arrange
+      var jsonString = "{\"MyDictionary\": {\"key1\": \"value1\"}}";
+      var attribute = new TestableValidateIfPresentAttribute("MyDictionary");
+      var model = new MyModel
+      {
+        MyDictionary = new Dictionary<string, string> { { "key1", "value1" } }
+      };
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+            {
+                { "JsonString", jsonString }
+            });
+
+      // Act
+      var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
+
+      // Assert
+      Assert.AreEqual(ValidationResult.Success, result);
+    }
+
+    [TestMethod]
+    public void IsValid_ShouldReturnError_WhenPropertyIsPresentAndEmptyDictionary()
+    {
+      // Arrange
+      var jsonString = "{\"MyDictionary\": {}}";
+      var attribute = new TestableValidateIfPresentAttribute("MyDictionary");
+      var model = new MyModel
+      {
+        MyDictionary = new Dictionary<string, string>()
+      };
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+            {
+                { "JsonString", jsonString }
+            });
+
+      // Act
+      var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
+
+      // Assert
+      Assert.AreEqual(new ValidationResult("MyDictionary must be a non-empty dictionary if present in the request."), result);
+    }
+
+    [TestMethod]
+    public void IsValid_ShouldReturnError_WhenPropertyIsPresentAndValueIsNotDictionary()
+    {
+      // Arrange
+      var jsonString = "{\"MyDictionary\": {\"key1\": \"value1\"}}";
+      var attribute = new TestableValidateIfPresentAttribute("MyDictionary");
+      var model = new MyModel
+      {
+        MyDictionary = "Not a dictionary" // Wrong type
+      };
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+            {
+                { "JsonString", jsonString }
+            });
+
+      // Act
+      var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
+
+      // Assert
+      Assert.AreEqual(new ValidationResult("MyDictionary must be a non-empty dictionary if present in the request."), result);
+    }
+
+    [TestMethod]
+    public void IsValid_ShouldReturnSuccess_WhenPropertyIsNotPresent()
+    {
+      // Arrange
+      var jsonString = "{\"OtherProperty\": {\"key1\": \"value1\"}}";
+      var attribute = new TestableValidateIfPresentAttribute("MyDictionary");
+      var model = new MyModel
+      {
+        MyDictionary = new Dictionary<string, string>()
+      };
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+            {
+                { "JsonString", jsonString }
+            });
+
+      // Act
+      var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
+
+      // Assert
+      Assert.AreEqual(ValidationResult.Success, result);
+    }
+
+    [TestMethod]
+    public void IsValid_ShouldReturnError_WhenJsonStringIsNull()
+    {
+      // Arrange
+      var attribute = new TestableValidateIfPresentAttribute("MyDictionary");
+      var model = new MyModel
+      {
+        MyDictionary = new Dictionary<string, string>()
+      };
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+            {
+                { "JsonString", null }
+            });
+
+      // Act
+      var result = attribute.IsValidPublic(model.MyDictionary, validationContext);
+
+      // Assert
+      Assert.AreEqual(new ValidationResult("Invalid input. Please check the request and try again."), result);
+    }
+
+    public class MyModel
+    {
+      public object MyDictionary { get; set; } // For testing purposes
+    }
+  }
+
 }
