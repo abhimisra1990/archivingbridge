@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ArchivingBridge.Messaging\ArchivingBridge.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\src\ArchivingBridge.Persistence.SqlServer\ArchivingBridge.Persistence.SqlServer.csproj" />
     <ProjectReference Include="..\..\..\src\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
   </ItemGroup>
 
