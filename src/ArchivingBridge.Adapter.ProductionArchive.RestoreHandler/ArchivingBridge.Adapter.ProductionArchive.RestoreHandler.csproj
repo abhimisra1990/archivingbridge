@@ -13,6 +13,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>ArchivingBridge.Adapter.ProductionArchive.Test</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ArchivingBridge.Adapter.Shared\ArchivingBridge.Adapter.Shared.csproj" />
     <ProjectReference Include="..\ArchivingBridge.Shared\ArchivingBridge.Shared.csproj" />
   </ItemGroup>
