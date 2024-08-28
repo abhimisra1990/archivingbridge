@@ -1,0 +1,24 @@
+﻿using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
+
+namespace ArchivingBridge.Adapter.ZipFileHandler.Test
+{
+  [TestClass]
+  public class ArchivingItemTests
+  {
+    [TestMethod]
+    public void Constructor_ShouldInitializePropertiesCorrectly_WithIdentifierDocIdAndArchiveName()
+    {
+      var identifier = "test-identifier";
+      var docId = "test-doc-id";
+      var archiveName = "test-archive.zip";
+      var uniqueDateName = "test-date";
+
+      var item = new ArchivingItem(identifier, docId, archiveName, uniqueDateName);
+
+      Assert.AreEqual(identifier, item.Identifier);
+      Assert.AreEqual(docId, item.DocId);
+      Assert.AreEqual(archiveName, item.ArchiveName);
+      Assert.AreEqual(uniqueDateName, item.UniqueDateName);
+    }
+  }
+}
