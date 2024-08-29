@@ -9,23 +9,24 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
   {
     /// <summary>
     /// Validate & Compare Archive Route Parameters
-    /// Handled Backward Compatibility
     /// </summary>
     /// <param name="payload"></param>
     /// <param name="archiveRouteParamsFromDb"></param>
     /// <returns>true/false</returns>
     public static bool ValidateAndCompareArchiveRouteParameters(ArchivingExportRequestPayload? payload, JToken? archiveRouteParamsFromDb)
     {
-      // Extract the archive route parameters from the payload's meta info items
-      var archiveRouteParametersToken = payload?.ExtractMetaInfoItems()?[Constants.ARCHIVE_ROUTE_PARAMS];
+      // Extract the archive route parameters from the payload's source
+      var archiveRouteParametersToken = payload?.ExtractSourceInfo();
+      return CaseInsensitiveEquals(archiveRouteParametersToken, archiveRouteParamsFromDb);
+    }
 
-      // If either the token or the parameters from the database are null, assume compatibility for backward compatibility
-      if (archiveRouteParametersToken == null)
-      {
-        return true;
-      }
+    private static bool CaseInsensitiveEquals(JToken? token1, JToken? token2)
+    {
+      // Convert both tokens to lowercase strings and compare
+      var token1String = token1?.ToString().Trim();
+      var token2String = token2?.ToString().Trim();
 
-      return JToken.DeepEquals(archiveRouteParametersToken, archiveRouteParamsFromDb);
+      return string.Equals(token1String, token2String, StringComparison.InvariantCultureIgnoreCase);
     }
   }
 }

@@ -375,7 +375,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
             {"uniquepart_id", "abcd"},
             {"serial_number", "xyz"}
           },
-          Source = "test:source",
+          Source = "{\"Plant\":\"FeS\",\"Product\":\"ABS8\"}",
           ContentHash = contentHash
         }
       };

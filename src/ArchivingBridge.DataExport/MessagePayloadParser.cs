@@ -5,15 +5,32 @@ using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport
 {
+  /// <summary>
+  /// Extract nested items from payload
+  /// </summary>
   public static class MessagePayloadParser
   {
-    public static JToken? ExtractMetaInfoItems(this ArchivingExportRequestPayload? payload)
+    /// <summary>
+    /// extract source nested json item
+    /// </summary>
+    /// <param name="payload"></param>
+    /// <returns></returns>
+    /// <exception cref="MessagePayloadFormatException"></exception>
+    public static JToken? ExtractSourceInfo(this ArchivingExportRequestPayload? payload)
     {
+      var source = payload?.ContentInfo?.Source;
       //Validation and parsing values
-      if (payload == null) return null;
+      if (string.IsNullOrWhiteSpace(source)) return null;
 
-      var metaInfoItems = payload.ContentInfo.MetaInfoItems;
-      return JObject.FromObject(metaInfoItems) ?? throw new MessagePayloadFormatException("Nested 'metaInfoItems' object was not found in message payload json");
+      try
+      {
+        return JToken.Parse(source);
+      }
+      catch (Exception)
+      {
+        throw new MessagePayloadFormatException("Nested 'source' is invalid json in message payload json");
+      }
+      
     }
   }
 }
