@@ -1,10 +1,13 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.IO.Compression;
+using System.Net;
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model;
+using Bosch.Nexeed.ArchivingBridge.Validation;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
@@ -53,6 +56,15 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
 
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
+       
+      var validator = new ZipFileValidator(client);
+ 
+      if (!await validator.IsZipFile(targetUrl))
+      {
+        pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
+        pr.Message = $"Failed to download archiving resource due to its not a zip file";
+        return pr;
+      }
 
       var res = await client.GetAsync(new Uri(targetUrl));
 
@@ -81,6 +93,5 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   {
     return url.Replace(placeholder, val);
   }
-
-
+ 
 }
