@@ -9,6 +9,7 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.CustomEventArgs;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
+using Bosch.Nexeed.ArchivingBridge.Validation;
 using ICSharpCode.SharpZipLib.Zip;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
@@ -1131,7 +1132,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         _workers!.ReportProgress(0);
       }
     }
-
+ 
     /// <summary>
     /// Process a zil file stream
     /// Check for valid Archive Importr zip file, Check signature, get binary files, submit to WCF Service for Import
@@ -1252,6 +1253,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     private void ProcessZipFile(FileInfo file)
     {
       if ((_workers != null) && _workers.CancellationPending)
+        return;
+
+      if(!ZipFileValidator.IsZipFile(file))
         return;
 
       var profiler = new Profiler($"ProcessZipFile: {file.Name}");
