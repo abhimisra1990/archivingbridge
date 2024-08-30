@@ -93,7 +93,7 @@ public static class ServiceExtensions
     {
       app.UseSwaggerUI(c =>
       {
-        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+        c.RoutePrefix = "swagger";
         c.SwaggerEndpoint("v1/archivingbridge-openapi.json", "v1");
       });
     }
