@@ -2,13 +2,14 @@
 
 using System.Text.Json;
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.OpenId.Common;
-using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiController]
 [Produces("application/json")]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/config")]
+[Authorize]
 public class ConfigurationController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeConfiguration";
@@ -29,7 +31,7 @@ public class ConfigurationController : BaseController
   private readonly IConfigValidator _configValidator;
 
   /// <inheritdoc />
-  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IConfigValidator configValidator) : base(logger, mediator, tenantAccessor)
+  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IConfigValidator configValidator, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService)
   {
     _configStore = configStore;
     _exportManager = exportManager;
@@ -49,16 +51,25 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> ReloadConfig([FromRoute] Guid identifier)
   {
     try
     {
+
+      if (!await IsAuthorized(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
 
       #endregion
       var cfg = await _configStore.Read(identifier);
@@ -96,17 +107,25 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status409Conflict)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
     try
     {
+
+      if (!await IsAuthorized(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
 
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(settings), settings } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(settings), settings } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
         return BadRequest(errors);
+      }
 
       #endregion
       var res = await _configStore.Create(settings, TenantId);
@@ -143,16 +162,24 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(settings), settings } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(settings), settings } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
 
       #endregion
       settings.Identifier = identifier;
@@ -191,17 +218,25 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> UpdateSection([FromRoute] Guid identifier, [FromRoute] string section, [FromBody] JsonDocument content)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
 
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { section, content } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { section, content } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
 
       #endregion
       var res = await _configStore.UpdateSetting(identifier, section, content);
@@ -231,16 +266,24 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
       #endregion
       var res = await _configStore.Read(identifier);
       if (res != null)
@@ -271,16 +314,24 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier, [FromRoute] string section)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(section), section } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier }, { nameof(section), section } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
       #endregion
       var res = await _configStore.ReadSection(identifier, section);
       if (res != null)
@@ -310,16 +361,24 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Delete([FromRoute] Guid identifier)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations.
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(identifier), identifier } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
       #endregion
       var res = await _configStore.Delete(identifier);
       if (res)
@@ -349,18 +408,26 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
-  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]  
   public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations. 
 
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
 
       #endregion
 
@@ -392,17 +459,25 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
   {
     try
     {
+      if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+      {
+        return Forbid();
+      }
+
       #region Input Validations. 
 
-      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
-      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      var validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
+      var errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", errors);
+
         return BadRequest(errors);
+      }
 
       #endregion
 
@@ -421,5 +496,4 @@ public class ConfigurationController : BaseController
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
-
 }

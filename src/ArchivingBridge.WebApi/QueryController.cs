@@ -2,7 +2,9 @@
 
 using System.Text.Json.Serialization;
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.OpenId.Common;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -13,12 +15,13 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiController]
 [Produces("application/json")]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/query")]
+[Authorize]
 public class QueryController : BaseController
 {
+  protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeQuery";
+  protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:query";
   /// <inheritdoc />
-  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor) { }
-
-
+  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService) { }
 
   [HttpPost("{moduleId}")]
   [Consumes("application/json")]
@@ -32,6 +35,10 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
+    if (!await IsAuthorized(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+    {
+      return Forbid();
+    }
 
     return Ok(new QueryResponse());
   }

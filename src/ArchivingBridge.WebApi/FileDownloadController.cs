@@ -5,6 +5,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:config";
     private readonly IConfigDataRepo _configStore;
     private readonly IExportManager _exportManager;
-    public FileDownloadController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager) : base(logger, mediator, tenantAccessor)
+    public FileDownloadController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService)
     {
       _configStore = configStore;
       _exportManager = exportManager;
@@ -40,7 +41,13 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     {
       try
       {
-        string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");
+        var isAutorized = IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE);
+        if (!isAutorized.Result)
+        {
+          return Forbid();
+        }
+
+        var resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");
         var filePath = Path.Combine(resourceFolderPath, fileName);
 
         var fileBytes = System.IO.File.ReadAllBytes(filePath);
