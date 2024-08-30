@@ -73,7 +73,7 @@ public static class ServiceExtensions
   {
     app.UseSwagger(options =>
     {
-      options.RouteTemplate = $"swagger/{{documentName}}/archivingbridge-openapi.json";
+      //options.RouteTemplate = $"swagger/{{documentName}}/archivingbridge-openapi.json";
       options.PreSerializeFilters.Add((swagger, httpReq) =>
       {
         if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
@@ -93,8 +93,8 @@ public static class ServiceExtensions
     {
       app.UseSwaggerUI(c =>
       {
-        c.RoutePrefix = "swagger";
-        c.SwaggerEndpoint("v1/archivingbridge-openapi.json", "v1");
+        //c.RoutePrefix = "docs/api";
+        c.SwaggerEndpoint("v1/swagger.json", "ArchivingBridge API - v1");
       });
     }
 
