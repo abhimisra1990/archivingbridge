@@ -21,6 +21,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
       if (DatabaseCreationContext.DatabaseType == DatasourceTypes.ORACLE)
       {
         var cnn = Database.GetDbConnection();
+        Console.WriteLine("====connection===="+cnn.ConnectionString);
         if (cnn.State != System.Data.ConnectionState.Open)
         {
           cnn.Open();
