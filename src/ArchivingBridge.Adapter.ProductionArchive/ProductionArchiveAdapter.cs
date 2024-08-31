@@ -8,6 +8,7 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -32,6 +33,8 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _bundleLockObj = new object();
   private int _reenterCopyProcessCount = 0;
+  private readonly IDelayProvider _delayProvider;
+
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ProductionArchiveAdapter"/> class.
@@ -40,12 +43,13 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <param name="mediator">The mediator.</param>
   /// <param name="loggerFactory">The logger factory.</param>
   /// <param name="dsConfig">The ds configuration.</param>
-  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory, IDatasourceConfig dsConfig)
+  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory, IDatasourceConfig dsConfig, IDelayProvider delayProvider)
   {
     _logger = logger;
     _mediator = mediator;
     _loggerFactory = loggerFactory;
     _dsConfig = dsConfig;
+    _delayProvider = delayProvider;
   }
 
   /// <inheritdoc />
@@ -83,7 +87,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     _running = true;
 
-    _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator);
+    _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator,_delayProvider);
 
     _logger.LogInformation($"MetadataExtractor successfully initialized.");
 
@@ -119,7 +123,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         }
 
         Task.Run(() => ProcessRecords(records));
-        Thread.Sleep(SleepTimeProcessing);
+        _delayProvider.Sleep(SleepTimeProcessing);
         continue;
       }
 
@@ -223,7 +227,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     else
     {
-      Thread.Sleep(SleepTimeReenterProcess);
+      _delayProvider.Sleep(SleepTimeReenterProcess);  
     }
 
     lock (_bundleLockObj)

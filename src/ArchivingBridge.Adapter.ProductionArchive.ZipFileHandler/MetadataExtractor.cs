@@ -12,6 +12,7 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ZfhConstants = ArchivingBridge.Adapter.ZipFileHandler.Constants.Constants;
@@ -44,6 +45,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     private readonly ILogger _logger;
     private readonly IMediator _mediator;
+    private readonly IDelayProvider _delayProvider;
+
 
     #endregion Private Var(s)
 
@@ -86,10 +89,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!
     /// or
     /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.</exception>
-    public MetadataExtractor(ProdArchiveConfig prodArchiveConfig, ILogger logger, IMediator mediator)
+    public MetadataExtractor(ProdArchiveConfig prodArchiveConfig, ILogger logger, IMediator mediator, IDelayProvider delayProvider)
     {
       _logger = logger;
       _mediator = mediator;
+      _delayProvider = delayProvider;
 
       _logger.LogInformation($"Extracting meta data started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
@@ -177,7 +181,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       ProcessArchivingItems(archivingItems);
 
-      Thread.Sleep(250);
+      _delayProvider.Sleep(250);
       LogMeasurement();
 
       _logger.LogInformation("Step 4: Export to prod.Archive finished.");
@@ -598,7 +602,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       do
       {
-        Thread.Sleep(ThreadSleepMilliseconds);
+        _delayProvider.Sleep(ThreadSleepMilliseconds);
         failedArchivingItems = new List<ArchivingItem>(ciProdArchiveAccessor.GetFailedArchivingItems(archivingItems, ciProdArchiveAccessor.IdentifierColumnName));
 
       } while (failedArchivingItems.Any() && (stopWatchTimeOut.Elapsed.TotalMinutes < ciProdArchiveTimeOutMinutes));
@@ -770,7 +774,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         streamWriter.Flush();
         streamWriter.Close();
 
-        Thread.Sleep(500);
+        _delayProvider.Sleep(500);
       }
       catch (Exception exc)
       {
@@ -781,7 +785,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         File.Delete(filePath);
 
-        Thread.Sleep(500);
+        _delayProvider.Sleep(500);
       }
 
       return true;
@@ -791,15 +795,24 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// Securely deletes a file.
     /// </summary>
     /// <param name="filePath">The file path.</param>
-    private void SecurelyDeleteFile(string filePath)
+    public virtual void SecurelyDeleteFile(string filePath)
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
         File.Delete(filePath);
 
-        Thread.Sleep(500);
+        // checks for the existence of the file and attempts to delete it multiple times with a delay of 500 milliseconds.
+        if (File.Exists(filePath))
+        {
+          _delayProvider.Sleep(500);  
+        }
+        else
+        {
+          break;
+        }
       }
     }
+
 
     /// <summary>
     /// Determines whether the specified path is invalid.
