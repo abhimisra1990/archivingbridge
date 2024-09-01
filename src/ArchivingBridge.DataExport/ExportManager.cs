@@ -40,7 +40,7 @@ public class ExportManager : IExportManager
                  try
                  {
                    // get appropriate target arch object & notify for processing
-                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
+                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification).GetAwaiter().GetResult();
                    if (succeeded)
                    {
                      _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", exportNotification.Identifier, exportNotification.ConfigKey);
@@ -68,7 +68,7 @@ public class ExportManager : IExportManager
   {
     _exportMessageProcessor.ItemProcessed += ArchivingItemProcessingRequested;
 
-    return Initialize();
+    return Initialize().GetAwaiter().GetResult();
   }
 
   public void Stop()
@@ -77,13 +77,11 @@ public class ExportManager : IExportManager
   }
 
   /// <inheritdoc />
-  public bool Initialize(Guid? configKey = null)
+  public async Task<bool> Initialize(Guid? configKey = null)
   {
     try
     {
-      var moduleConfigs = _configDataRepo.ReadAll()
-                                         .GetAwaiter()
-                                         .GetResult();
+      var moduleConfigs = await _configDataRepo.ReadAll();
 
       if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
@@ -95,7 +93,7 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        var res = InitializeAdapter(item!, configKey);
+        var res = await InitializeAdapter(item!, configKey);
 
         // Skip config element
         if (res == null) continue;
@@ -138,36 +136,27 @@ public class ExportManager : IExportManager
     Stop();
   }
 
-
-  internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
+  internal async Task<bool?> InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
-    IArchivingAdapter? adapter = null;
-    if (configKey != null)
+    if (configKey != null && configKey.Value != item.Identifier)
     {
-      // Only process config set with provided config identifier - skip all others
-      if (configKey.Value != item.Identifier)
-      {
-        return null;
-      }
-
-      if (_adapters.ContainsKey(configKey.Value))
-      {
-        adapter = _adapters[configKey.Value];
-      }
+      return null;
     }
 
-    if (adapter == null)
-      adapter = _adapterResolver.Invoke(item.AdapterType);
-   
+    if (_adapters.TryGetValue(item.Identifier, out var adapter))
+    {
+      return true;
+    }
 
-    if (!adapter.Initialize(item))
+    adapter = _adapterResolver.Invoke(item.AdapterType);
+
+    if (!await adapter.Initialize(item))
     {
       _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
       return false;
     }
 
-    if (!_adapters.ContainsKey(item.Identifier))
-      _adapters.Add(item.Identifier, adapter);
+    _adapters.Add(item.Identifier, adapter);
 
     return true;
   }

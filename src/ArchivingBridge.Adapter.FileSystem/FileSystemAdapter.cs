@@ -7,6 +7,7 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -21,7 +22,6 @@ public class FileSystemAdapter : IArchivingAdapter
 
   private readonly IMediator _mediator;
   private readonly ILogger<FileSystemAdapter> _logger;
-  private readonly ILoggerFactory _loggerFactory;
 
   private Guid? _configKey;
   private readonly Queue<ExportNotification> _exportNotifications = new();
@@ -31,6 +31,8 @@ public class FileSystemAdapter : IArchivingAdapter
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _reEnterProcLockObj = new object();
   private int _reenterCopyProcessCount = 0;
+  private readonly IDelayProvider _delayProvider;
+
 
   /// <summary>
   /// Initializes a new instance of the <see cref="FileSystemAdapter"/> class.
@@ -38,26 +40,23 @@ public class FileSystemAdapter : IArchivingAdapter
   /// <param name="logger">The logger.</param>
   /// <param name="mediator">The mediator.</param>
   /// <param name="loggerFactory">The logger factory.</param>
-  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
+  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator, IDelayProvider delayProvider)
   {
     _logger = logger;
     _mediator = mediator;
-    _loggerFactory = loggerFactory;
+    _delayProvider = delayProvider;
+
   }
 
   /// <inheritdoc />
-  public bool ProcessRequest(ExportNotification exportNotification)
+  public async Task<bool> ProcessRequest(ExportNotification exportNotification)
   {
-    lock (_exportNotifications)
-    {
-      _exportNotifications.Enqueue(exportNotification);
-    }
-
-    return true;
+    _exportNotifications.Enqueue(exportNotification);
+    return await Task.FromResult(true);
   }
 
   /// <inheritdoc />
-  public bool Initialize(ModuleConfig? config)
+  public async Task<bool> Initialize(ModuleConfig? config)
   {
     _configKey = config?.Identifier;
 
@@ -92,7 +91,7 @@ public class FileSystemAdapter : IArchivingAdapter
       _workers.Add(Task.Run(WorkOffQueue));
     }
 
-    return true;
+    return await Task.FromResult(true);
   }
 
   /// <summary>
