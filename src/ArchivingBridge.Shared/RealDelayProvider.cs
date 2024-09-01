@@ -4,13 +4,13 @@
 // Interface for delay
 public interface IDelayProvider
 {
-  void Sleep(int milliseconds);
+    Task SleepAsync(int milliseconds);
 }
 
 public class RealDelayProvider : IDelayProvider
 {
-  public void Sleep(int milliseconds)
-  {
-    Thread.Sleep(milliseconds);
-  }
+    public async Task SleepAsync(int milliseconds)
+    {
+        await Task.Delay(milliseconds);
+    }
 }

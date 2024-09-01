@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
@@ -16,8 +15,6 @@ namespace ArchivingBridge.Adapter.ProductionArchive.Test;
 public class ProductionArchiveAdapterTests
 {
   private Mock<IMediator>? _mediatorMock;
-  private Mock<ILoggerFactory>? _loggerFactoryMock;
-  private Mock<IDatasourceConfig>? _dsConfigMock;
   private Mock<ILogger<ProductionArchiveAdapter>>? _loggerMock;
   private ProductionArchiveAdapter? _productionArchiveAdapter;
   private Mock<IDelayProvider>? _delayProviderMock;
@@ -26,19 +23,15 @@ public class ProductionArchiveAdapterTests
   public void Setup()
   {
     _mediatorMock = new Mock<IMediator>();
-    _loggerFactoryMock = new Mock<ILoggerFactory>();
-    _dsConfigMock = new Mock<IDatasourceConfig>();
     _loggerMock = new Mock<ILogger<ProductionArchiveAdapter>>();
     _delayProviderMock = new Mock<IDelayProvider>();
 
     // Setup the delay provider to do nothing on Sleep
-    _delayProviderMock.Setup(dp => dp.Sleep(It.IsAny<int>())).Callback<int>((_) => { /* Do nothing */ });
+    _delayProviderMock.Setup(dp => dp.SleepAsync(It.IsAny<int>())).Callback<int>((_) => { /* Do nothing */ });
 
     _productionArchiveAdapter = new ProductionArchiveAdapter(
         _loggerMock.Object,
         _mediatorMock.Object,
-        _loggerFactoryMock.Object,
-        _dsConfigMock.Object,
         _delayProviderMock.Object
     );
   }
@@ -72,7 +65,7 @@ public class ProductionArchiveAdapterTests
 
     // Assert
     Assert.IsTrue(result);
-    _delayProviderMock?.Verify(dp => dp.Sleep(It.IsAny<int>()), Times.AtLeastOnce);
+    _delayProviderMock?.Verify(dp => dp.SleepAsync(It.IsAny<int>()), Times.AtLeastOnce);
 
   }
 
