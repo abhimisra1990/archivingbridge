@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using Bosch.Nexeed.ArchivingBridge.Validation;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Moq.Protected;
 
@@ -8,6 +9,19 @@ namespace ArchivingBridge.Configuration.Test;
 [TestClass]
 public class ZipFileValidatorTests
 {
+  private readonly Mock<HttpClient> _httpClientMock;
+  private readonly Mock<ILogger<ZipFileValidator>> _loggerMock;
+  private readonly ZipFileValidator zipFileValidator;
+
+  public ZipFileValidatorTests()
+  {
+    _httpClientMock = new Mock<HttpClient>();
+    _loggerMock = new Mock<ILogger<ZipFileValidator>>();
+
+    zipFileValidator = new ZipFileValidator(_httpClientMock.Object, _loggerMock.Object);
+
+  }
+
   [TestMethod]
   public void IsZipFile_ValidZipFile_ReturnsTrue()
   {
@@ -15,10 +29,10 @@ public class ZipFileValidatorTests
     var file = new FileInfo("./Resources/test.zip");
 
     // Act
-    var result = ZipFileValidator.IsZipFile(file);
+    var result = zipFileValidator.IsZipFile(file);
 
     // Assert
-    Assert.IsTrue(result);
+    Assert.IsTrue(result.Result);
   }
 
   [TestMethod]
@@ -28,10 +42,10 @@ public class ZipFileValidatorTests
     var file = new FileInfo("./Resources/test");
 
     // Act
-    var result = ZipFileValidator.IsZipFile(file);
+    var result = zipFileValidator.IsZipFile(file);
 
     // Assert
-    Assert.IsFalse(result);
+    Assert.IsFalse(result.Result);
   }
 
   [TestMethod]
@@ -54,7 +68,7 @@ public class ZipFileValidatorTests
       BaseAddress = new Uri("http://example.com/"),
     };
 
-    var validator = new ZipFileValidator(httpClient);
+    var validator = new ZipFileValidator(httpClient,_loggerMock.Object);
 
     // Act
     bool result = await validator.IsZipFile("http://example.com/zipfile.zip");
@@ -78,15 +92,9 @@ public class ZipFileValidatorTests
            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
            .ReturnsAsync(response);
 
-    var httpClient = new HttpClient(handler.Object)
-    {
-      BaseAddress = new Uri("http://example.com/"),
-    };
-
-    var validator = new ZipFileValidator(httpClient);
-
+       
     // Act
-    bool result = await validator.IsZipFile("http://example.com/invalidzipfile.zip");
+    bool result = await zipFileValidator.IsZipFile("http://example.com/invalidzipfile.zip");
 
     // Assert
     Assert.IsFalse(result);

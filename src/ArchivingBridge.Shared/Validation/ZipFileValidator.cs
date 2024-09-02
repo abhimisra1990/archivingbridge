@@ -1,4 +1,6 @@
-﻿namespace Bosch.Nexeed.ArchivingBridge.Validation;
+﻿using Microsoft.Extensions.Logging;
+
+namespace Bosch.Nexeed.ArchivingBridge.Validation;
 
 /// <summary>
 /// Validates ZIP files.
@@ -6,10 +8,12 @@
 public class ZipFileValidator
 {
   private readonly HttpClient _httpClient;
+  private readonly ILogger<ZipFileValidator> _logger;
 
-  public ZipFileValidator(HttpClient httpClient)
+  public ZipFileValidator(HttpClient httpClient, ILogger<ZipFileValidator> logger)
   {
     _httpClient = httpClient;
+    _logger = logger;
   }
 
   /// <summary>
@@ -17,7 +21,7 @@ public class ZipFileValidator
   /// </summary>
   /// <param name="file">The file to validate.</param>
   /// <returns>True if the file is a valid ZIP file, false otherwise.</returns>
-  public static bool IsZipFile(FileInfo file)
+  public async Task<bool> IsZipFile(FileInfo file)
   {
     byte[] expectedSignature = { 0x50, 0x4B, 0x03, 0x04 };
     byte[] fileSignature = new byte[4];
@@ -26,12 +30,12 @@ public class ZipFileValidator
     {
       using (FileStream fileStream = file.OpenRead())
       {
-        fileStream.Read(fileSignature, 0, 4);
+        await fileStream.ReadAsync(fileSignature, 0, 4);
       }
     }
-    catch (IOException)
+    catch (IOException ex)
     {
-      // Handle file read error
+      _logger.LogError(ex, null);
       return false;
     }
 
@@ -56,6 +60,7 @@ public class ZipFileValidator
 
         if (fileContent.Length < 2)
         {
+          _logger.LogWarning("File is too small to contain a ZIP signature {length}", fileContent.Length);
           return false; // File is too small to contain a ZIP signature
         }
 
@@ -65,11 +70,12 @@ public class ZipFileValidator
         return CheckZipSignature(fileSignature, expectedSignature);
       }
     }
-    catch (HttpRequestException)
+    catch (HttpRequestException exception)
     {
+      _logger.LogError(exception, null);
       return false;
     }
-
+    _logger.LogWarning("The file content does not match the ZIP signature or the request was not successful");
     return false; // The file content does not match the ZIP signature or the request was not successful
   }
 
@@ -82,7 +88,6 @@ public class ZipFileValidator
         return false;
       }
     }
-
     return true;
   }
 }
