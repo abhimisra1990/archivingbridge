@@ -11,18 +11,19 @@ using Moq;
 
 namespace ArchivingBridge.Adapter.ProductionArchive.Test;
 
-[TestClass]
-public class ProductionArchiveAdapterTests
-{
+  [TestClass]
+  public class ProductionArchiveAdapterTests
+  {
   private Mock<IMediator>? _mediatorMock;
   private Mock<ILogger<ProductionArchiveAdapter>>? _loggerMock;
   private ProductionArchiveAdapter? _productionArchiveAdapter;
   private Mock<IDelayProvider>? _delayProviderMock;
 
-  [TestInitialize]
-  public void Setup()
-  {
-    _mediatorMock = new Mock<IMediator>();
+    [TestInitialize]
+    public void Setup()
+    {
+      _loggerMock = new Mock<ILogger<ProductionArchiveAdapter>>();
+      _mediatorMock = new Mock<IMediator>();
     _loggerMock = new Mock<ILogger<ProductionArchiveAdapter>>();
     _delayProviderMock = new Mock<IDelayProvider>();
 
@@ -34,25 +35,25 @@ public class ProductionArchiveAdapterTests
         _mediatorMock.Object,
         _delayProviderMock.Object
     );
-  }
+    }
 
-  [TestMethod]
+    [TestMethod]
   public void ProcessRequest_ShouldEnqueueExportNotification()
-  {
+    {
     // Arrange
     var exportNotification = new ExportNotification();
 
-    // Act
+      // Act
     var result = _productionArchiveAdapter?.ProcessRequest(exportNotification);
 
-    // Assert
+      // Assert
     Assert.IsTrue(result?.Result);
-  }
+    }
 
 
-  [TestMethod]
+    [TestMethod]
   public void Initialize_ValidModuleConfig_ReturnsTrue()
-  {
+    {
     // Arrange
     var moduleConfig = GetModuleConfig();
     var exportDataBundle = GetExportDataBundle();
@@ -60,19 +61,19 @@ public class ProductionArchiveAdapterTests
     _mediatorMock?.Setup(m => m.Send(It.IsAny<ExportBundleRequest>(), It.IsAny<CancellationToken>()))
            .ReturnsAsync(new List<ExportDataBundle>() { exportDataBundle });
 
-    // Act
+      // Act
     var result = _productionArchiveAdapter?.Initialize(moduleConfig);
 
     // Assert
     Assert.IsTrue(result?.Result);
     _delayProviderMock?.Verify(dp => dp.SleepAsync(It.IsAny<int>()), Times.AtLeastOnce);
 
-  }
+    }
 
-  [TestMethod]
+    [TestMethod]
   public void Initialize_ValidModuleConfig_WithExportNotification_ReturnsTrue()
-  {
-    // Arrange
+    {
+      // Arrange
     var moduleConfig = GetModuleConfig();
     var exportDataBundle = GetExportDataBundle();
 
@@ -132,11 +133,11 @@ public class ProductionArchiveAdapterTests
       Identifier = Guid.NewGuid()
     };
 
-    // Act
+      // Act
     _productionArchiveAdapter?.ProcessRequest(exportNotification);
     var result = _productionArchiveAdapter?.Initialize(moduleConfig);
 
-    // Assert
+      // Assert
     Assert.IsTrue(result?.Result);
   }
 
@@ -235,7 +236,7 @@ public class ProductionArchiveAdapterTests
       Settings = new Dictionary<string, JsonDocument>
            {
                { "adapter", JsonDocument.Parse(JsonSerializer.Serialize(prodArchiveConfig)) } 
-           }
+    }
     };
 
     return moduleConfig;
