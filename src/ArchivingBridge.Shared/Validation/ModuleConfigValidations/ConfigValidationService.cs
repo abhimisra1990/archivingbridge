@@ -20,6 +20,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     private readonly ILogger<ConfigValidationService> _logger;
     private readonly IValidationService _validationService;
     #endregion
+
+
     #region Constructor
     /// <summary>
     /// Constructor
@@ -105,8 +107,26 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
       //Validate AdapterType
       string adapterType = moduleConfig.AdapterType.ToLower();
       validationResult.AddRange(ValidateAdapterSection(adapterType, moduleConfig.Settings));
-    
+
       return validationResult;
+    }
+
+    /// <summary>
+    /// Handle /validate extra properties present in the request
+    /// </summary>
+    /// <param name="contentFormat"></param>
+    /// <returns></returns>
+    /// <exception cref="NotImplementedException"></exception>
+    private List<ValidationResult> HandleAdditionalProperties(List<ConfigDataModelValidation> configDatas)
+    {
+      if (configDatas == null)
+        return new List<ValidationResult>();
+
+      return configDatas
+          .Where(configData => configData?.AdditionalData != null)
+          .SelectMany(configData => configData.AdditionalData
+              .Select(property => new ValidationResult($"Invalid property '{property.Key}' found in the request")))
+          .ToList();
     }
 
     /// <summary>
@@ -154,6 +174,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
       [
         .. _validationService.Validate(contentFormat),
         .. _validationService.Validate(contentFormat.Schema),
+        .. HandleAdditionalProperties(new List<ConfigDataModelValidation>() { contentFormat, contentFormat.Schema })
       ];
       return validationResults;
     }
@@ -165,7 +186,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     /// <returns></returns>
     public List<ValidationResult> ValidateModuleSection(Module module)
     {
-      List<ValidationResult> validationResults = [.. _validationService.Validate(module)];
+      List<ValidationResult> validationResults =
+      [
+        .. _validationService.Validate(module),
+        .. HandleAdditionalProperties(new List<ConfigDataModelValidation>() { module })
+      ];
       return validationResults;
     }
 
@@ -189,11 +214,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
           validationResults.AddRange(_validationService.Validate(proAdapter.ExportSettings));
           validationResults.AddRange(_validationService.Validate(proAdapter.DataTypes));
           validationResults.AddRange(_validationService.Validate(proAdapter.CmdSettings));
+          validationResults.AddRange(HandleAdditionalProperties(
+            new List<ConfigDataModelValidation>() {
+              proAdapter, proAdapter.UIInformation, proAdapter.ImportSettings, 
+              proAdapter.ExportSettings, proAdapter.DataTypes, proAdapter.CmdSettings }));
           break;
         case GlobalConst.SupportedArchivingSystems.FileSystem:
           FileAdapter fsAdapter = settings.GetFileAdapterSettings();
-          validationResults.AddRange(_validationService.Validate(fsAdapter));
+          validationResults.AddRange(_validationService.Validate(fsAdapter, settings.GetJsonStringForSection(Sections.Adapter)));
           validationResults.AddRange(_validationService.Validate(fsAdapter.UIInformation));
+          validationResults.AddRange(HandleAdditionalProperties(new List<ConfigDataModelValidation>() { fsAdapter, fsAdapter.UIInformation }));
           break;
         default:
           validationResults.Add(new ValidationResult("Invalid AdapterType"));

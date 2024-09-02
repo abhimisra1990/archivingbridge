@@ -2,24 +2,24 @@
 #if DEBUG
 
 using Bosch.Foundation.Abstractions;
+using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.OpenId.Common;
-using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 
-
-
 [ApiVersion("1.0")]
 [ApiController]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
+[Authorize]
 public class DataExportController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeExport";
@@ -29,12 +29,11 @@ public class DataExportController : BaseController
   private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
   /// <inheritdoc />
-  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor, ICorrelationIdAccessor correlationIdAccessor) : base(logger, mediator, tenantAccessor)
+  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor, ICorrelationIdAccessor correlationIdAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService)
   {
     _exportManager = exportManager;
     _correlationIdAccessor = correlationIdAccessor;
   }
-
 
   [HttpPost]
   [Route("{moduleId}")]
@@ -44,17 +43,23 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Process([FromRoute] string moduleId, [FromBody] List<Guid> bufferItems)
   {
+    if (!await IsAuthorized(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+    {
+      return Forbid();
+    }
+
     if (moduleId == null)
     {
-      throw new ArgumentNullException(nameof(moduleId));
+      _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", "moduleId is null");
+      return BadRequest("moduleId is not valid.");
     }
 
     if (bufferItems == null)
     {
-      throw new ArgumentNullException(nameof(bufferItems));
+      _logger.LogSecurityWarning(SecurityLogExtensions.SecurityEvents.INPUT_VALIDATION_FAILED, "Input Validation Failed.", "bufferItems is null");
+      return BadRequest("bufferItems is not valid.");
     }
 
     EvalCorrelationId();
@@ -62,9 +67,8 @@ public class DataExportController : BaseController
     var cfg = await _mediator.Send(new ModuleConfigRequest()
     {
       ModuleId = moduleId,
-      TenantId = _tenantAccessor.TenantId
+      TenantId = _tenantAccessors.TenantId
     });
-
 
     foreach (var bufferItem in bufferItems)
     {
@@ -79,7 +83,6 @@ public class DataExportController : BaseController
     return Ok();
   }
 
-
   [HttpGet]
   [Route("bundles")]
   [ProducesResponseType(typeof(ExportDataBundle), StatusCodes.Status200OK)]
@@ -87,9 +90,13 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
+    if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+    {
+      return Forbid();
+    }
+
     EvalCorrelationId();
 
     var bundles = await _mediator.Send(new ExportBundleRequest());
@@ -105,9 +112,13 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
+    if (!await IsAuthorized(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
+    {
+      return Forbid();
+    }
+
     EvalCorrelationId();
 
     var res = await _mediator.Send(new ExportBundleDelete()
