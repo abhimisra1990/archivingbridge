@@ -1,11 +1,9 @@
 ﻿using System.Net;
 using System.Security.Claims;
-using System.Text;
 using ArchivingBridge.IntegrationTests;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -67,25 +65,10 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
       await context.ConfigSettings.AddAsync(configSetting);
       await context.SaveChangesAsync();
 
-      // Set up the ClaimsPrincipal with necessary claims
-      var claims = new[]
-      {
-            new Claim(ClaimTypes.Name, "test user"),
-            new Claim(ClaimTypes.Role, "Administrator"),
-            new Claim("TenantId", TenantId.ToString())  // Example claim
-        };
-      var identity = new ClaimsIdentity(claims, "TestAuthType");
-      var claimsPrincipal = new ClaimsPrincipal(identity);
-
-      var httpContext = new DefaultHttpContext
-      {
-        User = claimsPrincipal
-      };
-
       // Mock the IAuthorizationService to always return success
       var mockAuthorizationService = new Mock<IAuthorizationService>();
       mockAuthorizationService
-          .Setup(auth => auth.AuthorizeAsync(claimsPrincipal, It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
+          .Setup(auth => auth.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
           .ReturnsAsync(AuthorizationResult.Success);
 
       // Replace the real AuthorizationService with the mocked one
@@ -97,9 +80,6 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
 
         });
       }).CreateClient();
-
-      var byteArray = Encoding.ASCII.GetBytes("username:password1234");
-      client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
 
       // Act
       response = await client.GetAsync(CONFIG_URI + MODULEID);
