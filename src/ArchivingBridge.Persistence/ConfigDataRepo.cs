@@ -65,7 +65,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         ModuleId = cs.ModuleId,
         TenantId = cs.TenantId.ToString(),
         Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData),
-        RouteParams = GetJToken(cs.ModuleConfig)
+        ModuleConfiguration = GetJToken(cs.ModuleConfig)
       });
     }
 
