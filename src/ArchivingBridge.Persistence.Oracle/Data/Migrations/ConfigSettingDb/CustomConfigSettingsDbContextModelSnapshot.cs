@@ -43,16 +43,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
                         .HasColumnName("LASTCHANGED");
 
+                    b.Property<string>("ModuleConfig")
+                        .HasMaxLength(400)
+                        .HasColumnType("NVARCHAR2(400)")
+                        .HasColumnName("MODULECONFIG");
+
                     b.Property<string>("ModuleId")
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("NVARCHAR2(80)")
                         .HasColumnName("MODULEID");
-
-                    b.Property<string>("RouteParams")
-                        .HasMaxLength(400)
-                        .HasColumnType("NVARCHAR2(400)")
-                        .HasColumnName("ROUTEPARAMS");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("RAW(16)")
@@ -60,9 +60,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
 
                     b.HasKey("Identifier");
 
-                    b.HasIndex(new[] { "TenantId", "ModuleId", "RouteParams" }, "IX_ConfigSettings")
+                    b.HasIndex(new[] { "TenantId", "ModuleId", "ModuleConfig" }, "IX_ConfigSettings")
                         .IsUnique()
-                        .HasFilter("\"ROUTEPARAMS\" IS NOT NULL");
+                        .HasFilter("\"MODULECONFIG\" IS NOT NULL");
 
                     b.ToTable("ABR_CFG_SETTINGS", (string)null);
                 });
