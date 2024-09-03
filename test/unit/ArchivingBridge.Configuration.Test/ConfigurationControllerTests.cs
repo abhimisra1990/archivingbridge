@@ -73,7 +73,7 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsNullOrWhitespace()
+  public async Task GetConfigurationData_ReturnsBadRequest_WhenModuleIdIsNullOrWhitespace()
   {
     //Arrange
     var validationErrors = new List<string?> { "Invalid identifier" };
@@ -83,7 +83,7 @@ public class ConfigurationControllerTests
     var moduleId = " ";
 
     // Act
-    var result = await _controller.ReadModuleConfig(moduleId);
+    var result = await _controller.GetConfigurationData(moduleId);
     // Assert
     var badRequestResult = result as BadRequestObjectResult;
     Assert.IsNotNull(badRequestResult);
@@ -94,7 +94,7 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsForbid()
+  public async Task GetConfigurationData_ReturnsForbid()
   {
     //Arrange
     var httpContextWrong = new Mock<HttpContext>();
@@ -106,7 +106,7 @@ public class ConfigurationControllerTests
     var moduleId = " ";
 
     // Act
-    var result = await _controller.ReadModuleConfig(moduleId);
+    var result = await _controller.GetConfigurationData(moduleId);
     // Assert
     var forbidResult = result as ForbidResult;
     Assert.IsNotNull(forbidResult);
@@ -117,7 +117,7 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsTooLong()
+  public async Task GetConfigurationData_ReturnsBadRequest_WhenModuleIdIsTooLong()
   {
     //Arrange
     var validationErrors = new List<string?> { "Invalid identifier" };
@@ -126,7 +126,7 @@ public class ConfigurationControllerTests
        .Returns(validationErrors);
 
     // Act
-    var result = await _controller.ReadModuleConfig(InValidModuleId);
+    var result = await _controller.GetConfigurationData(InValidModuleId);
     // Assert
     var badRequestResult = result as BadRequestObjectResult;
     Assert.IsNotNull(badRequestResult);
@@ -137,11 +137,11 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsNotFound_WhenNoConfigFound()
+  public async Task GetConfigurationData_ReturnsNotFound_WhenNoConfigFound()
   {
-    _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
+    _configStoreMock.Setup(repo => repo.GetConfigurationData(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
     // Act
-    var result = await _controller.ReadModuleConfig(ValidModuleId);
+    var result = await _controller.GetConfigurationData(ValidModuleId);
     // Assert
     Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
   }
@@ -151,11 +151,11 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsOk_WhenConfigFound()
+  public async Task GetConfigurationData_ReturnsOk_WhenConfigFound()
   {
-    _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
+    _configStoreMock.Setup(repo => repo.GetConfigurationData(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
     // Act
-    var result = await _controller.ReadModuleConfig(ValidModuleId);
+    var result = await _controller.GetConfigurationData(ValidModuleId);
     // Assert
     Assert.IsInstanceOfType(result, typeof(OkObjectResult));
   }
@@ -165,11 +165,11 @@ public class ConfigurationControllerTests
   /// <returns></returns>
 
   [TestMethod]
-  public async Task ReadModuleConfig_ReturnsInternalServerError_OnException()
+  public async Task GetConfigurationData_ReturnsInternalServerError_OnException()
   {
-    _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
+    _configStoreMock.Setup(x => x.GetConfigurationData(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
     // Act
-    var result = await _controller.ReadModuleConfig(ValidModuleId);
+    var result = await _controller.GetConfigurationData(ValidModuleId);
     // Assert
     Assert.IsInstanceOfType(result, typeof(ObjectResult));
     Assert.AreEqual(StatusCodes.Status500InternalServerError, ((ObjectResult)result).StatusCode);

@@ -394,14 +394,14 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
-  [HttpGet("module-config/{moduleId}")]
+  [HttpGet("config-data/{moduleId}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
     {
@@ -424,7 +424,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Configurations form the database for the given module id. 
-      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      var res = await _configStore.GetConfigurationData(moduleId, TenantId);
       if (res != null && res.Count > 0)
       {
         return Ok(res);
@@ -444,14 +444,14 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration route params.</returns>
-  [HttpGet("route-params/{moduleId}")]
+  [HttpGet("module-config/{moduleId}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  public async Task<ActionResult> ReadRouteParams([FromRoute] string moduleId)
+  public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
   {
     try
     {
@@ -474,7 +474,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Route Params form the database for the given module id. 
-      var res = await _configStore.ReadRouteParams(moduleId, TenantId);
+      var res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
       if (res != null && res.Count > 0)
       {
         return Ok(res);
