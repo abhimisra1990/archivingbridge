@@ -5,7 +5,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation;
 /// <summary>
 /// Validates ZIP files.
 /// </summary>
-public class ZipFileValidator
+public class ZipFileValidator : IZipFileValidator
 {
   private readonly ILogger<ZipFileValidator> _logger;
   private readonly byte[] _expectedSignature = { 0x50, 0x4B, 0x03, 0x04 };
@@ -48,7 +48,7 @@ public class ZipFileValidator
   {
     if (fileContent.Length < 4)
     {
-      _logger.LogWarning("File is too small to contain a ZIP signature {length}", fileContent.Length);
+      _logger.LogWarning($"File is too small to contain a ZIP signature {fileContent.Length}");
       return false;
     }
 

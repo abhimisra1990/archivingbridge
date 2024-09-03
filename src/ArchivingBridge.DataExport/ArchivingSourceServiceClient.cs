@@ -14,7 +14,6 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
 {
   #region Constants
 
-  //private const string CONTENT_TYPE_ZIP = "application/zip";
   private const string PLACEHOLDER_TENANT_ID = "{tenantId}";
   private const string PLACEHOLDER_ID = "{id}";
 
@@ -27,7 +26,8 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   private readonly ITenantAccessor _tenantAccessor;
   private readonly ICorrelationIdAccessor? _correlationIdAccessor;
   private readonly JsonSerializerOptions? _serializerOptions;
-  private ILogger<ZipFileValidator> logger;
+  private readonly IZipFileValidator _zipFileValidator;
+
 
   #endregion
 
@@ -35,6 +35,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   public ArchivingSourceServiceClient(ILogger<ArchivingSourceServiceClient> logger,
     IHttpClientFactory httpClientFactory,
     ITenantAccessor tenantAccessor,
+    IZipFileValidator zipFileValidator,
     ICorrelationIdAccessor? correlationIdAccessor = null,
     JsonSerializerOptions? serializerOptions = null)
   {
@@ -43,6 +44,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     _tenantAccessor = tenantAccessor;
     _correlationIdAccessor = correlationIdAccessor;
     _serializerOptions = serializerOptions;
+    _zipFileValidator = zipFileValidator;
   }
 
   public async Task<ProcResult<byte[]>> GetData(string id, SourceModuleConfig smc, string tenantId)
@@ -61,9 +63,8 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       if (res.IsSuccessStatusCode)
       {
         byte[] fileContent = await res.Content.ReadAsByteArrayAsync();
-        ZipFileValidator zipFileValidator = new ZipFileValidator(logger);
 
-        if (!await zipFileValidator.IsZipFile(fileContent))
+        if (!await _zipFileValidator.IsZipFile(fileContent))
         {
           pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
           pr.Message = "Failed to download archiving resource due to its not a zip file";
@@ -85,7 +86,6 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
       pr.Message = $"An internal error occurred while downloading archive content data for ID [ {id} ]";
     }
-
     return pr;
   }
 
@@ -93,5 +93,4 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   {
     return url.Replace(placeholder, val);
   }
-
 }

@@ -221,7 +221,7 @@ public class RestoreHandler
   /// <summary>
   /// logger of ZipFileValidator
   /// </summary>
-  private ILogger<ZipFileValidator> logger;
+  private readonly ILogger<ZipFileValidator> logger;
 
   #endregion Private Members
 
