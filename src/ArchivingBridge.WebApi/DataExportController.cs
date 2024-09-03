@@ -20,7 +20,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiController]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
 [Authorize]
-public class DataExportController1 : BaseController
+public class DataExportController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeExport";
   protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:export";
@@ -29,7 +29,7 @@ public class DataExportController1 : BaseController
   private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
   /// <inheritdoc />
-  public DataExportController1(ILogger<DataExportController1> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor, ICorrelationIdAccessor correlationIdAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService)
+  public DataExportController(ILogger<DataExportController> logger, IExportManager exportManager, IMediator mediator, ITenantAccessor tenantAccessor, ICorrelationIdAccessor correlationIdAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService)
   {
     _exportManager = exportManager;
     _correlationIdAccessor = correlationIdAccessor;
