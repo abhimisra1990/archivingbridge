@@ -13,21 +13,21 @@ using Moq;
 namespace ArchivingBridge.Configuration.Tests
 {
   [TestClass]
-  public class DataExportControllerTests
+  public class DataExportControllerTests1
   {
-    private Mock<ILogger<DataExportController>> _loggerMock = null!;
+    private Mock<ILogger<DataExportController1>> _loggerMock = null!;
     private Mock<IExportManager> _exportManagerMock = null!;
     private Mock<IMediator> _mediatorMock = null!;
     private Mock<ITenantAccessor> _tenantAccessorMock = null!;
     private Mock<ICorrelationIdAccessor> _correlationIdAccessorMock = null!;
-    private DataExportController _controller = null!;
+    private DataExportController1 _controller = null!;
     private Mock<IAuthorizationService> _authorizationServiceMock = null!;
     private const string _validTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
 
     [TestInitialize]
     public void Setup()
     {
-      _loggerMock = new Mock<ILogger<DataExportController>>();
+      _loggerMock = new Mock<ILogger<DataExportController1>>();
       _exportManagerMock = new Mock<IExportManager>();
       _mediatorMock = new Mock<IMediator>();
       _tenantAccessorMock = new Mock<ITenantAccessor>();
@@ -46,7 +46,7 @@ namespace ArchivingBridge.Configuration.Tests
       httpContextMock.Setup(c => c.User).Returns(claimsPrincipal);
       httpContextMock.Setup(x => x.User.Identity.IsAuthenticated).Returns(true);
 
-      _controller = new DataExportController(_loggerMock.Object, _exportManagerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _correlationIdAccessorMock.Object, _authorizationServiceMock.Object);
+      _controller = new DataExportController1(_loggerMock.Object, _exportManagerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _correlationIdAccessorMock.Object, _authorizationServiceMock.Object);
       _controller.ControllerContext = new ControllerContext()
       {
         HttpContext = httpContextMock.Object
