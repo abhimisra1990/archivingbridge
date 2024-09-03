@@ -56,20 +56,21 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
 
-      ZipFileValidator zipFileValidator = new ZipFileValidator(client, logger);
-
-      if (!await zipFileValidator.IsZipFile(targetUrl))
-      {
-        pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
-        pr.Message = $"Failed to download archiving resource due to its not a zip file";
-        return pr;
-      }
-
       var res = await client.GetAsync(new Uri(targetUrl));
 
       if (res.IsSuccessStatusCode)
       {
-        pr.Data = await res.Content.ReadAsByteArrayAsync();
+        byte[] fileContent = await res.Content.ReadAsByteArrayAsync();
+        ZipFileValidator zipFileValidator = new ZipFileValidator(logger);
+
+        if (!await zipFileValidator.IsZipFile(fileContent))
+        {
+          pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
+          pr.Message = "Failed to download archiving resource due to its not a zip file";
+          return pr;
+        }
+
+        pr.Data = fileContent;
       }
       else
       {

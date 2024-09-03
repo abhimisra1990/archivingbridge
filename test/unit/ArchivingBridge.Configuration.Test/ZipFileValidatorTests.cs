@@ -1,24 +1,19 @@
-﻿using System.Net;
-using Bosch.Nexeed.ArchivingBridge.Validation;
+﻿using Bosch.Nexeed.ArchivingBridge.Validation;
 using Microsoft.Extensions.Logging;
 using Moq;
-using Moq.Protected;
 
 namespace ArchivingBridge.Configuration.Test;
 
 [TestClass]
 public class ZipFileValidatorTests
 {
-  private readonly Mock<HttpClient> _httpClientMock;
   private readonly Mock<ILogger<ZipFileValidator>> _loggerMock;
-  private readonly ZipFileValidator zipFileValidator;
+  private readonly ZipFileValidator _zipFileValidator;
 
   public ZipFileValidatorTests()
   {
-    _httpClientMock = new Mock<HttpClient>();
     _loggerMock = new Mock<ILogger<ZipFileValidator>>();
-
-    zipFileValidator = new ZipFileValidator(_httpClientMock.Object, _loggerMock.Object);
+    _zipFileValidator = new ZipFileValidator(_loggerMock.Object);
 
   }
 
@@ -29,7 +24,7 @@ public class ZipFileValidatorTests
     var file = new FileInfo("./Resources/test.zip");
 
     // Act
-    var result = zipFileValidator.IsZipFile(file);
+    var result = _zipFileValidator.IsZipFile(file);
 
     // Assert
     Assert.IsTrue(result.Result);
@@ -42,61 +37,57 @@ public class ZipFileValidatorTests
     var file = new FileInfo("./Resources/test");
 
     // Act
-    var result = zipFileValidator.IsZipFile(file);
+    var result = _zipFileValidator.IsZipFile(file);
 
     // Assert
     Assert.IsFalse(result.Result);
   }
 
   [TestMethod]
-  public async Task IsZipFile_ValidZip_ReturnsTrue()
+  public async Task IsZipFile_FileInfo_FileNotFound_LogsErrorAndReturnsFalse()
   {
     // Arrange
-    var responseContent = new byte[] { 0x50, 0x4B, 0x03, 0x04, 0x14, 0x00 }; // Valid ZIP file signature
-    var response = new HttpResponseMessage(HttpStatusCode.OK)
-    {
-      Content = new ByteArrayContent(responseContent)
-    };
-
-    var handler = new Mock<HttpMessageHandler>(MockBehavior.Strict);
-    handler.Protected()
-           .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-           .ReturnsAsync(response);
-
-    var httpClient = new HttpClient(handler.Object)
-    {
-      BaseAddress = new Uri("http://example.com/"),
-    };
-
-    var validator = new ZipFileValidator(httpClient,_loggerMock.Object);
+    FileInfo fileInfo = new FileInfo("nonexistentfile.zip");
 
     // Act
-    bool result = await validator.IsZipFile("http://example.com/zipfile.zip");
+    bool result = await _zipFileValidator.IsZipFile(fileInfo);
+
+    // Assert
+    Assert.IsFalse(result);
+    _loggerMock.Verify(
+        x => x.Log(
+            LogLevel.Error,
+            It.IsAny<EventId>(),
+            It.IsAny<It.IsAnyType>(),
+            It.IsAny<Exception>(),
+            (Func<It.IsAnyType, Exception, string>)It.IsAny<object>()),
+        Times.Once);
+  }
+
+  [TestMethod]
+  public async Task IsZipFile_ByteArray_ValidZip_ReturnsTrue()
+  {
+    // Arrange
+    byte[] validZipSignature = { 0x50, 0x4B, 0x03, 0x04 };
+
+    // Act
+    bool result = await _zipFileValidator.IsZipFile(validZipSignature);
 
     // Assert
     Assert.IsTrue(result);
   }
 
   [TestMethod]
-  public async Task IsZipFile_InvalidZip_ReturnsFalse()
+  public async Task IsZipFile_ByteArray_InvalidZip_ReturnsFalse()
   {
     // Arrange
-    var responseContent = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }; // Invalid ZIP file signature
-    var response = new HttpResponseMessage(HttpStatusCode.OK)
-    {
-      Content = new ByteArrayContent(responseContent)
-    };
+    byte[] invalidZipSignature = { 0x00, 0x01, 0x02, 0x03 };
 
-    var handler = new Mock<HttpMessageHandler>(MockBehavior.Strict);
-    handler.Protected()
-           .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
-           .ReturnsAsync(response);
-
-       
     // Act
-    bool result = await zipFileValidator.IsZipFile("http://example.com/invalidzipfile.zip");
+    bool result = await _zipFileValidator.IsZipFile(invalidZipSignature);
 
     // Assert
     Assert.IsFalse(result);
   }
+
 }

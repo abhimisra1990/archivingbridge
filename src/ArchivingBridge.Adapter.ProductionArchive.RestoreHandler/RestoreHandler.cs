@@ -1261,7 +1261,7 @@ public class RestoreHandler
     if ((_workers != null) && _workers.CancellationPending)
       return;
 
-    ZipFileValidator zipFileValidator = new ZipFileValidator(new HttpClient(), logger);
+    ZipFileValidator zipFileValidator = new ZipFileValidator(logger);
 
     if (!zipFileValidator.IsZipFile(file).GetAwaiter().GetResult())
       return;
