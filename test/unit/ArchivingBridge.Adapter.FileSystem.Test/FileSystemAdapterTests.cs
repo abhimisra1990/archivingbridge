@@ -1,5 +1,10 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
+﻿using System.Reflection;
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
+using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Bosch.Nexeed.ArchivingBridge.Settings;
 using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
@@ -46,5 +51,16 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       // Assert
       Assert.IsTrue(result.Result);
     }
-}
+
+    [TestMethod]
+    public void ProcessRecords_ShouldProcessRecords_WhenRecordExists()
+    {
+      Type type = typeof(FileSystemAdapter);
+      MethodInfo method = type.GetMethod("ProcessRecords", BindingFlags.NonPublic | BindingFlags.Instance);
+      IEnumerable<ExportDataRecord> testRecords = new List<ExportDataRecord>() { new ExportDataRecord() };
+
+      // Act
+      method.Invoke(_fileSystemAdapter, [testRecords]);
+    }
+  }
 }

@@ -88,7 +88,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     for (int i = 0; i < workers; i++)
     {
-      _workers.Add(Task.Run(WorkOffQueue));
+      _workers.Add(WorkOffQueue());
     }
 
     return await Task.FromResult(true);
@@ -97,13 +97,13 @@ public class FileSystemAdapter : IArchivingAdapter
   /// <summary>
   /// Works the off queue.
   /// </summary>
-  private void WorkOffQueue()
+  private async Task WorkOffQueue()
   {
     while (_running)
     {
       if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
       {
-        Task.Run(() => CheckReEnterZipFileCopyProcess(_configKey));
+        await CheckReEnterZipFileCopyProcess(_configKey);
       }
 
       if (_exportNotifications.Count == 0)
@@ -117,7 +117,7 @@ public class FileSystemAdapter : IArchivingAdapter
           _records.Clear();
         }
 
-        Task.Run(() => ProcessRecords(records));
+        await ProcessRecords(records);
         Thread.Sleep(SleepTimeProcessing);
         continue;
       }
@@ -173,7 +173,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Processes the export data records.
   /// </summary>
   /// <param name="records">The export data records.</param>
-  private void ProcessRecords(IEnumerable<ExportDataRecord> records)
+  private async Task ProcessRecords(IEnumerable<ExportDataRecord> records)
   {
     var exportRecords = records as ExportDataRecord[] ?? records.ToArray();
     if (!exportRecords.Any()) return;
