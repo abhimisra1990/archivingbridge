@@ -40,7 +40,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     private ILogger _logger;
 
-    private string _ixarRestorePoint = string.Empty;;
+    private string _ixarRestorePoint = string.Empty;
     private string _ixarArchiveName;
     private string _tableNameTNexeed;
     private string _dateTimeFormat;
