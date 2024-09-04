@@ -21,7 +21,7 @@
     /// <summary>
     /// RestoreOption
     /// </summary>
-    private RestoreOptions _restOptions;
+    private RestoreOptions? _restOptions;
     #endregion
 
     #region Public Properties

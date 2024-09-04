@@ -17,7 +17,7 @@
     /// <summary>
     /// BinFile
     /// </summary>
-    private byte[] _binFile;
+    private byte[] _binFile = new byte[0];
 
     /// <summary>
     /// RestoreOptions
