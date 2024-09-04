@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
   /// </summary>
   public class Profiler
   {
-    private Dictionary<string, Stopwatch> _stopwatches = new Dictionary<string, Stopwatch>();
+    private Dictionary<string, Stopwatch> _stopwatches;
     private readonly Stopwatch _swTotal;
     private StringBuilder _messages;
     private readonly ReaderWriterLockSlim _rwLock = new ReaderWriterLockSlim();
@@ -51,6 +51,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     {
       this.Init(methodName);
       this._swTotal = Stopwatch.StartNew();
+
+      _stopwatches = new Dictionary<string, Stopwatch>();
     }
 
     /// <summary>Creates and starts a new Stopwatch instance.</summary>
