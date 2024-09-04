@@ -7,7 +7,7 @@
     /// <summary>
     /// SystemKey
     /// </summary>
-    private string _systemKey;
+    private string _systemKey = string.Empty;
 
     /// <summary>
     /// FileName

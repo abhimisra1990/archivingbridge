@@ -40,7 +40,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     private ILogger _logger;
 
-    private string _ixarRestorePoint;
+    private string _ixarRestorePoint = string.Empty;;
     private string _ixarArchiveName;
     private string _tableNameTNexeed;
     private string _dateTimeFormat;
@@ -205,7 +205,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
              index < res.Tables[0]
                         .Rows.Count;
              index++)
-          docIds.Add(res.Tables[0].Rows[index]["DOCID"] as string);
+        {
+          string docid = (string) res.Tables[0].Rows[index]["DOCID"] as string;
+          docIds.Add(docid);
+        }
+          
       }
 
       return docIds;

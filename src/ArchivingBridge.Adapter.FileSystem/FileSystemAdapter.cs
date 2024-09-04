@@ -129,7 +129,7 @@ public class FileSystemAdapter : IArchivingAdapter
         item = _exportNotifications.Dequeue();
       }
 
-      CollectItem(item);
+      CollectItem(item).GetAwaiter().GetResult();
     }
 
     _logger.LogInformation("Archiving queue processing stopped!");
