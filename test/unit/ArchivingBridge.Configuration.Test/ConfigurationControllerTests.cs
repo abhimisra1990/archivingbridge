@@ -46,22 +46,33 @@ namespace ArchivingBridge.Configuration.Tests
       _exportManagerMock = new Mock<IExportManager>();
       _validationMock = new Mock<IConfigValidator>();
       _configLoggerMock = new Mock<ILogger<ConfigValidationService>>();
+
       _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
-      _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string,object>>())).Returns(new List<string>());
+      _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string, object>>())).Returns(new List<string>());
       _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, _validationMock.Object);
+      var httpContextMock = new Mock<HttpContext>();
+
+      _controller.ControllerContext = new ControllerContext()
+      {
+        HttpContext = httpContextMock.Object
+      };
     }
     /// <summary>
     /// ModuleId (Null or Empty) Validation unit test method
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsNullOrWhitespace()
+    public async Task GetConfigurationData_ReturnsBadRequest_WhenModuleIdIsNullOrWhitespace()
     {
-      // Arrange
-      var configcontroller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object,new ConfigValidationService(_configLoggerMock.Object,new ValidationService()));
-      string moduleId = " ";
+      //Arrange
+      var validationErrors = new List<string?> { "Invalid identifier" };
+      _validationMock
+         .Setup(v => v.ValidateParameters(It.IsAny<Dictionary<string, object>>()))
+         .Returns(validationErrors);
+      var moduleId = " ";
+
       // Act
-      var result = await configcontroller.ReadModuleConfig(moduleId);
+      var result = await _controller.GetConfigurationData(moduleId);
       // Assert
       var badRequestResult = result as BadRequestObjectResult;
       Assert.IsNotNull(badRequestResult);
@@ -71,14 +82,17 @@ namespace ArchivingBridge.Configuration.Tests
     /// Validate moduleId length unit test method
     /// </summary>
     /// <returns></returns>
-        [TestMethod]
-    public async Task ReadModuleConfig_ReturnsBadRequest_WhenModuleIdIsTooLong()
+    [TestMethod]
+    public async Task GetConfigurationData_ReturnsBadRequest_WhenModuleIdIsTooLong()
     {
-      
-      // Arrange
-      var configcontroller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, new ConfigValidationService(_configLoggerMock.Object, new ValidationService()));
+      //Arrange
+      var validationErrors = new List<string?> { "Invalid identifier" };
+      _validationMock
+         .Setup(v => v.ValidateParameters(It.IsAny<Dictionary<string, object>>()))
+         .Returns(validationErrors);
+
       // Act
-      var result = await configcontroller.ReadModuleConfig(InValidModuleId);
+      var result = await _controller.GetConfigurationData(InValidModuleId);
       // Assert
       var badRequestResult = result as BadRequestObjectResult;
       Assert.IsNotNull(badRequestResult);
@@ -89,11 +103,11 @@ namespace ArchivingBridge.Configuration.Tests
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsNotFound_WhenNoConfigFound()
+    public async Task GetConfigurationData_ReturnsNotFound_WhenNoConfigFound()
     {
-      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
+      _configStoreMock.Setup(repo => repo.GetConfigurationData(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(new List<ModuleConfig>());
       // Act
-      var result = await _controller.ReadModuleConfig(ValidModuleId);
+      var result = await _controller.GetConfigurationData(ValidModuleId);
       // Assert
       Assert.IsInstanceOfType(result, typeof(NotFoundObjectResult));
     }
@@ -103,11 +117,11 @@ namespace ArchivingBridge.Configuration.Tests
     /// </summary>
     /// <returns></returns>
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsOk_WhenConfigFound()
+    public async Task GetConfigurationData_ReturnsOk_WhenConfigFound()
     {
-      _configStoreMock.Setup(repo => repo.ReadModuleConfig(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
+      _configStoreMock.Setup(repo => repo.GetConfigurationData(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
       // Act
-      var result = await _controller.ReadModuleConfig(ValidModuleId);
+      var result = await _controller.GetConfigurationData(ValidModuleId);
       // Assert
       Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
@@ -117,15 +131,14 @@ namespace ArchivingBridge.Configuration.Tests
     /// <returns></returns>
 
     [TestMethod]
-    public async Task ReadModuleConfig_ReturnsInternalServerError_OnException()
+    public async Task GetConfigurationData_ReturnsInternalServerError_OnException()
     {
-      _configStoreMock.Setup(x => x.ReadModuleConfig(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
+      _configStoreMock.Setup(x => x.GetConfigurationData(It.IsAny<string>(), It.IsAny<string>())).ThrowsAsync(new Exception());
       // Act
-      var result = await _controller.ReadModuleConfig(ValidModuleId);
+      var result = await _controller.GetConfigurationData(ValidModuleId);
       // Assert
       Assert.IsInstanceOfType(result, typeof(ObjectResult));
       Assert.AreEqual(StatusCodes.Status500InternalServerError, ((ObjectResult)result).StatusCode);
     }
-      
   }
 }

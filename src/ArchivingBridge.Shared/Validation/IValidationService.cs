@@ -10,6 +10,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
   public interface IValidationService
   {
     List<ValidationResult> Validate<T>(T model);
+    List<ValidationResult> Validate<T>(T model, string? inputData);
     List<ValidationResult> ValidateGuidId(string paramName, Guid Identifier, List<ValidationResult> validationResults);
     List<ValidationResult> ValidateString(string paramName, string paramValue, List<ValidationResult> validationResults, int maxStringLength= 100);
   }

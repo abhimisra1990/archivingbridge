@@ -11,9 +11,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Entities
     /// </summary>
     public string AdapterType { get; set; } = null!;
     /// <summary> 
-    /// Added RouteParams for handling Arch.Route parameters
+    /// Added ModuleConfig for handling Arch.Route parameters
     /// </summary>
-    public string RouteParams { get; set; } = null!;
+    public string? ModuleConfig { get; set; } = null!;
     public string? ConfigData { get; set; }
     public DateTimeOffset LastChanged { get; set; }
     public Guid Identifier { get; set; }

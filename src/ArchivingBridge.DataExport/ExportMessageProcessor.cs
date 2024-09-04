@@ -1,9 +1,11 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using MediatR;
@@ -189,13 +191,23 @@ public class ExportMessageProcessor : IExportMessageProcessor
                              string.Format(ERR_MSG_PROC_NOT_POSSIBLE, request.Context.MsgId, request.Context.MsgSender));
 
     }
+    var payload = (ArchivingExportRequestPayload)request.Context.PayLoad;
 
     // ### Initial request validation
     // #
-    // # Check if if there is an appropriate module configured for the current request
+    // # Check if there is an appropriate module configured for the current request
+    //handle backward compatibility
     // #
-    var modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase));
-
+    //first check for matching configs with ModuelId and Route Params
+    var modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
+                    && PayloadParserHelper.ValidateAndCompareArchiveRouteParameters(payload, m.Item1.RouteParams));
+    //if no matching route params and module id then find matching moduel id and nullable route params
+    if (modWorker == null)
+    {
+      modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
+                    && m.Item1.RouteParams == null);
+    }
+    
     if (modWorker == null)
     {
       _logger.LogWarning($"Received message [ {request.Context.MsgId} ] from unknown sender [ {request.Context.MsgSender} ] or no module configuration defined.");

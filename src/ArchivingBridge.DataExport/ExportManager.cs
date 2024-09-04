@@ -125,7 +125,8 @@ public class ExportManager : IExportManager
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()!,
-          ContentValidation = item.GetContentDataConfig()!
+          ContentValidation = item.GetContentDataConfig()!,
+          RouteParams = item.ModuleConfiguration
         });
 
       }

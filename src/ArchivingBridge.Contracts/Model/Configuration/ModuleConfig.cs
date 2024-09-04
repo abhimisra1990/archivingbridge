@@ -3,33 +3,37 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 
 public class ModuleConfig
 {
-  [Required(AllowEmptyStrings = false)]
+  [Required(AllowEmptyStrings = false, ErrorMessage = "'identifier' is required")]
   [JsonPropertyName("identifier")]
   public Guid Identifier { get; set; }
 
-  [Required(AllowEmptyStrings = false)]
+  [Required(AllowEmptyStrings = false, ErrorMessage = "'moduleId' is required")]
   [StringLength(GlobalConst.ValueDefaults.IdLength, ErrorMessage = GlobalConst.ErrorMessages.IdValExceeded)]
   [JsonPropertyName("moduleId")]
   [MaxLength(100)]
   public string ModuleId { get; set; }
 
-  [Required(AllowEmptyStrings = false)]
+  [Required(AllowEmptyStrings = false, ErrorMessage = "'adapterType' is required")]
   [JsonPropertyName("adapterType")]
   [MaxLength(100)]
   public string AdapterType { get; set; }
 
-  [Required(AllowEmptyStrings = false)]
+  [Required(AllowEmptyStrings = false, ErrorMessage = "'tenantId' is required")]
   [JsonPropertyName("tenantId")]
   [MaxLength(50)]
   public string TenantId { get; set; }
 
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }
+
+  [JsonIgnore]
+  public JToken? ModuleConfiguration { get; set; }
 
   public static class Sections
   {
