@@ -33,7 +33,7 @@ public class ModuleConfig
   public Dictionary<string, JsonDocument>? Settings { get; set; }
 
   [JsonIgnore]
-  public JToken? RouteParams { get; set; }
+  public JToken? ModuleConfiguration { get; set; }
 
   public static class Sections
   {

@@ -43,7 +43,7 @@ namespace ArchivingBridge.Configuration.Tests
         ModuleId = ValidModuleId,
         TenantId = Guid.NewGuid(),
         ConfigData = ValidConfigData,
-        RouteParams= RouteParams
+        ModuleConfig= RouteParams
       };
       _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync(configSetting);
 

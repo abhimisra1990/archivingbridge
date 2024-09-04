@@ -110,7 +110,7 @@ public class ExportManager : IExportManager
           TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()!,
           ContentValidation = item.GetContentDataConfig()!,
-          RouteParams = item.RouteParams
+          RouteParams = item.ModuleConfiguration
         });
 
       }
