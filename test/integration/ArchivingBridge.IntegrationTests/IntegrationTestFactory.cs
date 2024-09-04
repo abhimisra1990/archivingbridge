@@ -1,32 +1,40 @@
 ﻿using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ArchivingBridge.IntegrationTests;
-
-/// <summary>
-/// Common APi test Factory 
-/// </summary>
-public class IntegrationTestFactory : WebApplicationFactory<StartUp>
+namespace ArchivingBridge.IntegrationTests
 {
-
   /// <summary>
-  /// Add Controller related dependencies into IOC
+  /// Common APi test Factory 
   /// </summary>
-  /// <param name="services"></param>
-  /// <param name="enableRabbitMq"></param>
-  private void ConfigureServices(IServiceCollection services)
+  public class IntegrationTestFactory : WebApplicationFactory<StartUp>
   {
-    var config = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+      builder.ConfigureServices(services =>
+      {
+        ConfigureServices(services);
+      });
+    }
 
-    services.AddDatasources(config);
+    /// <summary>
+    /// Add Controller related dependencies into IOC
+    /// </summary>
+    /// <param name="services"></param>
+    /// <param name="enableRabbitMq"></param>
+    private void ConfigureServices(IServiceCollection services )
+    {
+      var config = services.BuildServiceProvider().GetRequiredService<IConfiguration>();
 
-    services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
+      services.AddDatasources(config);
 
-    var sp = services.BuildServiceProvider();
+      services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
+
+      var sp = services.BuildServiceProvider();
+    }
   }
 }
-

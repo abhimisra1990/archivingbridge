@@ -1,4 +1,5 @@
-﻿using Bosch.Foundation.OpenId.Macma;
+﻿using Bosch.Foundation.Diagnostics;
+using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Extensions;
@@ -42,6 +43,7 @@ builder.Services.AddArchivingSystemAdapters();
 builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
 builder.Services.AddDataExportHandling(builder.Configuration);
 
+
 builder.Services.AddDatasources(builder.Configuration);
 
 builder.Services.AddControllers(options =>
@@ -64,4 +66,5 @@ app.MapControllers().AllowAnonymous();
 app.Run();
 
 public partial class StartUp { }
+  
 
