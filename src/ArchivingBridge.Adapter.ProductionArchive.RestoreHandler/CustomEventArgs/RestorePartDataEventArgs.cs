@@ -6,17 +6,17 @@
     /// <summary>
     /// SystemKey
     /// </summary>
-    private string _systemKey;
+    private string _systemKey = string.Empty;
 
     /// <summary>
     /// FileName
     /// </summary>
-    private string _fileName;
+    private string _fileName = string.Empty;
 
     /// <summary>
     /// InputStream
     /// </summary>
-    private string _inputStream;
+    private string _inputStream = string.Empty;
 
     /// <summary>
     /// RestoreOption

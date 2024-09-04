@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
   /// </summary>
   public class Profiler
   {
-    private Dictionary<string, Stopwatch> _stopwatches;
+    private Dictionary<string, Stopwatch> _stopwatches = new Dictionary<string, Stopwatch>();
     private readonly Stopwatch _swTotal;
     private StringBuilder _messages;
     private readonly ReaderWriterLockSlim _rwLock = new ReaderWriterLockSlim();
@@ -62,10 +62,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
       this._rwLock.EnterUpgradeableReadLock();
       try
       {
-        Stopwatch stopwatch;
+        Stopwatch? stopwatch;
         if (this._stopwatches.TryGetValue(id, out stopwatch))
         {
-          stopwatch.Start();
+          stopwatch?.Start();
         }
         else
         {
@@ -97,10 +97,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
       try
       {
         this._rwLock.EnterReadLock();
-        Stopwatch stopwatch;
+        Stopwatch? stopwatch;
         if (!this._stopwatches.TryGetValue(id, out stopwatch))
           return;
-        stopwatch.Stop();
+        stopwatch?.Stop();
       }
       finally
       {

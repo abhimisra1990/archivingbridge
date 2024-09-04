@@ -12,7 +12,7 @@
     /// <summary>
     /// FileName
     /// </summary>
-    private string _fileName;
+    private string _fileName = string.Empty;
 
     /// <summary>
     /// BinFile
