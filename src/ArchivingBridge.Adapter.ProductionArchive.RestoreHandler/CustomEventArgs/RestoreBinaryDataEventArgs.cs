@@ -22,7 +22,7 @@
     /// <summary>
     /// RestoreOptions
     /// </summary>
-    private RestoreOptions _restOptions;
+    private RestoreOptions _restOptions = new();
 
     #endregion Private Members
 
