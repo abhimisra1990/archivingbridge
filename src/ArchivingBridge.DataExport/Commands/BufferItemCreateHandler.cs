@@ -31,7 +31,7 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
     catch (Exception ex)
     {
       Console.WriteLine($"BufferItemCreateHandler: Handle :  {ex.Message}");
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the buffer item creation.");
     }
 
     return Guid.Empty;

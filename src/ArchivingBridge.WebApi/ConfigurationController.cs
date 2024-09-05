@@ -72,7 +72,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -163,7 +163,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -207,7 +207,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
@@ -245,7 +245,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -285,7 +285,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -324,7 +324,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }

@@ -129,7 +129,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     //}
     //catch (Exception ex)
     //{
-    //  _logger.LogError(ex, null);
+    //  _logger.LogError(ex, ex.Message);
 
     //  response.AckCode = ResponseCodes.InternalError;
     //}
@@ -197,7 +197,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
       return false;
     }
     finally
@@ -227,7 +227,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   //  }
   //  catch (Exception ex)
   //  {
-  //    _logger.LogError(ex, null);
+  //    _logger.LogError(ex, ex.Message);
   //  }
 
   //}

@@ -116,7 +116,7 @@ internal class ExportRequestWorker
 
     try
     {
-
+      _logger.LogDebug("Processing item: {ItemId}", item.MsgId);
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
       Console.WriteLine($"meta metaInfoRes : {metaInfoRes}");
@@ -176,7 +176,7 @@ internal class ExportRequestWorker
     catch (Exception ex)
     {
       Console.WriteLine("ExportRequestWorker.ProcessItem() Exception: {0}", ex.Message);
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
     }
 
     return finalRes;
@@ -210,7 +210,7 @@ internal class ExportRequestWorker
     catch (Exception ex)
     {
       Console.WriteLine($"ExportRequestWorker.GetMetaInfo() Exception: {0}", ex.Message);
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
       pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";

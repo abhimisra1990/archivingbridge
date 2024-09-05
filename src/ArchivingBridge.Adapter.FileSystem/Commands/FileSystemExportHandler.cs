@@ -91,17 +91,29 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       var workingTempDirectory = fileSystemConfig.TempDataPath;
       if (!Directory.Exists(workingTempDirectory))
+      {
+        _logger.LogError($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not exist!");
         throw new ArgumentException($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not exist!");
+      }
 
       if (!CanWriteToPath(workingTempDirectory))
+      {
+        _logger.LogError($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not allow write access.");
         throw new ArgumentException($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not allow write access.");
+      }
 
       _archiveRootPath = fileSystemConfig.ArchiveRootPath;
       if (!Directory.Exists(_archiveRootPath))
+      {
+        _logger.LogError($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not exist or access is denied!");
         throw new ArgumentException($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not exist or access is denied!");
+      }
 
       if (!CanWriteToPath(_archiveRootPath))
+      {
+        _logger.LogError($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not allow write access.");
         throw new ArgumentException($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not allow write access.");
+      }
 
       WorkingDirName = string.Empty;
       _workingPath = string.Empty;
@@ -109,6 +121,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       UniqueIdentifierName = fileSystemConfig.UniqueIdentifierPropertyName;
       UniqueDateName = fileSystemConfig.UniqueDatePropertyName;
       ArchivePathPattern = fileSystemConfig.PathPattern;
+
+      _logger.LogInformation($"FileSystemExportHandler initialized with TempDataPath: {workingTempDirectory}, ArchiveRootPath: {_archiveRootPath}");
     }
 
     #endregion Constructor(s)
@@ -221,6 +235,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       {
         zipFileStream = File.Create(zipFilePath);
         zipFileStream.Write(zipContent);
+        _logger.LogInformation($"Zip file \"{zipFileName}\" created successfully at \"{_workingPath}\".");
       }
       catch (Exception exc)
       {
@@ -271,6 +286,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         Thread.Sleep(ThreadSleepTimeFileOps);
 
         SecurelyDeleteFile(zipFilePath);
+
+        _logger.LogInformation($"Zip file \"{zipFileName}\" moved to archive folder \"{archiveFolder}\".");
       }
       catch (Exception exc)
       {
@@ -332,8 +349,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
         Thread.Sleep(ThreadSleepTimeFileOps);
       }
-      catch (Exception)
+      catch (Exception exc)
       {
+        _logger.LogError($"Error writing to path \"{path}\": {exc}");
         return false;
       }
 
@@ -344,6 +362,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         Thread.Sleep(ThreadSleepTimeFileOps);
       }
 
+      _logger.LogInformation($"Successfully wrote to path \"{path}\"");
       return true;
     }
 
@@ -355,7 +374,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        File.Delete(filePath);
+        try
+        {
+          File.Delete(filePath);
+          _logger.LogInformation($"File \"{filePath}\" securely deleted.");
+        }
+        catch (Exception exc)
+        {
+          _logger.LogError($"Error securely deleting file \"{filePath}\": {exc}");
+          throw;
+        }
 
         Thread.Sleep(ThreadSleepTimeFileOps);
       }

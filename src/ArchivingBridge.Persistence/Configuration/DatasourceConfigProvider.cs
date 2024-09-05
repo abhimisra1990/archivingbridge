@@ -22,9 +22,17 @@ public class DatasourceConfigProvider : IDatasourceConfig
   /// <inheritdoc />
   public string GetConnectionString(string key)
   {
-    var section = _configuration.GetDatasourceSection().GetSection(key);
-    var res = section.Get<ConfigurationDbSettings>();
+    try
+    {
+      var section = _configuration.GetDatasourceSection().GetSection(key);
+      var res = section.Get<ConfigurationDbSettings>();
 
-    return res.ConnectionString;
+      return res.ConnectionString;
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, "Error occurred while getting connection string for key: {Key}", key);
+      throw;
+    }
   }
 }

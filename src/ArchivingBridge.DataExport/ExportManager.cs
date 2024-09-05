@@ -60,7 +60,7 @@ public class ExportManager : IExportManager
                  }
                  catch (Exception ex)
                  {
-                   _logger.LogError(ex, null);
+                   _logger.LogError(ex, ex.Message);
                  }
                  _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", exportNotification.Identifier, exportNotification.ConfigKey);
                });
@@ -69,7 +69,7 @@ public class ExportManager : IExportManager
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
     }
   }
 
@@ -139,7 +139,7 @@ public class ExportManager : IExportManager
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
       return false;
     }
 

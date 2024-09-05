@@ -52,7 +52,7 @@ public class FileSystemAdapter : IArchivingAdapter
     {
       _exportNotifications.Enqueue(exportNotification);
     }
-
+    _logger.LogInformation("Export notification enqueued.");
     return true;
   }
 
@@ -82,7 +82,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     _fileSystemExportHandler = new FileSystemExportHandler(fileSystemCfg, _logger, _mediator);
 
-    _logger.LogInformation($"FileSystemExportHandler successfully initialized.");
+    _logger.LogInformation("FileSystemExportHandler successfully initialized.");
 
     // TODO: Get Workers count from config
     int workers = 1;
@@ -102,37 +102,42 @@ public class FileSystemAdapter : IArchivingAdapter
   {
     while (_running)
     {
-      if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
+      try
       {
-        Task.Run(() => CheckReEnterZipFileCopyProcess(_configKey));
-      }
-
-      if (_exportNotifications.Count == 0)
-      {
-        ExportDataRecord[] records;
-
-        lock (_records)
+        if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
         {
-          records = new ExportDataRecord[_records.Count];
-          _records.CopyTo(records);
-          _records.Clear();
+          Task.Run(() => CheckReEnterZipFileCopyProcess(_configKey));
         }
 
-        Task.Run(() => ProcessRecords(records));
-        Thread.Sleep(SleepTimeProcessing);
-        continue;
-      }
+        if (_exportNotifications.Count == 0)
+        {
+          ExportDataRecord[] records;
 
-      ExportNotification item;
-      lock (_exportNotifications)
+          lock (_records)
+          {
+            records = new ExportDataRecord[_records.Count];
+            _records.CopyTo(records);
+            _records.Clear();
+          }
+
+          Task.Run(() => ProcessRecords(records));
+          Thread.Sleep(SleepTimeProcessing);
+          continue;
+        }
+
+        ExportNotification item;
+        lock (_exportNotifications)
+        {
+          item = _exportNotifications.Dequeue();
+        }
+
+        CollectItem(item);
+      }
+      catch (Exception ex)
       {
-        item = _exportNotifications.Dequeue();
+        _logger.LogError(ex, "Error occurred while processing the queue.");
       }
-
-      CollectItem(item);
     }
-
-    _logger.LogInformation("Archiving queue processing stopped!");
   }
 
   /// <summary>
@@ -151,7 +156,6 @@ public class FileSystemAdapter : IArchivingAdapter
         InstanceId = "Default" // Add current POD name/Identifier here
       });
 
-
       if (record == null)
       {
         _logger.LogWarning("Failed to read essential repo data for record identifier {id}", item.Identifier);
@@ -162,10 +166,12 @@ public class FileSystemAdapter : IArchivingAdapter
       {
         _records.Add(record);
       }
+
+      _logger.LogInformation("Record collected for identifier {id}", item.Identifier);
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "Error occurred while collecting the item.");
       throw;
     }
   }
@@ -182,12 +188,12 @@ public class FileSystemAdapter : IArchivingAdapter
     try
     {
       Console.WriteLine($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
-      _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
+      _logger.LogInformation("{count} items to be archived into filesystem in this chunk.", exportRecords.Length);
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "Error occurred while processing records.");
       throw;
     }
   }
@@ -235,6 +241,7 @@ public class FileSystemAdapter : IArchivingAdapter
     }
     else
     {
+      _logger.LogWarning("No export data bundles found for re-entering zip file copy process.");
       Thread.Sleep(SleepTimeReenterProcess);
     }
 
@@ -260,8 +267,9 @@ public class FileSystemAdapter : IArchivingAdapter
 
       if (!sendRes)
       {
-        _logger.LogError($"Could not update export buffer item in database!");
+        _logger.LogError("Could not update export buffer item in database for identifier {id}!", curExportDataItem.Identifier);
       }
     }
+    _logger.LogInformation("Export buffer item set to pending ");
   }
 }
