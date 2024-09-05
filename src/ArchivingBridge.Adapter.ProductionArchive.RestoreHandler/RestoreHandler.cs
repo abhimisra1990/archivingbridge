@@ -290,7 +290,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       if ((_listDocId == null) ||
           string.IsNullOrWhiteSpace(_ixarRestorePoint) || string.IsNullOrWhiteSpace(_ixarArchiveName))
       {
-        _logger.LogWarning("ListDocId is null or restore point/archive name is empty.");
+        _logger.LogWarning("_listDocId is null or restore point/archive name is empty.");
         return;
       }
 
@@ -494,7 +494,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         // Copy Complete Folder.
         CopyFolder(log.Path, targetPath);
       }
-      _logger.LogInformation("Completed MoveFileFolder for {Path}", log.Path);
+      _logger.LogInformation($"Completed MoveFileFolder for {log.Path}");
     }
 
     /// <summary>
@@ -539,9 +539,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         if (DeleteFolder(log.Path))
           log.Deleted = true;
       }
-      _logger.LogInformation("Completed MoveAndDeleteFileFolder for {Path}", log.Path);
+      _logger.LogInformation($"Completed MoveAndDeleteFileFolder for {log.Path}");
     }
-
 
     /// <summary>
     /// Copy the Complete folder with alle subfolder and files
@@ -564,7 +563,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       {
         curFileInfo.CopyTo(targetFolder + DOUBLE_BACKSLASH + curFileInfo.Name, true);
       }
-      _logger.LogInformation("Completed CopyFolder from {Source} to {Target}", sourceFolder, targetFolder);
+      _logger.LogInformation($"Completed CopyFolder from {sourceFolder} to {targetFolder}");
     }
 
     /// <summary>
@@ -598,13 +597,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error in PostSingleFileProcessing for {Path}", log.Path);
+        _logger.LogError(ex, $"Error in PostSingleFileProcessing for {log.Path}");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
         HasErrorOccurred = true;
       }
-      _logger.LogInformation("Completed PostSingleFileProcessing for {Path}", log.Path);
+      _logger.LogInformation($"Completed PostSingleFileProcessing for {log.Path}");
     }
 
     /// <summary>
@@ -632,14 +631,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error in DeleteFileFolder for {Path}", log.Path);
+        _logger.LogError(ex, $"Error in DeleteFileFolder for {log.Path}");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
         if (OnDisplayErrorOccurred != null)
           OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
       }
-      _logger.LogInformation("Completed DeleteFileFolder for {Path}", log.Path);
+      _logger.LogInformation($"Completed DeleteFileFolder for {log.Path}");
     }
 
 
@@ -690,7 +689,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error in ScanDir for {Directory}", dir.FullName);
+        _logger.LogError(ex, $"Error in ScanDir for {dir.FullName}");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
 
@@ -699,7 +698,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         HasErrorOccurred = true;
       }
-      _logger.LogInformation("Completed ScanDir for {Directory}", dir.FullName);
+      _logger.LogInformation($"Completed ScanDir for {dir.FullName}");
     }
 
 
@@ -738,7 +737,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         if (xmlFound)
         {
-
           return 1;
         }
       }
@@ -785,7 +783,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error occurred while validating Result.xml file: {FilePath}", file.FullName);
+        _logger.LogError(ex, $"Error occurred while validating Result.xml file: {file.FullName}");
         return false;
       }
     }
@@ -915,6 +913,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         }
 
         sreader = ReadXmlFile(resultXmlFile, newProcLog, binFiles, checksumIdentical, sreader, profiler, ref binStream);
+        _logger.LogInformation($"ProcessXmlDir completed for directory: {dI.FullName}");
       }
       catch (Exception ex)
       {
@@ -926,7 +925,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
 
         HasErrorOccurred = true;
-        _logger.LogError(ex, "Error occurred during ProcessXmlDir: {0}", dI.FullName);
+        _logger.LogError(ex, $"Error occurred during ProcessXmlDir: {dI.FullName}");
       }
       finally
       {
@@ -944,7 +943,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         profiler.Stop("Finally");
 
         EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
-        _logger.LogInformation("ProcessXmlDir completed for directory: {0}", dI.FullName);
       }
     }
 
@@ -1368,6 +1366,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             }
           }
         }
+        _logger.LogInformation($"Zip file processed: {file.FullName}");
       }
       catch (Exception ex)
       {
@@ -1396,8 +1395,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         profiler.Stop("Finally");
 
         EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
-
-        _logger.LogInformation($"Zip file processed: {file.FullName}");
       }
     }
 
@@ -1451,8 +1448,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           checksumIdentical = true;
           newProcLog.ChecksumCorrect = true;
         }
-
-
         profiler?.Stop("CreateHash");
       }
     }
@@ -1645,17 +1640,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (IOException ex)
       {
-        _logger.LogError(ex, "IOException Error occurred while deleting folder: {0}", path);
+        _logger.LogError(ex, $"IOException Error occurred while deleting folder: {path}");
         return false;
       }
       catch (System.Security.SecurityException)
       {
-        _logger.LogWarning("Security exception occurred while deleting folder: {0}", path);
+        _logger.LogWarning($"Security exception occurred while deleting folder: {path}");
         return false;
       }
       catch (Exception)
       {
-        _logger.LogError("Error occurred while deleting folder: {0}", path);
+        _logger.LogError($"Error occurred while deleting folder: {path}");
         return false;
       }
 
@@ -1745,13 +1740,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           }
         }
 
-        _logger.LogInformation("File downloaded successfully from URL: {0}", url);
+        _logger.LogInformation($"File downloaded successfully from URL: {url}");
 
         return result;
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error occurred while downloading file from URL: {0}", url);
+        _logger.LogError(ex, $"Error occurred while downloading file from URL: {url}");
 
         OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
         OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
@@ -1979,7 +1974,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
       }
     }
-
     #endregion Public Methods
 
   }

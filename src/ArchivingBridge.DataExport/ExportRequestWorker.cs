@@ -116,7 +116,7 @@ internal class ExportRequestWorker
 
     try
     {
-      _logger.LogDebug("Processing item: {ItemId}", item.Id);
+      _logger.LogDebug($"Processing item: {item.MsgId}");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)
@@ -189,7 +189,7 @@ internal class ExportRequestWorker
 
     if (!res)
     {
-      _logger.LogWarning("Failed to finalize Archiving Export request for message [ {msgId} ]. Acknowledge message could not be sent successfully. ", request.Context.MsgId);
+      _logger.LogWarning($"Failed to finalize Archiving Export request for message [ {request.Context.MsgId} ]. Acknowledge message could not be sent successfully. ");
     }
 
   }

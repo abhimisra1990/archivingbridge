@@ -51,8 +51,8 @@ public class FileSystemAdapter : IArchivingAdapter
     lock (_exportNotifications)
     {
       _exportNotifications.Enqueue(exportNotification);
+      _logger.LogInformation("Export notification enqueued.");
     }
-    _logger.LogInformation("Export notification enqueued.");
     return true;
   }
 
@@ -167,7 +167,7 @@ public class FileSystemAdapter : IArchivingAdapter
         _records.Add(record);
       }
 
-      _logger.LogInformation("Record collected for identifier {id}", item.Identifier);
+      _logger.LogInformation($"Record collected for identifier {item.Identifier}");
     }
     catch (Exception ex)
     {
@@ -187,7 +187,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     try
     {
-      _logger.LogInformation("{count} items to be archived into filesystem in this chunk.", exportRecords.Length);
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }
     catch (Exception ex)
@@ -266,7 +266,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
       if (!sendRes)
       {
-        _logger.LogError("Could not update export buffer item in database for identifier {id}!", curExportDataItem.Identifier);
+        _logger.LogError($"Could not update export buffer item in database for identifier {curExportDataItem.Identifier}!");
       }
     }
     _logger.LogInformation("Export buffer item set to pending ");

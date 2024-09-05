@@ -229,9 +229,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         restoreHandler.ExecuteProductionArchiveRestore();
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"An exception occured while verifying archive files - \"{exc.Message}\".");
+        _logger.LogError($"An exception occured while verifying archive files - \"{ex.Message}\".");
         // OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
         success = false;
       }
