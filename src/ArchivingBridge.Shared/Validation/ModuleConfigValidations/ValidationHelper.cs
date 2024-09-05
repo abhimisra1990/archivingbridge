@@ -48,7 +48,23 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
     public static ContentFormat GetContentFormatSection(this IDictionary<string, JsonDocument>? settings)
     {
       return settings?[Sections.ContentFormat]?.Deserialize<ContentFormat>() ?? new ContentFormat();
-    }  
+    }
+    /// <summary>
+    /// Return JsonString
+    /// </summary>
+    /// <param name="settings"></param>
+    /// <returns></returns>
+    public static string? GetJsonStringForSection(this IDictionary<string, JsonDocument>? settings, string sectionName)
+    {
+      try
+      {
+        return settings?[sectionName]?.RootElement.GetRawText();
+      }
+      catch(KeyNotFoundException)
+      {
+        return null;
+      }
+    }
     #endregion
   }
 }

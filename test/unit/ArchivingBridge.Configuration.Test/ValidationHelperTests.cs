@@ -121,5 +121,68 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       Assert.IsNotNull(result);
       // Assert default values if necessary
     }
+
+    [TestMethod]
+    public void GetJsonStringForSection_ShouldReturnJsonString_WhenSectionExists()
+    {
+      // Arrange
+      var settings = new Dictionary<string, JsonDocument>
+            {
+                { "section1", JsonDocument.Parse("{\"key\":\"value\"}") },
+                { "section2", JsonDocument.Parse("{\"anotherKey\":\"anotherValue\"}") }
+            };
+
+      // Act
+      var result = settings.GetJsonStringForSection("section1");
+
+      // Assert
+      Assert.IsNotNull(result);
+      Assert.AreEqual("{\"key\":\"value\"}", result);
+    }
+
+    [TestMethod]
+    public void GetJsonStringForSection_ShouldReturnNull_WhenSectionDoesNotExist()
+    {
+      // Arrange
+      var settings = new Dictionary<string, JsonDocument>
+            {
+                { "section1", JsonDocument.Parse("{\"key\":\"value\"}") }
+            };
+
+      // Act
+      var result = settings.GetJsonStringForSection("nonexistentSection");
+
+      // Assert
+      Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void GetJsonStringForSection_ShouldReturnNull_WhenSettingsIsNull()
+    {
+      // Arrange
+      IDictionary<string, JsonDocument>? settings = null;
+
+      // Act
+      var result = settings.GetJsonStringForSection("section1");
+
+      // Assert
+      Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void GetJsonStringForSection_ShouldReturnNull_WhenJsonDocumentIsNull()
+    {
+      // Arrange
+      var settings = new Dictionary<string, JsonDocument?>
+            {
+                { "section1", null }
+            };
+
+      // Act
+      var result = settings.GetJsonStringForSection("section1");
+
+      // Assert
+      Assert.IsNull(result);
+    }
   }
 }

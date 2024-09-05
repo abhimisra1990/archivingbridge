@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -17,6 +18,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   #region Constants
   protected const string ADAPTER = "adapter";
   protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
+  protected const string ADAPTER_TYPE = "adapterType";
   #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
@@ -63,7 +65,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
         ModuleId = cs.ModuleId,
         TenantId = cs.TenantId.ToString(),
         Settings = string.IsNullOrWhiteSpace(cs.ConfigData) ? null : JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(cs.ConfigData),
-        RouteParams = GetJToken(cs.RouteParams)
+        ModuleConfiguration = GetJToken(cs.ModuleConfig)
       });
     }
 
@@ -76,7 +78,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <param name="moduleId"></param>
   /// <param name="tenantId"></param>
   /// <returns></returns>
-  public async Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId)
+  public async Task<List<ModuleConfig>> GetConfigurationData(string moduleId, string tenantId)
   {
     List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
@@ -108,16 +110,16 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <returns></returns>
   public async Task<Guid> Create(ModuleConfig config, string tenantId)
   {
-    string? routeparams = null;
+    string? moduleConfig = null;
 
     if (config.Settings is not null
  && config.Settings.TryGetValue(ADAPTER, out var adapterJsonDocument)
  && adapterJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
     {
-      routeparams = JsonSerializer.Serialize(archiveRouteParameters);
+      moduleConfig = JsonSerializer.Serialize(archiveRouteParameters);
     }
 
-    var item = Get(config.ModuleId, tenantId, routeparams);
+    var item = Get(config.ModuleId, tenantId, moduleConfig);
     if (item != null)
     {
       // Note: return 0 guid to indicate, that record already exists!
@@ -137,7 +139,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       ConfigData = JsonSerializer.Serialize(config.Settings)
     };
 
-    item.RouteParams = routeparams;
+    item.ModuleConfig = moduleConfig;
     var res = await _dbContext.ConfigSettings.AddAsync(item);
 
     await _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -170,11 +172,11 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument)
       && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
     {
-      item.RouteParams = JsonSerializer.Serialize(archiveRouteParameters);
+      item.ModuleConfig = JsonSerializer.Serialize(archiveRouteParameters);
     }
     else
     {
-      item.RouteParams = null;
+      item.ModuleConfig = null;
     }
     _dbContext.ConfigSettings.Update(item);
     _dbContext.SaveChangesAsync(CancellationToken.None);
@@ -232,17 +234,40 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     return res[section];
   }
 
+  public async Task<List<JsonObject>?> GetModuleConfiguration(string moduleId, string tenantId)
+  {
+    var res = new List<JsonObject>();
+
+    List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
+        .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
+        .ToListAsync();
+
+    if (!configSettings.Any())
+    {
+      return res;
+    }
+
+    res = configSettings
+      .Select(cs => new JsonObject
+      {
+        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
+        [ADAPTER_TYPE] = cs.AdapterType,
+      }).ToList();
+
+    return res;
+  }
+
   #endregion
 
 
-  private ConfigSetting? Get(string moduleId, string tenantId, string? routeparams)
+  private ConfigSetting? Get(string moduleId, string tenantId, string? moduleConfig)
   {
     var tenantGuid = Guid.Parse(tenantId);
     return _dbContext.ConfigSettings
                      .FirstOrDefault(c => c.ModuleId == moduleId &&
                                           c.TenantId == tenantGuid &&
-                                          (c.RouteParams == routeparams ||
-                                           (c.RouteParams == null && routeparams == null)));
+                                          (c.ModuleConfig == moduleConfig ||
+                                           (c.ModuleConfig == null && moduleConfig == null)));
   }
 
   private async Task Delete(ConfigSetting item)
@@ -265,13 +290,14 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     return mc;
   }
 
-  private JToken? GetJToken(string? routeParams)
+  private JToken? GetJToken(string? moduleConfig)
   {
-    if (string.IsNullOrWhiteSpace(routeParams))
+    if (string.IsNullOrWhiteSpace(moduleConfig))
     {
       return null;
     }
 
-    return JToken.Parse(routeParams);
+    return JToken.Parse(moduleConfig);
   }
+
 }

@@ -71,7 +71,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return false;
     }
@@ -193,11 +193,19 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
     // ### Initial request validation
     // #
-    // # Check if if there is an appropriate module configured for the current request
+    // # Check if there is an appropriate module configured for the current request
+    //handle backward compatibility
     // #
+    //first check for matching configs with ModuelId and Route Params
     var modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
                     && PayloadParserHelper.ValidateAndCompareArchiveRouteParameters(payload, m.Item1.RouteParams));
-
+    //if no matching route params and module id then find matching moduel id and nullable route params
+    if (modWorker == null)
+    {
+      modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
+                    && m.Item1.RouteParams == null);
+    }
+    
     if (modWorker == null)
     {
       _logger.LogWarning($"Received message [ {request.Context.MsgId} ] from unknown sender [ {request.Context.MsgSender} ] or no module configuration defined.");
@@ -250,7 +258,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   //  }
   //  catch (Exception ex)
   //  {
-  //    _logger.LogError(ex, null);
+  //    _logger.LogError(ex, ex.Message);
 
   //    pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
   //    pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";

@@ -36,7 +36,6 @@ public class ConfigurationController : BaseController
     _configValidator = configValidator;
   }
 
-
   /// <summary>
   /// Forces the (re-) initialization of a specific configuration-set 
   /// </summary>
@@ -50,7 +49,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> ReloadConfig([FromRoute] Guid identifier)
   {
     try
@@ -73,7 +72,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -97,7 +96,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status409Conflict)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
     try
@@ -139,7 +138,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
     try
@@ -164,7 +163,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -187,7 +186,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> UpdateSection([FromRoute] Guid identifier, [FromRoute] string section, [FromBody] JsonDocument content)
   {
     try
@@ -208,7 +207,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
@@ -227,7 +226,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier)
   {
     try
@@ -246,12 +245,11 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
-
 
   /// <summary>
   /// Gets a specific configuration section for a client module.
@@ -268,7 +266,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Read([FromRoute] Guid identifier, [FromRoute] string section)
   {
     try
@@ -287,7 +285,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -307,7 +305,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> Delete([FromRoute] Guid identifier)
   {
     try
@@ -326,7 +324,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -337,15 +335,15 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
-  [HttpGet("module-config/{moduleId}")]
+  [HttpGet("config-data/{moduleId}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  //[AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
-  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
     {
@@ -359,13 +357,55 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Configurations form the database for the given module id. 
-      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      var res = await _configStore.GetConfigurationData(moduleId, TenantId);
       if (res != null && res.Count > 0)
       {
         return Ok(res);
       }
 
       return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, ex.Message);
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+
+  /// <summary>
+  /// Gets route params setting by module Id.
+  /// </summary>
+  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <returns>Structure of the requested configuration route params.</returns>
+  [HttpGet("module-config/{moduleId}")]
+  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+   public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
+  {
+    try
+    {
+      #region Input Validations. 
+
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
+
+      //Get Route Params form the database for the given module id. 
+      var res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
+      if (res != null && res.Count > 0)
+      {
+        return Ok(res);
+      }
+
+      return NotFound($"No route params configuration found for the specified 'moduleId: {moduleId}'");
     }
     catch (Exception ex)
     {
