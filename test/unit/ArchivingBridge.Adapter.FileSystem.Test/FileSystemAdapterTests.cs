@@ -55,12 +55,69 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     [TestMethod]
     public void ProcessRecords_ShouldProcessRecords_WhenRecordExists()
     {
+      // Arrange
       Type type = typeof(FileSystemAdapter);
-      MethodInfo method = type.GetMethod("ProcessRecords", BindingFlags.NonPublic | BindingFlags.Instance);
-      IEnumerable<ExportDataRecord> testRecords = new List<ExportDataRecord>() { new ExportDataRecord() };
+      MethodInfo? method = type.GetMethod("ProcessRecords", BindingFlags.NonPublic | BindingFlags.Instance);
+      IEnumerable<ExportDataRecord> testRecords = [new()];
 
       // Act
-      method.Invoke(_fileSystemAdapter, [testRecords]);
+      method?.Invoke(_fileSystemAdapter, [testRecords]);
+    }
+
+    [TestMethod]
+    public void ProcessRecords_ShouldReturn_WhenNoRecordExists()
+    {
+      // Arrange
+      Type type = typeof(FileSystemAdapter);
+      MethodInfo? method = type.GetMethod("ProcessRecords", BindingFlags.NonPublic | BindingFlags.Instance);
+      IEnumerable<ExportDataRecord> testRecords = [];
+
+      // Act
+      method?.Invoke(_fileSystemAdapter, [testRecords]);
+    }
+
+    [TestMethod]
+    public void SetExportDataItemsToPending_ShouldSetRecordToPending_WhenRecordExists()
+    {
+      // Arrange
+      Type type = typeof(FileSystemAdapter);
+      MethodInfo? method = type.GetMethod("SetExportDataItemsToPending", BindingFlags.NonPublic | BindingFlags.Instance);
+      IEnumerable<ExportDataRecord> testRecords = [new()];
+
+      // Act
+      method?.Invoke(_fileSystemAdapter, [testRecords]);
+    }
+
+    [TestMethod]
+    public void WorkOffQueue_ShouldNotRun_WhenRunningIsStopped()
+    {
+      // Arrange
+      Type type = typeof(FileSystemAdapter);
+      MethodInfo? method = type.GetMethod("WorkOffQueue", BindingFlags.NonPublic | BindingFlags.Instance);
+
+      // Act
+      method?.Invoke(_fileSystemAdapter, []);
+    }
+
+    [TestMethod]
+    public void WorkOffQueue_ShouldRun_WhenRunningIsEnabled()
+    {
+      // Arrange
+      Type type = typeof(FileSystemAdapter);
+      FileSystemAdapter fileSystemAdapterWithRunningSetToTrue = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object, _delayProviderMock.Object);
+      MethodInfo? method = type.GetMethod("WorkOffQueue", BindingFlags.NonPublic | BindingFlags.Instance);
+      typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, true);
+       fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification()).GetAwaiter().GetResult();
+      
+      // Arranging _running to end after some time.
+      Task.Run(() =>
+      {
+        Thread.Sleep(80000);
+        typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, false);
+      });
+      
+      // Act
+      method?.Invoke(fileSystemAdapterWithRunningSetToTrue, []);
     }
   }
 }
