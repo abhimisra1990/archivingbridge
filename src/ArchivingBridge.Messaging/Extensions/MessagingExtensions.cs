@@ -49,24 +49,19 @@ public static class MessagingExtensions
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
     var section = configuration.GetSection("Messaging");
+    services.Configure<Configuration.MessagingConfiguration>(section);
     services.AddSingleton<ICertificateProvider, CertificateProvider>();
     services.AddOptions<RabbitMqConfiguration>();
     services.Configure<RabbitMqConfiguration>(section.GetSection("Connector"));
     services.Configure<RabbitMqSubscriberConfiguration>(section.GetSection("Subscriber"));
     services.Configure<RabbitMqPublisherConfiguration>(section.GetSection("Publisher"));
     services.Configure<MessageTopicConfig>(section.GetSection("MessageTopics"));
-
-    services.AddSingleton<IPublisher, RabbitMqPublisher>();
-    services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
-
     services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
-
     services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
-
+    services.AddSingleton<IMessageBroker, MessageBroker>();
+    services.AddSingleton<IPublisher, RabbitMqPublisher>();
     services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
     services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
-
-    services.AddSingleton<IPublisher, RabbitMqPublisher>();
 
   }
 

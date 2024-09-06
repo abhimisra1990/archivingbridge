@@ -10,6 +10,7 @@ using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
@@ -46,6 +47,7 @@ var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
 // Just use essential config if migrating only
 var migrateOnly = builder.Configuration.GetSection("Migrate").Value?.ToLower() == "true";
+var messagingEnabled = builder.Configuration.GetSection("MessagingEnabled").Value?.ToLower() == "true";
 if (!migrateOnly)
 {
   // ### Configure general runtime settings
@@ -81,7 +83,7 @@ if (!migrateOnly)
   builder.Services.AddCorrelationIdAccessor(builder.Configuration);
   builder.Services.AddHttpContextAccessor();
 
-  string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
+  var defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
   builder.Services.Configure<DefaultTenantConfig>(t =>
   {
     t.Tenant0 = defaultTenantNo;
@@ -122,6 +124,7 @@ if (!migrateOnly)
 
   // ### Add messaging environment
   builder.Services.AddMessaging(builder.Configuration);
+
 }
 
 var app = builder.Build();
@@ -166,6 +169,15 @@ else
 
   // Swagger
   app.UseFoundationSwagger();
+  if (messagingEnabled)
+  {
+    var brokeService = app.Services.GetService<IMessageBroker>();
+    var initResult = brokeService?.Init()?.GetAwaiter().GetResult();
+    if (initResult?.IsSuccessful == false)
+    {
+      app.Logger.LogError("Messaging initialization failed: {0}", initResult.ErrorMessage);
+    }
+  }
 
   app.Run();
 }
