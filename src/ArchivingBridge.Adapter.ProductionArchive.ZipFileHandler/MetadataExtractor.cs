@@ -525,7 +525,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     protected void LogMeasurement()
     {
       // Calculate throughput
-      var elapsedMilliseconds = _stopWatch.ElapsedMilliseconds;
+      var elapsedMilliseconds = _stopWatch!.ElapsedMilliseconds;
       var archivesPerTime = (_countArchives / ((double)elapsedMilliseconds / 1000));
       _logger.LogInformation($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec");
     }
@@ -556,7 +556,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         message = $"Waiting for CI production archive to process files within time out of {ciProdArchiveTimeOutMinutes} minutes.";
         _logger.LogInformation($"Step 5: {message}");
 
-        var failedArchivingItems = WaitForFailedItems(ciProdArchiveAccessor, archivingItems, ciProdArchiveTimeOutMinutes);
+        var failedArchivingItems = WaitForFailedItems(ciProdArchiveAccessor, archivingItems, ciProdArchiveTimeOutMinutes)!;
 
         ProcessFailedArchivingItems(failedArchivingItems);
 
@@ -772,7 +772,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         Thread.Sleep(500);
       }
-      catch (Exception exc)
+      catch (Exception)
       {
         return false;
       }

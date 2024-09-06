@@ -15,13 +15,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
   {
     #region Member Var(s)
 
-    private Dictionary<string, string> _dataTypeMappings;
+    private Dictionary<string, string>? _dataTypeMappings;
 
-    private Dictionary<string, JsonElement> _dictDynamicJsonData;
-    private Dictionary<string, string> _dictDynamicData;
+    private Dictionary<string, JsonElement>? _dictDynamicJsonData;
+    private Dictionary<string, string>? _dictDynamicData;
     private readonly Dictionary<string, string> _dictConfigData;
 
-    private ILogger _logger;
+    private readonly ILogger? _logger;
 
     #endregion Member Var(s)
 
@@ -33,7 +33,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <value>
     /// The commands comp.
     /// </value>
-    public string CommandsComp { get; set; }
+    public string CommandsComp { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets the json attributes.
@@ -41,7 +41,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <value>
     /// The json attributes.
     /// </value>
-    public IDictionary<string, JsonElement> JsonAttributes => _dictDynamicJsonData;
+    public IDictionary<string, JsonElement>? JsonAttributes => _dictDynamicJsonData;
 
     /// <summary>
     /// Gets the dictionary dynamic data.
@@ -49,7 +49,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <value>
     /// The dictionary dynamic data.
     /// </value>
-    public Dictionary<string, string> Attributes => _dictDynamicData;
+    public Dictionary<string, string>? Attributes => _dictDynamicData;
 
     /// <summary>
     /// Gets the data type mappings.
@@ -57,7 +57,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <value>
     /// The data type mappings.
     /// </value>
-    public IDictionary<string, string> DataTypeMappings => _dataTypeMappings;
+    public IDictionary<string, string>? DataTypeMappings => _dataTypeMappings;
 
     #endregion Public Properties
 
@@ -98,7 +98,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// </summary>
     public void ClearDynamicJsonData()
     {
-      _dictDynamicJsonData.Clear();
+      _dictDynamicJsonData!.Clear();
     }
 
     /// <summary>Clears the dynamic attributes data.</summary>
@@ -114,7 +114,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <param name="jsonElement">The json element.</param>
     public void AddJsonAttribute(string attributeName, JsonElement jsonElement)
     {
-      _dictDynamicJsonData.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), jsonElement);
+      _dictDynamicJsonData!.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), jsonElement);
     }
 
     /// <summary>Adds the attribute.</summary>
@@ -122,7 +122,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <param name="attributeValue">The attribute value.</param>
     public void AddAttribute(string attributeName, string attributeValue)
     {
-      _dictDynamicData.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), attributeValue);
+      _dictDynamicData!.Add(attributeName.ToUpper(CultureInfo.CurrentCulture), attributeValue);
     }
 
     /// <summary>Gets the settings.</summary>
@@ -138,7 +138,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <returns>the attribute value</returns>
     public string GetAttribute(string attributeName)
     {
-      return _dictDynamicData[attributeName];
+      return _dictDynamicData![attributeName];
     }
 
     #endregion Public Methods
@@ -152,7 +152,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <param name="prodArchiveConfig">The product archive configuration.</param>
     private void FillConfigDataFromModuleConfig(ProdArchiveConfig prodArchiveConfig)
     {
-      _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDbAccessTableName, prodArchiveConfig.IxAttrib.AccessTableNamePattern);
+      _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDbAccessTableName, prodArchiveConfig.IxAttrib!.AccessTableNamePattern);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDbTableName, prodArchiveConfig.IxAttrib.TableNamePattern);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDocformat, prodArchiveConfig.IxAttrib.DocumentFormat);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrArchdate, prodArchiveConfig.IxAttrib.ArchivingDateExpression);
@@ -160,17 +160,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrArchivid, prodArchiveConfig.IxAttrib.ArchiveIdType);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDatetimeformat, prodArchiveConfig.IxAttrib.DateTimeFormat);
 
-      if (DateTime.TryParse(prodArchiveConfig.Export.ExportTimeout, out var exportTimeout))
+      if (DateTime.TryParse(prodArchiveConfig.Export!.ExportTimeout, out var exportTimeout))
       {
         var exportTimeoutMinutes = (int)(exportTimeout - exportTimeout.Date).TotalMinutes;
         _dictConfigData.Add(ZfhConstants.SettingsKeyIxarCiProdArchiveTimeOutMinutes, exportTimeoutMinutes.ToString());
       }
       else
       {
-        _logger.LogWarning($"Configuration parameter \"Export.ExportTimeout\" has an invalid date time value: \"{prodArchiveConfig.Export.ExportTimeout}\".");
+        _logger?.LogWarning($"Configuration parameter \"Export.ExportTimeout\" has an invalid date time value: \"{prodArchiveConfig.Export.ExportTimeout}\".");
       }
 
-      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, prodArchiveConfig.Import.Datasource.Url);
+      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, prodArchiveConfig.Import!.Datasource!.Url);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarArchiveName, prodArchiveConfig.ArchiveId);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarConnectionString, prodArchiveConfig.Export.TargetDbConnectionString);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierPropertyName, prodArchiveConfig.Export.UniqueIdentifierPropertyName);
@@ -178,12 +178,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDatePropertyName, prodArchiveConfig.Export.UniqueDatePropertyName);
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDateColumnName, prodArchiveConfig.Export.UniqueDateColumnName);
 
-      foreach (var curDataType in prodArchiveConfig.DataTypes)
+      foreach (var curDataType in prodArchiveConfig.DataTypes!)
       {
-        _dataTypeMappings.Add(curDataType.Key.ToUpper(CultureInfo.CurrentCulture), curDataType.Value);
+        _dataTypeMappings!.Add(curDataType.Key.ToUpper(CultureInfo.CurrentCulture), curDataType.Value);
       }
 
-      _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsDoctype, prodArchiveConfig.Commmands.DocType);
+      _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsDoctype, prodArchiveConfig.Commmands!.DocType);
       _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsArchivid, prodArchiveConfig.Commmands.ArchiveId);
 
       _dictConfigData.Add(ZfhConstants.SettingsKeyModuleCiInputShare, prodArchiveConfig.Export.CiInputShare);

@@ -29,7 +29,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private readonly string _configFileNameSearch;
 
     private long _countArchives;
-    private Stopwatch _stopWatch;
+    private Stopwatch? _stopWatch;
     private static string _qualityDataDirectory = string.Empty;
 
     private List<string> _resultsDirectories;
@@ -46,6 +46,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <exception cref="ArgumentException"></exception>
     public MetadataSearcher(ILogger logger, Dictionary<string, string> dictConfigData, string configFileNameSearch)
     {
+      _resultsDirectories = new List<string>();
       _logger = logger;
       _logger.LogInformation($"Starting metadata at {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
@@ -115,7 +116,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         while (reader.ReadToFollowing("parameter"))
         {
-          filter.AddFilterParameter(reader["tag"], reader["attribute"], reader["value"]);
+          filter.AddFilterParameter(reader["tag"]!, reader["attribute"]!, reader["value"]!);
           _logger.LogDebug($"Parameter> Tag: {reader["tag"]}; Attribute: {reader["attribute"]}; Value: {reader["value"]};");
         }
       }
@@ -127,7 +128,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private void MeasureThroughput()
     {
       Thread.Sleep(100);
-      while (_stopWatch.IsRunning)
+      while (_stopWatch!.IsRunning)
       {
         LogMeasurement();
         Thread.Sleep(100);
@@ -138,7 +139,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private void LogMeasurement()
     {
       // Calculate throughput
-      var elapsedMilliseconds = _stopWatch.ElapsedMilliseconds;
+      var elapsedMilliseconds = _stopWatch!.ElapsedMilliseconds;
       var archivesPerTime = (_countArchives / ((double)elapsedMilliseconds / 1000));
       _logger.LogInformation($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec.");
     }
@@ -150,7 +151,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var successful = false;
 
-      using (var reader = XmlReader.Create(zipMetadata.XmlFileEntry.Open()))
+      using (var reader = XmlReader.Create(zipMetadata.XmlFileEntry!.Open()))
       {
         var setFilterTagsMatchedInXml = new HashSet<string>();
 
@@ -184,7 +185,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var extractFields = GetExtractFields();
 
-      using (var reader = XmlReader.Create(zipMetadata.XmlFileEntry.Open()))
+      using (var reader = XmlReader.Create(zipMetadata.XmlFileEntry!.Open()))
       {
         foreach (var tagFilter in extractFields)
         {
@@ -266,7 +267,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         Thread.Sleep(500);
       }
-      catch (Exception exc)
+      catch (Exception)
       {
         return false;
       }
