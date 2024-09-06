@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
@@ -217,9 +216,6 @@ public class ProductionArchiveAdapterTests
       return memoryStream.ToArray();
     }
   }
-
- 
-
 
   private ExportDataBundle GetExportDataBundle()
   {
