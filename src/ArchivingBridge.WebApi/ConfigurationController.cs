@@ -377,7 +377,7 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration route params.</returns>
-  [HttpGet("module-config/{moduleId}")]
+  [HttpGet("module-config")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -385,7 +385,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
-   public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
+  public async Task<ActionResult> GetModuleConfig([FromQuery] string moduleId)
   {
     try
     {
