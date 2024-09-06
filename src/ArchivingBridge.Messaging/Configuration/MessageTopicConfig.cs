@@ -9,26 +9,16 @@ public class MessageTopicConfig
 {
   #region Constants
 
-  public const string TOPIC_REQUESTS = "nx-archiving-requests.#";
-  public const string TOPIC_REQUEST_ACK = "nx-archiving-acks.{{sender}}.{{contentId}}";
-
+  public const string TOPIC_REQUESTS = "archiving.request";
   #endregion
 
   /// <summary>
   /// Gets or sets the topic for archiving request.
   /// </summary>
   /// <remarks>
-  /// Default: nx-archiving-requests.#
+  /// Default: archiving.request
   /// </remarks>
   public string ArchivingRequest { get; set; }
-
-  /// <summary>
-  /// Gets or sets the topic format for archiving request acknowledgments.
-  /// </summary>
-  /// <remarks>
-  /// Default: nx-archiving-acks.{{sender}}.{{contentId}}
-  /// </remarks>
-  public string ArchivingRequestAckFormat { get; set; }
 
   /// <summary>
   /// Initializes a new instance of type <see cref="MessageTopicConfig"/>.
@@ -36,7 +26,7 @@ public class MessageTopicConfig
   public MessageTopicConfig()
   {
     ArchivingRequest = TOPIC_REQUESTS;
-    ArchivingRequestAckFormat = TOPIC_REQUEST_ACK;
+
   }
 
 }

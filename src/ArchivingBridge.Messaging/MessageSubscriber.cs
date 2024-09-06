@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using System.Text;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Model;
@@ -69,20 +68,17 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   {
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
+    var responseKey = string.Empty;
     _correlationIdAccessor.SetId(e.Message.CorrelationId);
 
-    // TODO: Add message to an internal queue and create a defined number of worker threads!!!
-
-
-
-    //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
-    var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
-                                                                              .Replace("{{contentId}}", e.Message.ContentId)
-                                                                              .ToString();
-
+    if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
+       && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
+    {
+      responseKey = e.Headers[MessagingConstants.MSG_RESPONSE_KEY]?.ToString();
+    }
     var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
     {
-      ResponseTopic = topic
+      ResponseTopic = responseKey
     };
 
     // ### Process message
@@ -92,55 +88,11 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
     });
 
-
     if (res.ErrorCode != ResponseCodes.Accepted)
     {
-      // ### Send NOK response message
       await AcknowledgeExportRequest(workItem);
-
-      //var response = e.Message.Acknowledgement();
-
-
-      //response.AckCode = ResponseCodes.Failed;
-      //response.SetError(res.ErrorCode, res.Message);
-
-      //// ### Commit message to underlying messaging system
-      //_exportRequestSubscriber.Acknowledge(e.TransactionId);
-
-      //// ### Send NOK response message
-      //await PublishResponse(response, topic);
     }
-
-    //try
-    //{
-    //  // ### Eval processing result
-    //  if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
-    //  {
-    //    response.AckCode = ResponseCodes.Success;
-    //    response.PayLoad = new MessagePayload();
-    //  }
-    //  else // FAILED
-    //  {
-    //    response.AckCode = ResponseCodes.Failed;
-    //    response.SetError(res.ErrorCode, res.Message);
-    //  }
-
-    //}
-    //catch (Exception ex)
-    //{
-    //  _logger.LogError(ex, null);
-
-    //  response.AckCode = ResponseCodes.InternalError;
-    //}
-    //finally
-    //{
-    //  // ### Commit message to underlying messaging system
-    //  _exportRequestSubscriber.Acknowledge(e.TransactionId);
-    //}
-    //  // ### Finally send response message
-    //await PublishResponse(response, topic);
   }
-
 
   #region IMessageSubscriber Members
 
@@ -169,7 +121,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     try
     {
       var response = item.Context.Acknowledgement();
-
 
       // ### Eval processing result
       if (item.Result.ErrorCode == ResponseCodes.Success) // SUCCEEDED
@@ -208,27 +159,5 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   }
 
   #endregion
-
-  //private async Task PublishResponse(ArchivingExportAck response, string topic)
-  //{
-  //  try
-  //  {
-  //    response.MsgTopic = topic;
-  //    var res = await _publisher.PublishAsync(response, topic);
-  //    if (res.ErrorCode != 0)
-  //    {
-  //      _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
-  //    }
-  //    else
-  //    {
-  //      _logger.LogInformation("Successfully published acknowledge message for export request [ {msgId} ] ", response.MsgId);
-  //    }
-  //  }
-  //  catch (Exception ex)
-  //  {
-  //    _logger.LogError(ex, null);
-  //  }
-
-  //}
 
 }
