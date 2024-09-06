@@ -265,7 +265,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       else
       {
         if (!(typeof(K) == typeof(DbType)))
-          throw new NotSupportedException(string.Format("Type of the provided 'oraDbType' [ {0} ] argment is currently not supported.", (object)oraDbType.GetType()));
+          throw new NotSupportedException(string.Format("Type of the provided 'oraDbType' [ {0} ] argment is currently not supported.", (object)oraDbType!.GetType()));
         DbType dbType = (DbType)(object)oraDbType!;
         parameter.DbType = dbType;
       }
