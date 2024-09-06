@@ -262,9 +262,9 @@ jobs:
       TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
 
       # Database connections
-      NEXEED_ARCHIVINGBRIDGE_activeDatasource: "bufferOra"
-      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
     labels:
       dependencyid: "migrate-db-ab"
     restartPolicy: Never
