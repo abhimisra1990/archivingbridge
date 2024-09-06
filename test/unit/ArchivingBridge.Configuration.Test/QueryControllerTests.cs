@@ -18,7 +18,7 @@ namespace ArchivingBridge.Configuration.Tests
     private Mock<ITenantAccessor> _tenantAccessorMock = null!;
     private QueryController _controller = null!;
     private Mock<IAuthorizationService> _authorizationServiceMock = null!;
-    private const string _validTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
+    private const string ValidTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
 
     [TestInitialize]
     public void Setup()
@@ -30,7 +30,7 @@ namespace ArchivingBridge.Configuration.Tests
       _authorizationServiceMock
                 .Setup(x => x.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
                 .ReturnsAsync(AuthorizationResult.Success());
-      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(_validTenantId);
+      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
 
       _controller = new QueryController(_loggerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _authorizationServiceMock.Object);
 
@@ -56,7 +56,7 @@ namespace ArchivingBridge.Configuration.Tests
       {
         Identifier = Guid.NewGuid(),
         RunAsync = false,
-        Conditions = new List<QueryCondition>()
+        Conditions = []
       };
 
       // Act
@@ -79,7 +79,7 @@ namespace ArchivingBridge.Configuration.Tests
       {
         Identifier = Guid.NewGuid(),
         RunAsync = false,
-        Conditions = new List<QueryCondition>()
+        Conditions = []
       };
 
       // Act

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
+﻿using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

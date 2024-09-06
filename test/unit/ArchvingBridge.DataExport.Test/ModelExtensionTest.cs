@@ -24,7 +24,7 @@ public class ModelExtensionTest
     ExportRequestTestMsg msg = null!;
     try
     {
-      msg = JsonConvert.DeserializeObject<ExportRequestTestMsg>(msgRaw, jss);
+      msg = JsonConvert.DeserializeObject<ExportRequestTestMsg>(msgRaw, jss)!;
     }
     catch (Exception ex)
     {

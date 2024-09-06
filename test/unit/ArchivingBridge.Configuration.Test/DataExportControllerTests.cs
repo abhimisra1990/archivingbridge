@@ -22,7 +22,7 @@ namespace ArchivingBridge.Configuration.Tests
     private Mock<ICorrelationIdAccessor> _correlationIdAccessorMock = null!;
     private DataExportController _controller = null!;
     private Mock<IAuthorizationService> _authorizationServiceMock = null!;
-    private const string _validTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
+    private const string ValidTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
 
     [TestInitialize]
     public void Setup()
@@ -37,7 +37,7 @@ namespace ArchivingBridge.Configuration.Tests
       _authorizationServiceMock
                 .Setup(x => x.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
                 .ReturnsAsync(AuthorizationResult.Success());
-      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(_validTenantId);
+      _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
       var httpContextMock = new Mock<HttpContext>();
       var claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(new Claim[]
       {
@@ -57,7 +57,7 @@ namespace ArchivingBridge.Configuration.Tests
     public async Task Process_ReturnsBadRequest_WhenModuleIdIsNull()
     {
       // Arrange
-      string moduleId = null;
+      string moduleId = null!;
       var bufferItems = new List<Guid> { Guid.NewGuid() };
 
       // Act
@@ -72,7 +72,7 @@ namespace ArchivingBridge.Configuration.Tests
     {
       // Arrange
       var moduleId = "testModule";
-      List<Guid> bufferItems = null;
+      List<Guid> bufferItems = null!;
 
       // Act
       var result = await _controller.Process(moduleId, bufferItems);

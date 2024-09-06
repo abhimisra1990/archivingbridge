@@ -76,7 +76,7 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
       // Assert
       Assert.IsNotNull(signature);
       Assert.AreEqual(128, signature.Length); // SHA-512 hash length in hex
-      var signatureNode = _document.DocumentElement.SelectSingleNode("SIGNATURE");
+      var signatureNode = _document?.DocumentElement?.SelectSingleNode("SIGNATURE");
       Assert.IsNotNull(signatureNode);
       Assert.AreEqual(signature, signatureNode.InnerText);
     }
@@ -113,7 +113,7 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
 
       // Assert
       Assert.IsTrue(result);
-      var signatureNode = _document.DocumentElement.SelectSingleNode("SIGNATURE");
+      var signatureNode = _document?.DocumentElement?.SelectSingleNode("SIGNATURE");
       Assert.IsNull(signatureNode);
     }
 

@@ -1,32 +1,29 @@
 ﻿using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
-using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using System.Threading.Tasks;
 
 namespace ArchivingBridge.Messaging.Test
 {
   [TestClass]
   public class MessageSubscriberTests
   {
-    private Mock<ILogger<MessageSubscriber>> _loggerMock;
-    private Mock<IConnector> _connectorMock;
-    private Mock<ISubscriber<ArchivingExportRequest>> _exportRequestSubscriberMock;
-    private Mock<ISubscriber<ImportCompleteNotification>> _importCompleteSubscriberMock;
-    private Mock<IMessagePublisher> _publisherMock;
-    private Mock<IMediator> _mediatorMock;
-    private Mock<ICorrelationIdAccessor> _correlationIdAccessorMock;
-    private Mock<IOptions<MessageTopicConfig>> _optionsMock;
-    private MessageSubscriber _messageSubscriber;
+    private Mock<ILogger<MessageSubscriber>> _loggerMock = null!;
+    private Mock<IConnector> _connectorMock = null!;
+    private Mock<ISubscriber<ArchivingExportRequest>> _exportRequestSubscriberMock = null!;
+    private Mock<ISubscriber<ImportCompleteNotification>> _importCompleteSubscriberMock = null!;
+    private Mock<IMessagePublisher> _publisherMock = null!;
+    private Mock<IMediator> _mediatorMock = null!;
+    private Mock<ICorrelationIdAccessor> _correlationIdAccessorMock = null!;
+    private Mock<IOptions<MessageTopicConfig>> _optionsMock = null!;
+    private MessageSubscriber _messageSubscriber = null!;
 
     [TestInitialize]
     public void Setup()

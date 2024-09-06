@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Microsoft.Extensions.Logging;
-using Moq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 {
@@ -14,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private static Guid _schemaId;
     private ILogger<MetaDataValidator> _loggerMock = TestHelpers.GetLoggerMock<MetaDataValidator>();
-    private JsonDocument _schema;
+    private JsonDocument _schema = null!;
 
     [TestInitialize]
     public void TestInit()

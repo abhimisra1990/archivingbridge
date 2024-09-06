@@ -12,10 +12,10 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
   [TestClass]
   public class ExportManagerTest
   {
-    private static string TEST_OWNERID = Guid.NewGuid()
+    private static readonly string TEST_OWNERID = Guid.NewGuid()
                                              .ToString();
 
-    private static string TEST_MODULE_ID = "TestModule";
+    private static readonly string TEST_MODULE_ID = "TestModule";
 
     private ILogger<ExportManager> _loggerMock = TestHelpers.GetLoggerMock<ExportManager>();
 
@@ -187,10 +187,10 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private async Task<List<ModuleConfig?>> ReadAllEmptyList()
     {
-      return new List<ModuleConfig?>();
+      return [];
     }
 
-    private async Task<List<ModuleConfig?>> ReadAll(string adapterType = "ok")
+    private static async Task<List<ModuleConfig?>> ReadAll(string adapterType = "ok")
     {
       var list = new List<ModuleConfig?> { CreateModuleConfig(adapterType) };
 

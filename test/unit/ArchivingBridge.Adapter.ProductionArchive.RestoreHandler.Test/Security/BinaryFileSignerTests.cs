@@ -78,8 +78,8 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
       var byteArray = new byte[] { 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0 };
 
       // Act
-      var result = _binaryFileSigner.GetType().GetMethod("ByteArrayToString", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
-          .Invoke(_binaryFileSigner, new object[] { byteArray }) as string;
+      var result = _binaryFileSigner.GetType()?.GetMethod("ByteArrayToString", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
+          .Invoke(_binaryFileSigner, [byteArray]) as string;
 
       // Assert
       Assert.AreEqual("123456789ABCDEF0", result);

@@ -1,5 +1,4 @@
-﻿using Bosch.Foundation.Database.EfHelpers.Abstractions;
-using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
+﻿using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Exceptions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 

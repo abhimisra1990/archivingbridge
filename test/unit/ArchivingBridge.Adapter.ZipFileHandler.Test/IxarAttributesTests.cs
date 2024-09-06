@@ -1,28 +1,15 @@
-﻿using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
-using Microsoft.Extensions.Logging;
-using Moq;
+﻿using Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model;
 
 namespace ArchivingBridge.Adapter.ZipFileHandler.Test
 {
   [TestClass]
   public class IxarAttributesTests
   {
-    private Mock<ILogger> _loggerMock = null!;
-    private Mock<ProdArchiveConfig> _prodArchiveConfigMock = null!;
-
-    [TestInitialize]
-    public void Setup()
-    {
-      _loggerMock = new Mock<ILogger>();
-      _prodArchiveConfigMock = new Mock<ProdArchiveConfig>();
-    }
-
     [TestMethod]
     public void Constructor_InitializesDictionaries()
     {
       // Arrange & Act
-      var ixarAttributes = new IxarAttributes(new Dictionary<string, string>());
+      var ixarAttributes = new IxarAttributes([]);
 
       // Assert
       Assert.IsNotNull(ixarAttributes.Attributes);
@@ -32,7 +19,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler.Test
     public void AddAttribute_AddsAttributeCorrectly()
     {
       // Arrange
-      var ixarAttributes = new IxarAttributes(new Dictionary<string, string>());
+      var ixarAttributes = new IxarAttributes([]);
 
       // Act
       ixarAttributes.AddAttribute("TestAttribute", "TestValue");
@@ -60,7 +47,7 @@ namespace ArchivingBridge.Adapter.ZipFileHandler.Test
     public void ClearDynamicData_ClearsDynamicAttributes()
     {
       // Arrange
-      var ixarAttributes = new IxarAttributes(new Dictionary<string, string>());
+      var ixarAttributes = new IxarAttributes([]);
       ixarAttributes.AddAttribute("TestAttribute", "TestValue");
 
       // Act

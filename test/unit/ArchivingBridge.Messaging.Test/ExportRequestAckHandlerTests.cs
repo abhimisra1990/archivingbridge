@@ -12,9 +12,9 @@ namespace ArchivingBridge.Messaging.Test
   [TestClass]
   public class ExportRequestAckHandlerTests
   {
-    private Mock<ILogger<ExportRequestAckHandler>> _loggerMock;
-    private Mock<IMessageSubscriber> _messageSubscriberMock;
-    private ExportRequestAckHandler _handler;
+    private Mock<ILogger<ExportRequestAckHandler>> _loggerMock = null!;
+    private Mock<IMessageSubscriber> _messageSubscriberMock = null!;
+    private ExportRequestAckHandler _handler = null!;
 
     [TestInitialize]
     public void Setup()

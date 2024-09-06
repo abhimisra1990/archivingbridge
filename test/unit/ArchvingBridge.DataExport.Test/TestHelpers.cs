@@ -10,7 +10,7 @@ public class TestHelpers
   public static string ReadJsonData(string resourceName)
   {
     var str = typeof(MetaDataValidatorTest).Assembly.GetManifestResourceStream(resourceName);
-    using var reader = new StreamReader(str);
+    using var reader = new StreamReader(str!);
 
     return reader.ReadToEnd();
   }

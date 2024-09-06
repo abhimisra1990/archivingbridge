@@ -13,7 +13,6 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
   {
     private Mock<ILogger<FileSystemAdapter>> _loggerMock = null!;
     private Mock<IMediator> _mediatorMock = null!;
-    private Mock<ILoggerFactory> _loggerFactoryMock = null!;
     private FileSystemAdapter _fileSystemAdapter = null!;
     private Mock<IDelayProvider> _delayProviderMock = null!;
 
@@ -22,7 +21,6 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     {
       _loggerMock = new Mock<ILogger<FileSystemAdapter>>();
       _mediatorMock = new Mock<IMediator>();
-      _loggerFactoryMock = new Mock<ILoggerFactory>();
       _delayProviderMock = new Mock<IDelayProvider>();
       _fileSystemAdapter = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object, _delayProviderMock.Object);
     }
