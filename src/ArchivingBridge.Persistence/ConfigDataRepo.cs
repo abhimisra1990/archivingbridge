@@ -259,13 +259,13 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
           if (!string.IsNullOrEmpty(cs.ConfigData))
           {
             var configDataJson = JsonNode.Parse(cs.ConfigData);
-            uiInformation = configDataJson?[ADAPTER]?[UI_INFORMATION]?.AsObject()?.DeepClone() as JsonObject;
+            uiInformation = configDataJson?[ADAPTER]?[UI_INFORMATION] as JsonObject;
           }
 
           // Create JsonObject with required fields
           return new JsonObject
           {
-            [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!)?.DeepClone(),
+            [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
             [ADAPTER_TYPE] = cs.AdapterType,
             [UI_INFORMATION] = uiInformation ?? new JsonObject(), // Fallback to empty if not found
           };
