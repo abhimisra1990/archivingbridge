@@ -143,14 +143,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// <param name="type">The DbType of the parameter value.</param>
     /// <param name="size">The DB size of the parameter value.</param>
     /// <param name="val">The parameter value.</param>
-    public static IDbDataParameter AddOptionalInParameter(
+    public static IDbDataParameter? AddOptionalInParameter(
       IDbCommand cmd,
       string paramName,
       DbType type,
       int size,
       object val)
     {
-      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : (IDbDataParameter)null;
+      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : null;
     }
 
     /// <summary>
@@ -163,14 +163,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// <param name="type">The DbType of the parameter value.</param>
     /// <param name="size">The DB size of the parameter value.</param>
     /// <param name="val">The parameter value.</param>
-    public static IDbDataParameter AddOptionalInParameter(
+    public static IDbDataParameter? AddOptionalInParameter(
       OracleCommand cmd,
       string paramName,
       OracleDbType type,
       int size,
       object val)
     {
-      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : (IDbDataParameter)null;
+      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : null;
     }
 
     /// <summary>
@@ -192,19 +192,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       switch (type)
       {
         case DbType.Boolean:
-          CreateFinalBoolParam(parameter, (object)null);
+          CreateFinalBoolParam(parameter, (object)null!);
           break;
         case DbType.Guid:
-          CreateFinalGuidParam(parameter, (object)null);
+          CreateFinalGuidParam(parameter, (object)null!);
           break;
         case DbType.Object:
           ((OracleParameter)parameter).OracleDbType = OracleDbType.RefCursor;
           break;
         case DbType.DateTime2:
-          CreateFinalTimestampParam(parameter, (object)null);
+          CreateFinalTimestampParam(parameter, (object)null!);
           break;
         case DbType.DateTimeOffset:
-          CreateFinalDateTimeOffsetParam(parameter, (object)null);
+          CreateFinalDateTimeOffsetParam(parameter, (object)null!);
           break;
         default:
           parameter.DbType = type;
@@ -259,14 +259,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       parameter.ParameterName = paramName;
       if (typeof(K) == typeof(OracleDbType))
       {
-        OracleDbType oracleDbType = (OracleDbType)(object)oraDbType;
+        OracleDbType oracleDbType = (OracleDbType)(object)oraDbType!;
         ((OracleParameter)parameter).OracleDbType = oracleDbType;
       }
       else
       {
         if (!(typeof(K) == typeof(DbType)))
           throw new NotSupportedException(string.Format("Type of the provided 'oraDbType' [ {0} ] argment is currently not supported.", (object)oraDbType.GetType()));
-        DbType dbType = (DbType)(object)oraDbType;
+        DbType dbType = (DbType)(object)oraDbType!;
         parameter.DbType = dbType;
       }
       if (size > 0)
@@ -292,23 +292,23 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       if (paramName == null)
         throw new ArgumentNullException(nameof(paramName));
       if (!cmd.Parameters.Contains(paramName))
-        return default(T);
+        return default(T)!;
       IDataParameter parameter = (IDataParameter)cmd.Parameters[paramName];
-      object obj = parameter.Value;
+      object obj = parameter.Value!;
       if (parameter is OracleParameter oracleParameter)
       {
         if (oracleParameter.Status == OracleParameterStatus.NullFetched)
-          return default(T);
+          return default(T)!;
       }
       if (obj is IConvertible)
         return (T)Convert.ChangeType(obj, typeof(T));
       try
       {
-        return (T)parameter.Value;
+        return (T)parameter.Value!;
       }
       catch
       {
-        return default(T);
+        return default(T)!;
       }
     }
 
@@ -325,7 +325,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </returns>
     public static T GetDbParameterValue<T>(IDbCommand cmd, string paramName, T defaultVal)
     {
-      object dbParameterValue = GetDbParameterValue<T>(cmd, paramName);
+      object dbParameterValue = GetDbParameterValue<T>(cmd, paramName)!;
       if (cmd.Parameters.Contains(paramName))
       {
         IDbDataParameter parameter = (IDbDataParameter)cmd.Parameters[paramName];
@@ -387,13 +387,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// <returns>DataSet containing the query result(s).</returns>
     public static DataSet ExecuteDataSet(DbDataAdapter adapter)
     {
-      DbCommand dbCommand = adapter != null ? adapter.SelectCommand : throw new ArgumentNullException(nameof(adapter));
+      DbCommand dbCommand = adapter != null ? adapter.SelectCommand! : throw new ArgumentNullException(nameof(adapter));
       if (dbCommand == null)
         throw new NullReferenceException("The provided dataAdapter object contains no valid select-command.");
       using (adapter)
       {
-        if (dbCommand.Connection.State != ConnectionState.Open)
-          dbCommand.Connection.Open();
+        if (dbCommand.Connection?.State != ConnectionState.Open)
+          dbCommand.Connection?.Open();
         DataSet dataSet = new DataSet();
         adapter.Fill(dataSet);
         return dataSet;
@@ -412,9 +412,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         throw new ArgumentNullException(nameof(adapter));
       using (adapter)
       {
-        DbCommand selectCommand = adapter.SelectCommand;
-        if (selectCommand != null && selectCommand.Connection.State != ConnectionState.Open)
-          selectCommand.Connection.Open();
+        DbCommand selectCommand = adapter.SelectCommand!;
+        if (selectCommand != null && selectCommand.Connection?.State != ConnectionState.Open)
+          selectCommand.Connection?.Open();
         if (sourceData == null)
           sourceData = new DataSet();
         adapter.Fill(sourceData);
@@ -527,7 +527,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </summary>
     /// <param name="prm">The source parameter.</param>
     /// <param name="val">The essential parameter value.</param>
-    private static void CreateFinalGuidParam(IDbDataParameter prm, object val)
+    private static void CreateFinalGuidParam(IDbDataParameter prm, object? val)
     {
       ((OracleParameter)prm).OracleDbType = OracleDbType.Raw;
       if (val == null)
@@ -553,7 +553,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </summary>
     /// <param name="prm">The source parameter.</param>
     /// <param name="val">The essential parameter value.</param>
-    private static void CreateFinalBoolParam(IDbDataParameter prm, object val)
+    private static void CreateFinalBoolParam(IDbDataParameter prm, object? val)
     {
       ((OracleParameter)prm).OracleDbType = OracleDbType.Int32;
       if (val == null)
@@ -595,7 +595,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </summary>
     /// <param name="prm">The source parameter.</param>
     /// <param name="val">The essential parameter value.</param>
-    private static void CreateFinalDateTimeOffsetParam(IDbDataParameter prm, object val)
+    private static void CreateFinalDateTimeOffsetParam(IDbDataParameter prm, object? val)
     {
       ((OracleParameter)prm).OracleDbType = OracleDbType.TimeStampTZ;
       if (val == null || val == DBNull.Value)
@@ -609,7 +609,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     /// </summary>
     /// <param name="prm">The source parameter.</param>
     /// <param name="val">The essential parameter value.</param>
-    private static void CreateFinalTimestampParam(IDbDataParameter prm, object val)
+    private static void CreateFinalTimestampParam(IDbDataParameter prm, object? val)
     {
       ((OracleParameter)prm).OracleDbType = OracleDbType.TimeStamp;
       if (val == null || val == DBNull.Value)
