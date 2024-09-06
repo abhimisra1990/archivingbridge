@@ -146,9 +146,9 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
       NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
 
-      NEXEED_ARCHIVINGBRIDGE_activeDatasource: "bufferOra"
-      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      activeDatasource: "bufferOra"
+      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
       NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"

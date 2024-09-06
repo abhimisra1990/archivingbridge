@@ -18,7 +18,7 @@ public class CustomDataSourceActivator : IDatasourceActivator<DbContextOptionsBu
   /// <inheritdoc />
   public void Initialize(DbContextOptionsBuilder dbContextOptionsBuilder, IDataSourceInfo datasourceInfo)
   {
-    Console.WriteLine(datasourceInfo.CreateConnectionString());
+    Console.WriteLine("===connectionstring=== " + datasourceInfo.CreateConnectionString());
     DatabaseCreationContext.DatabaseType = datasourceInfo.Type;
     DatabaseCreationContext.Fill(datasourceInfo.GetTableSpace());
     dbContextOptionsBuilder.UseOracle(datasourceInfo.CreateConnectionString(), sql => sql.MigrationsAssembly(GetType()
