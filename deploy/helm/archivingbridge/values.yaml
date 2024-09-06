@@ -13,12 +13,6 @@ image:
 local: # This object is used to store custom log level variables, see https://bos.ch/jaqty (Helmchart Hitchhikers Guide - Standardized log levels)
   logging:
     microsoft: WARN
-  # oidc:
-  #   acl:
-      # refreshInterval: "15"
-    # introspection:
-      # enableCaching: "true"
-      # cachingDuration: "15"
 
 export:
   iasHelmSchemaVersion: 2.3
@@ -36,8 +30,6 @@ export:
   # PAQ -----------------------------
   general:
     archivingEnabled: true # Enable, that the messages, will be archived
-    # publishDataEnabled: true #  Enable, that the messages, will be published for DataPublisher.
-    # olapTransferEnabled: true # Enable, that the messages added to olap.
   datasources:
     archivingbridge:
       tablespacename: ""
@@ -49,8 +41,8 @@ export:
     archivingbridge:
       name: "ab"
       userName: "ab"
-      secretUserKey: userNamePtAb
-      secretPasswordKey: passwordPtAb
+      secretUserKey: userNameAb
+      secretPasswordKey: passwordAb
       type: ORACLE
       programmingLanguage: NET
       roles:
@@ -83,15 +75,11 @@ export:
     #PAQ use_single_audience_tokens: True
     audience_mapper: False
     admin_roles:
-      # - parttrace-admin
-      # - PartQuality-Admin
-        # - <AddTheRolesHereThatShouldBeAssignedToTheAdminUserAutomatically>
       - ArchivingBridgeConfigAdmin
     service_account_roles:
     - module: macma
       name: user-reader
       bci_only: True
-      #PAQ bci_only: False
     - module: mmpd
       name: User
       bci_only: True
@@ -150,60 +138,49 @@ deployments:
       DOTNET_TLS_DISABLE: "{{ .Values.global.nexeedServerTLSEnabled | toString }}"   
       SSL_CERT_DIR: "/app/ssl"
       
-      SWAGGER__ENABLED : "{{ .Values.global.modules.archivingbridge.swaggerEnabled }}"
+      NEXEED_ARCHIVINGBRIDGE_SWAGGER__ENABLED : "{{ .Values.global.modules.archivingbridge.swaggerEnabled }}"
 
-      Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
-      Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
-      Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
-      Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
-      Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
 
-      # Database connections
-      # PersistenceConfiguration__DatabaseType: '{{ include "utility-toolkit.serverInstanceType" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}'
-      # dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      
-      # Database connections for MSSQL
-      # activeDatasource: "bufferSQL"
-      # dataSources__bufferSQL__datasources__DB__Type: "{{ include \"utility-toolkit.serverInstanceType\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"    
-      # dataSources__bufferSQL__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}{{ include \"utility-toolkit.extraConnectionStringTLS\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
-      # dataSources__bufferSQL__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-
-
-      activeDatasource: "bufferOra"
-      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      NEXEED_ARCHIVINGBRIDGE_activeDatasource: "bufferOra"
+      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
-      MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
-      MessageQueue__Exchange__Name: "x.archivingbridge.archiving"
+      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
+      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.archivingbridge.archiving"
 
       # APM
-      ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
-      ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"archivingbridge-service\") }}"
+      NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
+      NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"archivingbridge-service\") }}"
 
-      OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
-      OIDC__RequireHttps: "False"
-      OIDC__ClientId: "$(archivingbridge_CLIENT_ID)"
-      OIDC__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
-      OIDC__ApplicationName: "$(archivingbridge_CLIENT_ID)"
-      OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
-      OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
-      OIDC__ServiceScope: "aud:$(archivingbridge_CLIENT_ID)"
-      OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__ServiceUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__RequireHttps: "False"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__ClientId: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__ApplicationName: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__ServiceScope: "aud:$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
 
-      OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
       
-      OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
-      OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
-      OIDC__NamedHttpClients__Clients__qdab_client__ClientId: "$(archivingbridge_CLIENT_ID)"
-      OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
-      OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
-      OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__ClientId: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
 
-      TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      NEXEED_ARCHIVINGBRIDGE_TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       
-      AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
-      AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      NEXEED_ARCHIVINGBRIDGE_AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
     envSecrets: 
       - archivingbridge-client-secret
       - monitoring-secrets
@@ -276,18 +253,18 @@ jobs:
       Migrate: "true"
       MODULE_NAME: "archivingbridge"
       NEXEED__GLOBAL__APPLICATION__INSTANCE__ID: "archiving-bridge-database-migration"
-      Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
-      Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
-      Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
-      Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
-      Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Default: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.default .Values.local.logging.default) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Microsoft: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (.Values.local.logging.microsoft ) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Bosch: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__OpCon: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
+      NEXEED_ARCHIVINGBRIDGE_Logging__LogLevel__Nexeed: "{{ include \"utility-toolkit.convertToDotnetLoglevel\" (default .Values.global.logging.application .Values.local.logging.application) }}"
       
       TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
 
       # Database connections
-      activeDatasource: "bufferOra"
-      dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
-      dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
+      NEXEED_ARCHIVINGBRIDGE_activeDatasource: "bufferOra"
+      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__TableSpaceName: "{{ .Values.global.modules.archivingbridge.datasources.archivingbridge.tablespacename }}"
+      NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
     labels:
       dependencyid: "migrate-db-ab"
     restartPolicy: Never
@@ -310,17 +287,17 @@ configmaps:
     NEXEED__GLOBAL__SYSTEM__NAME: "{{ .Values.global.nexeedGlobalSystemName }}" #do you really need this? 
     NEXEED_HOSTNAME: "{{ .Values.global.nexeedHost }}"
   monitoring-configmap:
-    ELASTIC_APM_ENABLED: "{{ .Values.global.monitoringApmEnabled }}"
-    ELASTIC_APM_ENVIRONMENT: "{{ printf \"%.63s\" .Values.global.nexeedGlobalEnvironmentName }}"
-    ELASTIC_APM_SERVER_URLS: "{{ .Values.global.nexeedMonitoringApmUrl }}"
+    NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_ENABLED: "{{ .Values.global.monitoringApmEnabled }}"
+    NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_ENVIRONMENT: "{{ printf \"%.63s\" .Values.global.nexeedGlobalEnvironmentName }}"
+    NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVER_URLS: "{{ .Values.global.nexeedMonitoringApmUrl }}"
   ca-certificates-configmap: |
     ca-cert.pem: |{{ .Values.global.nexeedCACerts | nindent 2 }}
   rabbitmq-configmap-ab:
-    MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    MessageQueue__VirtualHost: "{{ .Values.global.modules.archivingbridge.messaging.archivingbridge.vhost }}"
-    MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    MessageQueue__SslVersion: TLS12
+    NEXEED_ARCHIVINGBRIDGE_MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_MessageQueue__VirtualHost: "{{ .Values.global.modules.archivingbridge.messaging.archivingbridge.vhost }}"
+    NEXEED_ARCHIVINGBRIDGE_MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_MessageQueue__SslVersion: TLS12
 
   nginx-configmap: "{{ tpl (.Files.Glob \"files/svr_nginx.conf.template\").AsConfig . }}"
 
@@ -329,9 +306,7 @@ configmaps:
 secrets:
   #currently not used since directly referenced in services:
   monitoring-secrets:
-    ELASTIC_APM_SECRET_TOKEN: "{{ .Values.global.elasticApmSecretToken }}"
-  # configuration-secrets:
-  #   Sensitive__Seed: "{{ .Values.global.modules.parttrace.passwordEncryptSeed }}"
+    NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SECRET_TOKEN: "{{ .Values.global.elasticApmSecretToken }}"
 
 serviceAccount:
   # Specifies whether a service account should be created
