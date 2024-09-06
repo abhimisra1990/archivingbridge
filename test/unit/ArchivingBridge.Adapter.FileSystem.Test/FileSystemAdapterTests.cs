@@ -56,6 +56,9 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
 
       // Act
       method?.Invoke(_fileSystemAdapter, [testRecords]);
+      _mediatorMock?.Verify();
+
+
     }
 
     [TestMethod]
@@ -68,6 +71,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
 
       // Act
       method?.Invoke(_fileSystemAdapter, [testRecords]);
+      _mediatorMock?.Verify();
     }
 
     [TestMethod]
@@ -80,6 +84,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
 
       // Act
       method?.Invoke(_fileSystemAdapter, [testRecords]);
+      _mediatorMock?.Verify();
     }
 
     [TestMethod]
@@ -91,6 +96,8 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
 
       // Act
       method?.Invoke(_fileSystemAdapter, []);
+      _mediatorMock?.Verify();
+
     }
 
     [TestMethod]
@@ -101,17 +108,19 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       FileSystemAdapter fileSystemAdapterWithRunningSetToTrue = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object, _delayProviderMock.Object);
       MethodInfo? method = type.GetMethod("WorkOffQueue", BindingFlags.NonPublic | BindingFlags.Instance);
       typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, true);
-       fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification()).GetAwaiter().GetResult();
-      
+      fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification()).GetAwaiter().GetResult();
+
       // Arranging _running to end after some time.
       Task.Run(() =>
       {
         Thread.Sleep(80000);
         typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, false);
       });
-      
+
       // Act
       method?.Invoke(fileSystemAdapterWithRunningSetToTrue, []);
+      _mediatorMock.Verify();
+
     }
   }
 }
