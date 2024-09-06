@@ -90,13 +90,13 @@ public static class ServiceExtensions
       });
     });
 
-    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    //if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    //{
+    app.UseSwaggerUI(c =>
     {
-      app.UseSwaggerUI(c =>
-      {
-        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
-      });
-    }
+      c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+    });
+    //}
 
     return app;
   }
