@@ -1,10 +1,6 @@
 ﻿using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
-using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Settings;
 using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;

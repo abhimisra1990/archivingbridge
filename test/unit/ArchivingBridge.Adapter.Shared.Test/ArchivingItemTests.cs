@@ -1,6 +1,7 @@
 ﻿using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace ArchivingBridge.Adapter.ZipFileHandler.Test
+namespace ArchivingBridge.Adapter.Shared.Test
 {
   [TestClass]
   public class ArchivingItemTests

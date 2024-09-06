@@ -2,7 +2,7 @@
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 using Bosch.Nexeed.ArchivingBridge.Exceptions;
 
-namespace ArchivingBridge.Adapter.ProductionArchive.Test
+namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
 {
   [TestClass]
   public class BinaryFileSignerTests

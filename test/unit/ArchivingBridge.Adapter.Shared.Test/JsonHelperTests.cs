@@ -1,7 +1,8 @@
 ﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace ArchivingBridge.Adapter.ProductionArchive.Test
+namespace ArchivingBridge.Adapter.Shared.Test
 {
   [TestClass]
   public class JsonHelperTests

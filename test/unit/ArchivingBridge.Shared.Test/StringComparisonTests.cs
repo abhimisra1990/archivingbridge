@@ -1,7 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Bosch.Nexeed.ArchivingBridge.Validation;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace ArchivingBridge.Configuration.Test
+namespace ArchivingBridge.Shared.Test
 {
   [TestClass]
   public class StringComparisonAttributeTests

@@ -1,6 +1,6 @@
 ﻿using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics;
 
-namespace ArchivingBridge.Adapter.ProductionArchive.Test
+namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Diagnostics
 {
   [TestClass]
   public class ProfilerTests
