@@ -20,9 +20,9 @@ public class WorkItem<T> : WorkItem
 
 public class WorkItem
 {
-  public ProcResult Result { get; set; }
+  public ProcResult? Result { get; set; }
 
-  public object TransactionId { get; set; }
+  public object? TransactionId { get; set; }
 
   public string? ResponseTopic { get; set; }
 }
