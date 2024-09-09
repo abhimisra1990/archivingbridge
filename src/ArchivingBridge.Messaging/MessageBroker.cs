@@ -1,9 +1,7 @@
-﻿using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
 using Bosch.Foundation.Messaging.RabbitMQ.Configuration;
 using Bosch.Foundation.Messaging.Shared;
-
-//using Bosch.Foundation.Messaging.Shared;
-//using Bosch.Foundation.Messaging.Shared.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Microsoft.Extensions.Logging;
@@ -12,20 +10,24 @@ using RabbitMQ.Client;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
+/// <summary>
+/// Represents a message broker for initializing messaging components, creating exchanges, and queues.
+/// </summary>
 public class MessageBroker : IMessageBroker
 {
   private readonly int retryLimit;
-
   private readonly TimeSpan retryInterval;
-
   private readonly IRabbitMqConnector connector;
-
   private readonly ILogger<IMessageBroker> logger;
-
   private IConnection currentConnection;
-
   private readonly Configuration.MessagingConfiguration config;
 
+  /// <summary>
+  /// Initializes a new instance of the <see cref="MessageBroker"/> class.
+  /// </summary>
+  /// <param name="connector">The RabbitMQ connector.</param>
+  /// <param name="config">The messaging configuration options.</param>
+  /// <param name="logger">The logger.</param>
   public MessageBroker(IRabbitMqConnector connector, IOptions<Configuration.MessagingConfiguration> config, ILogger<IMessageBroker> logger)
   {
     this.connector = connector;
@@ -35,6 +37,10 @@ public class MessageBroker : IMessageBroker
     retryLimit = this.config.CustomParameters.RetryLimit;
   }
 
+  /// <summary>
+  /// Initializes the messaging component.
+  /// </summary>
+  /// <returns>The result of the initialization.</returns>
   public async Task<MessagingResult> Init()
   {
     var result = new MessagingResult
@@ -101,6 +107,7 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
+
   private async Task<MessaginResultWithPayload> CreateQueue(Queue queue)
   {
     var result = new MessaginResultWithPayload();
@@ -139,9 +146,7 @@ public class MessageBroker : IMessageBroker
 
         result.IsSuccessful = true;
         logger.LogDebug("Queue " + queue.Name + " created successfully");
-
       }
-
     }
     catch (Exception ex)
     {
@@ -152,6 +157,7 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
+
   private async Task<MessagingResult> CreateExchanges()
   {
     var result = new MessagingResult();
@@ -244,6 +250,10 @@ public class MessageBroker : IMessageBroker
     return result;
   }
 
+  /// <summary>
+  /// Gets the connection to the message broker.
+  /// </summary>
+  /// <returns>The connection to the message broker.</returns>
   public async Task<IConnection> GetConnection()
   {
     if (currentConnection != null && currentConnection.IsOpen)

@@ -15,6 +15,9 @@ using Microsoft.Extensions.Options;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
+/// <summary>
+/// Represents a message subscriber for archiving bridge.
+/// </summary>
 public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 {
   private readonly ISubscriber<ArchivingExportRequest> _exportRequestSubscriber;
@@ -24,13 +27,13 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
   public MessageSubscriber(ILogger<MessageSubscriber> logger,
-    IConnector connector,
-    ISubscriber<ArchivingExportRequest> exportRequestSubscriber,
-    ISubscriber<ImportCompleteNotification> importCompleteSubscriber,
-    IMessagePublisher publisher,
-    IMediator mediator,
-    ICorrelationIdAccessor correlationIdAccessor,
-    IOptions<MessageTopicConfig> options) : base(logger, connector, options)
+      IConnector connector,
+      ISubscriber<ArchivingExportRequest> exportRequestSubscriber,
+      ISubscriber<ImportCompleteNotification> importCompleteSubscriber,
+      IMessagePublisher publisher,
+      IMediator mediator,
+      ICorrelationIdAccessor correlationIdAccessor,
+      IOptions<MessageTopicConfig> options) : base(logger, connector, options)
   {
     _exportRequestSubscriber = exportRequestSubscriber;
     _importCompleteSubscriber = importCompleteSubscriber;
@@ -39,6 +42,9 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _correlationIdAccessor = correlationIdAccessor;
   }
 
+  /// <summary>
+  /// Subscribes to the message received events.
+  /// </summary>
   private async Task SubscribeMessageReceivedEvents()
   {
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
@@ -50,6 +56,9 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     await _exportRequestSubscriber.SubscribeAsync(_topicDefinitions.ArchivingRequest);
   }
 
+  /// <summary>
+  /// Unsubscribes from the message received events.
+  /// </summary>
   private async Task UnsubscribeMessageReceivedEvents()
   {
     await _exportRequestSubscriber.UnsubscribeAsync(_topicDefinitions.ArchivingRequest);
@@ -59,11 +68,17 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _importCompleteSubscriber.MessageReceived -= ImportCompleteNotificationHandler;
   }
 
+  /// <summary>
+  /// Handles the import complete notification message.
+  /// </summary>
   private void ImportCompleteNotificationHandler(object? sender, MessageTransaction<ImportCompleteNotification> e)
   {
     _logger.LogInformation("Received 'ImportCompleteNotification' message [ {msgId} ].", e.Message.MsgId);
   }
 
+  /// <summary>
+  /// Handles the export request message.
+  /// </summary>
   private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
@@ -72,7 +87,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _correlationIdAccessor.SetId(e.Message.CorrelationId);
 
     if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
-       && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
+        && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
     {
       responseKey = e.Headers[MessagingConstants.MSG_RESPONSE_KEY]?.ToString();
     }

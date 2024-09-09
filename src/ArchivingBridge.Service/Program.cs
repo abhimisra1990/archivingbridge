@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using System.Diagnostics.CodeAnalysis;
 using Bosch.Foundation.Abstractions.Defaults;
 using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;

@@ -1,4 +1,5 @@
-﻿using System.Runtime.Serialization;
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using System.Runtime.Serialization;
 
 namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 

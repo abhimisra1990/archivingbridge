@@ -2,9 +2,18 @@
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
+/// <summary>
+/// Constants related to messaging in the Archiving Bridge.
+/// </summary>
 internal static class MessagingConstants
 {
+  /// <summary>
+  /// The default sender for messages.
+  /// </summary>
   public const string DEFAULT_SENDER = "nx-archiving-bridge";
-  public const string MSG_RESPONSE_KEY = "msgResponseKey";
 
+  /// <summary>
+  /// The key used to retrieve the response message from a message.
+  /// </summary>
+  public const string MSG_RESPONSE_KEY = "msgResponseKey";
 }

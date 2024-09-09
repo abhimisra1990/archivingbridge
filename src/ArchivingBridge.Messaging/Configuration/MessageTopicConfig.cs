@@ -26,7 +26,25 @@ public class MessageTopicConfig
   public MessageTopicConfig()
   {
     ArchivingRequest = TOPIC_REQUESTS;
-
   }
 
+  /// <summary>
+  /// Gets or sets the topic for archiving request.
+  /// </summary>
+  /// <remarks>
+  /// Default: archiving.request
+  /// </remarks>
+  public string GetArchivingRequestTopic()
+  {
+    return ArchivingRequest;
+  }
+
+  /// <summary>
+  /// Sets the topic for archiving request.
+  /// </summary>
+  /// <param name="topic">The topic for archiving request.</param>
+  public void SetArchivingRequestTopic(string topic)
+  {
+    ArchivingRequest = topic;
+  }
 }

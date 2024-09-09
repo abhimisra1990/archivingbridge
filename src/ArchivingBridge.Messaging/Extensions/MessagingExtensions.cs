@@ -17,8 +17,17 @@ using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 
+/// <summary>
+/// Extension methods for configuring messaging environment.
+/// </summary>
 public static class MessagingExtensions
 {
+  /// <summary>
+  /// Adds the messaging environment to the service collection.
+  /// </summary>
+  /// <param name="services">The service collection.</param>
+  /// <param name="configuration">The configuration.</param>
+  /// <returns>The updated service collection.</returns>
   public static IServiceCollection AddMessagingEnvironment(this IServiceCollection services, IConfiguration configuration)
   {
     JsonConvert.DefaultSettings = () => new JsonSerializerSettings().AddTypedJsonConverter();
@@ -36,6 +45,11 @@ public static class MessagingExtensions
     return services;
   }
 
+  /// <summary>
+  /// Sets the correlation ID for an object implementing the ICorrelationIdAccessor interface.
+  /// </summary>
+  /// <param name="obj">The object implementing the ICorrelationIdAccessor interface.</param>
+  /// <param name="id">The correlation ID to set.</param>
   public static void SetId(this ICorrelationIdAccessor obj, string id)
   {
     try
@@ -62,7 +76,5 @@ public static class MessagingExtensions
     services.AddSingleton<IPublisher, RabbitMqPublisher>();
     services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
     services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
-
   }
-
 }
