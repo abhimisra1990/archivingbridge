@@ -410,9 +410,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       foreach (var curArchivingItem in archivingItems)
       {
-        if (!curArchivingItem.WasSuccessfullyArchived && !failedBundles.Contains(curArchivingItem.ParentExportDataBundle))
+        if (!curArchivingItem.WasSuccessfullyArchived && !failedBundles.Contains(curArchivingItem.ParentExportDataBundle!))
         {
-          failedBundles.Add(curArchivingItem.ParentExportDataBundle);
+          failedBundles.Add(curArchivingItem.ParentExportDataBundle!);
         }
       }
 
@@ -701,7 +701,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       _ixarAttributes.CommandsComp = $"{zipFileName} ZIP {zipFileName}";
 
-      foreach (var curJsonProperty in archiveItem.MetaInfo.RootElement.EnumerateObject())
+      foreach (var curJsonProperty in archiveItem.MetaInfo!.RootElement.EnumerateObject())
       {
         _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
@@ -1092,9 +1092,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var dateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat);
 
-      foreach (var curAttribute in _ixarAttributes.Attributes)
+      foreach (var curAttribute in _ixarAttributes.Attributes!)
       {
-        if (!_ixarAttributes.DataTypeMappings.ContainsKey(curAttribute.Key))
+        if (!_ixarAttributes.DataTypeMappings!.ContainsKey(curAttribute.Key))
         {
           var message = $"Data type for meta data value \"{curAttribute.Key}\" was not provided.";
           _logger.LogError(message);
@@ -1138,7 +1138,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var dateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat);
 
-      foreach (var curJsonAttribute in _ixarAttributes.JsonAttributes)
+      foreach (var curJsonAttribute in _ixarAttributes.JsonAttributes!)
       {
         switch (curJsonAttribute.Value.ValueKind)
         {
