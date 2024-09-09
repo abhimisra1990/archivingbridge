@@ -30,11 +30,10 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
     public void Constructor_ShouldThrowException_WhenTempDataPathDoesNotExist()
     {
       _fileSystemConfig.TempDataPath = "InvalidPath";
-      var handler = new FileSystemExportHandler(_fileSystemConfig, _mockLogger.Object, _mockMediator.Object);
+      Assert.ThrowsException<ArgumentException>(() => new FileSystemExportHandler(_fileSystemConfig, _mockLogger.Object, _mockMediator.Object));
     }
 
     [TestMethod]
@@ -42,6 +41,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     {
       _fileSystemConfig.TempDataPath = Path.GetTempPath();
       var handler = new FileSystemExportHandler(_fileSystemConfig, _mockLogger.Object, _mockMediator.Object);
+      Assert.IsNotNull(handler);
     }
 
     [TestMethod]
@@ -51,6 +51,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var exportDataRecords = new List<ExportDataRecord>();
 
       handler.ArchiveZipFiles(exportDataRecords);
+      _mockMediator.Verify();
     }
 
     [TestMethod]
@@ -60,6 +61,8 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var exportDataRecords = new List<ExportDataRecord>();
 
       handler.ReEnterZipFilesCopyProcess(exportDataRecords);
+      _mockMediator.Verify();
+
     }
   }
 }
