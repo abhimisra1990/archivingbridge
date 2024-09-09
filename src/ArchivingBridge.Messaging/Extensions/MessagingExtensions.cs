@@ -60,16 +60,21 @@ public static class MessagingExtensions
     { }
   }
 
+  /// <summary>
+  /// Adding required dependency for RabbitMQ messaging.
+  /// </summary>
+  /// <param name="services"></param>
+  /// <param name="configuration"></param>
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
-    var section = configuration.GetSection("Messaging");
+    var section = configuration.GetSection(MessagingConstants.MESSAGING);
     services.Configure<Configuration.MessagingConfiguration>(section);
     services.AddSingleton<ICertificateProvider, CertificateProvider>();
     services.AddOptions<RabbitMqConfiguration>();
-    services.Configure<RabbitMqConfiguration>(section.GetSection("Connector"));
-    services.Configure<RabbitMqSubscriberConfiguration>(section.GetSection("Subscriber"));
-    services.Configure<RabbitMqPublisherConfiguration>(section.GetSection("Publisher"));
-    services.Configure<MessageTopicConfig>(section.GetSection("MessageTopics"));
+    services.Configure<RabbitMqConfiguration>(section.GetSection(MessagingConstants.CONNECTOR));
+    services.Configure<RabbitMqSubscriberConfiguration>(section.GetSection(MessagingConstants.SUBSCRIBER));
+    services.Configure<RabbitMqPublisherConfiguration>(section.GetSection(MessagingConstants.PUBLISHER));
+    services.Configure<MessageTopicConfig>(section.GetSection(MessagingConstants.MESSAGE_TOPICS));
     services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
     services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
     services.AddSingleton<IMessageBroker, MessageBroker>();

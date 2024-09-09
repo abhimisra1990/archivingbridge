@@ -86,7 +86,10 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
-
+  /// <summary>
+  /// this is to create queue
+  /// </summary>
+  /// <returns></returns>
   private async Task<MessagingResult> CreateQueues()
   {
     var result = new MessagingResult();
@@ -108,6 +111,11 @@ public class MessageBroker : IMessageBroker
     return result;
   }
 
+  /// <summary>
+  /// this is to create queue
+  /// </summary>
+  /// <param name="queue"></param>
+  /// <returns></returns>
   private async Task<MessaginResultWithPayload> CreateQueue(Queue queue)
   {
     var result = new MessaginResultWithPayload();
@@ -157,7 +165,10 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
-
+  /// <summary>
+  /// this is to create exchange
+  /// </summary>
+  /// <returns></returns>
   private async Task<MessagingResult> CreateExchanges()
   {
     var result = new MessagingResult();
@@ -181,7 +192,11 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
-
+  /// <summary>
+  /// this is to create exchange
+  /// </summary>
+  /// <param name="exchange"></param>
+  /// <returns></returns>
   private async Task<MessaginResultWithPayload> CreateExchange(Exchange exchange)
   {
     var result = new MessaginResultWithPayload();
@@ -222,7 +237,11 @@ public class MessageBroker : IMessageBroker
 
     return result;
   }
-
+  /// <summary>
+  /// this is to create Publisher
+  /// </summary>
+  /// <param name="exchange"></param>
+  /// <returns></returns>
   private async Task<MessaginResultWithPayload> CreatePublisher(ExchangeConfiguration exchange)
   {
     var result = new MessaginResultWithPayload();
