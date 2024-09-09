@@ -61,7 +61,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         throw new ArgumentNullException("document");
 
       //Make sure there is a root XML node
-      XmlNode root = document.DocumentElement;
+      XmlNode root = document.DocumentElement!;
       if (root == null)
         throw new XmlException("No root Element");
 
@@ -91,10 +91,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
       if (document == null)
         throw new ArgumentNullException("document");
 
-      XmlNode node = document.DocumentElement;
+      XmlNode node = document.DocumentElement!;
       if (node != null)
       {
-        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE);
+        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE)!;
         if (removeNode == null)
           return true;
         return node.RemoveChild(removeNode) != null;
@@ -114,15 +114,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
       if (document == null)
         throw new ArgumentNullException("document");
 
-      XmlNode node = document.DocumentElement;
+      XmlNode node = document.DocumentElement!;
       if (node != null)
       {
-        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE);
+        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE)!;
         if (removeNode != null)
           return removeNode.InnerText;
       }
 
-      return null;
+      return null!;
     }
 
     #endregion

@@ -219,7 +219,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
             MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
 
-            foreach (var curExportDataRecord in curBundle.ExportDataRecords)
+            foreach (var curExportDataRecord in curBundle.ExportDataRecords!)
             {
               archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName) { ParentExportDataBundle = curBundle });
             }

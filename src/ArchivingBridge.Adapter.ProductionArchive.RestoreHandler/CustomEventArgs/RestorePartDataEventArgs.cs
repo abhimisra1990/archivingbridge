@@ -58,7 +58,7 @@
     /// </summary>
     public RestoreOptions RestOptions
     {
-      get { return _restOptions; }
+      get { return _restOptions!; }
       set { _restOptions = value; }
     }
 

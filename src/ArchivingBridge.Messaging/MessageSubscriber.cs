@@ -172,7 +172,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
 
       // ### Eval processing result
-      if (item.Result.ErrorCode == ResponseCodes.Success) // SUCCEEDED
+      if (item.Result!.ErrorCode == ResponseCodes.Success) // SUCCEEDED
       {
         response.AckCode = ResponseCodes.Success;
         response.PayLoad = new MessagePayload();

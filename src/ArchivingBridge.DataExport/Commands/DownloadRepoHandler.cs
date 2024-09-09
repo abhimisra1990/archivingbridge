@@ -24,7 +24,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
 
     try
     {
-      for (var i = 0; i < request.ClientConfig.DownloadRetryCount; i++)
+      for (var i = 0; i < request.ClientConfig!.DownloadRetryCount; i++)
       {
         res = await Download(request);
 
@@ -41,7 +41,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
 
     if (res.ErrorCode != ResponseCodes.Success)
     {
-      _logger.LogWarning("Retry-Count [ {retryCount} ] for archive repo data reached.", request.ClientConfig.DownloadRetryCount);
+      _logger.LogWarning("Retry-Count [ {retryCount} ] for archive repo data reached.", request.ClientConfig!.DownloadRetryCount);
     }
 
     return res;
@@ -56,7 +56,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
 
       var client = scope.ServiceProvider.GetService<IArchivingSourceServiceClient>()!;
 
-      res = await client.GetData(request.Id, request.ClientConfig, request.TenantId);
+      res = await client.GetData(request.Id, request.ClientConfig!, request.TenantId);
 
     }
     catch (Exception ex)
