@@ -1,4 +1,5 @@
-﻿using Bosch.Foundation.Database.EfHelpers.Abstractions;
+﻿using System.Diagnostics.CodeAnalysis;
+using Bosch.Foundation.Database.EfHelpers.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
@@ -7,11 +8,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
 {
+  [ExcludeFromCodeCoverage]
   public class ConfigSettingsDbContext(DbContextOptions<ConfigSettingsDbContext> dbCtxOptions,
     ConfigSettingsOptions options) : ConfigSettingsDbContext<ConfigSettingsDbContext>(dbCtxOptions, options)
   {
   }
 
+  [ExcludeFromCodeCoverage]
   public partial class ConfigSettingsDbContext<TContext> : DbContext, IConfigSettingsDbContext where TContext : DbContext
   {
     private readonly ConfigSettingsOptions _options;
