@@ -24,6 +24,10 @@ using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//Add configuration from appsettings and environment variables
+builder.Configuration.AddCommonConfiguration();
+AddPortalConfiguration(builder.Configuration);
+
 // Set logging to IAS logging (unless in development)
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 
@@ -170,6 +174,16 @@ else
   app.UseFoundationSwagger();
 
   app.Run();
+}
+
+static void AddPortalConfiguration(IConfigurationBuilder builder)
+{
+  var additionalSettingsFile = Path.Combine(Environment.CurrentDirectory, "appsettings.Portal.json");
+  var isExists = File.Exists(additionalSettingsFile);
+  if (isExists)
+  {
+    builder.AddJsonFile(additionalSettingsFile, true, true);
+  }
 }
 
 [ExcludeFromCodeCoverage]

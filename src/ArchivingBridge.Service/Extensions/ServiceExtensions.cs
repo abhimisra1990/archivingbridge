@@ -90,13 +90,13 @@ public static class ServiceExtensions
       });
     });
 
-    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    //if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    //{
+    app.UseSwaggerUI(c =>
     {
-      app.UseSwaggerUI(c =>
-      {
-        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
-      });
-    }
+      c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+    });
+    //}
 
     return app;
   }
@@ -165,5 +165,16 @@ public static class ServiceExtensions
     var fileExtensionProvider = new FileExtensionContentTypeProvider(StaticFileExtensionsWhiteList);
     var options = new StaticFileOptions { ContentTypeProvider = fileExtensionProvider };
     return builder.UseStaticFiles(options);
+  }
+  /// <summary>
+  /// Used in all services to ensure a common default configuration
+  /// Put in here only things which are used by ALL services.
+  /// </summary>
+  /// <param name="configManager"></param>
+  public static void AddCommonConfiguration(this ConfigurationManager configManager)
+  {
+    configManager.AddJsonFile("appsettings.json", false, false);
+    // Add global environment variable prefix
+    configManager.AddEnvironmentVariables(Constants.EnvConfigurationPrefixes.NexeedConfiguratorGlobal);
   }
 }

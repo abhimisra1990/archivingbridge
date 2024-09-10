@@ -10,7 +10,6 @@
 
   <ItemGroup>
     <Folder Include="Abstraction\Clients\" />
-    <Folder Include="Extensions\" />
     <Folder Include="Configuration\" />
     <Folder Include="Queries\" />
   </ItemGroup>
