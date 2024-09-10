@@ -205,11 +205,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
              index < res.Tables[0]
                         .Rows.Count;
              index++)
-        {
-          string docid = (string) res.Tables[0].Rows[index]["DOCID"] as string;
-          docIds.Add(docid);
-        }
-          
+          docIds.Add((res.Tables[0].Rows[index]["DOCID"] as string)!);
       }
 
       return docIds;
