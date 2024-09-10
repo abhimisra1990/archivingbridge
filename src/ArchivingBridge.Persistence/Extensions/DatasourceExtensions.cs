@@ -48,15 +48,18 @@ public static class DatasourceExtensions
     var section = configuration.GetDatasourceSection().GetSection(sectionName);
     var dsOpt = section.Get<DatasourceInfo>().GetOptions();
 
+
+
+
     services.AddConfigSettingsDatasource(opt =>
-                                         {
-                                           opt.ConfigureDbContext = dsOpt;
-                                         });
+    {
+      opt.ConfigureDbContext = dsOpt;
+    });
 
     services.AddExportBufferDatasource(opt =>
-                                       {
-                                         opt.ConfigureDbContext = dsOpt;
-                                       });
+    {
+      opt.ConfigureDbContext = dsOpt;
+    });
   }
 
   /// <summary>
@@ -66,6 +69,7 @@ public static class DatasourceExtensions
   /// <returns>Context builder handler.</returns>
   public static Action<DbContextOptionsBuilder> GetOptions(this DatasourceInfo ds)
   {
+
     var type = Assembly.Load(ds.MigrationAssembly)?.GetType(ds.InitTypeName);
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;
@@ -110,12 +114,12 @@ public static class DatasourceExtensions
       services.AddDbContext<TContext>(options.ResolveDbContextOptions, ServiceLifetime.Transient, ServiceLifetime.Transient);
     else
       services.AddDbContext<TContext>(dbCtxBuilder =>
-                                      {
-                                        var configureDbContext = options.ConfigureDbContext;
-                                        if (configureDbContext == null)
-                                          return;
-                                        configureDbContext(dbCtxBuilder);
-                                      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
+      {
+        var configureDbContext = options.ConfigureDbContext;
+        if (configureDbContext == null)
+          return;
+        configureDbContext(dbCtxBuilder);
+      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
 
     services.AddTransient<IConfigSettingsDbContext, TContext>();
 
@@ -154,12 +158,12 @@ public static class DatasourceExtensions
       services.AddDbContext<TContext>(options.ResolveDbContextOptions, ServiceLifetime.Transient, ServiceLifetime.Transient);
     else
       services.AddDbContext<TContext>(dbCtxBuilder =>
-                                      {
-                                        var configureDbContext = options.ConfigureDbContext;
-                                        if (configureDbContext == null)
-                                          return;
-                                        configureDbContext(dbCtxBuilder);
-                                      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
+      {
+        var configureDbContext = options.ConfigureDbContext;
+        if (configureDbContext == null)
+          return;
+        configureDbContext(dbCtxBuilder);
+      }, ServiceLifetime.Transient, ServiceLifetime.Transient);
 
     services.AddTransient<IExportBufferDbContext, TContext>();
 

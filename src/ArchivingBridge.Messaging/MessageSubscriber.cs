@@ -47,6 +47,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// </summary>
   private async Task SubscribeMessageReceivedEvents()
   {
+    Console.WriteLine("In SubscribeMessageReceivedEvents...");
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
 
     _importCompleteSubscriber.MessageReceived += ImportCompleteNotificationHandler;
@@ -162,7 +163,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, ex.Message);
       return false;
     }
     finally

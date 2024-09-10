@@ -19,15 +19,23 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   /// <inheritdoc />
   public async Task<ExportDataRecord> Acquire(Guid recordId, string? instanceId)
   {
-    AddTransactionItem(recordId, instanceId);
-    await _dbContext.SaveChangesAsync(CancellationToken.None);
-
-    var res = await _dbContext.ExportBuffer.FindAsync(recordId);
-    if (res != null)
+    try
     {
-      return _mapper.Map<ExportDataRecord>(res);
-    }
+      AddTransactionItem(recordId, instanceId);
+      await _dbContext.SaveChangesAsync(CancellationToken.None);
 
+      var res = await _dbContext.ExportBuffer.FindAsync(recordId);
+      if (res != null)
+      {
+        _logger.LogDebug($"Record with ID: {recordId} acquired successfully.");
+        return _mapper.Map<ExportDataRecord>(res);
+      }
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine($"ExportBufferRepo.Acquire : {ex}");
+      _logger.LogWarning($"Record with ID: {recordId} not found.");
+    }
     return null!;
   }
 
@@ -38,7 +46,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var item = await _dbContext.ExportBuffer.FindAsync(recordId);
 
-    if (item == null) return false;
+    if (item == null)
+    {
+      _logger.LogWarning($"Record with ID: {recordId} not found.");
+      return false;
+    }
 
     item.ArchivingState = (short)state;
     item.LastChanged = DateTimeOffset.Now;
@@ -74,38 +86,65 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-    return res > 0;
+    if (res > 0)
+    {
+      _logger.LogDebug($"State updated successfully for record ID: {recordId}.");
+      return true;
+    }
+
+    _logger.LogWarning($"Failed to update state for record ID: {recordId}.");
+    return false;
   }
 
   /// <inheritdoc />
   public async Task<Guid> Create(ExportDataRecord record)
   {
-    var entity = new ExportBufferItem
+    try
     {
-      Identifier = Guid.NewGuid(),
-      ConfigKey = record.ConfigKey,
-      ContentId = record.ContentId,
-      ContentHash = record.ContentHash,
-      ContentType = record.ContentType,
-      ContentData = record.ContentData,
-      ContentMetaInfo = record.ContentMetaInfo,
-      LastChanged = DateTimeOffset.Now
-    };
+      Console.WriteLine("ExportBufferRepo: create :Inside..");
+      var entity = new ExportBufferItem
+      {
+        Identifier = Guid.NewGuid(),
+        ConfigKey = record.ConfigKey,
+        ContentId = record.ContentId,
+        ContentHash = record.ContentHash,
+        ContentType = record.ContentType,
+        ContentData = record.ContentData,
+        ContentMetaInfo = record.ContentMetaInfo,
+        LastChanged = DateTimeOffset.Now
+      };
 
-    _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
-                     $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
+      Console.WriteLine($"ContentHash- : {record.ContentHash}");
+      Console.WriteLine($"record.ContentData : {record.ContentData}");
+      Console.WriteLine($"record.ContentData.length : {record.ContentData?.Length}");
+      Console.WriteLine(($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
+                       $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database."));
+      _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
+                       $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
 
-    var item = _dbContext.ExportBuffer.Add(entity);
+      var item = _dbContext.ExportBuffer.Add(entity);
 
-    var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+      var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
+      Console.WriteLine($"after ExportBuffer savechanges- : {res}");
+      if (res > 0)
+      {
+        _logger.LogDebug($"Export buffer item created successfully with Identifier: {item.Entity.Identifier}.");
+        return item.Entity.Identifier;
+      }
 
-    if (res > 0) return item.Entity.Identifier;
-
-    return Guid.Empty;
+      _logger.LogWarning($"Failed to create export buffer item.");
+      return Guid.Empty;
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine($"ExportBufferRepo: create : {ex}");
+      return Guid.Empty;
+    }
   }
 
   public async Task<ICollection<ExportDataRecord>?> GetPendingBufferItems(Guid configKey, int minAge)
   {
+    _logger.LogDebug($"Retrieving pending buffer items for ConfigKey: {configKey} with minimum age: {minAge} hours.");
     var ts = DateTimeOffset.Now.AddHours(-minAge);
 
     var items = from b in _dbContext.ExportBuffer
@@ -113,13 +152,17 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
                       (b.LastChanged < ts)
                 select b;
 
-    if (!items.Any()) return null;
+    if (!items.Any())
+    {
+      _logger.LogWarning($"No pending buffer items found for ConfigKey: {configKey}.");
+      return null;
+    }
 
     var res = new List<ExportDataRecord>();
     await items.ForEachAsync(item =>
-                       {
-                         res.Add(_mapper.Map<ExportDataRecord>(item));
-                       });
+    {
+      res.Add(_mapper.Map<ExportDataRecord>(item));
+    });
 
     return res;
   }
@@ -147,21 +190,30 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
     if (res > 0)
+    {
+      _logger.LogDebug($"Export bundle created successfully with Identifier: {identifier}.");
       return identifier;
+    }
 
+    _logger.LogWarning($"Failed to create export bundle.");
     return Guid.Empty;
   }
 
   /// <inheritdoc />
   public async Task<List<ExportDataBundle>> GetBundles(Guid configKey, ExportBundleState? state, int? minAge = null)
   {
+    _logger.LogDebug($"Retrieving bundles for ConfigKey: {configKey} with state: {state} and minimum age: {minAge} hours.");
     // Query for all bundles for the provided configuration key
     var sourceBundles = from b in _dbContext.ExportBundles
                         where b.ConfigKey.Equals(configKey)
                         select b;
 
     // Return if no data was found
-    if (!sourceBundles.Any()) return new List<ExportDataBundle>();
+    if (!sourceBundles.Any())
+    {
+      _logger.LogWarning($"No bundles found for ConfigKey: {configKey}.");
+      return new List<ExportDataBundle>();
+    }
 
     List<ExportBundle>? bundles = null;
     IQueryable<ExportBundle> res;
@@ -189,8 +241,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     if (res.Any())
       bundles = res.ToList();
 
-    if (bundles == null) return new List<ExportDataBundle>();
-
+    if (bundles == null)
+    {
+      _logger.LogWarning($"No bundles found after applying filters for ConfigKey: {configKey}.");
+      return new List<ExportDataBundle>();
+    }
 
     var resList = new List<ExportDataBundle>();
 
@@ -214,15 +269,20 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       resList.Add(item);
     }
 
+    _logger.LogDebug($"Retrieved {resList.Count} bundles for ConfigKey: {configKey}.");
     return resList;
-
   }
 
   /// <inheritdoc />
   public async Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null, string? customData = null)
   {
+    _logger.LogDebug($"Updating bundle with Identifier: {identifier}.");
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
-    if (bundle == null) return false;
+    if (bundle == null)
+    {
+      _logger.LogWarning($"Bundle with Identifier: {identifier} not found.");
+      return false;
+    }
 
     if (state != null)
       bundle.ProcState = (short)state.Value;
@@ -244,18 +304,27 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-    if (res > 0) return true;
+    if (res > 0)
+    {
+      _logger.LogDebug($"Bundle with Identifier: {identifier} updated successfully.");
+      return true;
+    }
 
+    _logger.LogWarning($"Failed to update bundle with Identifier: {identifier}.");
     return false;
   }
 
   /// <inheritdoc />
   public async Task<bool> DeleteBundle(Guid identifier, bool includeReferences = true)
   {
-    _logger.LogDebug($"Deleting bundle with identifier: \"{identifier}\".");
+    _logger.LogDebug($"Deleting bundle with Identifier: {identifier}.");
 
     var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
-    if (bundle == null) return false;
+    if (bundle == null)
+    {
+      _logger.LogWarning($"Bundle with Identifier: {identifier} not found.");
+      return false;
+    }
 
     await bundle.LoadBufferItemsAsync(_dbContext);
 
@@ -264,12 +333,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       if (bundle.BufferItems != null)
       {
         bundle.BufferItems.ToList().ForEach(i =>
-                                            {
-                                              i.LoadBufferItemTrx(_dbContext);
+        {
+          i.LoadBufferItemTrx(_dbContext);
 
-                                              if (i.ExportTrxItem != null)
-                                                _dbContext.ExportTransactions.Remove(i.ExportTrxItem);
-                                            });
+          if (i.ExportTrxItem != null)
+            _dbContext.ExportTransactions.Remove(i.ExportTrxItem);
+        });
 
         _dbContext.ExportBuffer.RemoveRange(bundle.BufferItems);
 
@@ -286,14 +355,20 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     _dbContext.ExportBundles.Remove(bundle);
 
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
-    if (res > 0) return true;
+    if (res > 0)
+    {
+      _logger.LogDebug($"Bundle with Identifier: {identifier} deleted successfully.");
+      return true;
+    }
 
+    _logger.LogError($"Failed to delete bundle with Identifier: {identifier}.");
     return false;
   }
 
   /// <inheritdoc />
   public async Task<bool?> DeleteBufferItem(Guid identifier)
   {
+    _logger.LogDebug($"Deleting buffer item with Identifier: {identifier}.");
     var item = await _dbContext.ExportBuffer.FindAsync(identifier);
     if (item == null)
       return null; // No matching item found;
@@ -303,6 +378,7 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
     var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
     if (res > 0) return true;
 
+    _logger.LogWarning($"Failed to delete buffer item with Identifier: {identifier}.");
     return false;
   }
 
@@ -310,12 +386,21 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
 
   private void AddTransactionItem(Guid identifier, string? instanceId)
   {
-    _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
-
+    try
+    {
+      Console.WriteLine("ExportBufferRepo: AddTransactionItem: inside...");
+      _logger.LogDebug($"Adding transaction item for Identifier: {identifier} and InstanceId: {instanceId}.");
+      _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
+    }
+    catch (Exception ex)
+    {
+      Console.WriteLine("ExportBufferRepo: AddTransactionItem: " + ex);
+    }
   }
 
   private ICollection<ExportBufferItem>? GetBufferItems(ICollection<Guid>? bufferItemIds)
   {
+    _logger.LogDebug($"Retrieving buffer items for IDs: {string.Join(", ", bufferItemIds ?? new List<Guid>())}.");
     ICollection<ExportBufferItem>? items = null;
 
     if (bufferItemIds == null) return items;
@@ -332,5 +417,4 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   }
 
   #endregion
-
 }

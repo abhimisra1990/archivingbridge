@@ -20,6 +20,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
   /// <inheritdoc />
   public async Task<ProcResult> Handle(ExportMessageProcessingRequest request, CancellationToken cancellationToken)
   {
+    Console.WriteLine("exportMessageprrocessingRequestHandler..... - " + request.Source);
     var result = new ProcResult();
     try
     {
@@ -27,9 +28,10 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      Console.WriteLine("ExportMessageProcessingRequestHandler.cs : Handle: " + ex.Message);
+      _logger.LogError(ex, ex.Message);
 
-      result.Update(ResponseCodes.InternalError, "There was internal processing error. Please check the appropriate log for detailed information.");
+      result.Update(ResponseCodes.InternalError, "There was an internal processing error. Please check the appropriate log for detailed information.");
     }
 
     // Set final processing result to current "WorkItem"

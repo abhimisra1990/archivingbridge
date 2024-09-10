@@ -26,7 +26,7 @@ public class ExportBundleCreateHandler : CommandHandlerBase, IRequestHandler<Exp
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the export bundle creation request.");
     }
 
     return Guid.Empty;

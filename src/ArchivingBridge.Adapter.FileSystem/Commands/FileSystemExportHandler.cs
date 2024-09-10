@@ -91,17 +91,29 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       var workingTempDirectory = fileSystemConfig.TempDataPath;
       if (!Directory.Exists(workingTempDirectory))
+      {
+        _logger.LogError($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not exist!");
         throw new ArgumentException($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not exist!");
+      }
 
       if (!CanWriteToPath(workingTempDirectory))
+      {
+        _logger.LogError($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not allow write access.");
         throw new ArgumentException($"The directory {workingTempDirectory} for the configuration value {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.TempDataPath))} does not allow write access.");
+      }
 
       _archiveRootPath = fileSystemConfig.ArchiveRootPath;
       if (!Directory.Exists(_archiveRootPath))
+      {
+        _logger.LogError($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not exist or access is denied!");
         throw new ArgumentException($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not exist or access is denied!");
+      }
 
       if (!CanWriteToPath(_archiveRootPath))
+      {
+        _logger.LogError($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not allow write access.");
         throw new ArgumentException($"The directory {_archiveRootPath} for the key {fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.ArchiveRootPath))} does not allow write access.");
+      }
 
       WorkingDirName = string.Empty;
       _workingPath = string.Empty;
@@ -109,6 +121,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       UniqueIdentifierName = fileSystemConfig.UniqueIdentifierPropertyName;
       UniqueDateName = fileSystemConfig.UniqueDatePropertyName;
       ArchivePathPattern = fileSystemConfig.PathPattern;
+
+      _logger.LogInformation($"FileSystemExportHandler initialized with TempDataPath: {workingTempDirectory}, ArchiveRootPath: {_archiveRootPath}");
     }
 
     #endregion Constructor(s)
@@ -121,12 +135,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <param name="exportDataRecordItems">The export data record items.</param>
     public void ArchiveZipFiles(IEnumerable<ExportDataRecord> exportDataRecordItems)
     {
+      Console.WriteLine($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       _logger.LogInformation($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       InitWorkingPath(_fileSystemCfg);
 
       if (Directory.Exists(_workingPath))
       {
+        Console.WriteLine($"Archiving zip files to file system failed, because working directory '{_workingPath}' exists already!");
         _logger.LogError($"Archiving zip files to file system failed, because working directory '{_workingPath}' exists already!");
         return;
       }
@@ -140,6 +156,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       Directory.Delete(_workingPath, true);
 
+      Console.WriteLine($"Archiving zip files to file system finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       _logger.LogInformation($"Archiving zip files to file system finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
     }
 
@@ -170,7 +187,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       {
         var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern);
         var archivePath = Path.Combine(_archiveRootPath, archivingItem.ParsedArchivePath);
-
+        Console.WriteLine($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
         _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
 
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.InProgress);
@@ -183,6 +200,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception exc)
       {
+        Console.WriteLine("FileSystemExportHandler.StoreZipFile  {0}", exc.Message);
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
         _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
 
@@ -212,14 +230,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       FileStream? zipFileStream = null;
       var zipFilePath = Path.Combine(_workingPath, zipFileName);
-
+      Console.WriteLine($"zipFilePath : {zipFilePath}");
       try
       {
         zipFileStream = File.Create(zipFilePath);
         zipFileStream.Write(zipContent);
+        _logger.LogInformation($"Zip file \"{zipFileName}\" created successfully at \"{_workingPath}\".");
       }
       catch (Exception exc)
       {
+        Console.WriteLine("FileSystemExportHandler.CreateZipFile  {0}", exc.Message);
         _logger.LogError($"Error writing zip file \"{zipFilePath}\" for file export: {exc}.");
         throw;
       }
@@ -260,14 +280,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       try
       {
+        Console.WriteLine($"FileSystemExportHandler.MoveZipFileToArchiveFolder  {zipFilePath}");
         File.Copy(zipFilePath, Path.Combine(archiveFolder, zipFileName));
 
         Thread.Sleep(ThreadSleepTimeFileOps);
 
         SecurelyDeleteFile(zipFilePath);
+
+        _logger.LogInformation($"Zip file \"{zipFileName}\" moved to archive folder \"{archiveFolder}\".");
       }
       catch (Exception exc)
       {
+        Console.WriteLine("FileSystemExportHandler.MoveZipFileToArchiveFolder  {0}", exc.Message);
         _logger.LogError($"Error moving zip file \"{zipFilePath}\" to archive folder: {exc}.");
         throw;
       }
@@ -303,6 +327,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       if (!sendRes)
       {
+        Console.WriteLine($"Could not update export buffer item in database!");
         _logger.LogError($"Could not update export buffer item in database!");
       }
     }
@@ -326,6 +351,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception exc)
       {
+        _logger.LogError($"Error writing to path \"{path}\": {exc}");
         return false;
       }
 
@@ -336,6 +362,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         Thread.Sleep(ThreadSleepTimeFileOps);
       }
 
+      _logger.LogInformation($"Successfully wrote to path \"{path}\"");
       return true;
     }
 
@@ -347,7 +374,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        File.Delete(filePath);
+        try
+        {
+          File.Delete(filePath);
+          _logger.LogInformation($"File \"{filePath}\" securely deleted.");
+        }
+        catch (Exception exc)
+        {
+          _logger.LogError($"Error securely deleting file \"{filePath}\": {exc}");
+          throw;
+        }
 
         Thread.Sleep(ThreadSleepTimeFileOps);
       }

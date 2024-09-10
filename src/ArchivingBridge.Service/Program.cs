@@ -41,6 +41,7 @@ else
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
+
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
@@ -153,6 +154,7 @@ else
   app.UseHttpCommunicationExceptionHandler();
 
   app.UseResponseCaching();
+  app.UseStaticFilesWithFileExtensionWhiteList();
 
   app.UseRouting();
   app.UseTenantMiddleware();

@@ -2,6 +2,7 @@
 using ArchivingBridge.Adapter.Shared.Exceptions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
@@ -47,6 +48,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     #endregion Contants
 
     #region Private Var(s)
+    private ILogger _logger;
 
     #endregion Private Var(s)
 
@@ -184,6 +186,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueDateName">Name of the unique date.</param>
     protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
     {
+
+
       Identifier = identifier;
 
       UniqueDateName = uniqueDateName;
@@ -198,9 +202,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="docId">The document identifier.</param>
     /// <param name="archiveName">Name of the archive.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(string identifier, string docId, string archiveName, string uniqueDateName)
+    public ArchivingItem(ILogger logger, string identifier, string docId, string archiveName, string uniqueDateName)
     : this(identifier, archiveName, uniqueDateName)
     {
+      _logger = logger;
       DocId = docId;
     }
 
@@ -309,6 +314,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         }
         else
         {
+          _logger.LogError($"Used path pattern property name \"{curPropertyName}\" was not found in JSON message properties.");
           throw new ParseException($"Used path pattern property name \"{curPropertyName}\" was not found in JSON message properties.");
         }
       }
@@ -327,6 +333,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
       {
         parsedPath = pathPattern.Remove(0);
       }
+
+      _logger.LogInformation("Archive path successfully parsed and generated.");
 
       return parsedPath;
     }
@@ -354,6 +362,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
           var dateString = parsedPattern.Substring(idxFoundDatePrefix + curDateFunctionPrefix.Length, idxFoundDatePostfix - (idxFoundDatePrefix + curDateFunctionPrefix.Length)).Replace("\"", "");
           if (!DateTime.TryParse(dateString, out var date))
           {
+            _logger.LogError($"Invalid date string \"{dateString}\" in JSON message properties found.");
             throw new ParseException($"Invalid date string \"{dateString}\" in JSON message properties found.");
           }
           else
@@ -362,6 +371,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
           }
         }
       }
+
+      _logger.LogInformation("Date functions successfully parsed.");
 
       return parsedPattern;
     }
@@ -382,6 +393,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         var idxFoundCloseBracket = pathPattern.IndexOf('}', idxFoundOpenBracket + 1);
         if (idxFoundCloseBracket == -1)
         {
+          _logger.LogError($"Character '}}' expected after position {idxFoundOpenBracket}.");
           throw new JsonPropertyParseException(PathPatternJsonName, $"Character '}}' expected after position {idxFoundOpenBracket}.");
         }
 
@@ -389,6 +401,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
         if (propertyName.Length == 0)
         {
+          _logger.LogError($"Property name expected after position {idxFoundOpenBracket}.");
           throw new JsonPropertyParseException(PathPatternJsonName, $"Property name expected after position {idxFoundOpenBracket}.");
         }
 
@@ -402,6 +415,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
         idxFoundOpenBracket = pathPattern.IndexOf('{', idxFoundCloseBracket);
       }
+
+      _logger.LogInformation("Path pattern used property names successfully retrieved.");
 
       return pathPatternUsedPropertyNames;
     }

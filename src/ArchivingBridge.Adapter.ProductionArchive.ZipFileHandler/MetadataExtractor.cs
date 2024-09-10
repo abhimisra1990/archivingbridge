@@ -1,6 +1,5 @@
 ﻿#region Using Directives
 
-using System.Collections;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
@@ -735,22 +734,31 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
 
       Directory.CreateDirectory(destinationDirectory);
+      _logger.LogInformation($"Created directory: {destinationDirectory}");
 
       var newZipPath = Path.Combine(destinationDirectory, zipMetadata.ArchiveName);
       var stream = File.Create(newZipPath);
       stream.Write(zipMetadata.ZipData);
       stream.Close();
+      _logger.LogInformation($"Created zip file: {newZipPath}");
 
       _listCreatedDirectories.Add(destinationDirectory);
 
       using (var streamWriter = File.CreateText(Path.Combine(destinationDirectory, "COMMANDS")))
+      {
         streamWriter.Write(GetCommandsFileString());
+        _logger.LogInformation("Created COMMANDS file");
+      }
 
       using (var streamWriter = File.CreateText(Path.Combine(destinationDirectory, "IXATTR")))
+      {
         streamWriter.Write(GetIxattrFileContentString());
+        _logger.LogInformation("Created IXATTR file");
+      }
 
       var fileStream = File.Create(Path.Combine(destinationDirectory, "LOG"));
       fileStream.Close();
+      _logger.LogInformation("Created LOG file");
 
       return true;
     }
@@ -774,15 +782,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception exc)
       {
+        _logger.LogError(exc, "Error occurred while creating file.");
         return false;
       }
 
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        File.Delete(filePath);
+        try
+        {
+          File.Delete(filePath);
+        }
+        catch (Exception exc)
+        {
+          _logger.LogWarning(exc, "Warning: Failed to delete file.");
+        }
 
         Thread.Sleep(500);
       }
+
+      _logger.LogInformation("Can Write to path: {0}", path);
 
       return true;
     }
@@ -795,9 +813,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
-        File.Delete(filePath);
-
-        Thread.Sleep(500);
+        try
+        {
+          File.Delete(filePath);
+          Thread.Sleep(500);
+        }
+        catch (Exception ex)
+        {
+          _logger.LogError(ex, $"Error occurred while deleting file: {filePath}");
+        }
       }
     }
 

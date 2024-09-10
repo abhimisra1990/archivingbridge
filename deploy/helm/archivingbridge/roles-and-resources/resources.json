@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "id": "health",
+      "type": "urn:com:bosch:bci:operation",
+      "name": "Health endpoint - Provides information about the service and its dependencies",
+      "description": "Get service status via information",
+      "privileges": ["execute"]
+    },
+    {
+      "id": "ArchivingBridgeConfiguration",
+      "name": "ArchivingBridgeConfiguration",
+      "type": "urn:bosch:nexeed:archivingbridge:config",
+      "description": "Modify ArchivingBridge Configuration",
+      "privileges": ["read", "modify", "add", "delete"]
+    },    
+    {
+      "id": "ArchivingBridgeExport",
+      "name": "ArchivingBridgeExport",
+      "type": "urn:bosch:nexeed:archivingbridge:export",
+      "description": "ArchivingBridge DataExport API",
+      "privileges": ["execute", "read", "delete"]
+    }
+  ]
+}

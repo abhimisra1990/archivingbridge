@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "name": "ArchivingBridgeConfigAdmin",
+      "displayName": "ArchivingBridge Config Admin",
+      "description": "Provides administrative (full) access to Archving Bridge Service.",
+      "permissions": [
+        {
+          "resourceId": "ArchivingBridgeConfiguration",
+          "resourceType": "urn:bosch:nexeed:archivingbridge:config",
+          "privileges": ["read", "modify", "add", "delete"]
+        },
+        {
+          "resourceId": "health",
+          "resourceType": "urn:com:bosch:bci:operation",
+          "privileges": ["execute"]
+        },
+        {
+          "resourceId": "ArchivingBridgeExport",
+          "resourceType": "urn:bosch:nexeed:archivingbridge:export",
+          "privileges": ["execute", "read", "delete"]
+        }
+      ]
+    },
+    {
+      "name": "ArchivingBridgeConfigReader",
+      "displayName": "ArchivingBridge Config Reader",
+      "description": "Provides read access to configuration data of Archiving Bridge Service only.",
+      "permissions": [
+        {
+          "resourceId": "ArchivingBridgeConfiguration",
+          "resourceType": "urn:bosch:nexeed:archivingbridge:config",
+          "privileges": ["read"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Collections.Immutable;
 using System.Reflection;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
@@ -13,6 +14,7 @@ using Bosch.Nexeed.ArchivingBridge.Services;
 using Elastic.Apm.NetCoreAll;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.OpenApi.Models;
 
 namespace Bosch.Nexeed.ArchivingBridge.Extensions;
@@ -140,5 +142,28 @@ public static class ServiceExtensions
 
     healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
       .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { });
+  }
+
+  public static readonly ImmutableDictionary<string, string> StaticFileExtensionsWhiteList = new Dictionary<string, string>
+    {
+      { ".css", "text/css" },
+      { ".html", "text/html" },
+      { ".gif", "image/gif" },
+      { ".js", "application/javascript" },
+      { ".json", "application/json" },
+      { ".pdf", "application/pdf" },
+      { ".ttf", "application/x-font-ttf" },
+      { ".woff", "application/font-woff" }, // https://www.w3.org/TR/WOFF/#appendix-b
+      { ".woff2", "font/woff2" } // https://www.w3.org/TR/WOFF2/#IMT
+    }.ToImmutableDictionary();
+
+  /// <summary>
+  /// Serves the Static Files with the provided whitelist of extensions, all other extensions will be denied
+  /// </summary>
+  public static IApplicationBuilder UseStaticFilesWithFileExtensionWhiteList(this IApplicationBuilder builder)
+  {
+    var fileExtensionProvider = new FileExtensionContentTypeProvider(StaticFileExtensionsWhiteList);
+    var options = new StaticFileOptions { ContentTypeProvider = fileExtensionProvider };
+    return builder.UseStaticFiles(options);
   }
 }

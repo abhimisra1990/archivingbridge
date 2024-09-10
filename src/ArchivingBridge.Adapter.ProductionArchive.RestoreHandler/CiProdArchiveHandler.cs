@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using System.Globalization;
 using System.Text;
-using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAccess;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
@@ -149,9 +148,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     public IEnumerable<ArchivingItem> GetFailedArchivingItems(IEnumerable<ArchivingItem> archivingItems, string idColumnName)
     {
       var archivingItemsList = archivingItems.ToList();
-
       var failedArchivingItems = GetArchivingItemsNotImported(_connectionString, archivingItemsList);
-
+      _logger.LogInformation("Failed archiving items retrieved.");
       return failedArchivingItems;
     }
 
@@ -166,7 +164,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     public IEnumerable<ArchivingItem> GetFailedArchivingItemsLegacy(IEnumerable<ArchivingItem> archivingItems, string idColumnName)
     {
       var failedArchivingItems = new List<ArchivingItem>();
-
       var archivingItemsList = archivingItems.ToList();
       var res = GetArchivingItemsNotImportedResult(_connectionString, archivingItemsList);
 
@@ -187,6 +184,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         }
       }
 
+      _logger.LogInformation("Failed archiving items (legacy) retrieved.");
       return failedArchivingItems;
     }
 
@@ -195,7 +193,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     public IEnumerable<string> GetLastTwentyDocIds()
     {
       var docIds = new List<string>();
-
       var res = GetIxarDbTableContent(_connectionString);
 
       if ((res != null) && (res.Tables.Count > 0) && (res.Tables[0]
@@ -208,6 +205,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           docIds.Add(res.Tables[0].Rows[index]["DOCID"] as string);
       }
 
+      _logger.LogInformation("Last twenty document IDs retrieved.");
       return docIds;
     }
 
@@ -220,12 +218,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       try
       {
-        var restoreHandler = new RestoreHandler(String.Empty, RestoreOptions, new List<string>(listDocId),
-          _ixarRestorePoint, _ixarArchiveName);
+        var restoreHandler = new RestoreHandler(_logger, String.Empty, RestoreOptions, new List<string>(listDocId),
+            _ixarRestorePoint, _ixarArchiveName);
 
         restoreHandler.OnErrorOccurred += (sender, args) =>
         {
-          _logger.LogError($"An exception occured while verifying archive file with doc id \"{args.DocId}\" - \"{args.Exception}\".");
+          _logger.LogError($"An exception occurred while verifying archive file with doc id \"{args.DocId}\" - \"{args.Exception}\".");
           success = false;
         };
 
@@ -238,6 +236,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         success = false;
       }
 
+      _logger.LogInformation("Archive files verification completed.");
       return success;
     }
 
@@ -265,9 +264,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       #endregion Check arguments
 
       var importedArchivingItems = new List<ArchivingItem>();
-
       var archivingItemsArray = archivingItems as ArchivingItem[] ?? archivingItems.ToArray();
-
       var tnxInSb = new StringBuilder();
 
       foreach (var curArchivingItem in archivingItemsArray)
@@ -322,6 +319,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         var notImportedArchivingItems = (importedArchivingItems.Count == 0) ? new List<ArchivingItem>(archivingItemsArray) : archivingItemsArray.Except(archivingItemsArray.Where(nai =>
           importedArchivingItems.Select(ai => ai.Identifier).ToList().Contains(nai.Identifier))).ToList();
 
+        _logger.LogInformation("Finished getting archiving items not imported.");
         return notImportedArchivingItems;
       }
     }
@@ -387,6 +385,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         var adapter = new OracleDataAdapter(cmd);
         var res = OracleAPIHelper.ExecuteDataSet(adapter);
 
+        _logger.LogInformation("Finished getting archiving items not imported result.");
         return res;
       }
     }
@@ -416,6 +415,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         var adapter = new OracleDataAdapter(cmd);
         var res = OracleAPIHelper.ExecuteDataSet(adapter);
 
+        _logger.LogInformation("Finished getting ixar database table content.");
         return res;
       }
     }
