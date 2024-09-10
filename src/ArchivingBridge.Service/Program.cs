@@ -81,7 +81,7 @@ if (!migrateOnly)
   builder.Services.AddCorrelationIdAccessor(builder.Configuration);
   builder.Services.AddHttpContextAccessor();
 
-  var defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
+  string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
   builder.Services.Configure<DefaultTenantConfig>(t =>
   {
     t.Tenant0 = defaultTenantNo;
@@ -126,8 +126,6 @@ if (!migrateOnly)
 
 var app = builder.Build();
 
-app.UseSecurityLogging();
-
 if (migrateOnly)
 {
   // Execute DB migrations
@@ -140,7 +138,7 @@ else
 
   ////Add security headers
   app.UseSecurityHeaders(sHeaderOpt);
-  app.UseMiddleware<SecurityLoggingMiddleware>();
+
   app.UseMiddleware<Tenant0Middleware>();
 
   app.UseCorrelationIdMiddleware();
