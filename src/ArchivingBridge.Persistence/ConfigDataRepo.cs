@@ -7,6 +7,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Bosch.Nexeed.ArchivingBridge.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
@@ -19,6 +20,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   protected const string ADAPTER = "adapter";
   protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
   protected const string ADAPTER_TYPE = "adapterType";
+  protected const string UI_INFORMATION = "uiInformation";
   #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
@@ -238,21 +240,37 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   {
     var res = new List<JsonObject>();
 
+    // Fetch configuration settings from the database
     List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
         .ToListAsync();
 
+    // Return empty result if no configurations found
     if (!configSettings.Any())
     {
       return res;
     }
 
+    // Extract and parse uiInformation from ConfigData
     res = configSettings
-      .Select(cs => new JsonObject
-      {
-        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
-        [ADAPTER_TYPE] = cs.AdapterType,
-      }).ToList();
+        .Select(cs =>
+        {
+          JsonObject? uiInformation = null;
+          if (!string.IsNullOrEmpty(cs.ConfigData))
+          {
+            var configDataJson = JsonNode.Parse(cs.ConfigData);
+            uiInformation = configDataJson?[ADAPTER]?[UI_INFORMATION] as JsonObject;
+          }
+
+          // Create JsonObject with required fields
+          return new JsonObject
+          {
+            [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
+            [ADAPTER_TYPE] = cs.AdapterType,
+            [UI_INFORMATION] = uiInformation ?? new JsonObject(), // Fallback to empty if not found
+          };
+        })
+        .ToList();
 
     return res;
   }
