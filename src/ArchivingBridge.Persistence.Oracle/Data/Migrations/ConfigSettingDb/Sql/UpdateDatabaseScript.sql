@@ -1,12 +1,12 @@
 ﻿DECLARE
     CURSOR c_table_data IS
         SELECT
-            "Identifier",
-            "TenantId",
-            "ModuleId",
-            "AdapterType",
-            "ConfigData",
-            "LastChanged"
+            Identifier,
+            TenantId,
+            ModuleId,
+            AdapterType,
+            ConfigData,
+            LastChanged
         FROM ABR_CFG_SETTINGS;
     
     TYPE t_tableData IS TABLE OF ABR_CFG_SETTINGS%ROWTYPE;

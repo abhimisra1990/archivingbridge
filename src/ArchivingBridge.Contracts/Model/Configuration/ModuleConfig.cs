@@ -17,23 +17,25 @@ public class ModuleConfig
   [StringLength(GlobalConst.ValueDefaults.IdLength, ErrorMessage = GlobalConst.ErrorMessages.IdValExceeded)]
   [JsonPropertyName("moduleId")]
   [MaxLength(100)]
-  public string ModuleId { get; set; }
+  public string ModuleId { get; set; } = string.Empty;
 
   [Required(AllowEmptyStrings = false, ErrorMessage = "'adapterType' is required")]
   [JsonPropertyName("adapterType")]
   [MaxLength(100)]
-  public string AdapterType { get; set; }
+  public string AdapterType { get; set; } = string.Empty;
+
 
   [Required(AllowEmptyStrings = false, ErrorMessage = "'tenantId' is required")]
   [JsonPropertyName("tenantId")]
   [MaxLength(50)]
-  public string TenantId { get; set; }
+  public string TenantId { get; set; } = string.Empty;
+
 
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }
 
   [JsonIgnore]
-  public JToken? RouteParams { get; set; }
+  public JToken? ModuleConfiguration { get; set; }
 
   public static class Sections
   {

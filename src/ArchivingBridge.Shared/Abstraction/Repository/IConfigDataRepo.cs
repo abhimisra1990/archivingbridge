@@ -15,7 +15,7 @@ public interface IConfigDataRepo
   Task<JsonDocument?> ReadSection(Guid identifier, string section);
 
   Task<List<ModuleConfig?>> ReadAll();
-  Task<List<ModuleConfig>> ReadModuleConfig(string moduleId, string tenantId);
+  Task<List<ModuleConfig>> GetConfigurationData(string moduleId, string tenantId);
   Task<Guid> Create(ModuleConfig config, string tenantId);
 
   Task<bool> Update(ModuleConfig config, Guid identifier);
@@ -26,5 +26,5 @@ public interface IConfigDataRepo
 
   Task<bool> DeleteSetting(string moduleId, string key, string tenantId);
 
-  Task<List<JsonObject>?> ReadRouteParams(string moduleId, string tenantId);
+  Task<List<ModuleConfigDto>> GetModuleConfiguration(string moduleId, string tenantId);
 }

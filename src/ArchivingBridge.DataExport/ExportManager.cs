@@ -103,12 +103,12 @@ public class ExportManager : IExportManager
 
         modDefinitions.Add(new ModuleDefinition
         {
-          ConfigKey = item.Identifier,
+          ConfigKey = item!.Identifier,
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()!,
           ContentValidation = item.GetContentDataConfig()!,
-          RouteParams = item.RouteParams
+          RouteParams = item.ModuleConfiguration
         });
 
       }

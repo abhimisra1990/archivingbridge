@@ -23,7 +23,7 @@ public class ExportRequestAckHandler : IRequestHandler<ExportMessageAck, bool>
   {
     try
     {
-      return await _messageSubscriber.AcknowledgeExportRequest(request.Request);
+      return await _messageSubscriber.AcknowledgeExportRequest(request.Request!);
     }
     catch (Exception ex)
     {

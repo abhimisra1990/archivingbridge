@@ -14,5 +14,5 @@ public class ExportDataBundle
 
   public DateTimeOffset DateCreated { get; set; }
 
-  public List<ExportDataRecord> ExportDataRecords { get; set; }
+  public List<ExportDataRecord>? ExportDataRecords { get; set; }
 }

@@ -31,7 +31,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         var cmd = cnn.CreateCommand();
         cmd.CommandText =
           "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier'";
-        var cnt = (decimal)cmd.ExecuteScalar();
+        var cnt = (decimal)cmd.ExecuteScalar()!;
         if (cnt > 0)
         {
           DatabaseCreationContext.MoveData = true;
@@ -68,8 +68,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
           .HasColumnName("ADAPTERTYPE")
           .HasMaxLength(30);
 
-        entity.Property(e => e.RouteParams)
-          .HasColumnName("ROUTEPARAMS")
+        entity.Property(e => e.ModuleConfig)
+          .HasColumnName("MODULECONFIG")
           .HasMaxLength(400)
           .IsRequired(false);         
 
@@ -90,7 +90,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         entity.Property(e => e.Identifier)
           .HasColumnName("IDENTIFIER");
 
-        entity.HasIndex(e => new { e.TenantId, e.ModuleId, e.RouteParams }, "IX_ConfigSettings")
+        entity.HasIndex(e => new { e.TenantId, e.ModuleId, e.ModuleConfig }, "IX_ConfigSettings")
         .IsUnique();
         
       });

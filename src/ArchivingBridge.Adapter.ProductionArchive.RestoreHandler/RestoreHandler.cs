@@ -164,8 +164,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     #region Private Members
 
-    private ProcessLog? _lastProcessLog;
-
     /// <summary>
     /// Connection String
     /// </summary>
@@ -393,7 +391,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
 
       if (OnProgressCompleted != null)
-        OnProgressCompleted(this, null);
+        OnProgressCompleted(this, null!);
 
       if (_workers == null)
         return;
@@ -420,7 +418,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
 
       if (OnProgressCompleted != null)
-        OnProgressCompleted(this, null);
+        OnProgressCompleted(this, null!);
 
       if (_workers == null)
         return;
@@ -753,7 +751,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
       if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
-        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE)!;
         if (nodes != null && nodes.Count > 0)
         {
           return true;
@@ -1172,7 +1170,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
 
-          newProcLog = processLogInternalData.NewProcLog;
+          newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
@@ -1283,7 +1281,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
 
-          newProcLog = processLogInternalData.NewProcLog;
+          newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
@@ -1599,7 +1597,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           return true;
         }
       }
-      catch (IOException ex)
+      catch (IOException)
       {
         return false;
       }
@@ -1755,7 +1753,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.RunWorkerAsync();
 
       if (OnThreadStarted != null)
-        OnThreadStarted(this, null);
+        OnThreadStarted(this, null!);
     }
 
     /// <summary>
@@ -1780,7 +1778,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.RunWorkerAsync();
 
       if (OnThreadStarted != null)
-        OnThreadStarted(this, null);
+        OnThreadStarted(this, null!);
     }
 
     /// <summary>
@@ -1887,7 +1885,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           // Get the file from production archive.
           var compId = String.Empty;
-          var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+          var file = GetFileFromUrl(_ixarRestorePoint!, _ixarArchiveName!, docId, ref compId);
 
           if (file != null)
           {

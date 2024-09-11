@@ -7,22 +7,22 @@
     /// <summary>
     /// SystemKey
     /// </summary>
-    private string _systemKey;
+    private string _systemKey = string.Empty;
 
     /// <summary>
     /// FileName
     /// </summary>
-    private string _fileName;
+    private string _fileName = string.Empty;
 
     /// <summary>
     /// BinFile
     /// </summary>
-    private byte[] _binFile;
+    private byte[] _binFile = new byte[0];
 
     /// <summary>
     /// RestoreOptions
     /// </summary>
-    private RestoreOptions _restOptions;
+    private RestoreOptions _restOptions = new();
 
     #endregion Private Members
 

@@ -25,6 +25,6 @@ public class DatasourceConfigProvider : IDatasourceConfig
     var section = _configuration.GetDatasourceSection().GetSection(key);
     var res = section.Get<ConfigurationDbSettings>();
 
-    return res.ConnectionString;
+    return res!.ConnectionString;
   }
 }

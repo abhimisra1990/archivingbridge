@@ -2,9 +2,7 @@
 
 using System.Text.Json.Serialization;
 using Bosch.Foundation.Abstractions;
-using Bosch.Foundation.OpenId.Common;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -15,13 +13,12 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiController]
 [Produces("application/json")]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/query")]
-[Authorize]
 public class QueryController : BaseController
 {
-  protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeQuery";
-  protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:query";
   /// <inheritdoc />
-  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService) { }
+  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor) { }
+
+
 
   [HttpPost("{moduleId}")]
   [Consumes("application/json")]
@@ -32,12 +29,9 @@ public class QueryController : BaseController
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
-    if (!await IsAuthorized(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
-    {
-      return Forbid();
-    }
 
     return Ok(new QueryResponse());
   }
@@ -51,12 +45,10 @@ public class QueryController : BaseController
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  public async Task<ActionResult<QueryResponse>> GetResult([FromRoute] string moduleId, [FromRoute] Guid queryId)
+  [ApiExplorerSettings(IgnoreApi = true)]
+  public async Task<ActionResult<QueryResponse>> GetResult([FromRoute] string moduleId, [FromRoute] Guid queryId, [FromBody] QueryDefinition queryDef)
   {
-    if (!await IsAuthorized(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
-    {
-      return Forbid();
-    }
+
     return Ok(new QueryResponse());
   }
 
@@ -71,16 +63,16 @@ public class QueryDefinition
   public bool RunAsync { get; set; }
 
   [JsonPropertyName("conditions")]
-  public List<QueryCondition> Conditions { get; set; }
+  public List<QueryCondition>? Conditions { get; set; }
 }
 
 public class QueryCondition
 {
   [JsonPropertyName("id")]
-  public string Id { get; set; }
+  public string Id { get; set; } = string.Empty;
 
   [JsonPropertyName("field")]
-  public string Field { get; set; }
+  public string Field { get; set; } = string.Empty;
 
   [JsonPropertyName("comparer")]
   public string? Comparer { get; set; }
@@ -92,7 +84,7 @@ public class QueryCondition
   public List<string>? Values { get; set; }
 
   [JsonPropertyName("combintor")]
-  public string Combinator { get; set; }
+  public string Combinator { get; set; } = string.Empty;
 
   [JsonPropertyName("cRef")]
   public string? ConditionRefeference { get; set; }
@@ -110,13 +102,13 @@ public class QueryResponse
   public int ExecutionState { get; set; }
 
   [JsonPropertyName("results")]
-  public List<ArchiveItem> Results { get; set; }
+  public List<ArchiveItem>? Results { get; set; }
 }
 
 public class ArchiveItem
 {
   [JsonPropertyName("itemId")]
-  public string ItemId { get; set; }
+  public string ItemId { get; set; } = string.Empty;
 
   [JsonPropertyName("metaInfos")]
   public Dictionary<string, string>? MetaInfos { get; set; }

@@ -2,7 +2,6 @@
 using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.WebApi;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -17,7 +16,6 @@ namespace ArchivingBridge.Configuration.Tests
     private Mock<IMediator> _mediatorMock = null!;
     private Mock<ITenantAccessor> _tenantAccessorMock = null!;
     private QueryController _controller = null!;
-    private Mock<IAuthorizationService> _authorizationServiceMock = null!;
     private const string ValidTenantId = "7311ea8c-5d48-43fe-acf9-980eedf24b6c";
 
     [TestInitialize]
@@ -26,13 +24,9 @@ namespace ArchivingBridge.Configuration.Tests
       _loggerMock = new Mock<ILogger<QueryController>>();
       _mediatorMock = new Mock<IMediator>();
       _tenantAccessorMock = new Mock<ITenantAccessor>();
-      _authorizationServiceMock = new Mock<IAuthorizationService>();
-      _authorizationServiceMock
-                .Setup(x => x.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
-                .ReturnsAsync(AuthorizationResult.Success());
       _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
 
-      _controller = new QueryController(_loggerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _authorizationServiceMock.Object);
+      _controller = new QueryController(_loggerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object);
 
       var httpContextMock = new Mock<HttpContext>();
       var claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(new Claim[]
@@ -83,7 +77,7 @@ namespace ArchivingBridge.Configuration.Tests
       };
 
       // Act
-      var result = await _controller.GetResult(moduleId, queryId);
+      var result = await _controller.GetResult(moduleId, queryId, queryDef);
 
       // Assert
       Assert.IsInstanceOfType(result.Result, typeof(OkObjectResult));
