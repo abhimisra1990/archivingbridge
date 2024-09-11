@@ -1,6 +1,7 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Reflection;
+using System.Text.Json.Nodes;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -73,6 +74,7 @@ public static class ServiceExtensions
   {
     app.UseSwagger(options =>
     {
+      options.RouteTemplate = $"swagger/{{documentName}}/archivingbridge-openapi.json";
       options.PreSerializeFilters.Add((swagger, httpReq) =>
       {
         if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
@@ -92,7 +94,7 @@ public static class ServiceExtensions
     {
       app.UseSwaggerUI(c =>
       {
-        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+        c.SwaggerEndpoint("v1/archivingbridge-openapi.json", GlobalConst.ApiName + " - v1");
       });
     }
 

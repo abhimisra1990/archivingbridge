@@ -29,6 +29,7 @@ public class QueryController : BaseController
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
 
@@ -44,6 +45,7 @@ public class QueryController : BaseController
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> GetResult([FromRoute] string moduleId, [FromRoute] Guid queryId, [FromBody] QueryDefinition queryDef)
   {
 
@@ -63,7 +65,6 @@ public class QueryDefinition
   [JsonPropertyName("conditions")]
   public List<QueryCondition> Conditions { get; set; }
 }
-
 
 public class QueryCondition
 {
