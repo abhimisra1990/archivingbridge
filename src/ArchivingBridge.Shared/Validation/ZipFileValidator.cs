@@ -63,12 +63,13 @@ public class ZipFileValidator : IZipFileValidator
   /// <param name="fileSignature"></param>
   /// <param name="expectedSignature"></param>
   /// <returns>True if the signature is a valid, false otherwise.</returns>
-  private static bool CheckZipSignature(byte[] fileSignature, byte[] expectedSignature)
+  private bool CheckZipSignature(byte[] fileSignature, byte[] expectedSignature)
   {
     for (int i = 0; i < 4; i++)
     {
       if (fileSignature[i] != expectedSignature[i])
       {
+        _logger.LogError("The File is invalid and contains an invalid signature.");
         return false;
       }
     }
