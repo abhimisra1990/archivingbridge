@@ -26,11 +26,6 @@ public class MessagingConfiguration
   public RabbitMqSubscriberConfiguration? Subscriber { get; set; }
 
   /// <summary>
-  /// Gets or sets the message provider configuration.
-  /// </summary>
-  public MessageProviderConfiguration? MessageProvider { get; set; }
-
-  /// <summary>
   /// Gets or sets the custom parameters configuration.
   /// </summary>
   public CustomParametersConfiguration? CustomParameters { get; set; }
