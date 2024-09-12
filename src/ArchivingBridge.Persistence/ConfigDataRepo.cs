@@ -7,6 +7,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
+using Bosch.Nexeed.ArchivingBridge.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
@@ -19,6 +20,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   protected const string ADAPTER = "adapter";
   protected const string ARCHIVE_ROUTE_PARAMETERS = "archiveRouteParameters";
   protected const string ADAPTER_TYPE = "adapterType";
+  protected const string UI_INFORMATION = "uiInformation";
   #endregion
   /// <inheritdoc />
   public ConfigDataRepo(ILogger<ConfigDataRepo> logger, IConfigSettingsDbContext dbContext, IMapper mapper) : base(logger, dbContext, mapper) { }
@@ -235,31 +237,72 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     return res[section];
   }
 
-  public async Task<List<JsonObject>?> GetModuleConfiguration(string moduleId, string tenantId)
+  public async Task<List<ModuleConfigDto>> GetModuleConfiguration(string moduleId, string tenantId)
   {
-    var res = new List<JsonObject>();
+    var res = new List<ModuleConfigDto>();
 
+    // Fetch configuration settings from the database
     List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
         .ToListAsync();
 
+    // Return empty result if no configurations found
     if (!configSettings.Any())
     {
       return res;
     }
 
+    // Extract and parse uiInformation from ConfigData
     res = configSettings
-      .Select(cs => new JsonObject
-      {
-        [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
-        [ADAPTER_TYPE] = cs.AdapterType,
-      }).ToList();
+        .Select(cs =>
+        {
+          string? uiInformation = string.Empty;
+          if (!string.IsNullOrEmpty(cs.ConfigData) && isValidJson(cs.ConfigData))
+          {
+            using (JsonDocument doc = JsonDocument.Parse(cs.ConfigData))
+            {
+              JsonElement root = doc.RootElement;
+              if (root.TryGetProperty(ADAPTER, out JsonElement adapterElement) && adapterElement.TryGetProperty(UI_INFORMATION, out JsonElement UiElement))
+              {
+                uiInformation = UiElement.ToString();
+              }
+            }
+          }
+
+          // Create JsonObject with required fields
+          return new ModuleConfigDto
+          {
+            ArchiveRouteParameters = cs.ModuleConfig!,
+            AdapterType = cs.AdapterType,
+            UIInformation = uiInformation,
+          };
+        })
+        .ToList();
 
     return res;
   }
 
   #endregion
-
+  /// <summary>
+  /// Validate Given Json String
+  /// </summary>
+  /// <param name="jsonData"></param>
+  /// <returns></returns>
+  private bool isValidJson(string jsonData)
+  {
+    try
+    {
+      // Try to parse the JSON string
+      using (JsonDocument doc = JsonDocument.Parse(jsonData))
+      {
+        return true; // Successfully parsed, valid JSON
+      }
+    }
+    catch (JsonException)
+    {
+      return false; // Parsing failed, invalid JSON
+    }
+  }
 
   private ConfigSetting? Get(string moduleId, string tenantId, string? moduleConfig)
   {

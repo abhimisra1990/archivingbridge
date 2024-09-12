@@ -2,6 +2,7 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -75,6 +76,7 @@ public static class ServiceExtensions
   {
     app.UseSwagger(options =>
     {
+      options.RouteTemplate = $"swagger/{{documentName}}/archivingbridge-openapi.json";
       options.PreSerializeFilters.Add((swagger, httpReq) =>
       {
         if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
@@ -90,13 +92,13 @@ public static class ServiceExtensions
       });
     });
 
-    //if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
-    //{
-    app.UseSwaggerUI(c =>
+     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
-      c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
-    });
-    //}
+      app.UseSwaggerUI(c =>
+      {
+        c.SwaggerEndpoint("v1/archivingbridge-openapi.json", GlobalConst.ApiName + " - v1");
+      });
+    }
 
     return app;
   }
