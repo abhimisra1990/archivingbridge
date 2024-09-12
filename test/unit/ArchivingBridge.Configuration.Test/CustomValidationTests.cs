@@ -370,7 +370,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       {
         MyDictionary = new Dictionary<string, string> { { "key1", "value1" } }
       };
-      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object?>
             {
                 { "JsonString", jsonString }
             });
@@ -392,7 +392,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       {
         MyDictionary = new Dictionary<string, string>()
       };
-      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object?>
             {
                 { "JsonString", jsonString }
             });
@@ -414,7 +414,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       {
         MyDictionary = "Not a dictionary" // Wrong type
       };
-      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object?>
             {
                 { "JsonString", jsonString }
             });
@@ -436,7 +436,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       {
         MyDictionary = new Dictionary<string, string>()
       };
-      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object?>
             {
                 { "JsonString", jsonString }
             });
@@ -457,7 +457,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       {
         MyDictionary = new Dictionary<string, string>()
       };
-      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object>
+      var validationContext = new ValidationContext(model, serviceProvider: null, items: new Dictionary<object, object?>
             {
                 { "JsonString", null }
             });
@@ -471,7 +471,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
 
     public class MyModel
     {
-      public object MyDictionary { get; set; } // For testing purposes
+      public object? MyDictionary { get; set; } // For testing purposes
     }
   }
 
