@@ -16,12 +16,12 @@ public class Exchange
   /// <summary>
   /// Gets or sets the name of the exchange.
   /// </summary>
-  public string Name { get; set; }
+  public string? Name { get; set; }
 
   /// <summary>
   /// Gets or sets the list of exchanges to which this exchange is bound.
   /// </summary>
-  public List<ExchangeBinding> BindToExchanges { get; set; }
+  public List<ExchangeBinding>? BindToExchanges { get; set; }
 
   /// <summary>
   /// Gets or sets the type of the exchange.

@@ -7,7 +7,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 /// <summary>
 /// Represents an interface for a message broker.
 /// </summary>
-public interface IMessageBroker
+public interface IRmqMessageBroker
 {
   /// <summary>
   /// Initializes the message broker.

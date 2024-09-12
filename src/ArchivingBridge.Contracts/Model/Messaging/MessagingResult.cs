@@ -13,10 +13,6 @@ public class MessagingResult
   //
   // Summary:
   //     Property to define error messages
-  public string ErrorMessage { get; set; }
+  public string? ErrorMessage { get; set; }
 
-  //
-  // Summary:
-  //     Property to define exceptions if any
-  public Exception Exception { get; set; }
 }

@@ -13,36 +13,36 @@ public class MessagingConfiguration
   /// <summary>
   /// Gets or sets the RabbitMQ connector configuration.
   /// </summary>
-  public RabbitMqConfiguration Connector { get; set; }
+  public RabbitMqConfiguration? Connector { get; set; }
 
   /// <summary>
   /// Gets or sets the RabbitMQ publisher configuration.
   /// </summary>
-  public RabbitMqPublisherConfiguration Publisher { get; set; }
+  public RabbitMqPublisherConfiguration? Publisher { get; set; }
 
   /// <summary>
   /// Gets or sets the RabbitMQ subscriber configuration.
   /// </summary>
-  public RabbitMqSubscriberConfiguration Subscriber { get; set; }
+  public RabbitMqSubscriberConfiguration? Subscriber { get; set; }
 
   /// <summary>
   /// Gets or sets the message provider configuration.
   /// </summary>
-  public MessageProviderConfiguration MessageProvider { get; set; }
+  public MessageProviderConfiguration? MessageProvider { get; set; }
 
   /// <summary>
   /// Gets or sets the custom parameters configuration.
   /// </summary>
-  public CustomParametersConfiguration CustomParameters { get; set; }
+  public CustomParametersConfiguration? CustomParameters { get; set; }
 
   /// <summary>
   /// Gets or sets the list of exchanges.
   /// </summary>
-  public IEnumerable<Exchange> Exchanges { get; set; }
+  public IEnumerable<Exchange>? Exchanges { get; set; }
 
   /// <summary>
   /// Gets or sets the list of queues.
   /// </summary>
-  public IEnumerable<Queue> Queues { get; set; }
+  public IEnumerable<RmqQueue>? Queues { get; set; }
 
 }

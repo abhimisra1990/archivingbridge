@@ -6,12 +6,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 /// <summary>
 /// Represents a queue configuration for messaging.
 /// </summary>
-public class Queue
+public class RmqQueue
 {
   /// <summary>
   /// Gets or sets the name of the queue.
   /// </summary>
-  public string Name { get; set; }
+  public string? Name { get; set; }
 
   /// <summary>
   /// Gets or sets a value indicating whether the queue is durable.
@@ -31,5 +31,5 @@ public class Queue
   /// <summary>
   /// Gets or sets the list of exchange bindings for the queue.
   /// </summary>
-  public List<ExchangeBinding> BindToExchanges { get; set; }
+  public List<ExchangeBinding>? BindToExchanges { get; set; }
 }

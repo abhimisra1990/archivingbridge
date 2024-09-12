@@ -8,7 +8,6 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
-using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.Validation;
 using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 
@@ -38,7 +37,7 @@ public static class ArchivingAdapterExtensions
                                                                        });
 
     services.AddSingleton<IExportMessageProcessor, ExportMessageProcessor>();
-    services.AddSingleton<IExportManager, ExportManager>();
+    //services.AddSingleton<IExportManager, ExportManager>();
 
     #region Validations
     services.AddScoped<IConfigValidator, ConfigValidationService>();

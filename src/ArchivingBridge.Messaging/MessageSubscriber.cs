@@ -123,11 +123,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// <inheritdoc />
   public override async Task StopAsync()
   {
-    //await _exportRequestSubscriber.DetachSubscriptionHandler();
-    //await _importCompleteSubscriber.DetachSubscriptionHandler();
-
     await UnsubscribeMessageReceivedEvents();
-
     await base.StopAsync();
   }
 

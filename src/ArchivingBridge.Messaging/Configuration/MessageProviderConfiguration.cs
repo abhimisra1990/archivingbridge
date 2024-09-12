@@ -9,10 +9,10 @@ public class MessageProviderConfiguration
   /// <summary>
   /// Gets or sets the message sender.
   /// </summary>
-  public string MessageSender { get; set; }
+  public string? MessageSender { get; set; }
 
   /// <summary>
   /// Gets or sets the message payload types.
   /// </summary>
-  public IEnumerable<MessagePayloadTypeConfiguration> MessagePayloadTypes { get; set; }
+  public IEnumerable<MessagePayloadTypeConfiguration>? MessagePayloadTypes { get; set; }
 }

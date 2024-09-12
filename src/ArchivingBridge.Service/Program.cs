@@ -41,7 +41,6 @@ else
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
-
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
@@ -127,6 +126,11 @@ if (!migrateOnly)
   // ### Add messaging environment
   builder.Services.AddMessaging(builder.Configuration);
 
+  builder.Services.Configure<HostOptions>(options =>
+  {
+    options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+  });
+
 }
 
 var app = builder.Build();
@@ -174,7 +178,7 @@ else
   app.UseFoundationSwagger();
   if (messagingEnabled)
   {
-    var brokeService = app.Services.GetService<IMessageBroker>();
+    var brokeService = app.Services.GetService<IRmqMessageBroker>();
     var initResult = brokeService?.Init()?.GetAwaiter().GetResult();
     if (initResult?.IsSuccessful == false)
     {

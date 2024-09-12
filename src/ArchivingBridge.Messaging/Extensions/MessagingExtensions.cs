@@ -68,18 +68,35 @@ public static class MessagingExtensions
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
     var section = configuration.GetSection(MessagingConstants.MESSAGING);
-    services.Configure<Configuration.MessagingConfiguration>(section);
+    services.Configure<MessagingConfiguration>(section);
     services.AddSingleton<ICertificateProvider, CertificateProvider>();
     services.AddOptions<RabbitMqConfiguration>();
     services.Configure<RabbitMqConfiguration>(section.GetSection(MessagingConstants.CONNECTOR));
+    LoggRmqConnctionInfo(section);
     services.Configure<RabbitMqSubscriberConfiguration>(section.GetSection(MessagingConstants.SUBSCRIBER));
     services.Configure<RabbitMqPublisherConfiguration>(section.GetSection(MessagingConstants.PUBLISHER));
     services.Configure<MessageTopicConfig>(section.GetSection(MessagingConstants.MESSAGE_TOPICS));
     services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
     services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
-    services.AddSingleton<IMessageBroker, MessageBroker>();
+    services.AddSingleton<IRmqMessageBroker, RmqMessageBroker>();
     services.AddSingleton<IPublisher, RabbitMqPublisher>();
     services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
     services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
+
+  }
+
+  private static void LoggRmqConnctionInfo(IConfigurationSection section)
+  {
+    var connector = section.GetSection(MessagingConstants.CONNECTOR);
+    var Hostname = connector.GetSection("HostName").Value;
+    Console.WriteLine("==== RabbitMQ HostName ==== " + Hostname);
+    var VirtualHost = connector.GetSection("VirtualHost").Value;
+    Console.WriteLine("==== RabbitMQ VirtualHost ==== " + VirtualHost);
+    var UserName = connector.GetSection("UserName").Value;
+    Console.WriteLine("==== RabbitMQ UserName ==== " + UserName);
+    var Password = connector.GetSection("Password").Value;
+    Console.WriteLine("==== RabbitMQ Password ==== " + Password);
+    var Name = connector.GetSection("Name").Value;
+    Console.WriteLine("==== RabbitMQ Name ==== " + Name);
   }
 }

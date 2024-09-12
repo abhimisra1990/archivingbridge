@@ -9,15 +9,15 @@ public class MessagePayloadTypeConfiguration
   /// <summary>
   /// Gets or sets the type of the message payload.
   /// </summary>
-  public string Type { get; set; }
+  public string? Type { get; set; }
 
   /// <summary>
   /// Gets or sets the message topic.
   /// </summary>
-  public string MsgTopic { get; set; }
+  public string? MsgTopic { get; set; }
 
   /// <summary>
   /// Gets or sets the exchange for the message.
   /// </summary>
-  public string Exchange { get; set; }
+  public string? Exchange { get; set; }
 }

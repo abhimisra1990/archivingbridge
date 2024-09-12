@@ -13,28 +13,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 /// <summary>
 /// Represents a message broker for initializing messaging components, creating exchanges, and queues.
 /// </summary>
-public class MessageBroker : IMessageBroker
+public class RmqMessageBroker : IRmqMessageBroker
 {
-  private readonly int retryLimit;
-  private readonly TimeSpan retryInterval;
+
   private readonly IRabbitMqConnector connector;
-  private readonly ILogger<IMessageBroker> logger;
+  private readonly ILogger<IRmqMessageBroker> logger;
   private IConnection currentConnection;
   private readonly Configuration.MessagingConfiguration config;
 
   /// <summary>
-  /// Initializes a new instance of the <see cref="MessageBroker"/> class.
+  /// Initializes a new instance of the <see cref="RmqMessageBroker"/> class.
   /// </summary>
   /// <param name="connector">The RabbitMQ connector.</param>
   /// <param name="config">The messaging configuration options.</param>
   /// <param name="logger">The logger.</param>
-  public MessageBroker(IRabbitMqConnector connector, IOptions<Configuration.MessagingConfiguration> config, ILogger<IMessageBroker> logger)
+  public RmqMessageBroker(IRabbitMqConnector connector, IOptions<Configuration.MessagingConfiguration> config, ILogger<IRmqMessageBroker>? logger)
   {
     this.connector = connector;
     this.logger = logger;
     this.config = config.Value;
-    retryInterval = this.config.CustomParameters.RetryInterval;
-    retryLimit = this.config.CustomParameters.RetryLimit;
   }
 
   /// <summary>
@@ -92,11 +89,13 @@ public class MessageBroker : IMessageBroker
   /// <returns></returns>
   private async Task<MessagingResult> CreateQueues()
   {
-    var result = new MessagingResult();
-    result.IsSuccessful = true;
-    result.ErrorMessage = "";
+    var result = new MessagingResult
+    {
+      IsSuccessful = true,
+      ErrorMessage = ""
+    };
 
-    var tasks = config.Queues.Select(queue => CreateQueue(queue));
+    var tasks = config.Queues?.Select(queue => CreateQueue(queue));
     var results = await Task.WhenAll(tasks);
 
     results.ToList().ForEach(partialResult =>
@@ -116,7 +115,7 @@ public class MessageBroker : IMessageBroker
   /// </summary>
   /// <param name="queue"></param>
   /// <returns></returns>
-  private async Task<MessaginResultWithPayload> CreateQueue(Queue queue)
+  private async Task<MessaginResultWithPayload> CreateQueue(RmqQueue queue)
   {
     var result = new MessaginResultWithPayload();
     result.Payload = queue.Name;
@@ -127,8 +126,10 @@ public class MessageBroker : IMessageBroker
       var connection = await GetConnection();
       using (var channel = connection.CreateModel())
       {
-        IDictionary<string, object> arguments = new Dictionary<string, object>();
-        arguments.Add("x-queue-type", "classic");
+        IDictionary<string, object> arguments = new Dictionary<string, object>
+        {
+          { "x-queue-type", "classic" }
+        };
 
         channel.QueueDeclare(
             queue.Name,
@@ -159,8 +160,8 @@ public class MessageBroker : IMessageBroker
     catch (Exception ex)
     {
       result.IsSuccessful = false;
-      result.ErrorMessage = "Exception occured while creating queue: " + ex.Message;
-      logger.LogError(ex, "Failure creating quueue " + queue.Name + ": ", result.ErrorMessage);
+      result.ErrorMessage = "Exception occurred while creating queue: " + ex.Message;
+      logger.LogError(ex, $"Failure creating queue  {queue.Name} : ", result.ErrorMessage);
     }
 
     return result;
@@ -171,13 +172,15 @@ public class MessageBroker : IMessageBroker
   /// <returns></returns>
   private async Task<MessagingResult> CreateExchanges()
   {
-    var result = new MessagingResult();
-    result.IsSuccessful = true;
-    result.ErrorMessage = "";
+    var result = new MessagingResult
+    {
+      IsSuccessful = true,
+      ErrorMessage = ""
+    };
 
     var resultPub = await CreatePublisher(config.Publisher.Exchange);
 
-    var tasks = config.Exchanges.Select(exchange => CreateExchange(exchange));
+    var tasks = config.Exchanges?.Select(CreateExchange);
     var results = await Task.WhenAll(tasks);
     results = results.Append(resultPub).ToArray();
 
