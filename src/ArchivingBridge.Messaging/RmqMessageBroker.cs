@@ -124,6 +124,8 @@ public class RmqMessageBroker : IRmqMessageBroker
     {
       logger.LogDebug("Creating queue " + queue.Name);
       var connection = await GetConnection();
+      if (connection == null)
+        return new MessaginResultWithPayload();
       using (var channel = connection.CreateModel())
       {
         IDictionary<string, object> arguments = new Dictionary<string, object>
@@ -209,6 +211,9 @@ public class RmqMessageBroker : IRmqMessageBroker
     {
       logger.LogDebug("Creating exchange " + exchange.Name);
       var connection = await GetConnection();
+      if (connection == null)
+        return new MessaginResultWithPayload();
+
       using (var channel = connection.CreateModel())
       {
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToLower(), exchange.IsDurable, exchange.AutoDelete);
@@ -254,6 +259,9 @@ public class RmqMessageBroker : IRmqMessageBroker
     {
       logger.LogDebug($"Creating publisher {exchange.Name}");
       var connection = await GetConnection();
+      if (connection == null)
+        return new MessaginResultWithPayload();
+
       using (var channel = connection.CreateModel())
       {
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToString().ToLower(), exchange.Durable, exchange.AutoDelete);
@@ -278,38 +286,47 @@ public class RmqMessageBroker : IRmqMessageBroker
   /// <returns>The connection to the message broker.</returns>
   public async Task<IConnection> GetConnection()
   {
-    if (currentConnection != null && currentConnection.IsOpen)
+    try
     {
-      return currentConnection;
-    }
-
-    logger.LogDebug("Acquiring message connection");
-
-    var retry = 0;
-    var connectResult = await connector.ConnectAsync();
-    while (connectResult.Successful != true && retry < 5)
-    {
-      var failureMessage = "Error occurred while connecting to broker";
-      if (connectResult is OperationErrorResult connectionFailureResult)
+      if (currentConnection != null && currentConnection.IsOpen)
       {
-        failureMessage += ": " + connectionFailureResult.Message;
+        return currentConnection;
       }
 
-      logger.LogError(failureMessage);
-      retry++;
+      logger.LogDebug("Acquiring message connection");
+
+      var retry = 0;
+      var connectResult = await connector.ConnectAsync();
+      while (connectResult.Successful != true && retry < 5)
+      {
+        var failureMessage = "Error occurred while connecting to broker";
+        if (connectResult is OperationErrorResult connectionFailureResult)
+        {
+          failureMessage += ": " + connectionFailureResult.Message;
+        }
+
+        logger.LogError(failureMessage);
+        retry++;
+      }
+
+      currentConnection = connector.Connection;
+
+      if (currentConnection != null && currentConnection.IsOpen)
+      {
+        logger.LogInformation("Messaging connection acquired successful");
+      }
+      else
+      {
+        logger.LogError("Failure acquiring messaging connection");
+      }
+
+      return currentConnection;
     }
-
-    currentConnection = connector.Connection;
-
-    if (currentConnection != null && currentConnection.IsOpen)
+    catch (Exception ex)
     {
-      logger.LogInformation("Messaging connection acquired successful");
+      logger.LogError(ex, "Error in GetConnection Failure acquiring messaging connection");
     }
-    else
-    {
-      logger.LogError("Failure acquiring messaging connection");
-    }
+    return null;
 
-    return currentConnection;
   }
 }
