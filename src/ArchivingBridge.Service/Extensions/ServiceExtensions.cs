@@ -140,7 +140,7 @@ public static class ServiceExtensions
     //disable the helth services for oidc when in development
     var healthCheckBuilder = services.AddFoundationHealth(configuration);
 
-    healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
-      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { });
+    healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint!, isRequired: true)
+      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint!, tags: new List<string> { });
   }
 }

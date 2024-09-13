@@ -40,8 +40,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private readonly string _workingPath = string.Empty;
     private readonly string _identifierPropertyName = String.Empty;
     private readonly string _identifierColumnName = String.Empty;
-    private string _datePropertyName = String.Empty;
-    private string _dateColumnName = String.Empty;
+    private readonly string _datePropertyName = String.Empty;
+    private readonly string _dateColumnName = String.Empty;
 
     private readonly ILogger _logger;
     private readonly IMediator _mediator;

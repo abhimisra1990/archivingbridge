@@ -10,7 +10,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
     /// <summary>
     /// SHA51 key
     /// </summary>
-    private SHA512 _sha;
+    private readonly SHA512 _sha;
 
     /// <summary>
     /// SHA is finalized flag
