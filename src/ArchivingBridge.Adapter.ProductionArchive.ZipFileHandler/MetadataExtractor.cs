@@ -1,6 +1,7 @@
 ﻿#region Using Directives
 
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
@@ -27,18 +28,18 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
   {
     #region Private Var(s)
 
-    private IxarAttributes _ixarAttributes;
-    private List<string> _listCreatedDirectories;
-    private List<Tuple<ZipMetadata, bool>> _bundledZipMetaDataList;
+    private readonly IxarAttributes _ixarAttributes;
+    private readonly List<string> _listCreatedDirectories;
+    private readonly List<Tuple<ZipMetadata, bool>> _bundledZipMetaDataList;
     private long _numberOfCreatedDirectories;
     private long _countArchives;
-    private int _bundleSize;
+    private readonly int _bundleSize;
     private Stopwatch? _stopWatch;
     private static string _ciInputShare = string.Empty;
-    private string _bundlesCachePath = string.Empty;
-    private string _workingPath = string.Empty;
-    private string _identifierPropertyName = String.Empty;
-    private string _identifierColumnName = String.Empty;
+    private readonly string _bundlesCachePath = string.Empty;
+    private readonly string _workingPath = string.Empty;
+    private readonly string _identifierPropertyName = String.Empty;
+    private readonly string _identifierColumnName = String.Empty;
     private string _datePropertyName = String.Empty;
     private string _dateColumnName = String.Empty;
 
