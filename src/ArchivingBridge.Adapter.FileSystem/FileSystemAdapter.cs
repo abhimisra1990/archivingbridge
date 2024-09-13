@@ -7,10 +7,8 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
-using System;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 
@@ -32,7 +30,6 @@ public class FileSystemAdapter : IArchivingAdapter
   private readonly List<ExportDataRecord> _records = new();
   private readonly object _reEnterProcLockObj = new object();
   private int _reenterCopyProcessCount = 0;
-  private readonly IDelayProvider _delayProvider;
 
 
   /// <summary>
@@ -41,11 +38,10 @@ public class FileSystemAdapter : IArchivingAdapter
   /// <param name="logger">The logger.</param>
   /// <param name="mediator">The mediator.</param>
   /// <param name="loggerFactory">The logger factory.</param>
-  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator, IDelayProvider delayProvider)
+  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator)
   {
     _logger = logger;
     _mediator = mediator;
-    _delayProvider = delayProvider;
 
   }
 
