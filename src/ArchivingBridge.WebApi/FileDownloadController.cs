@@ -12,7 +12,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
   [ApiVersion("1.0")]
   [ApiController]
   [Produces("application/json")]
-  [Route("archiving-api/v{version:apiVersion}/filedownload")]
+  [Route("archiving-api/v{version:apiVersion}/{tenantId}/filedownload")]
   public class FileDownloadController : BaseController
   {
     private readonly IConfigDataRepo _configStore;
@@ -36,12 +36,12 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
       try
       {
         Console.WriteLine("file download started..");
-        string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");        
-        var filePath = Path.Combine(resourceFolderPath, fileName);              
+        string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");
+        var filePath = Path.Combine(resourceFolderPath, fileName);
 
         Console.WriteLine("Filepath - " + filePath);
-        
-        var fileBytes = System.IO.File.ReadAllBytes(filePath);        
+
+        var fileBytes = System.IO.File.ReadAllBytes(filePath);
         return File(fileBytes, "application/octet-stream", fileName);
       }
       catch (Exception ex)
