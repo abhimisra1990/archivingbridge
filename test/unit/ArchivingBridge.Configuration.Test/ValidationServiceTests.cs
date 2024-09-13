@@ -6,7 +6,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
   [TestClass]
   public class ValidationServiceTests
   {
-    private ValidationService _validationService;
+    private ValidationService _validationService = null!;
 
     [TestInitialize]
     public void Initialize()
@@ -82,7 +82,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
 
       // Assert
       Assert.AreEqual(1, results.Count);
-      Assert.IsTrue(results[0].ErrorMessage.Contains("cannot be null or empty"));
+      Assert.IsTrue(results[0]?.ErrorMessage?.Contains("cannot be null or empty"));
     }
 
     [TestMethod]
@@ -97,7 +97,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
 
       // Assert
       Assert.AreEqual(1, results.Count);
-      Assert.IsTrue(results[0].ErrorMessage.Contains("must be less than 100 characters"));
+      Assert.IsTrue(results[0]?.ErrorMessage?.Contains("must be less than 100 characters"));
     }
 
     // Define TestModel class used in tests
@@ -105,7 +105,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
     {
       [Required]
       [StringLength(100)]
-      public string Name { get; set; }
+      public string Name { get; set; } = null!;
     }
   }
 }

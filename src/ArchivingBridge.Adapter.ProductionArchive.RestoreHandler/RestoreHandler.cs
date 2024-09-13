@@ -167,12 +167,10 @@ public class RestoreHandler
 
   #region Private Members
 
-  private ProcessLog? _lastProcessLog;
-
-  /// <summary>
-  /// Connection String
-  /// </summary>
-  private readonly string _systemKey;
+    /// <summary>
+    /// Connection String
+    /// </summary>
+    private readonly string _systemKey;
 
   /// <summary>
   /// Error occured
@@ -405,8 +403,8 @@ public class RestoreHandler
         OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
     }
 
-    if (OnProgressCompleted != null)
-      OnProgressCompleted(this, null);
+      if (OnProgressCompleted != null)
+        OnProgressCompleted(this, null!);
 
     if (_workers == null)
       return;
@@ -433,8 +431,8 @@ public class RestoreHandler
         OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
     }
 
-    if (OnProgressCompleted != null)
-      OnProgressCompleted(this, null);
+      if (OnProgressCompleted != null)
+        OnProgressCompleted(this, null!);
 
     if (_workers == null)
       return;
@@ -780,7 +778,7 @@ public class RestoreHandler
 
       if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
-        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE)!;
         if (nodes != null && nodes.Count > 0)
         {
           return true;
@@ -1213,9 +1211,9 @@ public class RestoreHandler
 
         var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
 
-        newProcLog = processLogInternalData.NewProcLog;
-        resultXmlFile = processLogInternalData.ResultXmlFile;
-        checksumFile = processLogInternalData.ChecksumFile;
+          newProcLog = processLogInternalData.NewProcLog!;
+          resultXmlFile = processLogInternalData.ResultXmlFile;
+          checksumFile = processLogInternalData.ChecksumFile;
 
         //All files collected
 
@@ -1331,9 +1329,9 @@ public class RestoreHandler
 
         var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
 
-        newProcLog = processLogInternalData.NewProcLog;
-        resultXmlFile = processLogInternalData.ResultXmlFile;
-        checksumFile = processLogInternalData.ChecksumFile;
+          newProcLog = processLogInternalData.NewProcLog!;
+          resultXmlFile = processLogInternalData.ResultXmlFile;
+          checksumFile = processLogInternalData.ChecksumFile;
 
         profiler.Stop("Add files to zip");
 
@@ -1639,39 +1637,39 @@ public class RestoreHandler
     return false;
   }
 
-  /// <summary>
-  /// Delete a complete folder
-  /// </summary>
-  /// <param name="path">path to delete</param>
-  /// <returns>true if successfully</returns>
-  private bool DeleteFolder(string path)
-  {
-    // Deletes the complete folder.
-    try
+    /// <summary>
+    /// Delete a complete folder
+    /// </summary>
+    /// <param name="path">path to delete</param>
+    /// <returns>true if successfully</returns>
+    private bool DeleteFolder(string path)
     {
-      DirectoryInfo directoryInfo = new DirectoryInfo(path);
-      if (directoryInfo.Exists)
+      // Deletes the complete folder.
+      try
       {
-        directoryInfo.Delete(true);
-        _logger.LogInformation("Folder deleted: {0}", path);
-        return true;
+        DirectoryInfo directoryInfo = new DirectoryInfo(path);
+        if (directoryInfo.Exists)
+        {
+          directoryInfo.Delete(true);
+          _logger.LogInformation("Folder deleted: {0}", path);
+          return true;
+        }
       }
-    }
-    catch (IOException ex)
-    {
-      _logger.LogError(ex, "IOException Error occurred while deleting folder: {0}", path);
-      return false;
-    }
-    catch (System.Security.SecurityException)
-    {
-      _logger.LogWarning("Security exception occurred while deleting folder: {0}", path);
-      return false;
-    }
-    catch (Exception)
-    {
-      _logger.LogError("Error occurred while deleting folder: {0}", path);
-      return false;
-    }
+      catch (IOException ex)
+      {
+        _logger.LogError(ex, "IOException Error occurred while deleting folder: {0}", path);
+        return false;
+      }
+      catch (System.Security.SecurityException)
+      {
+        _logger.LogWarning("Security exception occurred while deleting folder: {0}", path);
+        return false;
+      }
+      catch (Exception)
+      {
+        _logger.LogError("Error occurred while deleting folder: {0}", path);
+        return false;
+      }
 
     return false;
   }
@@ -1821,9 +1819,9 @@ public class RestoreHandler
     _workers.ProgressChanged += (ProductionArchiveWorkers_ProgressChanged);
     _workers.RunWorkerAsync();
 
-    if (OnThreadStarted != null)
-      OnThreadStarted(this, null);
-  }
+      if (OnThreadStarted != null)
+        OnThreadStarted(this, null!);
+    }
 
   /// <summary>
   /// Starts the Background worker thread
@@ -1848,9 +1846,9 @@ public class RestoreHandler
     _workers.ProgressChanged += (Workers_ProgressChanged);
     _workers.RunWorkerAsync();
 
-    if (OnThreadStarted != null)
-      OnThreadStarted(this, null);
-  }
+      if (OnThreadStarted != null)
+        OnThreadStarted(this, null!);
+    }
 
   /// <summary>
   /// Stops the running thread
@@ -1961,9 +1959,9 @@ public class RestoreHandler
       {
         lastDocId = docId;
 
-        // Get the file from production archive.
-        var compId = String.Empty;
-        var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+          // Get the file from production archive.
+          var compId = String.Empty;
+          var file = GetFileFromUrl(_ixarRestorePoint!, _ixarArchiveName!, docId, ref compId);
 
         if (file != null)
         {

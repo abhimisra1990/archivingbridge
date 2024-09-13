@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -6,6 +7,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.ExportBufferDb
 {
+
+  [ExcludeFromCodeCoverage]
   /// <inheritdoc />
   public partial class ABR_EXP_AdaptTablesPart2 : Migration
   {

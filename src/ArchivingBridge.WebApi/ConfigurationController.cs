@@ -65,7 +65,7 @@ public class ConfigurationController : BaseController
 
       if (cfg == null) return NotFound(identifier);
 
-      var res = _exportManager.Initialize(identifier);
+      var res = await _exportManager.Initialize(identifier);
 
       if (!res)
         return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = "Client module initialization failed." });

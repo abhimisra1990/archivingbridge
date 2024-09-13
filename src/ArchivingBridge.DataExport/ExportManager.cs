@@ -9,6 +9,7 @@ using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
+using System;
 using Exception = System.Exception;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
@@ -49,7 +50,7 @@ public class ExportManager : IExportManager
                    }
 
                    // get appropriate target arch object & notify for processing
-                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
+                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification).GetAwaiter().GetResult();
                    if (succeeded)
                    {
                      _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", exportNotification.Identifier, exportNotification.ConfigKey);
@@ -77,7 +78,7 @@ public class ExportManager : IExportManager
   {
     _exportMessageProcessor.ItemProcessed += ArchivingItemProcessingRequested;
 
-    return Initialize();
+    return Initialize().GetAwaiter().GetResult();
   }
 
   public void Stop()
@@ -86,19 +87,17 @@ public class ExportManager : IExportManager
   }
 
   /// <inheritdoc />
-  public bool Initialize(Guid? configKey = null)
+  public async Task<bool> Initialize(Guid? configKey = null)
   {
     try
     {
-      var moduleConfigs = _configDataRepo.ReadAll()
-                                         .GetAwaiter()
-                                         .GetResult();
+      var moduleConfigs = await _configDataRepo.ReadAll();
       Console.WriteLine("New Deployment =================== ");
       _logger.LogInformation("New Deployment =================== ");
 
       _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
 
-      if (moduleConfigs == null || moduleConfigs.Count == 0)
+            if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
         _logger.LogWarning("Currently there are no active archiving module configurations. Archiving requests will not be processed.");
         return true;
@@ -111,7 +110,7 @@ public class ExportManager : IExportManager
         Console.WriteLine("New Deployment =================== {0} ", item!.AdapterType);
         _logger.LogInformation("New Deployment =================== {0} ", item!.AdapterType);
 
-        var res = InitializeAdapter(item!, configKey);
+        var res = await InitializeAdapter(item!, configKey);
 
         // Skip config element
         if (res == null) continue;
@@ -121,7 +120,7 @@ public class ExportManager : IExportManager
 
         modDefinitions.Add(new ModuleDefinition
         {
-          ConfigKey = item.Identifier,
+          ConfigKey = item!.Identifier,
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()!,
@@ -155,7 +154,7 @@ public class ExportManager : IExportManager
   }
 
 
-  internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
+  internal async Task<bool?> InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
     try
     {
@@ -186,7 +185,7 @@ public class ExportManager : IExportManager
         Console.WriteLine($"InitializeAdapter adapter - {adapter}");
       }
 
-      if (!adapter.Initialize(item))
+      if (!await adapter.Initialize(item))
       {
         _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
         return false;

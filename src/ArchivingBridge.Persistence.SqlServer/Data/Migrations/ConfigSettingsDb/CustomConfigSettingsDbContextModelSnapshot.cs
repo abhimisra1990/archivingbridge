@@ -4,6 +4,7 @@
 #nullable disable
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 using Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer;
 using Microsoft.EntityFrameworkCore;
@@ -13,55 +14,56 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.ConfigSettingsDb
 {
-    [DbContext(typeof(CustomConfigSettingsDbContext))]
-    partial class CustomConfigSettingsDbContextModelSnapshot : ModelSnapshot
+  [ExcludeFromCodeCoverage]
+  [DbContext(typeof(CustomConfigSettingsDbContext))]
+  partial class CustomConfigSettingsDbContextModelSnapshot : ModelSnapshot
+  {
+    protected override void BuildModel(ModelBuilder modelBuilder)
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
-        {
 #pragma warning disable 612, 618
-            modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.10")
-                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+      modelBuilder
+          .HasAnnotation("ProductVersion", "6.0.10")
+          .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+      SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
 
-            modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Entities.ConfigSetting", b =>
-                {
-                    b.Property<Guid>("Identifier")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("Identifier")
-                        .HasDefaultValueSql("(newid())");
+      modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Entities.ConfigSetting", b =>
+          {
+            b.Property<Guid>("Identifier")
+                      .ValueGeneratedOnAdd()
+                      .HasColumnType("uniqueidentifier")
+                      .HasColumnName("Identifier")
+                      .HasDefaultValueSql("(newid())");
 
-                    b.Property<string>("AdapterType")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+            b.Property<string>("AdapterType")
+                      .IsRequired()
+                      .HasMaxLength(30)
+                      .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("ConfigData")
-                        .HasColumnType("text");
+            b.Property<string>("ConfigData")
+                      .HasColumnType("text");
 
-                    b.Property<DateTimeOffset>("LastChanged")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetimeoffset")
-                        .HasDefaultValueSql("(getdate())");
+            b.Property<DateTimeOffset>("LastChanged")
+                      .ValueGeneratedOnAdd()
+                      .HasColumnType("datetimeoffset")
+                      .HasDefaultValueSql("(getdate())");
 
-                    b.Property<string>("ModuleId")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+            b.Property<string>("ModuleId")
+                      .IsRequired()
+                      .HasMaxLength(80)
+                      .HasColumnType("nvarchar(80)");
 
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uniqueidentifier");
+            b.Property<Guid>("TenantId")
+                      .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("Identifier");
+            b.HasKey("Identifier");
 
-                    b.HasIndex(new[] { "TenantId", "ModuleId" }, "IX_ConfigSettings")
-                        .IsUnique();
+            b.HasIndex(new[] { "TenantId", "ModuleId" }, "IX_ConfigSettings")
+                      .IsUnique();
 
-                    b.ToTable("ABR_CFG_SETTINGS", (string)null);
-                });
+            b.ToTable("ABR_CFG_SETTINGS", (string)null);
+          });
 #pragma warning restore 612, 618
-        }
     }
+  }
 }

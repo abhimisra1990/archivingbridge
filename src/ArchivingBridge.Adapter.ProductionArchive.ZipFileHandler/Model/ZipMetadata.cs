@@ -41,11 +41,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// <value>
     /// The name of the archive.
     /// </value>
-    public string ArchiveName { get; }
+    public string ArchiveName { get; } = string.Empty;
 
     /// <summary>Gets the zip path.</summary>
     /// <value>The zip path.</value>
-    public string ZipPath { get; }
+    public string ZipPath { get; } = string.Empty;
 
     #endregion Public Properties
 

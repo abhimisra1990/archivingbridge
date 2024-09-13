@@ -33,6 +33,6 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
       _logger.LogError(ex, "An error occurred while handling the export data record request.");
     }
 
-    return null;
+    return null!;
   }
 }

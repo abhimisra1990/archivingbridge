@@ -33,7 +33,7 @@ internal class ExportRequestWorker
 
   private bool _running;
 
-  internal Action<ExportNotification> Notification { get; set; }
+  internal Action<ExportNotification>? Notification { get; set; }
 
   public ExportRequestWorker(ILogger logger, ModuleDefinition moduleDef, IMediator mediator, ISchemaValidator schemaValidator)
   {
@@ -43,7 +43,7 @@ internal class ExportRequestWorker
     _schemaValidator = schemaValidator;
 
 
-    _schemaValidator.RegisterSchema(_moduleDef.ConfigKey, _moduleDef.ContentValidation.Schema);
+    _schemaValidator.RegisterSchema(_moduleDef.ConfigKey, _moduleDef.ContentValidation!.Schema!);
   }
 
 
@@ -52,7 +52,7 @@ internal class ExportRequestWorker
     if (_running) return;
 
     _running = true;
-    for (var i = 0; i < _moduleDef.Source.MaxWorkers; i++)
+    for (var i = 0; i < _moduleDef.Source!.MaxWorkers; i++)
     {
       _tasks.Add(new Task(ProcessItems, TaskCreationOptions.LongRunning));
 
@@ -138,7 +138,7 @@ internal class ExportRequestWorker
       if (!EvalResult(downloadRes, ref finalRes)) return finalRes;
 
       // # Check hashcode
-      if (_moduleDef.Source.ValidateHash && !Validate(ValidateHashcode, downloadRes.Data, metaInfoRes.Data.Item2.ContentInfo.ContentHash, ref finalRes)) return finalRes;
+      if (_moduleDef.Source!.ValidateHash && !Validate(ValidateHashcode, downloadRes.Data, metaInfoRes.Data.Item2.ContentInfo.ContentHash, ref finalRes)) return finalRes;
 
       // #
       // #### END validation & data download
@@ -253,7 +253,7 @@ internal class ExportRequestWorker
 
     try
     {
-      if (!modDef.ContentValidation.ValidationEnabled) return pr;
+      if (!modDef.ContentValidation!.ValidationEnabled) return pr;
 
       var res = _schemaValidator.Validate(modDef.ConfigKey, metaInfoRaw);
       if (res.Success()) return pr;

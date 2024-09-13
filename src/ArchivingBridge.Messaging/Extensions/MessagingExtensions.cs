@@ -78,7 +78,7 @@ public static class MessagingExtensions
 
       services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
 
-      services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>()!);
 
       services.AddSingleton<ICertificateProvider, CertificateProvider>();
       //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));

@@ -9,6 +9,7 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
 using Bosch.Nexeed.ArchivingBridge.Services;
+using Bosch.Nexeed.ArchivingBridge.Shared;
 using Bosch.Nexeed.ArchivingBridge.Validation;
 using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 
@@ -28,9 +29,9 @@ public static class ArchivingAdapterExtensions
                                                                          switch (key.ToLower())
                                                                          {
                                                                            case GlobalConst.SupportedArchivingSystems.ProductionArchive:
-                                                                             return serviceProvider.GetService<ProductionArchiveAdapter>();
+                                                                             return serviceProvider.GetService<ProductionArchiveAdapter>()!;
                                                                            case GlobalConst.SupportedArchivingSystems.FileSystem:
-                                                                             return serviceProvider.GetService<FileSystemAdapter>();
+                                                                             return serviceProvider.GetService<FileSystemAdapter>()!;
 
                                                                            default:
                                                                              throw new KeyNotFoundException(); // or maybe return null, up to you
@@ -43,6 +44,8 @@ public static class ArchivingAdapterExtensions
     #region Validations
     services.AddScoped<IConfigValidator, ConfigValidationService>();
     services.AddScoped<IValidationService, ValidationService>();
+    services.AddScoped<IDelayProvider, RealDelayProvider>();
+
     #endregion
   }
 

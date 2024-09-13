@@ -8,5 +8,5 @@ namespace Bosch.Nexeed.ArchivingBridge.Commands.Export;
 
 public class ExportMessageProcessingRequest : IRequest<ProcResult>
 {
-  public WorkItem<ArchivingExportRequest> Source { get; set; }
+  public WorkItem<ArchivingExportRequest>? Source { get; set; }
 }

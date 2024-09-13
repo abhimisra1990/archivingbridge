@@ -7,7 +7,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
   [TestClass]
   public class ValidationHelperTests
   {
-    private Dictionary<string, JsonDocument> mockSettings;
+    private Dictionary<string, JsonDocument> mockSettings = null!;
 
     [TestInitialize]
     public void Setup()

@@ -12,10 +12,10 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
   [TestClass]
   public class ExportManagerTest
   {
-    private static string TEST_OWNERID = Guid.NewGuid()
+    private static readonly string TEST_OWNERID = Guid.NewGuid()
                                              .ToString();
 
-    private static string TEST_MODULE_ID = "TestModule";
+    private static readonly string TEST_MODULE_ID = "TestModule";
 
     private ILogger<ExportManager> _loggerMock = TestHelpers.GetLoggerMock<ExportManager>();
 
@@ -38,7 +38,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.Initialize();
 
-      Assert.IsTrue(res);
+      Assert.IsTrue(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeTest_Ex")]
@@ -53,7 +53,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.Initialize();
 
-      Assert.IsFalse(res);
+      Assert.IsFalse(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeTest_OK")]
@@ -71,7 +71,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.Initialize();
 
-      Assert.IsTrue(res);
+      Assert.IsTrue(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeTest_NOK_1")]
@@ -89,7 +89,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.Initialize();
 
-      Assert.IsFalse(res);
+      Assert.IsFalse(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeTest_NOK_2")]
@@ -107,7 +107,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.Initialize();
 
-      Assert.IsFalse(res);
+      Assert.IsFalse(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeAdapterTest_OK")]
@@ -125,7 +125,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       Assert.IsNotNull(res);
 
-      Assert.IsTrue(res);
+      Assert.IsTrue(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeAdapterTest_NOK")]
@@ -143,7 +143,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       Assert.IsNotNull(res);
 
-      Assert.IsFalse(res);
+      Assert.IsFalse(res.Result);
     }
 
     [TestMethod("ExportManager-InitializeAdapterTest_Skip")]
@@ -159,7 +159,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var res = expMan.InitializeAdapter(CreateModuleConfig("OK"), Guid.NewGuid());
 
-      Assert.IsNull(res);
+      Assert.IsNull(res.Result);
     }
 
 
@@ -173,12 +173,12 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       {
         case "ok":
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
-                         .Returns(true);
+                         .ReturnsAsync(true);
           break;
 
         default:
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
-                         .Returns(false);
+                         .ReturnsAsync(false);
           break;
       }
 
@@ -187,10 +187,10 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private async Task<List<ModuleConfig?>> ReadAllEmptyList()
     {
-      return new List<ModuleConfig?>();
+      return [];
     }
 
-    private async Task<List<ModuleConfig?>> ReadAll(string adapterType = "ok")
+    private static async Task<List<ModuleConfig?>> ReadAll(string adapterType = "ok")
     {
       var list = new List<ModuleConfig?> { CreateModuleConfig(adapterType) };
 

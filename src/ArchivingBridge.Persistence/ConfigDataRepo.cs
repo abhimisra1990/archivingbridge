@@ -48,6 +48,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     var record = item.First();
 
+    await Task.CompletedTask;
     return MapRecord(record);
   }
 
@@ -204,7 +205,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     Dictionary<string, JsonDocument> modSettings;
     if (!string.IsNullOrWhiteSpace(item.ConfigData))
-      modSettings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+      modSettings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData)!;
     else
     {
       modSettings = new Dictionary<string, JsonDocument>();
@@ -231,7 +232,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     var item = await _dbContext.ConfigSettings.FindAsync(identifier);
     if (item == null) return null;
 
-    var res = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+    var res = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData!);
     if (res == null) return null;
 
     return res[section];
@@ -328,7 +329,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       AdapterType = record.AdapterType,
 
       ModuleId = record.ModuleId,
-      Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData)
+      Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData!)
     };
 
     return mc;

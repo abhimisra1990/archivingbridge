@@ -46,7 +46,7 @@ public static class DatasourceExtensions
     var sectionName = GetDataSourceSection(configuration);
 
     var section = configuration.GetDatasourceSection().GetSection(sectionName);
-    var dsOpt = section.Get<DatasourceInfo>().GetOptions();
+    var dsOpt = section.Get<DatasourceInfo>()!.GetOptions();
 
 
 
@@ -69,8 +69,7 @@ public static class DatasourceExtensions
   /// <returns>Context builder handler.</returns>
   public static Action<DbContextOptionsBuilder> GetOptions(this DatasourceInfo ds)
   {
-
-    var type = Assembly.Load(ds.MigrationAssembly)?.GetType(ds.InitTypeName);
+    var type = Assembly.Load(ds.MigrationAssembly)?.GetType(ds.InitTypeName)!;
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;
 

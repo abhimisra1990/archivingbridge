@@ -9,7 +9,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// <summary>
     /// Path
     /// </summary>
-    private string _path;
+    private string _path = string.Empty;
 
     /// <summary>
     /// Result xml found flag
@@ -46,7 +46,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// <summary>
     /// Message string
     /// </summary>
-    private string _Message;
+    private string _Message = string.Empty;
 
     /// <summary>
     /// Exception occured flag
@@ -56,7 +56,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DataContracts
     /// <summary>
     /// Exception message
     /// </summary>
-    private string _exceptionMessage;
+    private string _exceptionMessage = string.Empty;
 
     /// <summary>
     /// file deleted flag

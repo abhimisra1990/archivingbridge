@@ -29,5 +29,5 @@ public interface IExportManager : IDisposable
   /// </summary>
   /// <param name="configKey">(Optional) Key of the client module configuration to initialize. In case of <c>null</c> value, all configured client modules will be set up.</param>
   /// <returns><c>True</c> if initialization succeeds; otherwise <c>false</c>.</returns>
-  bool Initialize(Guid? configKey = null);
+  Task<bool> Initialize(Guid? configKey = null);
 }
