@@ -74,7 +74,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
     }
 
     [TestMethod]
-    [ExpectedException(typeof(JsonException))]
+    [ExpectedException(typeof(ArgumentNullException))]
     public void GetRequiredDateValue_ShouldThrowExceptionForInvalidDate()
     {
       // Arrange

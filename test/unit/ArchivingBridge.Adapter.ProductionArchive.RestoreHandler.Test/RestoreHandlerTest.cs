@@ -1,4 +1,5 @@
 ﻿using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler;
+using Microsoft.Extensions.Logging;
 using Moq;
 
 namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test;
@@ -7,6 +8,7 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test;
 public class RestoreHandlerTests
 {
   private Mock<Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler> mockRestoreHandler = null!;
+  private Mock<ILogger> mockLogger = null!;
 
   [TestInitialize]
 
@@ -20,8 +22,9 @@ public class RestoreHandlerTests
     List<string> listDocId = new List<string> { "docId1", "docId2" };
     string ixarRestorePoint = "http://example.com";
     string ixarArchiveName = "someArchive";
+    mockLogger = new Mock<ILogger>();
 
-    mockRestoreHandler = new Mock<Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler>(systemKey, restoreOptions, listDocId, ixarRestorePoint, ixarArchiveName) { CallBase = true };
+    mockRestoreHandler = new Mock<Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler>(mockLogger.Object, systemKey, restoreOptions, listDocId, ixarRestorePoint, ixarArchiveName) { CallBase = true };
 
   }
 

@@ -61,7 +61,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test.Commands
 
       // Assert
       //Assert.AreEqual(ResponseCodes.InternalError, result.Code);
-      Assert.AreEqual("There was internal processing error. Please check the appropriate log for detailed information.", result.Message);
+      Assert.AreEqual("There was an internal processing error. Please check the appropriate log for detailed information.", result.Message);
     }
   }
 }
