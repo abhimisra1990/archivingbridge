@@ -26,5 +26,5 @@ public interface IConfigDataRepo
 
   Task<bool> DeleteSetting(string moduleId, string key, string tenantId);
 
-  Task<List<JsonObject>?> GetModuleConfiguration(string moduleId, string tenantId);
+  Task<List<ModuleConfigDto>> GetModuleConfiguration(string moduleId, string tenantId);
 }

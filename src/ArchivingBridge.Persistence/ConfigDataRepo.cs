@@ -235,9 +235,9 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     return res[section];
   }
 
-  public async Task<List<JsonObject>?> GetModuleConfiguration(string moduleId, string tenantId)
+  public async Task<List<ModuleConfigDto>> GetModuleConfiguration(string moduleId, string tenantId)
   {
-    var res = new List<JsonObject>();
+    var res = new List<ModuleConfigDto>();
 
     // Fetch configuration settings from the database
     var configSettings = await _dbContext.ConfigSettings
@@ -254,19 +254,25 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     res = configSettings
         .Select(cs =>
         {
-          JsonObject? uiInformation = null;
-          if (!string.IsNullOrEmpty(cs.ConfigData))
+          string? uiInformation = string.Empty;
+          if (!string.IsNullOrEmpty(cs.ConfigData) && isValidJson(cs.ConfigData))
           {
-            var configDataJson = JsonNode.Parse(cs.ConfigData);
-            uiInformation = configDataJson?[ADAPTER]?[UI_INFORMATION] as JsonObject;
+            using (JsonDocument doc = JsonDocument.Parse(cs.ConfigData))
+            {
+              JsonElement root = doc.RootElement;
+              if (root.TryGetProperty(ADAPTER, out JsonElement adapterElement) && adapterElement.TryGetProperty(UI_INFORMATION, out JsonElement UiElement))
+              {
+                uiInformation = UiElement.ToString();
+              }
+            }
           }
 
           // Create JsonObject with required fields
-          return new JsonObject
+          return new ModuleConfigDto
           {
-            [ARCHIVE_ROUTE_PARAMETERS] = JsonNode.Parse(cs.ModuleConfig!),
-            [ADAPTER_TYPE] = cs.AdapterType,
-            [UI_INFORMATION] = uiInformation ?? new JsonObject(), // Fallback to empty if not found
+            ArchiveRouteParameters = cs.ModuleConfig!,
+            AdapterType = cs.AdapterType,
+            UIInformation = uiInformation,
           };
         })
         .ToList();
@@ -275,6 +281,26 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   }
 
   #endregion
+  /// <summary>
+  /// Validate Given Json String
+  /// </summary>
+  /// <param name="jsonData"></param>
+  /// <returns></returns>
+  private bool isValidJson(string jsonData)
+  {
+    try
+    {
+      // Try to parse the JSON string
+      using (JsonDocument doc = JsonDocument.Parse(jsonData))
+      {
+        return true; // Successfully parsed, valid JSON
+      }
+    }
+    catch (JsonException)
+    {
+      return false; // Parsing failed, invalid JSON
+    }
+  }
 
   private ConfigSetting? Get(string moduleId, string tenantId, string? moduleConfig)
   {

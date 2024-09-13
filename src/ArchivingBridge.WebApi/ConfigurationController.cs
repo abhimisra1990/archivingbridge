@@ -43,7 +43,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/activate")]
   [Consumes("application/json")]
-  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(ModuleConfig),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -178,7 +178,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/{section}")]
   [Consumes("application/json")]
-  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(bool),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -364,7 +364,7 @@ public class ConfigurationController : BaseController
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("config-data/{moduleId}")]
-  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(List<ModuleConfig>),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -385,7 +385,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Configurations form the database for the given module id. 
-      var res = await _configStore.GetConfigurationData(moduleId, TenantId);
+      List<ModuleConfig> res = _configStore.GetConfigurationData(moduleId, TenantId).Result;
       if (res != null && res.Count > 0)
       {
         return Ok(res);
@@ -405,15 +405,15 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration route params.</returns>
-  [HttpGet("module-config")]
-  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [HttpGet("module-config/{moduleId}")]
+  [ProducesResponseType(typeof(List<ModuleConfigDto>), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
-  public async Task<ActionResult> GetModuleConfig([FromQuery] string moduleId)
+  public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
   {
     try
     {
@@ -427,7 +427,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Route Params form the database for the given module id. 
-      var res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
+      List<ModuleConfigDto> res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
       if (res != null && res.Count > 0)
       {
         return Ok(res);

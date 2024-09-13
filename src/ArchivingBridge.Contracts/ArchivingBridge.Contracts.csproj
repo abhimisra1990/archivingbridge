@@ -7,7 +7,9 @@
     <RootNamespace>Bosch.Nexeed.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
     <AssemblyName>Bosch.Nexeed.$(MSBuildProjectName)</AssemblyName>
   </PropertyGroup>
-  
+  <ItemGroup>
+    <Folder Include="Model\Configuration\" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Bosch.Foundation.Messaging.Shared" Version="2402.4.1" />
   </ItemGroup>

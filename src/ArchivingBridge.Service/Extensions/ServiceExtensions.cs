@@ -2,6 +2,7 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Text.Json.Nodes;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -75,6 +76,7 @@ public static class ServiceExtensions
   {
     app.UseSwagger(options =>
     {
+      options.RouteTemplate = $"swagger/{{documentName}}/archivingbridge-openapi.json";
       options.PreSerializeFilters.Add((swagger, httpReq) =>
       {
         if (httpReq.Headers.ContainsKey("X-Forwarded-Server"))
@@ -90,11 +92,11 @@ public static class ServiceExtensions
       });
     });
 
-    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       app.UseSwaggerUI(c =>
       {
-        c.SwaggerEndpoint("v1/swagger.json", GlobalConst.ApiName + " - v1");
+        c.SwaggerEndpoint("v1/archivingbridge-openapi.json", GlobalConst.ApiName + " - v1");
       });
     }
 
@@ -165,5 +167,16 @@ public static class ServiceExtensions
     var fileExtensionProvider = new FileExtensionContentTypeProvider(StaticFileExtensionsWhiteList);
     var options = new StaticFileOptions { ContentTypeProvider = fileExtensionProvider };
     return builder.UseStaticFiles(options);
+  }
+  /// <summary>
+  /// Used in all services to ensure a common default configuration
+  /// Put in here only things which are used by ALL services.
+  /// </summary>
+  /// <param name="configManager"></param>
+  public static void AddCommonConfiguration(this ConfigurationManager configManager)
+  {
+    configManager.AddJsonFile("appsettings.json", false, false);
+    // Add global environment variable prefix
+    configManager.AddEnvironmentVariables(Constants.EnvConfigurationPrefixes.NexeedConfiguratorGlobal);
   }
 }
