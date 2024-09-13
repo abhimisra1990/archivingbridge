@@ -27,7 +27,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
     /// </summary>
     public BinaryFileSigner()
     {
-      _sha = new SHA512Managed();
+      _sha = SHA512.Create();
       _sha.Initialize();
     }
 
@@ -62,7 +62,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         _sha.TransformFinalBlock(new byte[0], 0, 0);
         _Finalized = true;
       }
-      return _sha.Hash;
+      return _sha.Hash!;
 
     }
 
@@ -77,7 +77,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         _sha.TransformFinalBlock(new byte[0], 0, 0);
         _Finalized = true;
       }
-      return ByteArrayToString(_sha.Hash);
+      return ByteArrayToString(_sha.Hash!);
 
     }
     #endregion

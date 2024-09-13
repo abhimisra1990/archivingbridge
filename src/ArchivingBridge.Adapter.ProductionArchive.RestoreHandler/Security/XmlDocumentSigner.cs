@@ -39,7 +39,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         throw new XmlException("XML empty");
 
       //Generate a SHA-512 hash signature from the current unformatted XML text
-      SHA512 sha = new SHA512Managed();
+      SHA512 sha = SHA512.Create();
       var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(document.InnerXml));
       //Convert the signature into a human readable format (string)
       var hashCode = ByteArrayToString(hash);
