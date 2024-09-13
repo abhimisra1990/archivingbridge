@@ -21,11 +21,22 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
+using Thinktecture;
+using Thinktecture.Extensions.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
+// Initialize LoggingConfiguration to dynamically control log levels
+var loggingConfig = new LoggingConfiguration();
+
+// Set logging configuration from appsettings.json and dynamic logging
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddLoggingConfiguration(loggingConfig, "Logging")  // Add dynamic logging configuration
+    .Build();
 
 // Set logging to IAS logging (unless in development)
-builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
+builder.Logging.ClearProviders();  // Clear default logging providers
+builder.Logging.AddConfiguration(config.GetSection("Logging"));  // Apply logging configuration from section
 
 if (builder.Environment.IsDevelopment())
 {
