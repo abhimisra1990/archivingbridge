@@ -38,14 +38,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
     #region Private Var(s)
 
-    private ILogger _logger;
+    private readonly ILogger _logger;
 
-    private string _ixarRestorePoint;
-    private string _ixarArchiveName;
-    private string _tableNameTNexeed;
-    private string _dateTimeFormat;
+    private string _ixarRestorePoint = string.Empty;
+    private string _ixarArchiveName = string.Empty;
+    private string _tableNameTNexeed = string.Empty;
+    private string _dateTimeFormat = string.Empty;
 
-    private string _connectionString;
+    private readonly string _connectionString;
 
     #endregion Private Var(s)
 
@@ -205,7 +205,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
              index < res.Tables[0]
                         .Rows.Count;
              index++)
-          docIds.Add(res.Tables[0].Rows[index]["DOCID"] as string);
+          docIds.Add((res.Tables[0].Rows[index]["DOCID"] as string)!);
       }
 
       return docIds;

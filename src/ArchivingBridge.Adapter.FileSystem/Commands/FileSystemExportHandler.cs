@@ -326,6 +326,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception exc)
       {
+        _logger.LogError($"Could not write to the path {path} | {exc.Message}.");
         return false;
       }
 

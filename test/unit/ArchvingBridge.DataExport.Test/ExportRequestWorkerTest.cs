@@ -90,7 +90,7 @@ public class ExportRequestWorkerTest
     //      .Returns(() => new ProcResult() { ErrorCode = });
 
     // Validation active, validation succeeds
-    _modDef.ContentValidation.ValidationEnabled = true;
+    _modDef.ContentValidation!.ValidationEnabled = true;
     res = target.ValidateMetaInfo(_modDef, "{}");
     Assert.IsTrue(res.ErrorCode == 0);
 
@@ -169,7 +169,7 @@ public class ExportRequestWorkerTest
     Assert.IsTrue(res.ErrorCode != 0);
 
 
-    modDefs[0].ContentValidation.ValidationEnabled = true;
+    modDefs[0].ContentValidation!.ValidationEnabled = true;
 
     request = GetRequest();
 
@@ -205,9 +205,9 @@ public class ExportRequestWorkerTest
 
 
     modDefs[0]
-      .ContentValidation.ValidationEnabled = true;
+      .ContentValidation!.ValidationEnabled = true;
     modDefs[0]
-      .Source.ValidateHash = true;
+      .Source!.ValidateHash = true;
 
 
     var request = GetRequest(hash);
@@ -226,7 +226,7 @@ public class ExportRequestWorkerTest
   public void ProcessRequestAsyncTest_DL_NOK()
   {
     var modDefs = GetModuleDefinitions();
-    modDefs[0].ContentValidation.ValidationEnabled = true;
+    modDefs[0].ContentValidation!.ValidationEnabled = true;
 
     var svMock = new Mock<ISchemaValidator>();
     var mMock = new Mock<IMediator>();
@@ -252,10 +252,10 @@ public class ExportRequestWorkerTest
   {
     var modDefs = GetModuleDefinitions();
 
-    modDefs[0].Source.DownloadRetryDelayMs = 2000;
-    modDefs[0].Source.DownloadRetryCount = 3;
+    modDefs[0].Source!.DownloadRetryDelayMs = 2000;
+    modDefs[0].Source!.DownloadRetryCount = 3;
 
-    var target = new DownloadRepoHandler(TestHelpers.GetLoggerMock<DownloadRepoHandler>(), null);
+    var target = new DownloadRepoHandler(TestHelpers.GetLoggerMock<DownloadRepoHandler>(), null!);
     var request = new RepoDataDownload
     {
       Id = "testId",
@@ -271,15 +271,15 @@ public class ExportRequestWorkerTest
 
     var now = DateTime.UtcNow;
 
-    Assert.IsTrue(now > start.AddMilliseconds(modDefs[0].Source.DownloadRetryDelayMs * modDefs[0].Source.DownloadRetryCount));
+    Assert.IsTrue(now > start.AddMilliseconds(modDefs[0].Source!.DownloadRetryDelayMs * modDefs[0].Source!.DownloadRetryCount));
   }
 
   [TestMethod("ExportRequestWorker-ProcessItemTest_Hash_NOK")]
   public void ProcessRequestAsyncTest_Hash_NOK()
   {
     var modDefs = GetModuleDefinitions();
-    modDefs[0].ContentValidation.ValidationEnabled = true;
-    modDefs[0].Source.ValidateHash = true;
+    modDefs[0].ContentValidation!.ValidationEnabled = true;
+    modDefs[0].Source!.ValidateHash = true;
 
     var svMock = new Mock<ISchemaValidator>();
     var mMock = new Mock<IMediator>();
@@ -317,9 +317,9 @@ public class ExportRequestWorkerTest
   {
     var modDefs = GetModuleDefinitions();
     modDefs[0]
-      .ContentValidation.ValidationEnabled = true;
+      .ContentValidation!.ValidationEnabled = true;
     modDefs[0]
-      .Source.ValidateHash = true;
+      .Source!.ValidateHash = true;
 
 
     var svMock = new Mock<ISchemaValidator>();

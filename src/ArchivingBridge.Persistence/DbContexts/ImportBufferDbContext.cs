@@ -16,7 +16,7 @@ public class ImportBufferDbContext : ImportBufferDbContext<ImportBufferDbContext
 
 public partial class ImportBufferDbContext<TContext> : DbContext, IImportBufferDbContext where TContext : DbContext
 {
-  private ImportBufferOptions _options;
+  private readonly ImportBufferOptions _options;
 
   /// <inheritdoc />
   public DbSet<ImportBufferItem> ImportBuffer { get; set; }

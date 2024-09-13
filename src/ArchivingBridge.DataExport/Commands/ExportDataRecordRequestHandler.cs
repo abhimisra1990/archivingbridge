@@ -31,6 +31,6 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
       _logger.LogError(ex, null);
     }
 
-    return null;
+    return null!;
   }
 }

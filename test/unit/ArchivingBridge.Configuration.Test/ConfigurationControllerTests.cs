@@ -48,7 +48,7 @@ namespace ArchivingBridge.Configuration.Tests
       _configLoggerMock = new Mock<ILogger<ConfigValidationService>>();
 
       _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
-      _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string, object>>())).Returns(new List<string>());
+      _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string, object>>())).Returns(new List<string?>());
       _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, _validationMock.Object);
       var httpContextMock = new Mock<HttpContext>();
 

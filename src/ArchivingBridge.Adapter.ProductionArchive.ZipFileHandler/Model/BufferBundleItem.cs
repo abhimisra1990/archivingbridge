@@ -63,6 +63,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// The name of the bundle.
     /// </value>
     [JsonPropertyName("bundleName")]
-    public string BundleName { get; set; }
+    public string BundleName { get; set; } = string.Empty;
   }
 }

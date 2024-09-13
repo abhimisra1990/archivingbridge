@@ -28,7 +28,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         var cmd = cnn.CreateCommand();
         cmd.CommandText =
           "SELECT count(*) FROM user_tab_columns WHERE table_name = 'ABR_CFG_SETTINGS' AND column_name = 'Identifier'";
-        var cnt = (decimal)cmd.ExecuteScalar();
+        var cnt = (decimal)cmd.ExecuteScalar()!;
         if (cnt > 0)
         {
           DatabaseCreationContext.MoveData = true;

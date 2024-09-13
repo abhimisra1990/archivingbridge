@@ -6,22 +6,22 @@
     /// <summary>
     /// SystemKey
     /// </summary>
-    private string _systemKey;
+    private string _systemKey = string.Empty;
 
     /// <summary>
     /// FileName
     /// </summary>
-    private string _fileName;
+    private string _fileName = string.Empty;
 
     /// <summary>
     /// InputStream
     /// </summary>
-    private string _inputStream;
+    private string _inputStream = string.Empty;
 
     /// <summary>
     /// RestoreOption
     /// </summary>
-    private RestoreOptions _restOptions;
+    private RestoreOptions? _restOptions;
     #endregion
 
     #region Public Properties
@@ -58,7 +58,7 @@
     /// </summary>
     public RestoreOptions RestOptions
     {
-      get { return _restOptions; }
+      get { return _restOptions!; }
       set { _restOptions = value; }
     }
 

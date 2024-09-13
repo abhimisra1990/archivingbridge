@@ -7,7 +7,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 
 public class ModuleConfigRequest : IRequest<ModuleConfig>
 {
-  public string ModuleId { get; set; }
+  public string ModuleId { get; set; } = string.Empty;
 
-  public string TenantId { get; set; }
+  public string TenantId { get; set; } = string.Empty;
 }

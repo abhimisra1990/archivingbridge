@@ -30,6 +30,6 @@ public class ExportBundleRequestHandler : CommandHandlerBase, IRequestHandler<Ex
       _logger.LogError(ex, null);
     }
 
-    return null;
+    return null!;
   }
 }

@@ -6,7 +6,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
   [TestClass]
   public class ValidationServiceTests
   {
-    private ValidationService _validationService;
+    private ValidationService? _validationService;
 
     [TestInitialize]
     public void Initialize()
@@ -21,7 +21,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var model = new TestModel { Name = "Valid Name" };
 
       // Act
-      var results = _validationService.Validate(model);
+      var results = _validationService!.Validate(model);
 
       // Assert
       Assert.AreEqual(0, results.Count);
@@ -35,7 +35,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var validationResults = new List<ValidationResult>();
 
       // Act
-      var results = _validationService.ValidateGuidId("TestGuid", validGuid, validationResults);
+      var results = _validationService!.ValidateGuidId("TestGuid", validGuid, validationResults);
 
       // Assert
       Assert.AreEqual(0, results.Count);
@@ -49,7 +49,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var validationResults = new List<ValidationResult>();
 
       // Act
-      var results = _validationService.ValidateGuidId("TestGuid", emptyGuid, validationResults);
+      var results = _validationService!.ValidateGuidId("TestGuid", emptyGuid, validationResults);
 
       // Assert
       Assert.AreEqual(1, results.Count);
@@ -64,7 +64,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var validationResults = new List<ValidationResult>();
 
       // Act
-      var results = _validationService.ValidateString("TestString", validString, validationResults);
+      var results = _validationService!.ValidateString("TestString", validString, validationResults);
 
       // Assert
       Assert.AreEqual(0, results.Count);
@@ -78,11 +78,11 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var validationResults = new List<ValidationResult>();
 
       // Act
-      var results = _validationService.ValidateString("TestString", invalidString, validationResults);
+      var results = _validationService!.ValidateString("TestString", invalidString, validationResults);
 
       // Assert
       Assert.AreEqual(1, results.Count);
-      Assert.IsTrue(results[0].ErrorMessage.Contains("cannot be null or empty"));
+      Assert.IsTrue(results[0].ErrorMessage?.Contains("cannot be null or empty"));
     }
 
     [TestMethod]
@@ -93,11 +93,11 @@ namespace ArchivingBridge.Configuration.Validation.Tests
       var validationResults = new List<ValidationResult>();
 
       // Act
-      var results = _validationService.ValidateString("TestString", longString, validationResults);
+      var results = _validationService!.ValidateString("TestString", longString, validationResults);
 
       // Assert
       Assert.AreEqual(1, results.Count);
-      Assert.IsTrue(results[0].ErrorMessage.Contains("must be less than 100 characters"));
+      Assert.IsTrue(results[0].ErrorMessage!.Contains("must be less than 100 characters"));
     }
 
     // Define TestModel class used in tests
@@ -105,7 +105,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
     {
       [Required]
       [StringLength(100)]
-      public string Name { get; set; }
+      public string Name { get; set; } = string.Empty;
     }
   }
 }
