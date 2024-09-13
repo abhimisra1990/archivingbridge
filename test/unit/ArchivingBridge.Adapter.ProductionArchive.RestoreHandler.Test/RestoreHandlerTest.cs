@@ -6,7 +6,7 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test;
 [TestClass]
 public class RestoreHandlerTests
 {
-  private Mock<Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler> mockRestoreHandler;
+  private Mock<Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler> mockRestoreHandler = null!;
 
   [TestInitialize]
 
@@ -41,24 +41,4 @@ public class RestoreHandlerTests
     mockRestoreHandler.Object.ExecuteProductionArchiveRestore();
 
   }
-
-  //[TestMethod]
-  //public void GetFileFromUrl_XMLFileReturnsNull()
-  //{
-  //  string testDocId = "docId1";
-  //  string compId = "file.xml";
-  //  byte[] xmlFile = InvokeGetFileFromUrl(testDocId, compId); // Call the method directly using reflection
-
-  //  Assert.IsNull(xmlFile);
-  //}
-
-  //private byte[]? InvokeGetFileFromUrl(string docId, string compId)
-  //{
-  //  var getFileMethod = typeof(Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.RestoreHandler)
-  //      .GetMethod("GetFileFromUrl", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-
-  //  var parameters = new object[] { "http://example.com", "someArchive", docId, compId };
-  //  return (byte[]?)getFileMethod?.Invoke(mockRestoreHandler.Object, parameters);
-  //}
-
 }

@@ -8,9 +8,9 @@ namespace ArchivingBridge.Configuration.Test
   [TestClass]
   public class ConfigValidationServiceTests
   {
-    private ConfigValidationService _service;
-    private Mock<ILogger<ConfigValidationService>> _loggerMock;
-    private Mock<IValidationService> _validationServiceMock;
+    private ConfigValidationService _service = null!;
+    private Mock<ILogger<ConfigValidationService>> _loggerMock = null!;
+    private Mock<IValidationService> _validationServiceMock = null!;
 
     [TestInitialize]
     public void Setup()

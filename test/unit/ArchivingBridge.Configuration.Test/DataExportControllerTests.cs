@@ -45,34 +45,6 @@ namespace ArchivingBridge.Configuration.Tests
       };
     }
 
-    //[TestMethod]
-    //public async Task Process_ReturnsBadRequest_WhenModuleIdIsNull()
-    //{
-    //  // Arrange
-    //  string moduleId = null!;
-    //  var bufferItems = new List<Guid> { Guid.NewGuid() };
-
-    //  // Act
-    //  var result = await _controller.Process(moduleId, bufferItems);
-
-    //  // Assert
-    //  Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-    //}
-
-    //[TestMethod]
-    //public async Task Process_ReturnsBadRequest_WhenBufferItemsIsNull()
-    //{
-    //  // Arrange
-    //  var moduleId = "testModule";
-    //  List<Guid> bufferItems = null!;
-
-    //  // Act
-    //  var result = await _controller.Process(moduleId, bufferItems);
-
-    //  // Assert
-    //  Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
-    //}
-
     [TestMethod]
     public async Task DeleteBundle_ReturnsOk()
     {
