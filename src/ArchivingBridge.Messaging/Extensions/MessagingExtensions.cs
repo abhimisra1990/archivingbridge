@@ -64,7 +64,6 @@ public static class MessagingExtensions
       Console.WriteLine("==== RabbitMQ UserName ==== " + UserName);
 
       var Password = configuration.GetSection("MessageQueue:Password").Value;
-      Console.WriteLine("==== RabbitMQ Password ==== " + Password);
 
       var Name = configuration.GetSection("MessageQueue:Name").Value;
       Console.WriteLine("==== RabbitMQ Name ==== " + Name);
