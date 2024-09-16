@@ -178,36 +178,36 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
     #region Constructor(s)
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
-    /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <param name="archiveName">Name of the archive.</param>
-    /// <param name="uniqueDateName">Name of the unique date.</param>
-    protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
-    {
+    ///// <summary>
+    ///// Initializes a new instance of the <see cref="ArchivingItem" /> class.
+    ///// </summary>
+    ///// <param name="identifier">The identifier.</param>
+    ///// <param name="archiveName">Name of the archive.</param>
+    ///// <param name="uniqueDateName">Name of the unique date.</param>
+    //protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
+    //{
 
 
-      Identifier = identifier;
+    //  Identifier = identifier;
 
-      UniqueDateName = uniqueDateName;
+    //  UniqueDateName = uniqueDateName;
 
-      ArchiveName = archiveName;
-    }
+    //  ArchiveName = archiveName;
+    //}
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
-    /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <param name="docId">The document identifier.</param>
-    /// <param name="archiveName">Name of the archive.</param>
-    /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ILogger logger, string identifier, string docId, string archiveName, string uniqueDateName)
-    : this(identifier, archiveName, uniqueDateName)
-    {
-      _logger = logger;
-      DocId = docId;
-    }
+    ///// <summary>
+    ///// Initializes a new instance of the <see cref="ArchivingItem" /> class.
+    ///// </summary>
+    ///// <param name="identifier">The identifier.</param>
+    ///// <param name="docId">The document identifier.</param>
+    ///// <param name="archiveName">Name of the archive.</param>
+    ///// <param name="uniqueDateName">Name of the unique date.</param>
+    //public ArchivingItem(ILogger logger, string identifier, string docId, string archiveName, string uniqueDateName)
+    //: this(identifier, archiveName, uniqueDateName)
+    //{
+    //  _logger = logger;
+    //  DocId = docId;
+    //}
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
@@ -215,7 +215,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, ILogger logger)
     {
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
@@ -230,6 +230,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
       ContentHash = exportDataRecord.ContentHash;
 
       ConfigKey = exportDataRecord.ConfigKey;
+      _logger = logger;
     }
 
     /// <summary>
@@ -239,8 +240,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     /// <param name="pathPattern">The path pattern.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
-      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern, ILogger logger)
+      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName, logger)
     {
       PathPattern = pathPattern;
 

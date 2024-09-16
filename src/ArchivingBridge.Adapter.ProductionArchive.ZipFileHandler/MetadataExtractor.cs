@@ -164,7 +164,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           _logger.LogDebug($"ContentMetaInfo for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentMetaInfo}\".");
           _logger.LogDebug($"ContentHash for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentHash}\".");
 
-          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName));
+          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName, _logger));
         }
       }
       catch (JsonException jExc)
@@ -220,7 +220,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
             foreach (var curExportDataRecord in curBundle.ExportDataRecords)
             {
-              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName) { ParentExportDataBundle = curBundle });
+              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName, _logger) { ParentExportDataBundle = curBundle });
             }
 
             _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
