@@ -28,7 +28,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     {
       var mdv = new MetaDataValidator(_loggerMock);
 
-      mdv.RegisterSchema(_schemaId, _schema);
+      mdv.RegisterSchema(_schemaId, _schema!);
 
       Assert.IsTrue(mdv.IsRegistered(_schemaId));
     }
@@ -38,7 +38,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     {
       var mdv = new MetaDataValidator(_loggerMock);
 
-      mdv.RegisterSchema(_schemaId, _schema);
+      mdv.RegisterSchema(_schemaId, _schema!);
 
 
       var data = TestHelpers.ReadJsonData(RES_DATA_OK);
@@ -66,7 +66,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     {
       var mdv = new MetaDataValidator(_loggerMock);
 
-      mdv.RegisterSchema(_schemaId, _schema);
+      mdv.RegisterSchema(_schemaId, _schema!);
 
 
       var data = TestHelpers.ReadJsonData(RES_DATA_NOK1);

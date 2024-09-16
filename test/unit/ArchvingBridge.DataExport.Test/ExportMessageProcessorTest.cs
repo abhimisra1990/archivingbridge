@@ -156,7 +156,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       Assert.ThrowsException<ArgumentNullException>(() =>
                                                     {
-                                                      target.Configure(null);
+                                                      target.Configure(null!);
                                                     });
 
       var res = target.Configure(modDefs);
@@ -246,9 +246,9 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var modDefs = GetModuleDefinitions();
       modDefs[0]
-        .ContentValidation.ValidationEnabled = true;
+        .ContentValidation!.ValidationEnabled = true;
       modDefs[0]
-        .Source.ValidateHash = true;
+        .Source!.ValidateHash = true;
 
 
       target.Configure(modDefs);
@@ -290,9 +290,9 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
       var modDefs = GetModuleDefinitionsWithArchiveRouteParams();
       modDefs[0]
-        .ContentValidation.ValidationEnabled = true;
+        .ContentValidation!.ValidationEnabled = true;
       modDefs[0]
-        .Source.ValidateHash = true;
+        .Source!.ValidateHash = true;
 
 
       target.Configure(modDefs);

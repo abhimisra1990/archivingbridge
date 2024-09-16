@@ -1,7 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Reflection;
-using System.Text.Json.Nodes;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -140,7 +139,7 @@ public static class ServiceExtensions
     //disable the helth services for oidc when in development
     var healthCheckBuilder = services.AddFoundationHealth(configuration);
 
-    healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint, isRequired: true)
-      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint, tags: new List<string> { });
+    healthCheckBuilder.AddGenericServiceHealthCheck(services, "oidcProvider", oidcHealthEndpoint!, isRequired: true)
+      .AddGenericServiceHealthCheck(services, "MACMA", oidcHealthEndpoint!, tags: new List<string> { });
   }
 }

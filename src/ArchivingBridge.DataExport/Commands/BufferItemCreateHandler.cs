@@ -23,7 +23,7 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
 
-      var res = await repo.Create(request.Item);
+      var res = await repo.Create(request.Item!);
 
       return res;
     }

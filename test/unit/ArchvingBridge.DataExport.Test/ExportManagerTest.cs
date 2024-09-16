@@ -187,6 +187,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     private async Task<List<ModuleConfig?>> ReadAllEmptyList()
     {
+      await Task.CompletedTask;
       return [];
     }
 
@@ -194,6 +195,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
     {
       var list = new List<ModuleConfig?> { CreateModuleConfig(adapterType) };
 
+      await Task.CompletedTask;
       return list;
     }
 

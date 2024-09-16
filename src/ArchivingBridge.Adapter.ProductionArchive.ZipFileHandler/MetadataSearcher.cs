@@ -36,7 +36,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     #endregion Private Var(s)
 
-    private ILogger _logger;
+    private readonly ILogger _logger;
 
     #region Constructor(s)
 

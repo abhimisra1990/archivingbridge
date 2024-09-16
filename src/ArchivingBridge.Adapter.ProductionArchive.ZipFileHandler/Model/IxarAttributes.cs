@@ -15,9 +15,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
   {
     #region Member Var(s)
 
-    private Dictionary<string, string>? _dataTypeMappings;
+    private readonly Dictionary<string, string>? _dataTypeMappings;
 
-    private Dictionary<string, JsonElement>? _dictDynamicJsonData;
+    private readonly Dictionary<string, JsonElement>? _dictDynamicJsonData;
     private Dictionary<string, string>? _dictDynamicData;
     private readonly Dictionary<string, string> _dictConfigData;
 

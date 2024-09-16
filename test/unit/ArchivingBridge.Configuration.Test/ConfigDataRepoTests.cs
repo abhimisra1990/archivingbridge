@@ -61,7 +61,7 @@ namespace ArchivingBridge.Configuration.Tests
     {
       // Arrange
       var identifier = Guid.NewGuid();
-      _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync((ConfigSetting)null);
+      _dbContextMock.Setup(x => x.ConfigSettings.FindAsync(identifier)).ReturnsAsync((ConfigSetting)null!);
 
       // Act
       var result = await _configDataRepo.Read(identifier);

@@ -187,7 +187,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// List of process logs
     /// </summary>
-    private List<ProcessLog> _processLogs = new();
+    private readonly List<ProcessLog> _processLogs = new();
 
     /// <summary>
     /// Plugin culture
@@ -202,17 +202,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// List of DocId´s to import
     /// </summary>
-    private List<string>? _listDocId;
+    private readonly List<string>? _listDocId;
 
     /// <summary>
     /// Name of the iXarRestorePoint
     /// </summary>
-    private string? _ixarRestorePoint;
+    private readonly string? _ixarRestorePoint;
 
     /// <summary>
     /// Name of the iXarArchive
     /// </summary>
-    private string? _ixarArchiveName;
+    private readonly string? _ixarArchiveName;
 
     #endregion Private Members
 
@@ -432,7 +432,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
     {
       if (OnProgressCounterChanged != null)
-        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
+        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
     }
 
     /// <summary>
@@ -444,7 +444,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
     {
       if (OnProgressCounterChanged != null)
-        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
+        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
     }
 
     #endregion Private Callback Methods
@@ -840,7 +840,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           // Generate Checksum and compare with checksum.txt .
           var binaryFileSigner = new BinaryFileSigner();
-          Byte[]? inBuf = null;
+          Byte[]? inBuf;
 
           binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
@@ -855,14 +855,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             tempstream.Close();
           }
 
-          if (tempstream != null)
-          {
-            tempstream.Dispose();
-          }
-
           Byte[]? binaryHash = null;
           binaryHash = binaryFileSigner.GetByteHash();
-          inBuf = null;
 
           // Open checksum.txt
           if (checksumFile != null)
@@ -872,7 +866,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
 
             checksumstream.Close();
-            checksumstream.Dispose();
 
             // Check if Hash of binaries are identical to checksum.txt .
             if (binaryHash.SequenceEqual(inBuf))
@@ -981,7 +974,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
     {
       if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-          (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+          ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
       {
         sreader = new StreamReader(resultXmlFile.FullName);
 
@@ -1090,7 +1083,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
 
             resultXmlStreamReader.Close();
-            resultXmlStreamReader.Dispose();
 
             scope.Complete();
 
@@ -1180,7 +1172,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-              (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+              ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
             using (var scope = new TransactionScope())
             {
@@ -1190,7 +1182,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               OnRestorePart?.Invoke(this,
                 new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
               sreader.Close();
-              sreader.Dispose();
 
               //Send Binary Data to WCF if available
               if (binFiles.Count > 0)
@@ -1292,7 +1283,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           // Check bin files and create hash.
           CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
 
-          if ((resultXmlFile != null && newProcLog.SignatureCorrect) && (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+          if ((resultXmlFile != null && newProcLog.SignatureCorrect) && ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
             using (var scope = new TransactionScope())
             {
@@ -1305,7 +1296,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               profiler.Stop("OnRestorePart");
 
               sreader.Close();
-              sreader.Dispose();
 
               // Send Binary Data to WCF if available.
               if (binFiles.Count > 0)
@@ -1374,7 +1364,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         // Generate Checksum and compare with checksum.txt .
         var bfs = new BinaryFileSigner();
-        Byte[]? inbuf = null;
+        Byte[]? inbuf;
 
         binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
