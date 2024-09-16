@@ -69,10 +69,13 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// </summary>
   /// <param name="exportNotification">The export notification.</param>
   /// <returns>A task representing the asynchronous operation.</returns>
-  public async Task<bool> ProcessRequest(ExportNotification exportNotification)
+  public bool ProcessRequest(ExportNotification exportNotification)
   {
-    _exportNotifications.Enqueue(exportNotification);
-    return await Task.FromResult(true);
+    lock (_exportNotifications)
+    {
+      _exportNotifications.Enqueue(exportNotification);
+    }
+    return true;
   }
 
   /// <summary>
@@ -80,14 +83,14 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// </summary>
   /// <param name="config">The module configuration.</param>
   /// <returns>A task representing the asynchronous operation.</returns>
-  public async Task<bool> Initialize(ModuleConfig? config)
+  public bool Initialize(ModuleConfig? config)
   {
     _configKey = config?.Identifier;
 
     if (_running)
     {
       _running = false;
-      await Task.WhenAll(_workers);
+      Task.WaitAll(_workers.ToArray(), TimeSpan.FromSeconds(10));
       _workers.Clear();
     }
 
@@ -113,20 +116,20 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       _workers.Add(Task.Run(WorkOffQueue));
     }
 
-    return await Task.FromResult(true);
+    return true;
   }
 
   /// <summary>
   /// Works off the export notification queue asynchronously.
   /// </summary>
   /// <returns>A task representing the asynchronous operation.</returns>
-  private async Task WorkOffQueue()
+  private void WorkOffQueue()
   {
     while (_running)
     {
       if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
       {
-        await CheckReEnterBundleCopyProcess(_configKey);
+        Task.Run(() => CheckReEnterBundleCopyProcess(_configKey));
       }
 
       if (_exportNotifications.IsEmpty)
@@ -139,14 +142,14 @@ public class ProductionArchiveAdapter : IArchivingAdapter
           _records.Clear();
         }
 
-        await ProcessRecords(records);
-        await _delayProvider.SleepAsync(SleepTimeProcessing);
+        Task.Run(() => ProcessRecords(records));
+        _delayProvider.SleepAsync(SleepTimeProcessing);
         continue;
       }
 
       if (_exportNotifications.TryDequeue(out var item))
       {
-        await CollectItem(item);
+        CollectItem(item).GetAwaiter().GetResult();
       }
     }
 
@@ -198,12 +201,12 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// </summary>
   /// <param name="records">The export records.</param>
   /// <returns>A task representing the asynchronous operation.</returns>
-  private async Task ProcessRecords(IEnumerable<ExportDataRecord> records)
+  private void ProcessRecords(IEnumerable<ExportDataRecord> records)
   {
     var exportRecords = records.ToArray();
     try
     {
-      await ProcessRecordsInternal(exportRecords);
+      ProcessRecordsInternal(exportRecords);
     }
     catch (Exception ex)
     {
@@ -213,14 +216,14 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   }
 
   // Extracted logic for logging and processing records
-  private async Task ProcessRecordsInternal(ExportDataRecord[] exportRecords)
+  private void ProcessRecordsInternal(ExportDataRecord[] exportRecords)
   {
     if (exportRecords.Length == 0) return;
 
     _logger.LogInformation($"{exportRecords.Length} items to be archived into production archive in this chunk.");
     if (_metadataExtractor != null)
     {
-      await _metadataExtractor.ProcessRecordItems(exportRecords);
+      _metadataExtractor.ProcessRecordItems(exportRecords).GetAwaiter().GetResult();
     }
     else
     {

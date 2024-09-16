@@ -50,7 +50,7 @@ public class ExportManager : IExportManager
                    }
 
                    // get appropriate target arch object & notify for processing
-                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification).GetAwaiter().GetResult();
+                   var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
                    {
                      _logger.LogDebug("Successfully triggered new archiving request for id {id} and config {config}", exportNotification.Identifier, exportNotification.ConfigKey);
@@ -185,7 +185,7 @@ public class ExportManager : IExportManager
         Console.WriteLine($"InitializeAdapter adapter - {adapter}");
       }
 
-      if (!await adapter.Initialize(item))
+      if (!adapter.Initialize(item))
       {
         _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
         return false;

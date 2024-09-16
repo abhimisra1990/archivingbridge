@@ -173,12 +173,12 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       {
         case "ok":
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
-                         .ReturnsAsync(true);
+                         .Returns(true);
           break;
 
         default:
           archAdapterMock.Setup(adapter => adapter.Initialize(It.IsAny<ModuleConfig>()))
-                         .ReturnsAsync(false);
+                         .Returns(false);
           break;
       }
 

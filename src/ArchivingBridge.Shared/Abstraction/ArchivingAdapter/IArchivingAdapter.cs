@@ -7,9 +7,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 
 public interface IArchivingAdapter
 {
-  Task<bool> ProcessRequest(ExportNotification exportNotification);
+  bool ProcessRequest(ExportNotification exportNotification);
 
-  Task<bool> Initialize(ModuleConfig? config);
+  bool Initialize(ModuleConfig? config);
 
 }
 

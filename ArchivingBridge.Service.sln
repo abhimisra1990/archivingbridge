@@ -63,11 +63,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Configurati
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Persistence.Test", "test\unit\ArchivingBridge.Persistence.Test\ArchivingBridge.Persistence.Test.csproj", "{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test", "test\unit\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.csproj", "{6F80F3D3-FDCA-4484-A422-1E13A6480A73}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test", "test\unit\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.csproj", "{6F80F3D3-FDCA-4484-A422-1E13A6480A73}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Adapter.Shared.Test", "test\unit\ArchivingBridge.Adapter.Shared.Test\ArchivingBridge.Adapter.Shared.Test.csproj", "{14AD9749-901E-4E62-BC34-F95CFF13B644}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Shared.Test", "test\unit\ArchivingBridge.Adapter.Shared.Test\ArchivingBridge.Adapter.Shared.Test.csproj", "{14AD9749-901E-4E62-BC34-F95CFF13B644}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArchivingBridge.Shared.Test", "test\unit\ArchivingBridge.Shared.Test\ArchivingBridge.Shared.Test.csproj", "{311C61EF-A246-4E3C-A1FE-90186A4F2285}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Shared.Test", "test\unit\ArchivingBridge.Shared.Test\ArchivingBridge.Shared.Test.csproj", "{311C61EF-A246-4E3C-A1FE-90186A4F2285}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

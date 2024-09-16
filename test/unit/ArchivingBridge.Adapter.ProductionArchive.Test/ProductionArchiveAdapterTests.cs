@@ -50,7 +50,7 @@ public class ProductionArchiveAdapterTests
     var result = _productionArchiveAdapter?.ProcessRequest(exportNotification);
 
     // Assert
-    Assert.IsTrue(result?.Result);
+    Assert.IsTrue(result);
   }
 
 
@@ -68,7 +68,7 @@ public class ProductionArchiveAdapterTests
     var result = _productionArchiveAdapter?.Initialize(moduleConfig);
 
     // Assert
-    Assert.IsTrue(result?.Result);
+    Assert.IsTrue(result);
     _delayProviderMock?.Verify(dp => dp.SleepAsync(It.IsAny<int>()), Times.AtLeastOnce);
 
   }
@@ -102,7 +102,7 @@ public class ProductionArchiveAdapterTests
     var result = _productionArchiveAdapter?.Initialize(moduleConfig);
 
     // Assert
-    Assert.IsTrue(result?.Result);
+    Assert.IsTrue(result);
   }
 
   [TestMethod]
@@ -114,7 +114,7 @@ public class ProductionArchiveAdapterTests
     // Act & Assert
     Assert.ThrowsException<ArgumentException>(() =>
     {
-      _productionArchiveAdapter!.Initialize(moduleConfig).GetAwaiter().GetResult();
+      _productionArchiveAdapter!.Initialize(moduleConfig);
     });
   }
 
@@ -141,7 +141,7 @@ public class ProductionArchiveAdapterTests
     var result = _productionArchiveAdapter?.Initialize(moduleConfig);
 
     // Assert
-    Assert.IsTrue(result?.Result);
+    Assert.IsTrue(result);
   }
 
   [TestMethod]

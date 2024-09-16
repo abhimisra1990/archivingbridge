@@ -185,7 +185,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       try
       {
-        var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern);
+        var archivingItem = new ArchivingItem(_logger,exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern);
         var archivePath = Path.Combine(_archiveRootPath, archivingItem.ParsedArchivePath);
         Console.WriteLine($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
         _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");

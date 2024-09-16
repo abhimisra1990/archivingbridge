@@ -215,7 +215,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
+    public ArchivingItem(ILogger logger,ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
     {
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
@@ -239,11 +239,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     /// <param name="pathPattern">The path pattern.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
-      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName)
+    public ArchivingItem(ILogger logger,ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
+      : this(logger,exportDataRecord, uniqueIdentifierName, uniqueDateName)
     {
       PathPattern = pathPattern;
-
+      _logger = logger;
       ParsedArchivePath = ParseAndGetArchivePath(PathPattern);
     }
 

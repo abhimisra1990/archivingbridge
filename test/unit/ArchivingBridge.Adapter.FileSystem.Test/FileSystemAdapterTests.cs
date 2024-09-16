@@ -27,7 +27,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     public void Initialize_ShouldThrowArgumentException_WhenConfigIsNull()
     {
       // Act
-      _fileSystemAdapter.Initialize(null).GetAwaiter().GetResult();
+      _fileSystemAdapter.Initialize(null);
     }
 
     [TestMethod]
@@ -40,7 +40,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var result = _fileSystemAdapter.ProcessRequest(notification);
 
       // Assert
-      Assert.IsTrue(result.Result);
+      Assert.IsTrue(result);
     }
 
     [TestMethod]
@@ -105,7 +105,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       FileSystemAdapter fileSystemAdapterWithRunningSetToTrue = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object);
       MethodInfo? method = type.GetMethod("WorkOffQueue", BindingFlags.NonPublic | BindingFlags.Instance);
       typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, true);
-      fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification()).GetAwaiter().GetResult();
+      fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification());
 
       // Arranging _running to end after some time.
       Task.Run(() =>

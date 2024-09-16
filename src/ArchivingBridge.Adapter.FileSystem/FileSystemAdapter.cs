@@ -46,15 +46,18 @@ public class FileSystemAdapter : IArchivingAdapter
   }
 
   /// <inheritdoc />
-  public async Task<bool> ProcessRequest(ExportNotification exportNotification)
+  public bool ProcessRequest(ExportNotification exportNotification)
   {
-    _exportNotifications.Enqueue(exportNotification);
+    lock (_exportNotifications)
+    {
+      _exportNotifications.Enqueue(exportNotification);
+    }
     _logger.LogInformation("Export notification enqueued.");
-    return await Task.FromResult(true);
+    return true;
   }
 
   /// <inheritdoc />
-  public async Task<bool> Initialize(ModuleConfig? config)
+  public bool Initialize(ModuleConfig? config)
   {
     _configKey = config?.Identifier;
 
@@ -86,25 +89,25 @@ public class FileSystemAdapter : IArchivingAdapter
 
     for (int i = 0; i < workers; i++)
     {
-      _workers.Add(WorkOffQueue());
+      _workers.Add(Task.Run(WorkOffQueue));
     }
 
-    return await Task.FromResult(true);
+    return true;
   }
 
   /// <summary>
   /// Works the off queue.
   /// </summary>
-  private async Task WorkOffQueue()
+  private void WorkOffQueue()
   {
     while (_running)
     {
-     try
-     {
-       if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
-       {
-        await CheckReEnterZipFileCopyProcess(_configKey);
-       }
+      try
+      {
+        if (_reenterCopyProcessCount < MaxReenterCopyProcessCount)
+        {
+          Task.Run(() => CheckReEnterZipFileCopyProcess(_configKey));
+        }
 
         if (_exportNotifications.Count == 0)
         {
@@ -117,10 +120,10 @@ public class FileSystemAdapter : IArchivingAdapter
             _records.Clear();
           }
 
-        await ProcessRecords(records);
-        Thread.Sleep(SleepTimeProcessing);
-        continue;
-      }
+          Task.Run(() => ProcessRecords(records));
+          Thread.Sleep(SleepTimeProcessing);
+          continue;
+        }
 
         ExportNotification item;
         lock (_exportNotifications)
@@ -128,13 +131,13 @@ public class FileSystemAdapter : IArchivingAdapter
           item = _exportNotifications.Dequeue();
         }
 
-       CollectItem(item).GetAwaiter().GetResult();
+        CollectItem(item).GetAwaiter().GetResult();
       }
-      catch(Exception ex)
+      catch (Exception ex)
       {
-       _logger.LogError(ex, "Error occurred while processing the queue.");
+        _logger.LogError(ex, "Error occurred while processing the queue.");
       }
-     }
+    }
 
     _logger.LogInformation("Archiving queue processing stopped!");
   }
@@ -179,7 +182,7 @@ public class FileSystemAdapter : IArchivingAdapter
   /// Processes the export data records.
   /// </summary>
   /// <param name="records">The export data records.</param>
-  private async Task ProcessRecords(IEnumerable<ExportDataRecord> records)
+  private void ProcessRecords(IEnumerable<ExportDataRecord> records)
   {
     var exportRecords = records as ExportDataRecord[] ?? records.ToArray();
     if (!exportRecords.Any()) return;
