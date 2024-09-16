@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
   {
     #region Private Variables
 
-    private ILogger _logger;
+    private readonly ILogger _logger;
 
     #endregion Private Variables
 

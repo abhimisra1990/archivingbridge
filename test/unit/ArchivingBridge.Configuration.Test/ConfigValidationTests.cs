@@ -30,13 +30,13 @@ namespace ArchivingBridge.Configuration.Test
             { "ValidString", "TestString" }
         };
 
-      _validationServiceMock.Setup(v => v.ValidateGuidId(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<List<ValidationResult>>()))
+      _validationServiceMock!.Setup(v => v.ValidateGuidId(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<List<ValidationResult>>()))
           .Returns(new List<ValidationResult>());
       _validationServiceMock.Setup(v => v.ValidateString(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<ValidationResult>>(), 100))
           .Returns(new List<ValidationResult>());
 
       // Act
-      var result = _service.ValidateParameters(parameters);
+      var result = _service!.ValidateParameters(parameters);
 
       // Assert
       Assert.AreEqual(0, result.Count);
@@ -54,13 +54,13 @@ namespace ArchivingBridge.Configuration.Test
 
       var validationResults = new List<ValidationResult> { new ValidationResult("Error") };
 
-      _validationServiceMock.Setup(v => v.ValidateGuidId(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<List<ValidationResult>>()))
+      _validationServiceMock!.Setup(v => v.ValidateGuidId(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<List<ValidationResult>>()))
           .Returns(validationResults);
       _validationServiceMock.Setup(v => v.ValidateString(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<ValidationResult>>(), 100))
           .Returns(validationResults);
 
       // Act
-      var result = _service.ValidateParameters(parameters);
+      var result = _service!.ValidateParameters(parameters);
 
       // Assert
       Assert.IsTrue(result.Count > 0);
@@ -77,11 +77,11 @@ namespace ArchivingBridge.Configuration.Test
             { "ExceptionKey", "SomeValue" }
         };
 
-      _validationServiceMock.Setup(v => v.ValidateString(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<ValidationResult>>(), 100))
+      _validationServiceMock!.Setup(v => v.ValidateString(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<List<ValidationResult>>(), 100))
           .Throws(new InvalidOperationException());
 
       // Act
-      _service.ValidateParameters(parameters);
+      _service!.ValidateParameters(parameters);
 
       // Assert is handled by ExpectedException
     }
@@ -93,7 +93,7 @@ namespace ArchivingBridge.Configuration.Test
       var parameters = new Dictionary<string, object>();
 
       // Act
-      var result = _service.ValidateParameters(parameters);
+      var result = _service!.ValidateParameters(parameters);
 
       // Assert
       Assert.AreEqual(0, result.Count);

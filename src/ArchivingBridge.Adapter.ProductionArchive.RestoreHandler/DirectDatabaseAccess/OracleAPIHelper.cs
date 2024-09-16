@@ -150,7 +150,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       int size,
       object val)
     {
-      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : null;
+      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : (IDbDataParameter)null!;
     }
 
     /// <summary>
@@ -170,7 +170,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
       int size,
       object val)
     {
-      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : null;
+      return val != null && val != DBNull.Value ? OracleAPIHelperInternal.AddInParameter(cmd, paramName, type, size, val) : (IDbDataParameter)null!;
     }
 
     /// <summary>

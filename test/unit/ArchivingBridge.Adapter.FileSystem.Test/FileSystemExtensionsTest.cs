@@ -73,7 +73,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var jsonAttributeName = fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.UniqueIdentifierPropertyName));
 
       // Assert
-      Assert.AreEqual(jsonAttributeName, "uniqueIdentifierPropertyName");
+      Assert.AreEqual("uniqueIdentifierPropertyName", jsonAttributeName);
     }
 
     [TestMethod]
@@ -86,7 +86,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var jsonAttributeName = fileSystemConfig.GetType().GetJsonAttributeName(nameof(fileSystemConfig.PathPattern));
 
       // Assert
-      Assert.AreEqual(jsonAttributeName, "pathPattern");
+      Assert.AreEqual("pathPattern", jsonAttributeName);
     }
 
     [TestMethod]
@@ -99,7 +99,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       var jsonAttributeName = fileSystemConfig.GetType().GetJsonAttributeName("NonExistent");
 
       // Assert
-      Assert.AreEqual(jsonAttributeName, null);
+      Assert.AreEqual(null, jsonAttributeName);
     }
   }
 }

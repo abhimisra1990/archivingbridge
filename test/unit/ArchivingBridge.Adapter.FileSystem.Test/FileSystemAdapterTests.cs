@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -14,15 +13,13 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     private Mock<ILogger<FileSystemAdapter>> _loggerMock = null!;
     private Mock<IMediator> _mediatorMock = null!;
     private FileSystemAdapter _fileSystemAdapter = null!;
-    private Mock<IDelayProvider> _delayProviderMock = null!;
 
     [TestInitialize]
     public void Setup()
     {
       _loggerMock = new Mock<ILogger<FileSystemAdapter>>();
       _mediatorMock = new Mock<IMediator>();
-      _delayProviderMock = new Mock<IDelayProvider>();
-      _fileSystemAdapter = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object, _delayProviderMock.Object);
+      _fileSystemAdapter = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object);
     }
 
     [TestMethod]
@@ -105,7 +102,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
     {
       // Arrange
       Type type = typeof(FileSystemAdapter);
-      FileSystemAdapter fileSystemAdapterWithRunningSetToTrue = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object, _delayProviderMock.Object);
+      FileSystemAdapter fileSystemAdapterWithRunningSetToTrue = new FileSystemAdapter(_loggerMock.Object, _mediatorMock.Object);
       MethodInfo? method = type.GetMethod("WorkOffQueue", BindingFlags.NonPublic | BindingFlags.Instance);
       typeof(FileSystemAdapter)?.GetField("_running", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(fileSystemAdapterWithRunningSetToTrue, true);
       fileSystemAdapterWithRunningSetToTrue.ProcessRequest(new ExportNotification()).GetAwaiter().GetResult();

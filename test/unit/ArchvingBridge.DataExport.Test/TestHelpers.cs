@@ -19,7 +19,7 @@ public class TestHelpers
   {
     var str = typeof(MetaDataValidatorTest).Assembly.GetManifestResourceStream(resourceName);
     using var reader = new MemoryStream();
-    str.CopyTo(reader);
+    str!.CopyTo(reader);
 
     return reader.ToArray();
   }

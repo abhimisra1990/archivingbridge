@@ -12,10 +12,10 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test.TestModels;
 public class ExportRequestTestMsg : Message
 {
   [JsonProperty("ownerId")]
-  public string OwnerId { get; set; }
+  public string OwnerId { get; set; } = string.Empty;
 
   [JsonProperty("contentId")]
-  public string ContentId { get; set; }
+  public string ContentId { get; set; } = string.Empty;
 
   [JsonProperty("contentType")]
   public SupportedContentTypes ContentType { get; set; }
@@ -28,5 +28,5 @@ public class CustomPayload : MessagePayload
 {
   [Required]
   [JsonProperty("contentInfo")]
-  public ContentInfoItem ContentInfo { get; set; }
+  public ContentInfoItem? ContentInfo { get; set; }
 }

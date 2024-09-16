@@ -391,6 +391,7 @@ public class ConfigurationController : BaseController
         return Ok(res);
       }
 
+      await Task.CompletedTask;
       return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
     }
     catch (Exception ex)

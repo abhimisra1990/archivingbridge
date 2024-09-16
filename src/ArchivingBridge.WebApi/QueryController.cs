@@ -32,7 +32,7 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
-
+    await Task.CompletedTask;
     return Ok(new QueryResponse());
   }
 
@@ -48,7 +48,7 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> GetResult([FromRoute] string moduleId, [FromRoute] Guid queryId, [FromBody] QueryDefinition queryDef)
   {
-
+    await Task.CompletedTask;
     return Ok(new QueryResponse());
   }
 

@@ -24,7 +24,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     var result = new ProcResult();
     try
     {
-      result = await _exportMessageProcessor.ProcessRequestAsync(request.Source);
+      result = await _exportMessageProcessor.ProcessRequestAsync(request.Source!);
     }
     catch (Exception ex)
     {
@@ -35,7 +35,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     }
 
     // Set final processing result to current "WorkItem"
-    request.Source.Result = result;
+    request.Source!.Result = result;
 
     return result;
   }

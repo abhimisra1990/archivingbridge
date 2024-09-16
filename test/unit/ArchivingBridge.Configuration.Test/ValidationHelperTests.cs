@@ -179,7 +179,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
             };
 
       // Act
-      var result = settings.GetJsonStringForSection("section1");
+      var result = settings!.GetJsonStringForSection("section1");
 
       // Assert
       Assert.IsNull(result);

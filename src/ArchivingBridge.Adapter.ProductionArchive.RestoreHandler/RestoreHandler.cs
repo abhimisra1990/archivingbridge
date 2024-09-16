@@ -187,10 +187,10 @@ public class RestoreHandler
   /// </summary>
   private string? _signature;
 
-  /// <summary>
-  /// List of process logs
-  /// </summary>
-  private List<ProcessLog> _processLogs = new();
+    /// <summary>
+    /// List of process logs
+    /// </summary>
+    private readonly List<ProcessLog> _processLogs = new();
 
   /// <summary>
   /// Plugin culture
@@ -202,20 +202,20 @@ public class RestoreHandler
   /// </summary>
   private BackgroundWorker? _workers;
 
-  /// <summary>
-  /// List of DocId´s to import
-  /// </summary>
-  private List<string>? _listDocId;
+    /// <summary>
+    /// List of DocId´s to import
+    /// </summary>
+    private readonly List<string>? _listDocId;
 
-  /// <summary>
-  /// Name of the iXarRestorePoint
-  /// </summary>
-  private string? _ixarRestorePoint;
+    /// <summary>
+    /// Name of the iXarRestorePoint
+    /// </summary>
+    private readonly string? _ixarRestorePoint;
 
-  /// <summary>
-  /// Name of the iXarArchive
-  /// </summary>
-  private string? _ixarArchiveName;
+    /// <summary>
+    /// Name of the iXarArchive
+    /// </summary>
+    private readonly string? _ixarArchiveName;
 
   /// <summary>
   /// logger of ZipFileValidator
@@ -447,7 +447,7 @@ public class RestoreHandler
   {
     _logger.LogInformation("ProductionArchiveWorkers progress changed.");
     if (OnProgressCounterChanged != null)
-      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
+      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
   }
 
   /// <summary>
@@ -460,7 +460,7 @@ public class RestoreHandler
   {
     _logger.LogInformation("Workers progress changed.");
     if (OnProgressCounterChanged != null)
-      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
+      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
   }
 
   #endregion Private Callback Methods
@@ -871,9 +871,9 @@ public class RestoreHandler
         newProcLog.BinFilesFound = true;
         newProcLog.BinFilesCount = binFiles.Count;
 
-        // Generate Checksum and compare with checksum.txt .
-        var binaryFileSigner = new BinaryFileSigner();
-        Byte[]? inBuf = null;
+          // Generate Checksum and compare with checksum.txt .
+          var binaryFileSigner = new BinaryFileSigner();
+          Byte[]? inBuf;
 
         binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
@@ -888,14 +888,8 @@ public class RestoreHandler
           tempstream.Close();
         }
 
-        if (tempstream != null)
-        {
-          tempstream.Dispose();
-        }
-
-        Byte[]? binaryHash = null;
-        binaryHash = binaryFileSigner.GetByteHash();
-        inBuf = null;
+          Byte[]? binaryHash = null;
+          binaryHash = binaryFileSigner.GetByteHash();
 
         // Open checksum.txt
         if (checksumFile != null)
@@ -904,8 +898,7 @@ public class RestoreHandler
           inBuf = new byte[(int)checksumstream.Length];
           checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
 
-          checksumstream.Close();
-          checksumstream.Dispose();
+            checksumstream.Close();
 
           // Check if Hash of binaries are identical to checksum.txt .
           if (binaryHash.SequenceEqual(inBuf))
@@ -1001,24 +994,24 @@ public class RestoreHandler
     return newProcLog;
   }
 
-  /// <summary>
-  /// Reads the XML file.
-  /// </summary>
-  /// <param name="resultXmlFile">The result XML file.</param>
-  /// <param name="newProcLog">The new proc log.</param>
-  /// <param name="binFiles">The bin files.</param>
-  /// <param name="checksumIdentical">if set to <c>true</c> checksum needs to be identical.</param>
-  /// <param name="sreader">The sreader.</param>
-  /// <param name="profiler">The profiler.</param>
-  /// <param name="binStream">The bin stream.</param>
-  /// <returns>a <see cref="StreamReader"/> instance</returns>
-  private StreamReader? ReadXmlFile(FileInfo? resultXmlFile, ProcessLog newProcLog, List<FileInfo> binFiles, bool checksumIdentical,
-    StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
-  {
-    if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-        (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+    /// <summary>
+    /// Reads the XML file.
+    /// </summary>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="checksumIdentical">if set to <c>true</c> checksum needs to be identical.</param>
+    /// <param name="sreader">The sreader.</param>
+    /// <param name="profiler">The profiler.</param>
+    /// <param name="binStream">The bin stream.</param>
+    /// <returns>a <see cref="StreamReader"/> instance</returns>
+    private StreamReader? ReadXmlFile(FileInfo? resultXmlFile, ProcessLog newProcLog, List<FileInfo> binFiles, bool checksumIdentical,
+      StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
     {
-      sreader = new StreamReader(resultXmlFile.FullName);
+      if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
+          ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
+      {
+        sreader = new StreamReader(resultXmlFile.FullName);
 
       using (var scope = new TransactionScope())
       {
@@ -1125,8 +1118,7 @@ public class RestoreHandler
           if (OnRestorePart != null)
             OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
 
-          resultXmlStreamReader.Close();
-          resultXmlStreamReader.Dispose();
+            resultXmlStreamReader.Close();
 
           scope.Complete();
 
@@ -1220,18 +1212,17 @@ public class RestoreHandler
         //Check bin files and create hash
         CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
 
-        if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-            (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
-        {
-          using (var scope = new TransactionScope())
+          if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
+              ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
-            //Send XML to WCF
-            sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
+            using (var scope = new TransactionScope())
+            {
+              //Send XML to WCF
+              sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
 
-            OnRestorePart?.Invoke(this,
-              new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
-            sreader.Close();
-            sreader.Dispose();
+              OnRestorePart?.Invoke(this,
+                new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
+              sreader.Close();
 
             //Send Binary Data to WCF if available
             if (binFiles.Count > 0)
@@ -1340,20 +1331,19 @@ public class RestoreHandler
         // Check bin files and create hash.
         CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
 
-        if ((resultXmlFile != null && newProcLog.SignatureCorrect) && (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
-        {
-          using (var scope = new TransactionScope())
+          if ((resultXmlFile != null && newProcLog.SignatureCorrect) && ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
-            // Send XML to WCF.
-            sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
-            profiler.Start("OnRestorePart");
+            using (var scope = new TransactionScope())
+            {
+              // Send XML to WCF.
+              sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
+              profiler.Start("OnRestorePart");
 
             OnRestorePart?.Invoke(this, new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
 
             profiler.Stop("OnRestorePart");
 
-            sreader.Close();
-            sreader.Dispose();
+              sreader.Close();
 
             // Send Binary Data to WCF if available.
             if (binFiles.Count > 0)
@@ -1424,9 +1414,9 @@ public class RestoreHandler
       newProcLog.BinFilesFound = true;
       newProcLog.BinFilesCount = binFiles.Count;
 
-      // Generate Checksum and compare with checksum.txt .
-      var bfs = new BinaryFileSigner();
-      Byte[]? inbuf = null;
+        // Generate Checksum and compare with checksum.txt .
+        var bfs = new BinaryFileSigner();
+        Byte[]? inbuf;
 
       binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
