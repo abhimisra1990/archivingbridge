@@ -217,6 +217,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueDateName">Name of the unique date.</param>
     public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, ILogger logger)
     {
+      _logger = logger;
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
       ArchiveName = $"{Guid.NewGuid()}.zip";
@@ -230,7 +231,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
       ContentHash = exportDataRecord.ContentHash;
 
       ConfigKey = exportDataRecord.ConfigKey;
-      _logger = logger;
     }
 
     /// <summary>

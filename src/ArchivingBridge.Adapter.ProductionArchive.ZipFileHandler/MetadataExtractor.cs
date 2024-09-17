@@ -169,7 +169,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (JsonException jExc)
       {
-        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc.Message}\".");
+        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc}\".");
       }
 
       _logger.LogInformation("Step 3: Exporting archiving items.");
@@ -460,7 +460,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -488,7 +488,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -515,7 +515,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -569,7 +569,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"CI production archive processing error \"{ex.Message}\" occurred.");
+        _logger.LogError($"CI production archive processing error \"{ex}\" occurred.");
 
         successfullyFinished = false;
       }
@@ -865,7 +865,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
         catch (Exception ex)
         {
-          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{ex.Message}\".");
+          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -889,7 +889,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -929,7 +929,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
         catch (Exception ex)
         {
-          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{ex.Message}\".");
+          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -942,7 +942,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -955,7 +955,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{ex.Message}\".");
+        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{ex}\".");
         throw;
       }
 

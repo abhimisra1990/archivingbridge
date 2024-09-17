@@ -79,7 +79,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Validation
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Error occurred during validation process, error:{ex.Message}");
+        _logger.LogError($"Error occurred during validation process, error:{ex}");
         throw;
       }
     }

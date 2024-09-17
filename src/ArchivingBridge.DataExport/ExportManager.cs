@@ -201,7 +201,7 @@ public class ExportManager : IExportManager
     catch (Exception ex)
     {
       Console.WriteLine($"ExportManager.InitializeAdapter ex {ex} ");
-      _logger.LogError("_adapterResolver.Invoke- {0}", ex.Message);
+      _logger.LogError("_adapterResolver.Invoke- {0}", ex);
     }
     return true;
   }
