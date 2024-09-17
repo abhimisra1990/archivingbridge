@@ -51,7 +51,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     {
       this.Init(methodName);
       this._swTotal = Stopwatch.StartNew();
-
       _stopwatches = new Dictionary<string, Stopwatch>();
     }
 

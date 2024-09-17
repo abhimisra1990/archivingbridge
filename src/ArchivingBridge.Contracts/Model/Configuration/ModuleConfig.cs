@@ -24,12 +24,10 @@ public class ModuleConfig
   [MaxLength(100)]
   public string AdapterType { get; set; } = string.Empty;
 
-
   [Required(AllowEmptyStrings = false, ErrorMessage = "'tenantId' is required")]
   [JsonPropertyName("tenantId")]
   [MaxLength(50)]
   public string TenantId { get; set; } = string.Empty;
-
 
   [JsonPropertyName("settings")]
   public Dictionary<string, JsonDocument>? Settings { get; set; }

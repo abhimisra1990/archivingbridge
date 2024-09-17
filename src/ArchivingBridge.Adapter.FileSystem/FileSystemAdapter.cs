@@ -31,7 +31,6 @@ public class FileSystemAdapter : IArchivingAdapter
   private readonly object _reEnterProcLockObj = new object();
   private int _reenterCopyProcessCount = 0;
 
-
   /// <summary>
   /// Initializes a new instance of the <see cref="FileSystemAdapter"/> class.
   /// </summary>
@@ -42,7 +41,6 @@ public class FileSystemAdapter : IArchivingAdapter
   {
     _logger = logger;
     _mediator = mediator;
-
   }
 
   /// <inheritdoc />
@@ -138,7 +136,6 @@ public class FileSystemAdapter : IArchivingAdapter
         _logger.LogError(ex, "Error occurred while processing the queue.");
       }
     }
-
     _logger.LogInformation("Archiving queue processing stopped!");
   }
 

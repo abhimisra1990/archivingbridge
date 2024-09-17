@@ -45,7 +45,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     private readonly IMediator _mediator;
     private readonly IDelayProvider _delayProvider;
 
-
     #endregion Private Var(s)
 
     #region Constants
@@ -827,7 +826,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
       }
     }
-
 
     /// <summary>
     /// Determines whether the specified path is invalid.
