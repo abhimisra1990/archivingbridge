@@ -348,6 +348,7 @@ public class ConfigurationController : BaseController
   {
     try
     {
+      await Task.CompletedTask;
       return Ok();
     }
     catch (Exception ex)

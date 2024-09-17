@@ -224,6 +224,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     {
       private readonly Profiler _profiler;
       private readonly string _id;
+      private bool _disposed = false;
 
       /// <summary>
       /// Initializes a new instance of the <see cref="T:ArchivingBridge.Adapter.RestoreHandler.Diagnostics.Profiler.MeasureHelper" /> class.
@@ -236,11 +237,33 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
         this._id = id;
       }
 
+      ~MeasureHelper()
+      {
+        Dispose(false);
+      }
+
       /// <summary>
       /// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
       /// Calls the "Stop" method of current profiler instance using the provided 'id'.
       /// </summary>
-      public void Dispose() => this._profiler.Stop(this._id);
+      public void Dispose()
+      {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+      }
+
+      protected virtual void Dispose(bool disposing)
+      {
+        if (!_disposed)
+        {
+          if (disposing) 
+          {
+            this._profiler.Stop(this._id);
+          }
+
+          _disposed = true;
+        }
+      }
     }
   }
 }

@@ -53,7 +53,7 @@ namespace ArchivingBridge.Messaging.Test
       var recordId = Guid.NewGuid();
 
       _dbContextMock.Setup(db => db.ExportBuffer.FindAsync(recordId))
-                    .ReturnsAsync((ExportBufferItem)null);
+                    .ReturnsAsync((ExportBufferItem)null!);
 
       // Act
       var result = await _exportBufferRepo.UpdateState(recordId, ExportState.Committed, "message");
@@ -88,7 +88,7 @@ namespace ArchivingBridge.Messaging.Test
       var identifier = Guid.NewGuid();
 
       _dbContextMock.Setup(db => db.ExportBundles.FindAsync(identifier))
-                    .ReturnsAsync((ExportBundle)null);
+                    .ReturnsAsync((ExportBundle)null!);
 
       // Act
       var result = await _exportBufferRepo.UpdateBundle(identifier, ExportBundleState.Committed);
@@ -104,7 +104,7 @@ namespace ArchivingBridge.Messaging.Test
       var identifier = Guid.NewGuid();
 
       _dbContextMock.Setup(db => db.ExportBundles.FindAsync(identifier))
-                    .ReturnsAsync((ExportBundle)null);
+                    .ReturnsAsync((ExportBundle)null!);
 
       // Act
       var result = await _exportBufferRepo.DeleteBundle(identifier);

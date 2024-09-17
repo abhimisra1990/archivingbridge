@@ -5,9 +5,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
 {
   public class JsonHelper
   {
-    private static ILogger _logger;
+    private static ILogger? _logger;
 
-    public JsonHelper(ILogger logger)
+    protected JsonHelper(ILogger logger)
     {
       _logger = logger;
     }
@@ -95,14 +95,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
 
         if (String.IsNullOrWhiteSpace(stringValue))
         {
-          _logger.LogError($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValue}\".");
+          _logger!.LogError($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValue}\".");
           throw new JsonException(
             $"Json element \"{propertyName}\" does not contain a valid string: \"{stringValue}\".");
         }
       }
       else
       {
-        _logger.LogError($"Json element \"{propertyName}\" is missing in meta data information.");
+        _logger!.LogError($"Json element \"{propertyName}\" is missing in meta data information.");
         throw new JsonException($"Json element \"{propertyName}\" is missing in meta data information.");
       }
 
@@ -133,14 +133,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
         }
         else
         {
-          _logger.LogError($"Json element \"{propertyName}\" does not contain a valid date time value string: \"{dateValueJson.Value}\".");
+          _logger!.LogError($"Json element \"{propertyName}\" does not contain a valid date time value string: \"{dateValueJson.Value}\".");
           throw new JsonException(
             $"Json element \"{propertyName}\" does not contain a valid date time value string: \"{dateValueJson.Value}\".");
         }
       }
       else
       {
-        _logger.LogError($"Json element \"{propertyName}\" is missing in meta data information.");
+        _logger!.LogError($"Json element \"{propertyName}\" is missing in meta data information.");
         throw new JsonException($"Json element \"{propertyName}\" is missing in meta data information.");
       }
 
@@ -165,7 +165,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers
 
         if (String.IsNullOrWhiteSpace(stringValue))
         {
-          _logger.LogError($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValueJson.Value}\".");
+          _logger!.LogError($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValueJson.Value}\".");
           throw new JsonException($"Json element \"{propertyName}\" does not contain a valid string: \"{stringValueJson.Value}\".");
         }
       }

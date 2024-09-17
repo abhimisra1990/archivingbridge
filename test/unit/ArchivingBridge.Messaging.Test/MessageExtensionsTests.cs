@@ -38,7 +38,7 @@ namespace ArchivingBridge.Messaging.Test
       Assert.IsNotNull(ack.PayLoad);
       var errorPayload = ack.PayLoad as ArchivingErrorPayload;
       Assert.IsNotNull(errorPayload);
-      Assert.AreEqual(errorCode, errorPayload.Error.Code);
+      Assert.AreEqual(errorCode, errorPayload.Error!.Code);
       Assert.AreEqual(errorMessage, errorPayload.Error.Description);
     }
   }

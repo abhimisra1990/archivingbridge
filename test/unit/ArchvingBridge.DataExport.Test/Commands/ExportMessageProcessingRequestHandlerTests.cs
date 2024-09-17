@@ -41,7 +41,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test.Commands
     {
       // Arrange
       var expectedResult = new ProcResult();
-      _exportMessageProcessorMock.Setup(processor => processor.ProcessRequestAsync(_testRequest.Source)).ReturnsAsync(expectedResult);
+      _exportMessageProcessorMock.Setup(processor => processor.ProcessRequestAsync(_testRequest.Source!)).ReturnsAsync(expectedResult);
 
       // Act
       var result = await _handler.Handle(_testRequest, CancellationToken.None);
@@ -54,7 +54,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test.Commands
     public async Task Handle_ShouldLogErrorAndReturnProcResultWithError_WhenExceptionIsThrown()
     {
       // Arrange
-      _exportMessageProcessorMock.Setup(processor => processor.ProcessRequestAsync(_testRequest.Source)).ThrowsAsync(new Exception("Test exception"));
+      _exportMessageProcessorMock.Setup(processor => processor.ProcessRequestAsync(_testRequest.Source!)).ThrowsAsync(new Exception("Test exception"));
 
       // Act
       var result = await _handler.Handle(_testRequest, CancellationToken.None);

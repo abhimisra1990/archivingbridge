@@ -42,8 +42,7 @@ public static class MessagingExtensions
     {
       obj.CorrelationId = id;
     }
-    catch
-    { }
+    catch { throw; }
   }
 
 

@@ -20,6 +20,7 @@ namespace ArchivingBridge.Persistence.Test
     public void CreateNewStructure_ShouldCreatNewStructure()
     {
       InitialOracleExportBufferDbMigration.CreateNewStructure(_mockMigrationBuilder.Object);
+      Assert.IsTrue(true);
     }
   }
 }

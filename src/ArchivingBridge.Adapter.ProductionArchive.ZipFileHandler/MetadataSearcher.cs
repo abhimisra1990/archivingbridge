@@ -30,7 +30,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
     private long _countArchives;
     private Stopwatch? _stopWatch;
-    private static string _qualityDataDirectory = string.Empty;
+    private string _qualityDataDirectory = string.Empty;
 
     private List<string> _resultsDirectories;
 

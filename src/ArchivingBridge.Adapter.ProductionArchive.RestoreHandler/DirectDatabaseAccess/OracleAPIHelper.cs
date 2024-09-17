@@ -35,7 +35,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Machine);
         Environment.SetEnvironmentVariable("ORA_SDTZ", "DB_TZ", EnvironmentVariableTarget.Process);
       }
-      catch { }
+      catch { throw; }
     }
 
     /// <summary>
@@ -389,7 +389,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
     {
       DbCommand dbCommand = adapter != null ? adapter.SelectCommand! : throw new ArgumentNullException(nameof(adapter));
       if (dbCommand == null)
-        throw new NullReferenceException("The provided dataAdapter object contains no valid select-command.");
+        throw new InvalidOperationException("The provided dataAdapter object contains no valid select-command.");
       using (adapter)
       {
         if (dbCommand.Connection?.State != ConnectionState.Open)
@@ -501,12 +501,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.DirectDatabaseAcce
             {
               if (parameter.Value != null)
               {
-                if (parameter.Value is IDisposable o)
-                  o.Dispose();
-
-                parameter.Value = null;
+                if (parameter.Value is IDisposable o) 
+                  parameter.Value = null;
               }
-              parameter.Dispose();
             }
           }
           cmd.Parameters.Clear();

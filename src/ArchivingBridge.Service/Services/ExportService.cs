@@ -23,7 +23,7 @@ public class ExportService : BackgroundService
     if (!_exportManager.Start())
     {
       _logger.LogError("Failed to start archiving export service! Check application log for detailed information.");
-      throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
+      throw new InvalidOperationException("Failed to start archiving export service! Check application log for detailed information.");
     }
     _started = true;
     _logger.LogInformation("Archiving export service started successfully.");

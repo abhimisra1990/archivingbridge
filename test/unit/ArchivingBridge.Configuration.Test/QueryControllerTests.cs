@@ -34,7 +34,7 @@ namespace ArchivingBridge.Configuration.Tests
         new Claim(ClaimTypes.Name, "test user")
       }));
       httpContextMock.Setup(c => c.User).Returns(claimsPrincipal);
-      httpContextMock.Setup(x => x.User.Identity.IsAuthenticated).Returns(true);
+      httpContextMock.Setup(x => x.User.Identity!.IsAuthenticated).Returns(true);
       _controller.ControllerContext = new ControllerContext()
       {
         HttpContext = httpContextMock.Object, 

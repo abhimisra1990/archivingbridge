@@ -48,7 +48,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     #endregion Contants
 
     #region Private Var(s)
-    private ILogger _logger;
+    private readonly ILogger _logger;
 
     #endregion Private Var(s)
 
@@ -186,12 +186,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueDateName">Name of the unique date.</param>
     protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
     {
-
-
       Identifier = identifier;
-
       UniqueDateName = uniqueDateName;
-
       ArchiveName = archiveName;
     }
 
