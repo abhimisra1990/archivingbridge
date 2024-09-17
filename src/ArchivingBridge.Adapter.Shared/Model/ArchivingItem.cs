@@ -275,7 +275,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       #region Unique Identifier
 
-      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName);
+      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName, _logger);
       if (!string.IsNullOrWhiteSpace(idValue))
       {
         Identifier = idValue;
@@ -285,7 +285,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
       #region Unique Date
 
-      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName);
+      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName, _logger);
       if (idDate.HasValue)
       {
         IdDate = idDate.Value;
