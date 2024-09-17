@@ -57,9 +57,9 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
 
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
-
+      Console.WriteLine("===GetData : targetUrl=== " + targetUrl);
       var res = await client.GetAsync(new Uri(targetUrl));
-
+      Console.WriteLine("===GetData : res StatusCode=== " + res.StatusCode);
       if (res.IsSuccessStatusCode)
       {
         byte[] fileContent = await res.Content.ReadAsByteArrayAsync();
