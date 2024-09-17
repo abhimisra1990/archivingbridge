@@ -32,7 +32,7 @@ public class ZipFileValidator : IZipFileValidator
     }
     catch (IOException ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occured on ZipFileValidator : IsZipFile : {ex.Message}");
       return false;
     }
 

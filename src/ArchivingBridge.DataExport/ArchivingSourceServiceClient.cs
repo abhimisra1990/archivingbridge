@@ -84,7 +84,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     catch (Exception ex)
     {
       Console.WriteLine("ArchivingSourceServiceClient.GetData() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"An error occurred while downloading archive content data for ID [ {id} ]");
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
       pr.Message = $"An internal error occurred while downloading archive content data for ID [ {id} ]";

@@ -67,7 +67,7 @@ public class MetaDataValidator : ISchemaValidator
     catch (Exception ex)
     {
       Console.WriteLine("MetaDataValidator.cs : Validate:  " + ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on MetaDataValidator.cs : Validate: {ex.Message}");
       return res.Update(ResponseCodes.ArchivingExportRequest.SchemaValidationFailed, ex.Message);
     }
 

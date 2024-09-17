@@ -43,7 +43,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/activate")]
   [Consumes("application/json")]
-  [ProducesResponseType(typeof(ModuleConfig),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -72,7 +72,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: ReloadConfig : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -163,7 +163,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: CreateOrUpdate : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -178,7 +178,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/{section}")]
   [Consumes("application/json")]
-  [ProducesResponseType(typeof(bool),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -207,7 +207,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: UpdateSection : {ex.Message}");
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
@@ -245,7 +245,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: Read : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -285,7 +285,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: Read : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -324,7 +324,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: Delete : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -352,7 +352,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: DummyRead : {ex.Message}");
 
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
@@ -364,7 +364,7 @@ public class ConfigurationController : BaseController
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("config-data/{moduleId}")]
-  [ProducesResponseType(typeof(List<ModuleConfig>),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(List<ModuleConfig>), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -395,7 +395,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController: GetConfigurationData : {ex.Message}");
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
@@ -437,7 +437,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred on ConfigurationController:  GetModuleConfig: {ex.Message}");
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
