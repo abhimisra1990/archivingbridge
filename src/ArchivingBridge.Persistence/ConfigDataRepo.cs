@@ -5,12 +5,14 @@ using System.Text.Json.Nodes;
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
+
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
@@ -242,7 +244,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     // Fetch configuration settings from the database
     List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
-        .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
+        .Where(cs => cs.ModuleId.ToLower() == moduleId.ToLower() && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
         .ToListAsync();
 
     // Return empty result if no configurations found
@@ -306,11 +308,13 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   private ConfigSetting? Get(string moduleId, string tenantId, string? moduleConfig)
   {
     var tenantGuid = Guid.Parse(tenantId);
-    return _dbContext.ConfigSettings
-                     .FirstOrDefault(c => c.ModuleId == moduleId &&
-                                          c.TenantId == tenantGuid &&
-                                          (c.ModuleConfig == moduleConfig ||
-                                           (c.ModuleConfig == null && moduleConfig == null)));
+    var configSettings = _dbContext.ConfigSettings
+                           .Where(c => c.ModuleId.ToLower() == moduleId.ToLower() &&
+                                       c.TenantId == tenantGuid)
+                           .ToList(); // Execute query to fetch data
+    //Validation for case sensitivity in route parameters.
+    return configSettings.Find(c =>
+            PayloadParserHelper.CaseInsensitiveEquals(moduleConfig, c.ModuleConfig));
   }
 
   private async Task Delete(ConfigSetting item)
