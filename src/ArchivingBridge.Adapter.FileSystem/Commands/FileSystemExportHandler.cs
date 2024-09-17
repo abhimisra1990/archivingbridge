@@ -369,6 +369,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         try
         {
           File.Delete(filePath);
+          Thread.Sleep(ThreadSleepTimeFileOps);
           _logger.LogInformation($"File \"{filePath}\" securely deleted.");
         }
         catch (Exception ex)
@@ -376,8 +377,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
           _logger.LogError($"Error securely deleting file \"{filePath}\": {ex}");
           throw;
         }
-
-        Thread.Sleep(ThreadSleepTimeFileOps);
       }
     }
 

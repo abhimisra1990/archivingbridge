@@ -116,7 +116,7 @@ internal class ExportRequestWorker
 
     try
     {
-      _logger.LogDebug($"Processing item: {item.MsgId}");
+      _logger.LogDebug($"Processing item: {item.MsgId} in ExportRequestWorker");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)

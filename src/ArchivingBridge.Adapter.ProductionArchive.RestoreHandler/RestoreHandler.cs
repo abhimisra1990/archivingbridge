@@ -317,7 +317,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
                 ProcessXmlPartFile(file, docId, compId);
                 break;
               default:
-                _logger.LogWarning($"Unsupported file type for docId: {docId}");
+                _logger.LogWarning($"Unsupported file type for docId: {docId} in RestoreHandler");
                 OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
                 OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
                 break;
@@ -327,7 +327,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, $"Error processing docId: {lastDocId}");
+        _logger.LogError(ex, $"Error processing docId: {lastDocId} in RestoreHandler");
         OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
         OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
       }
@@ -381,7 +381,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error during Workers_DoWork");
+        _logger.LogError(ex, "Error during Workers_DoWork in RestoreHandler");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
         if (OnDisplayErrorOccurred != null)
@@ -394,7 +394,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       // If no file is processed, show message
       if (ProcessLogs.Count == 0)
       {
-        _logger.LogInformation("No files processed in ProductionArchiveWorkers.");
+        _logger.LogInformation("No files processed in ProductionArchiveWorkers in RestoreHandler");
         if (OnInfoOccurred != null)
           OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
       }
@@ -422,7 +422,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       // If no file is processed, show message
       if (ProcessLogs.Count == 0)
       {
-        _logger.LogInformation("No files processed in Workers.");
+        _logger.LogInformation("No files processed in Workers in RestoreHandler.");
         if (OnInfoOccurred != null)
           OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
       }

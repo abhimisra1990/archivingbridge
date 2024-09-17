@@ -132,7 +132,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       CollectItem(item);
     }
 
-    _logger.LogInformation("Archiving queue processing stopped!");
+    _logger.LogInformation("Archiving queue processing stopped in ProductionArchiveAdapter");
   }
 
   private async Task CollectItem(ExportNotification? item)
@@ -160,7 +160,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Unhandled exception in CollectItem");
+      _logger.LogError(ex, "Something went wrong! in CollectItem of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -177,7 +177,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Unhandled exception in ProcessRecords");
+      _logger.LogError(ex, "Something went wrong! in ProcessRecords of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -222,7 +222,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     else
     {
-      _logger.LogWarning("No export data bundles found for re-entering bundle copy process.");
+      _logger.LogWarning("No export data bundles found for re-entering bundle copy process in ProductionArchiveAdapter");
       Thread.Sleep(SleepTimeReenterProcess);
     }
 
