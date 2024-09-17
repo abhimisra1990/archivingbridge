@@ -26,6 +26,7 @@ public static class DatabaseCreationContext
   /// <param name="tableSpaceName">, from appsettings.</param>
   public static void Fill(string tableSpaceName)
   {
+    Console.WriteLine("====tableSpaceName====" + tableSpaceName);
     if (string.IsNullOrWhiteSpace(tableSpaceName))
     {
       throw new TablespaceNotProvidedException("The setting PersistenceConfiguration:TableSpaceName was not provided");

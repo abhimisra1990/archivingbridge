@@ -51,6 +51,7 @@ public class MetaDataValidator : ISchemaValidator
 
       var validationErrors = schema.Validate(jsonData);
 
+      Console.WriteLine($"MetaDataValidator.cs : Validate: validationErrors : {validationErrors.Count}");
       if (validationErrors.Any())
       {
         var sb = new StringBuilder();
@@ -65,6 +66,7 @@ public class MetaDataValidator : ISchemaValidator
     }
     catch (Exception ex)
     {
+      Console.WriteLine("MetaDataValidator.cs : Validate:  " + ex.Message);
       _logger.LogError(ex, ex.Message);
       return res.Update(ResponseCodes.ArchivingExportRequest.SchemaValidationFailed, ex.Message);
     }

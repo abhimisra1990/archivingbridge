@@ -187,6 +187,7 @@ public class FileSystemAdapter : IArchivingAdapter
 
     try
     {
+      Console.WriteLine($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }

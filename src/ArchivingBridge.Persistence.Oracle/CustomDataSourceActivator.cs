@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Foundation.Database.EfHelpers.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;
@@ -19,6 +18,7 @@ public class CustomDataSourceActivator : IDatasourceActivator<DbContextOptionsBu
   /// <inheritdoc />
   public void Initialize(DbContextOptionsBuilder dbContextOptionsBuilder, IDataSourceInfo datasourceInfo)
   {
+    Console.WriteLine("===connectionstring=== " + datasourceInfo.CreateConnectionString());
     DatabaseCreationContext.DatabaseType = datasourceInfo.Type;
     DatabaseCreationContext.Fill(datasourceInfo.GetTableSpace());
     dbContextOptionsBuilder.UseOracle(datasourceInfo.CreateConnectionString(), sql => sql.MigrationsAssembly(GetType()

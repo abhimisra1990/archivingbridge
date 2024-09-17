@@ -43,6 +43,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   /// <inheritdoc />
   public bool Configure(List<ModuleDefinition> moduleDefinitions)
   {
+    Console.WriteLine("ExportmessagePreocessor...");
     _initialized = false;
 
     _moduleDefinitions = moduleDefinitions ?? throw new ArgumentNullException(nameof(moduleDefinitions));
@@ -71,6 +72,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
+      Console.WriteLine("ExportMessageProcessor.cs : Configure: " + ex.Message);
       _logger.LogError(ex, ex.Message);
 
       return false;

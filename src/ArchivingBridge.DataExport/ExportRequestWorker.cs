@@ -119,13 +119,14 @@ internal class ExportRequestWorker
       _logger.LogDebug($"Processing item: {item.MsgId} in ExportRequestWorker");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
+      Console.WriteLine($"meta metaInfoRes : {metaInfoRes}");
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)
         return finalRes.Update(metaInfoRes.ErrorCode, metaInfoRes.Message);
 
       // # Schema validation
       if (!Validate(ValidateMetaInfo, _moduleDef, metaInfoRes.Data!.Item1, ref finalRes)) return finalRes;
 
-
+      Console.WriteLine("Schema validation");
       // #### Download appropriate archiving repo
       var downloadRes = await _mediator.Send(new RepoDataDownload
       {
@@ -142,7 +143,7 @@ internal class ExportRequestWorker
       // #
       // #### END validation & data download
 
-
+      Console.WriteLine("after validation & data download");
       // #### Store data to buffer DB
       var recordId = await _mediator.Send(new BufferItemCreate
       {
@@ -174,6 +175,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine("ExportRequestWorker.ProcessItem() Exception: {0}", ex.Message);
       _logger.LogError(ex, ex.Message);
     }
 
@@ -207,6 +209,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"ExportRequestWorker.GetMetaInfo() Exception: {0}", ex.Message);
       _logger.LogError(ex, ex.Message);
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
@@ -230,8 +233,13 @@ internal class ExportRequestWorker
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
     var hc = Convert.ToHexString(tmp);
-
-    if (hashcode.Equals(hc)) return pr;
+    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : hashcode = {hashcode}");
+    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : HC = {hc}");
+    if (hashcode.Equals(hc))
+    {
+      Console.WriteLine("hashcode.Equals(hc) : validated .. ");
+      return pr;
+    }
 
     return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
 
@@ -240,6 +248,7 @@ internal class ExportRequestWorker
 
   internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
   {
+
     var pr = new ProcResult();
 
     try
@@ -254,6 +263,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
+      Console.WriteLine($"ExportRequestWorker.ValidateMetaInfo() Exception: {0}", ex.Message);
       _logger.LogWarning(ex, null);
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
       pr.Message = ERR_MSG_VALIDATION_FAILED;

@@ -135,12 +135,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     /// <param name="exportDataRecordItems">The export data record items.</param>
     public void ArchiveZipFiles(IEnumerable<ExportDataRecord> exportDataRecordItems)
     {
+      Console.WriteLine($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       _logger.LogInformation($"Archiving zip files to file system started at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
 
       InitWorkingPath(_fileSystemCfg);
 
       if (Directory.Exists(_workingPath))
       {
+        Console.WriteLine($"Archiving zip files to file system failed, because working directory '{_workingPath}' exists already!");
         _logger.LogError($"Archiving zip files to file system failed, because working directory '{_workingPath}' exists already!");
         return;
       }
@@ -154,6 +156,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       Directory.Delete(_workingPath, true);
 
+      Console.WriteLine($"Archiving zip files to file system finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       _logger.LogInformation($"Archiving zip files to file system finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
     }
 
@@ -184,7 +187,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       {
         var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern, _logger);
         var archivePath = Path.Combine(_archiveRootPath, archivingItem.ParsedArchivePath);
-
+        Console.WriteLine($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
         _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
 
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.InProgress);
@@ -197,6 +200,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception ex)
       {
+        Console.WriteLine("FileSystemExportHandler.StoreZipFile  {0}", ex.Message);
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{ex.Message}\".");
         _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{ex.Message}\".");
 
@@ -226,7 +230,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
     {
       FileStream? zipFileStream = null;
       var zipFilePath = Path.Combine(_workingPath, zipFileName);
-
+      Console.WriteLine($"zipFilePath : {zipFilePath}");
       try
       {
         zipFileStream = File.Create(zipFilePath);
@@ -235,7 +239,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Error when writing to zip file \"{zipFilePath}\" for file export: {ex}.");
+        Console.WriteLine("FileSystemExportHandler.CreateZipFile  {0}", ex.Message);
+        _logger.LogError($"Error writing zip file \"{zipFilePath}\" for file export: {ex}.");
         throw;
       }
       finally
@@ -275,6 +280,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       try
       {
+        Console.WriteLine($"FileSystemExportHandler.MoveZipFileToArchiveFolder  {zipFilePath}");
         File.Copy(zipFilePath, Path.Combine(archiveFolder, zipFileName));
 
         Thread.Sleep(ThreadSleepTimeFileOps);
@@ -285,6 +291,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
       }
       catch (Exception ex)
       {
+        Console.WriteLine("FileSystemExportHandler.MoveZipFileToArchiveFolder  {0}", ex.Message);
         _logger.LogError($"Error moving zip file \"{zipFilePath}\" to archive folder: {ex}.");
         throw;
       }
@@ -320,6 +327,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       if (!sendRes)
       {
+        Console.WriteLine($"Could not update export buffer item in database!");
         _logger.LogError($"Could not update export buffer item in database!");
       }
     }

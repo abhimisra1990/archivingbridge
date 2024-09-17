@@ -147,6 +147,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     return res.Entity.Identifier;
+
   }
 
   /// <summary>

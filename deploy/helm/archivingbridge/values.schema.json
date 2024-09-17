@@ -1,0 +1,53 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema#",
+    "description": "Check http://json-schema.org/understanding-json-schema/ for a good reference",
+    "type": "object",
+    "title": "Values for archiving bridge chart",
+    "$defs": {
+        "nexeedModuleEnabled": {
+          "properties": {
+            "global": {
+              "properties": {
+                "modules": {
+                  "properties": {
+                    "archivingbridge": {
+                      "properties": {
+                        "enabled": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+    "if": { "$ref": "#/$defs/nexeedModuleEnabled" },
+    "then": {
+        "properties": {
+            "global": {
+                "type":"object",
+                "properties": {
+                    "modules": {
+                        "type": "object",
+                        "properties": {
+                            "archivingbridge": { 
+                                "type":"object",
+                                "properties": {
+                                    "databases": {
+                                        "type":"object",
+                                        "propertyNames": {
+                                            "pattern": "^(archivingbridge)$"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
