@@ -20,7 +20,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Helpers
       return CaseInsensitiveEquals(archiveRouteParametersToken, archiveRouteParamsFromDb);
     }
 
-    private static bool CaseInsensitiveEquals(JToken? token1, JToken? token2)
+    public static bool CaseInsensitiveEquals(JToken? token1, JToken? token2)
     {
       // Convert both tokens to lowercase strings and compare
       var token1String = token1?.ToString().Trim();
