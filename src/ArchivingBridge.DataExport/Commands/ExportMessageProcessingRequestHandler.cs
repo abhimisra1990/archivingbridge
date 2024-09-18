@@ -29,7 +29,7 @@ public class ExportMessageProcessingRequestHandler : CommandHandlerBase, IReques
     catch (Exception ex)
     {
       Console.WriteLine("ExportMessageProcessingRequestHandler.cs : Handle: " + ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred in ExportMessageProcessingRequestHandler.cs : Handle: {ex.Message}");
 
       result.Update(ResponseCodes.InternalError, "There was an internal processing error. Please check the appropriate log for detailed information.");
     }

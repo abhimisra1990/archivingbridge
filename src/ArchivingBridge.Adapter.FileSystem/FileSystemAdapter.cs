@@ -51,8 +51,8 @@ public class FileSystemAdapter : IArchivingAdapter
     lock (_exportNotifications)
     {
       _exportNotifications.Enqueue(exportNotification);
+      _logger.LogInformation("Export notification on FileSystemAdapter enqueued.");
     }
-    _logger.LogInformation("Export notification enqueued.");
     return true;
   }
 
@@ -135,7 +135,7 @@ public class FileSystemAdapter : IArchivingAdapter
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error occurred while processing the queue.");
+        _logger.LogError(ex, "Error occurred while processing the  WorkOff queue.");
       }
     }
   }
@@ -167,11 +167,11 @@ public class FileSystemAdapter : IArchivingAdapter
         _records.Add(record);
       }
 
-      _logger.LogInformation("Record collected for identifier {id}", item.Identifier);
+      _logger.LogInformation($"Record collected for identifier {item.Identifier}");
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error occurred while collecting the item.");
+      _logger.LogError(ex, "Error occurred while collecting the item in FileSystemAdapter");
       throw;
     }
   }
@@ -188,12 +188,12 @@ public class FileSystemAdapter : IArchivingAdapter
     try
     {
       Console.WriteLine($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
-      _logger.LogInformation("{count} items to be archived into filesystem in this chunk.", exportRecords.Length);
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into filesystem in this chunk.");
       _fileSystemExportHandler?.ArchiveZipFiles(exportRecords);
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error occurred while processing records.");
+      _logger.LogError(ex, "Error occurred while processing records in FileSystemAdapter.");
       throw;
     }
   }
@@ -241,7 +241,7 @@ public class FileSystemAdapter : IArchivingAdapter
     }
     else
     {
-      _logger.LogWarning("No export data bundles found for re-entering zip file copy process.");
+      _logger.LogWarning("No export data bundles found for re-entering zip file copy process in FileSystemAdapter.");
       Thread.Sleep(SleepTimeReenterProcess);
     }
 
@@ -267,9 +267,9 @@ public class FileSystemAdapter : IArchivingAdapter
 
       if (!sendRes)
       {
-        _logger.LogError("Could not update export buffer item in database for identifier {id}!", curExportDataItem.Identifier);
+        _logger.LogError($"Could not update export buffer item in database for identifier {curExportDataItem.Identifier}!");
       }
     }
-    _logger.LogInformation("Export buffer item set to pending ");
+    _logger.LogInformation("Export buffer item set to pending in FileSystemAdapter");
   }
 }

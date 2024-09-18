@@ -181,42 +181,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <summary>
     /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
     /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <param name="archiveName">Name of the archive.</param>
-    /// <param name="uniqueDateName">Name of the unique date.</param>
-    protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
-    {
-
-
-      Identifier = identifier;
-
-      UniqueDateName = uniqueDateName;
-
-      ArchiveName = archiveName;
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
-    /// </summary>
-    /// <param name="identifier">The identifier.</param>
-    /// <param name="docId">The document identifier.</param>
-    /// <param name="archiveName">Name of the archive.</param>
-    /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ILogger logger, string identifier, string docId, string archiveName, string uniqueDateName)
-    : this(identifier, archiveName, uniqueDateName)
-    {
-      _logger = logger;
-      DocId = docId;
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
-    /// </summary>
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, ILogger logger)
     {
+      _logger = logger;
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
       ArchiveName = $"{Guid.NewGuid()}.zip";
@@ -239,8 +209,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     /// <param name="pathPattern">The path pattern.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
-      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern, ILogger logger)
+      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName, logger)
     {
       PathPattern = pathPattern;
 
@@ -274,7 +244,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       #region Unique Identifier
 
-      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName);
+      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName, _logger);
       if (!string.IsNullOrWhiteSpace(idValue))
       {
         Identifier = idValue;
@@ -284,7 +254,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
       #region Unique Date
 
-      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName);
+      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName, _logger);
       if (idDate.HasValue)
       {
         IdDate = idDate.Value;

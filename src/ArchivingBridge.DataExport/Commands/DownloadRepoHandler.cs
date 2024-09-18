@@ -36,7 +36,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, "An error occurred in the Handle method of DownloadRepoHandler class");
     }
 
     if (res.ErrorCode != ResponseCodes.Success)
@@ -61,7 +61,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Failed to create client for archiving repo download. Request ID: {request.Id} ");
       res.Update(ResponseCodes.InternalError, $"Failed to create client for archiving repo download. Request ID: {request.Id} ");
     }
 

@@ -185,7 +185,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
       try
       {
-        var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern);
+        var archivingItem = new ArchivingItem(exportDataRecord, UniqueIdentifierName, UniqueDateName, ArchivePathPattern, _logger);
         var archivePath = Path.Combine(_archiveRootPath, archivingItem.ParsedArchivePath);
         Console.WriteLine($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
         _logger.LogInformation($"Archive path for zip file \"{zipFileName}\" is \"{archivePath}\".");
@@ -198,11 +198,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
         UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Committed);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        Console.WriteLine("FileSystemExportHandler.StoreZipFile  {0}", exc.Message);
-        UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
-        _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{exc.Message}\".");
+        Console.WriteLine("FileSystemExportHandler.StoreZipFile  {0}", ex.Message);
+        UpdateExportBufferEntry(exportDataRecord.Identifier, ExportState.Failed, $"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{ex.Message}\".");
+        _logger.LogError($"Zip file with name \"{zipFileName}\" has not been exported to file system successfully, because of \"{ex}\".");
 
         throw;
       }
@@ -237,10 +237,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         zipFileStream.Write(zipContent);
         _logger.LogInformation($"Zip file \"{zipFileName}\" created successfully at \"{_workingPath}\".");
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        Console.WriteLine("FileSystemExportHandler.CreateZipFile  {0}", exc.Message);
-        _logger.LogError($"Error writing zip file \"{zipFilePath}\" for file export: {exc}.");
+        Console.WriteLine("FileSystemExportHandler.CreateZipFile  {0}", ex.Message);
+        _logger.LogError($"Error writing zip file \"{zipFilePath}\" for file export: {ex}.");
         throw;
       }
       finally
@@ -262,9 +262,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
           Directory.CreateDirectory(archiveFolder);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Error creating archive folder \"{archiveFolder}\" for file export: {exc}.");
+        _logger.LogError($"Error creating archive folder \"{archiveFolder}\" for file export: {ex}.");
         throw;
       }
     }
@@ -289,10 +289,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
         _logger.LogInformation($"Zip file \"{zipFileName}\" moved to archive folder \"{archiveFolder}\".");
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        Console.WriteLine("FileSystemExportHandler.MoveZipFileToArchiveFolder  {0}", exc.Message);
-        _logger.LogError($"Error moving zip file \"{zipFilePath}\" to archive folder: {exc}.");
+        Console.WriteLine("FileSystemExportHandler.MoveZipFileToArchiveFolder  {0}", ex.Message);
+        _logger.LogError($"Error moving zip file \"{zipFilePath}\" to archive folder: {ex}.");
         throw;
       }
     }
@@ -349,9 +349,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
 
         Thread.Sleep(ThreadSleepTimeFileOps);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Error writing to path \"{path}\": {exc}");
+        _logger.LogError($"Error writing to path \"{path}\": {ex}");
         return false;
       }
 
@@ -377,15 +377,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Commands
         try
         {
           File.Delete(filePath);
+          Thread.Sleep(ThreadSleepTimeFileOps);
           _logger.LogInformation($"File \"{filePath}\" securely deleted.");
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogError($"Error securely deleting file \"{filePath}\": {exc}");
+          _logger.LogError($"Error securely deleting file \"{filePath}\": {ex}");
           throw;
         }
-
-        Thread.Sleep(ThreadSleepTimeFileOps);
       }
     }
 

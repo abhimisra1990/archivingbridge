@@ -69,7 +69,6 @@ public static class DatasourceExtensions
   /// <returns>Context builder handler.</returns>
   public static Action<DbContextOptionsBuilder> GetOptions(this DatasourceInfo ds)
   {
-
     var type = Assembly.Load(ds.MigrationAssembly)?.GetType(ds.InitTypeName);
 
     var inst = Activator.CreateInstance(type) as IDatasourceActivator<DbContextOptionsBuilder>;

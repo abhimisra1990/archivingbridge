@@ -29,11 +29,11 @@ public class MessageHandlerBase : IInternalService
 
     if (res.Successful.Value)
     {
-      _logger.LogInformation("Successfully connected to messaging system {host}", _connector.Name);
+      _logger.LogInformation($"Successfully connected to messaging system {_connector.Name}");
       return;
     }
 
-    _logger.LogError("Failed to connect to messaging system {host}", _connector.Name);
+    _logger.LogError($"Failed to connect to messaging system {_connector.Name}");
   }
 
   /// <inheritdoc />
@@ -42,13 +42,13 @@ public class MessageHandlerBase : IInternalService
     var res = await _connector.DisconnectAsync();
     if (res == null || res.Successful == null) 
     {
-      _logger.LogError("Failed to disconnect from messaging system {host}", _connector.Name);
+      _logger.LogError($"Failed to disconnect from messaging system {_connector.Name}");
       return;
     } 
 
     if (res.Successful.Value)
     {
-      _logger.LogInformation("Successfully disconnected from messaging system {host}", _connector.Name);
+      _logger.LogInformation($"Successfully disconnected from messaging system {_connector.Name}");
       return;
     }
   }

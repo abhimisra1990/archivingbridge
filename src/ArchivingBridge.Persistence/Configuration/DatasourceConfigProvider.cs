@@ -31,7 +31,7 @@ public class DatasourceConfigProvider : IDatasourceConfig
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error occurred while getting connection string for key: {Key}", key);
+      _logger.LogError(ex, $"Error occurred while getting connection string for key: {key}");
       throw;
     }
   }

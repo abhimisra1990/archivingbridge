@@ -25,7 +25,7 @@ public class ExportRequestAckHandler : IRequestHandler<ExportMessageAck, bool>
 
     try
     {
-      _logger.LogDebug("Attempting to acknowledge export request: {@Request}", request.Request);
+      _logger.LogDebug($"Attempting to acknowledge export request: {request.Request}");
 
       bool result = await _messageSubscriber.AcknowledgeExportRequest(request.Request);
       _logger.LogInformation("Export request acknowledged successfully.");

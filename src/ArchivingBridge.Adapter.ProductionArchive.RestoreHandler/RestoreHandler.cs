@@ -323,7 +323,7 @@ public class RestoreHandler
               ProcessXmlPartFile(file, docId, compId);
               break;
             default:
-              _logger.LogWarning($"Unsupported file type for docId: {docId}");
+              _logger.LogWarning($"Unsupported file type for docId: {docId} in RestoreHandler");
               OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
               OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
               break;
@@ -333,7 +333,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, $"Error processing docId: {lastDocId}");
+      _logger.LogError(ex, $"Error processing docId: {lastDocId} in RestoreHandler");
       OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
       OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
     }
@@ -604,13 +604,13 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error in PostSingleFileProcessing for {Path}", log.Path);
+      _logger.LogError(ex, $"Error in PostSingleFileProcessing for {log.Path}");
       if (OnErrorOccurred != null)
         OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
       HasErrorOccurred = true;
     }
-    _logger.LogInformation("Completed PostSingleFileProcessing for {Path}", log.Path);
+    _logger.LogInformation($"Completed PostSingleFileProcessing for {log.Path}");
   }
 
   /// <summary>
@@ -638,14 +638,14 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error in DeleteFileFolder for {Path}", log.Path);
+      _logger.LogError(ex, $"Error in DeleteFileFolder for {log.Path}");
       if (OnErrorOccurred != null)
         OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
       if (OnDisplayErrorOccurred != null)
         OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
     }
-    _logger.LogInformation("Completed DeleteFileFolder for {Path}", log.Path);
+    _logger.LogInformation($"Completed DeleteFileFolder for {log.Path}");
   }
 
 
@@ -696,7 +696,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error in ScanDir for {Directory}", dir.FullName);
+      _logger.LogError(ex, $"Error in ScanDir for {dir.FullName}");
       if (OnErrorOccurred != null)
         OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
 
@@ -705,7 +705,7 @@ public class RestoreHandler
 
       HasErrorOccurred = true;
     }
-    _logger.LogInformation("Completed ScanDir for {Directory}", dir.FullName);
+    _logger.LogInformation($"Completed ScanDir for {dir.FullName}");
   }
 
 
@@ -791,7 +791,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error occurred while validating Result.xml file: {FilePath}", file.FullName);
+      _logger.LogError(ex, $"Error occurred while validating Result.xml file: {file.FullName}");
       return false;
     }
   }
@@ -1157,7 +1157,7 @@ public class RestoreHandler
 
       HasErrorOccurred = true;
 
-      _logger.LogError($"Error occurred while processing XML part file for document ID: {docId}. Exception: {ex.Message}");
+      _logger.LogError($"Error occurred while processing XML part file for document ID: {docId}. Exception: {ex}");
     }
     finally
     {
@@ -1540,10 +1540,10 @@ public class RestoreHandler
     {
       doc.Load(file.FullName);
     }
-    catch (XmlException)
+    catch (XmlException ex)
     {
       // File ist not a valid xml file and will be processed as a binary file
-      _logger.LogError($"Error loading XML file: {file.FullName}");
+      _logger.LogError(ex, $"Error loading XML file: {file.FullName}");
       return false;
     }
 
@@ -1662,14 +1662,14 @@ public class RestoreHandler
       _logger.LogError(ex, "IOException Error occurred while deleting folder: {0}", path);
       return false;
     }
-    catch (System.Security.SecurityException)
+    catch (System.Security.SecurityException ex)
     {
-      _logger.LogWarning("Security exception occurred while deleting folder: {0}", path);
+      _logger.LogWarning(ex, "Security exception occurred while deleting folder: {0}", path);
       return false;
     }
-    catch (Exception)
+    catch (Exception ex)
     {
-      _logger.LogError("Error occurred while deleting folder: {0}", path);
+      _logger.LogError(ex, "Error occurred while deleting folder: {0}", path);
       return false;
     }
 
@@ -1793,7 +1793,7 @@ public class RestoreHandler
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Error processing single zip file: {filePath}. Exception: {ex.Message}");
+        _logger.LogError($"Error processing single zip file: {filePath}. Exception: {ex}");
         if (OnErrorOccurred != null)
           OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
 
@@ -1910,7 +1910,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError($"Error scanning root directory: {startDirectory}. Exception: {ex.Message}");
+      _logger.LogError($"Error scanning root directory: {startDirectory}. Exception: {ex}");
       if (OnErrorOccurred != null)
         OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
 
@@ -1941,7 +1941,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError($"Error deleting zip file: {fileName}. Exception: {ex.Message}");
+      _logger.LogError($"Error deleting zip file: {fileName}. Exception: {ex}");
       return false;
     }
 
@@ -1988,7 +1988,7 @@ public class RestoreHandler
     }
     catch (Exception ex)
     {
-      _logger.LogError($"Error executing production archive restore for docId: {lastDocId}. Exception: {ex.Message}");
+      _logger.LogError($"Error executing production archive restore for docId: {lastDocId}. Exception: {ex}");
       OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
       OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
     }
