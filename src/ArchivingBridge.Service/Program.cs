@@ -51,8 +51,10 @@ var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
 // Just use essential config if migrating only
 var migrateOnly = builder.Configuration.GetSection("Migrate").Value?.ToLower() == "true";
+Console.WriteLine("migrateOnly===" + migrateOnly);
 if (!migrateOnly)
 {
+  Console.WriteLine("Migration false...");
   // ### Configure general runtime settings
   builder.Services.Configure<RuntimeConfig>(builder.Configuration);
 
