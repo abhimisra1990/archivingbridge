@@ -47,7 +47,7 @@ public class ExportManager : IExportManager
                    {
                      Console.WriteLine($"ExportManager.Process  _adapters : {item.Key}");
                    }
-
+                   Console.WriteLine($"ExportManager.Process  _adapters.count : {_adapters.Count}");
                    // get appropriate target arch object & notify for processing
                    var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
@@ -130,6 +130,8 @@ public class ExportManager : IExportManager
         });
 
       }
+
+      Console.WriteLine("Initialize : modDefinitions..");
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
       {
