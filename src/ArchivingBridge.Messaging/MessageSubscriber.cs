@@ -70,7 +70,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   {
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
-    _correlationIdAccessor.SetId(e.Message.CorrelationId);
+    _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
 
     // TODO: Add message to an internal queue and create a defined number of worker threads!!!
 
