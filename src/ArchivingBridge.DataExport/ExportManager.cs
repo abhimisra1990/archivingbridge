@@ -61,16 +61,16 @@ public class ExportManager : IExportManager
                  }
                  catch (Exception ex)
                  {
-                   _logger.LogError(ex, ex.Message);
+                   _logger.LogError(ex, "An error occurred in the Process method of the ExportManager class.");
                  }
-                 _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", exportNotification.Identifier, exportNotification.ConfigKey);
+                 _logger.LogWarning($"Failed to process new archiving message with ID {exportNotification.Identifier} and related config key {exportNotification.ConfigKey} by configured target system adapter.");
                });
 
 
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred in ExportManager : Process:{ex.Message}");
     }
   }
 
@@ -138,7 +138,7 @@ public class ExportManager : IExportManager
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occurred in ExportManager.cs: Initialize: {ex.Message}");
       return false;
     }
 
@@ -200,7 +200,7 @@ public class ExportManager : IExportManager
     catch (Exception ex)
     {
       Console.WriteLine($"ExportManager.InitializeAdapter ex {ex} ");
-      _logger.LogError("_adapterResolver.Invoke- {0}", ex.Message);
+      _logger.LogError("_adapterResolver.Invoke- {0}", ex);
     }
     return true;
   }

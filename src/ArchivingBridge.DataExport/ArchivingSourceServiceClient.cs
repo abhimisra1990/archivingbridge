@@ -57,9 +57,9 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
 
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
-
+      Console.WriteLine("===GetData : targetUrl=== " + targetUrl);
       var res = await client.GetAsync(new Uri(targetUrl));
-
+      Console.WriteLine("===GetData : res StatusCode=== " + res.StatusCode);
       if (res.IsSuccessStatusCode)
       {
         byte[] fileContent = await res.Content.ReadAsByteArrayAsync();
@@ -84,7 +84,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     catch (Exception ex)
     {
       Console.WriteLine("ArchivingSourceServiceClient.GetData() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"An error occurred while downloading archive content data for ID [ {id} ]");
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.DownloadFailed;
       pr.Message = $"An internal error occurred while downloading archive content data for ID [ {id} ]";

@@ -197,7 +197,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on  MessageSubscriber: AcknowledgeExportRequest: {ex.Message}");
       return false;
     }
     finally
