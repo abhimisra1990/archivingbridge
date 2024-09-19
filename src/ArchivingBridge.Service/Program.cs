@@ -94,6 +94,7 @@ if (!migrateOnly)
   // ### DAL accessors
   builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
   builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
+  builder.Services.AddTransient<ILogLevelSwitcher, LoggingLevelSwitcher>();
 
   // ### Health checks
   builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();

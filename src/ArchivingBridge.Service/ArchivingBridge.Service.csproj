@@ -49,7 +49,6 @@
     <Folder Include="Commands\Configuration\" />
     <Folder Include="Controllers\" />
     <Folder Include="Mapping\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>
