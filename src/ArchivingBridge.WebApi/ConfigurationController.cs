@@ -324,7 +324,10 @@ public class ConfigurationController : BaseController
       #endregion
       var res = await _configStore.Delete(identifier);
       if (res)
+      {
+        _exportManager.RemoveIdentifierFromAdapters(identifier);
         return Ok(res);
+      }
 
       return NotFound(identifier);
     }

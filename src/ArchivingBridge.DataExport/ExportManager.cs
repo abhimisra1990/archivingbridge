@@ -207,6 +207,15 @@ public class ExportManager : IExportManager
     }
     return true;
   }
+  public bool RemoveIdentifierFromAdapters(Guid identifier)
+  {
+    if (_adapters.ContainsKey(identifier))
+    {
+      _adapters.Remove(identifier);
+      return true;
+    }
+    return false;
+  }
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
