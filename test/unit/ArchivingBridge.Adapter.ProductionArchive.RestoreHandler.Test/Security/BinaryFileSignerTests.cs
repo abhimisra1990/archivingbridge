@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Reflection;
+using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 using Bosch.Nexeed.ArchivingBridge.Exceptions;
 
@@ -8,11 +9,14 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
   public class BinaryFileSignerTests
   {
     private BinaryFileSigner _binaryFileSigner = null!;
+    private MethodInfo _byteArrayToStringMethod = null!;
 
     [TestInitialize]
     public void Setup()
     {
       _binaryFileSigner = new BinaryFileSigner();
+
+      _byteArrayToStringMethod = typeof(BinaryFileSigner).GetMethod("ByteArrayToString", BindingFlags.NonPublic | BindingFlags.Instance)!;
     }
 
     [TestMethod]
@@ -72,17 +76,31 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
     }
 
     [TestMethod]
-    public void ByteArrayToString_ConvertsCorrectly()
+    public void ByteArrayToString_ShouldConvertByteArrayToHexString()
     {
       // Arrange
-      var byteArray = new byte[] { 0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC, 0xDE, 0xF0 };
+      var byteArray = new byte[] { 0, 255, 16, 128 };
 
       // Act
-      var result = _binaryFileSigner.GetType()?.GetMethod("ByteArrayToString", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-          .Invoke(_binaryFileSigner, [byteArray]) as string;
+      var result = (string)_byteArrayToStringMethod!.Invoke(_binaryFileSigner, new object[] { byteArray })!;
 
       // Assert
-      Assert.AreEqual("123456789ABCDEF0", result);
+      var expected = "00FF1080";
+      Assert.AreEqual(expected, result);
+    }
+
+    [TestMethod]
+    public void ByteArrayToString_EmptyArray_ShouldReturnEmptyString()
+    {
+      // Arrange
+      var byteArray = new byte[0];
+
+      // Act
+      var result = (string)_byteArrayToStringMethod.Invoke(_binaryFileSigner, new object[] { byteArray })!;
+
+      // Assert
+      var expected = string.Empty;
+      Assert.AreEqual(expected, result);
     }
   }
 }

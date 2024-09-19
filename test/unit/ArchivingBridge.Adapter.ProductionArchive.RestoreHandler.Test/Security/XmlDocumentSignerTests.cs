@@ -1,4 +1,5 @@
-﻿using System.Xml;
+﻿using System.Reflection;
+using System.Xml;
 using Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security;
 
 namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
@@ -7,12 +8,14 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
   public class XmlDocumentSignerTests
   {
     private XmlDocument _document = null!;
+    private MethodInfo _byteArrayToStringMethod = null!;
 
     [TestInitialize]
     public void Setup()
     {
       _document = new XmlDocument();
       _document.LoadXml("<root><test>data</test></root>");
+      _byteArrayToStringMethod = typeof(XmlDocumentSigner).GetMethod("ByteArrayToString", BindingFlags.NonPublic | BindingFlags.Static)!;
     }
 
     [TestMethod]
@@ -147,6 +150,34 @@ namespace ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.Security
       // Assert
       Assert.IsNotNull(signature);
       Assert.AreEqual(expectedSignature, signature);
+    }
+
+    [TestMethod]
+    public void ByteArrayToString_ShouldConvertByteArrayToHexString()
+    {
+      // Arrange
+      var byteArray = new byte[] { 0, 255, 16, 128 };
+
+      // Act
+      var result = (string)_byteArrayToStringMethod!.Invoke(null, new object[] { byteArray })!;
+
+      // Assert
+      var expected = "00FF1080";
+      Assert.AreEqual(expected, result);
+    }
+
+    [TestMethod]
+    public void ByteArrayToString_EmptyArray_ShouldReturnEmptyString()
+    {
+      // Arrange
+      var byteArray = new byte[0];
+
+      // Act
+      var result = (string)_byteArrayToStringMethod.Invoke(null, new object[] { byteArray })!;
+
+      // Assert
+      var expected = string.Empty;
+      Assert.AreEqual(expected, result);
     }
   }
 }
