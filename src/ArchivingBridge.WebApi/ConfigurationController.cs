@@ -111,8 +111,13 @@ public class ConfigurationController : BaseController
       #endregion
       var res = await _configStore.Create(settings, TenantId);
       if (res == Guid.Empty)
+      {
         return Conflict($"Configuration already exists for the given module [ {settings.ModuleId} ] and the specified archive route parameters.");
-
+      }
+      else
+      {
+        _exportManager.Initialize(res);
+      }
       // TODO: Create extension method
       return Created(new Uri($"{Request.Scheme}://{Request.Host}{Request.Path}/"), res);
     }
