@@ -210,7 +210,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Unhandled exception in CollectItem");
+      _logger.LogError(ex, "Something went wrong! in CollectItem of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -223,6 +223,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     _logger.LogInformation($"{exportRecords.Length} items to be archived into production archive in this chunk.");
     if (_metadataExtractor != null)
     {
+      _logger.LogInformation($"{exportRecords.Length} items to be archived into production archive in this chunk.");
       _metadataExtractor.ProcessRecordItems(exportRecords).GetAwaiter().GetResult();
     }
     else

@@ -1,6 +1,8 @@
 ﻿using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 
 namespace ArchivingBridge.Adapter.Shared.Test
 {
@@ -8,6 +10,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
   public class JsonHelperTests
   {
     private JsonElement _sampleJsonElement;
+    private ILogger? loggerMock;
 
     [TestInitialize]
     public void Setup()
@@ -24,6 +27,8 @@ namespace ArchivingBridge.Adapter.Shared.Test
                 ""tags"": [""developer"", ""tester""]
             }";
       _sampleJsonElement = JsonDocument.Parse(jsonString).RootElement;
+
+      loggerMock = new Mock<ILogger>().Object;
     }
 
     [TestMethod]
@@ -56,7 +61,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
     public void GetRequiredStringValue_ShouldReturnCorrectString()
     {
       // Act
-      var result = JsonHelper.GetRequiredStringValue(_sampleJsonElement, "name");
+      var result = JsonHelper.GetRequiredStringValue(_sampleJsonElement, "name", loggerMock!);
 
       // Assert
       Assert.AreEqual("John Doe", result);
@@ -66,7 +71,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
     public void GetRequiredDateValue_ShouldReturnCorrectDate()
     {
       // Act
-      var result = JsonHelper.GetRequiredDateValue(_sampleJsonElement, "birthdate");
+      var result = JsonHelper.GetRequiredDateValue(_sampleJsonElement, "birthdate", loggerMock!);
 
       // Assert
       Assert.IsNotNull(result);
@@ -74,7 +79,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
+    [ExpectedException(typeof(JsonException))]
     public void GetRequiredDateValue_ShouldThrowExceptionForInvalidDate()
     {
       // Arrange
@@ -82,7 +87,7 @@ namespace ArchivingBridge.Adapter.Shared.Test
       var jsonElement = JsonDocument.Parse(jsonString).RootElement;
 
       // Act
-      JsonHelper.GetRequiredDateValue(jsonElement, "invalidDate");
+      JsonHelper.GetRequiredDateValue(jsonElement, "invalidDate", loggerMock!);
     }
 
     [TestMethod]

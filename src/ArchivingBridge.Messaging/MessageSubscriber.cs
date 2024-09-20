@@ -68,6 +68,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
   private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
+    Console.WriteLine("ExportRequestMessageHandler : started...");
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
     _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
@@ -197,7 +198,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on  MessageSubscriber: AcknowledgeExportRequest: {ex.Message}");
       return false;
     }
     finally

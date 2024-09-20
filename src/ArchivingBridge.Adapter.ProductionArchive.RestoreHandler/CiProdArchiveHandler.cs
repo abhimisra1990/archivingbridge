@@ -149,7 +149,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     {
       var archivingItemsList = archivingItems.ToList();
       var failedArchivingItems = GetArchivingItemsNotImported(_connectionString, archivingItemsList);
-      _logger.LogInformation("Failed archiving items retrieved.");
+      _logger.LogInformation("Failed archiving items retrieved in CiProdArchiveHandler");
       return failedArchivingItems;
     }
 
@@ -184,7 +184,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         }
       }
 
-      _logger.LogInformation("Failed archiving items (legacy) retrieved.");
+      _logger.LogInformation("Failed archiving items (legacy) retrieved in CiProdArchiveHandler");
       return failedArchivingItems;
     }
 
@@ -205,7 +205,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           docIds.Add((res.Tables[0].Rows[index]["DOCID"] as string)!);
       }
 
-      _logger.LogInformation("Last twenty document IDs retrieved.");
+      _logger.LogInformation("Last twenty document IDs retrieved in CiProdArchiveHandler");
       return docIds;
     }
 
@@ -229,14 +229,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         restoreHandler.ExecuteProductionArchiveRestore();
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"An exception occured while verifying archive files - \"{exc.Message}\".");
+        _logger.LogError($"An exception occured while verifying archive files - \"{ex}\".");
         // OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
         success = false;
       }
 
-      _logger.LogInformation("Archive files verification completed.");
+      _logger.LogInformation("Archive files verification completed in CiProdArchiveHandler");
       return success;
     }
 

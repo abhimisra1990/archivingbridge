@@ -166,12 +166,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           _logger.LogDebug($"ContentMetaInfo for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentMetaInfo}\".");
           _logger.LogDebug($"ContentHash for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentHash}\".");
 
-          archivingItems.Add(new ArchivingItem(_logger,exportDataRecordItem, _identifierPropertyName, _datePropertyName));
+          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName, _logger));
         }
       }
       catch (JsonException jExc)
       {
-        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc.Message}\".");
+        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc}\".");
       }
 
       _logger.LogInformation("Step 3: Exporting archiving items.");
@@ -222,14 +222,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
             foreach (var curExportDataRecord in curBundle.ExportDataRecords!)
             {
-              archivingItems.Add(new ArchivingItem(_logger, curExportDataRecord, _identifierPropertyName, _datePropertyName) { ParentExportDataBundle = curBundle });
+              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName, _logger) { ParentExportDataBundle = curBundle });
             }
 
             _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
           }
-          catch (Exception exc)
+          catch (Exception ex)
           {
-            _logger.LogError($"Re-entering bundle copy process of bundle item [{curBundle.Identifier}] failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
+            _logger.LogError($"Re-entering bundle copy process of bundle item [{curBundle.Identifier}] failed, because of \"{ex.Message}\" at \"{ex.StackTrace}\".");
             UpdateExportBundleEntry(curBundle.Identifier, curBundle.CustomData, ExportBundleState.Failed);
           }
         }
@@ -259,9 +259,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
 
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Re-entering bundle copy process failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
+        _logger.LogError($"Re-entering bundle copy process failed, because of \"{ex.Message}\" at \"{ex.StackTrace}\".");
       }
     }
 
@@ -460,9 +460,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         _logger.LogInformation($"Copying created file \"{bundleFName}\" to \"{bundlesCacheFolder}\".");
         await Task.Run(() => File.Copy(bundleFilePath, Path.Combine(bundlesCacheFolder, bundleFName), true));
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -488,9 +488,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           SecurelyDeleteFile(currFile);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -515,9 +515,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         SecurelyDeleteFile(bundleFullPath);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -569,9 +569,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         _logger.LogInformation($"Extraction finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"CI production archive processing error \"{exc.Message}\" occurred.");
+        _logger.LogError($"CI production archive processing error \"{ex}\" occurred.");
 
         successfullyFinished = false;
       }
@@ -782,9 +782,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         _delayProvider.SleepAsync(500);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError(exc, "Error occurred while creating file.");
+        _logger.LogError(ex, "Error occurred while creating file.");
         return false;
       }
 
@@ -794,15 +794,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           File.Delete(filePath);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogWarning(exc, "Warning: Failed to delete file.");
+          _logger.LogWarning(ex, "Failed to delete file.");
         }
 
         _delayProvider.SleepAsync(500);
       }
 
-      _logger.LogInformation("Can Write to path: {0}", path);
+      _logger.LogInformation($"Can Write to path: {path}");
 
       return true;
     }
@@ -865,9 +865,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           Directory.CreateDirectory(bundlePath);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{exc.Message}\".");
+          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -889,9 +889,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           Directory.Delete(bundlePath, true);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -929,9 +929,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           Directory.Move(sourceDirectoryPath, destDirectoryName);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{exc.Message}\".");
+          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -942,9 +942,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         ZipFile.CreateFromDirectory(bundlePath, bundleZipFPath, CompressionLevel.Fastest, false);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -955,9 +955,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           Directory.CreateDirectory(_bundlesCachePath);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{ex}\".");
         throw;
       }
 

@@ -267,9 +267,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         Thread.Sleep(500);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError(exc, "Error occurred while writing to path {path}", filePath);
+        _logger.LogError(ex, $"Error occurred while writing to path {filePath}");
         return false;
       }
 

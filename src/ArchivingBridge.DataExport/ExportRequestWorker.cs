@@ -116,7 +116,7 @@ internal class ExportRequestWorker
 
     try
     {
-      _logger.LogDebug("Processing item: {ItemId}", item.MsgId);
+      _logger.LogDebug($"Processing item: {item.MsgId} in ExportRequestWorker");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
       Console.WriteLine($"meta metaInfoRes : {metaInfoRes}");
@@ -176,7 +176,7 @@ internal class ExportRequestWorker
     catch (Exception ex)
     {
       Console.WriteLine("ExportRequestWorker.ProcessItem() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"ExportRequestWorker.ProcessItem() Exception: {ex.Message}");
     }
 
     return finalRes;
@@ -191,7 +191,7 @@ internal class ExportRequestWorker
 
     if (!res)
     {
-      _logger.LogWarning("Failed to finalize Archiving Export request for message [ {msgId} ]. Acknowledge message could not be sent successfully. ", request.Context.MsgId);
+      _logger.LogWarning($"Failed to finalize Archiving Export request for message [ {request.Context.MsgId} ]. Acknowledge message could not be sent successfully. ");
     }
 
   }
@@ -210,7 +210,7 @@ internal class ExportRequestWorker
     catch (Exception ex)
     {
       Console.WriteLine($"ExportRequestWorker.GetMetaInfo() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on ExportRequestWorker: GetMetaInfo: {ex.Message}");
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
       pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";
