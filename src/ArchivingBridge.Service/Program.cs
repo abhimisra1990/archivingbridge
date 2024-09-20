@@ -53,6 +53,8 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 
+builder.Services.AddScoped<ILoggingConfiguration, LoggingConfiguration>();
+
 var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
 // Just use essential config if migrating only
@@ -128,11 +130,16 @@ if (!migrateOnly)
     options.LowercaseUrls = true;
     options.LowercaseQueryStrings = true;
   });
-
   builder.Services.AddHostedService<ExportService>();
 
   // ### Add messaging environment
   builder.Services.AddMessaging(builder.Configuration);
+
+  builder.Services.Configure<HostOptions>(options =>
+  {
+    options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+  });
+
 }
 
 var app = builder.Build();

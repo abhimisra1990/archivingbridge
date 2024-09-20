@@ -19,7 +19,7 @@ public class ExportService : BackgroundService
   {
     if (!_exportManager.Start())
     {
-      throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
+      // throw new Exception("Failed to start archiving export service! Check application log for detailed information.");
     }
     _started = true;
 

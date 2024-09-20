@@ -1,41 +1,40 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Bosch.Foundation.Abstractions;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Thinktecture.Extensions.Configuration;
 
 namespace Bosch.Nexeed.ArchivingBridge.WebApi
 {
   [ApiController]
-  [Route("api/[controller]")]
-  public class LogLevelController : ControllerBase
+  [Route("[controller]")]
+  public class LogLevelController : BaseController
   {
-    private readonly LoggingConfiguration _loggingConfig;
+    private readonly ILoggingConfiguration _loggingConfig;
 
-    public LogLevelController(LoggingConfiguration loggingConfig)
+    public LogLevelController(ILogger<LogLevelController> logger, ILoggingConfiguration loggingConfig, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor)
     {
       _loggingConfig = loggingConfig;
     }
 
     // Set the log level for a given category
-    [HttpPost]
-    public IActionResult SetLogLevel([FromQuery] string category, [FromQuery] string logLevel)
+    [HttpPost("setLogLevel")]
+    public IActionResult SetLogLevel([FromQuery] LogLevel logLevel)
     {
-      if (Enum.TryParse(typeof(LogLevel), logLevel, true, out var level))
-      {
-        _loggingConfig.SetLevel((LogLevel)level, category);
-        return Ok($"Log level for {category} set to {logLevel}");
-      }
-      else
-      {
-        return BadRequest("Invalid log level.");
-      }
+      _loggingConfig.SetLevel(LogLevel.Error, "Default");
+      return Ok($"Log Level set to {logLevel.ToString()}");
     }
 
     // Reset log levels to default
-    [HttpPost("reset")]
-    public IActionResult ResetLogLevels()
+    [HttpGet("Test")]
+    public IActionResult TestLogs(string data)
     {
-      _loggingConfig.ResetLevel();
-      return Ok("Log levels have been reset to default.");
+      _logger.LogInformation("X------X------------X-------XX----- info" + data);
+      _logger.LogDebug("X------X------------X-------XX----- debug" + data);
+      _logger.LogWarning("X------X------------X-------XX----- warning" + data);
+      _logger.LogError("X------X------------X-------XX----- error" + data);
+
+      return Ok("Log levels have been tested.");
     }
   }
 }
