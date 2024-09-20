@@ -111,8 +111,14 @@ public class ConfigurationController : BaseController
       #endregion
       var res = await _configStore.Create(settings, TenantId);
       if (res == Guid.Empty)
+      {
         return Conflict($"Configuration already exists for the given module [ {settings.ModuleId} ] and the specified archive route parameters.");
-
+      }
+      else
+      {
+        Console.WriteLine("Configuration controller : update adapters : calling initialize method. res : " + res);
+        _exportManager.Initialize(res);
+      }
       // TODO: Create extension method
       return Created(new Uri($"{Request.Scheme}://{Request.Host}{Request.Path}/"), res);
     }
@@ -318,7 +324,10 @@ public class ConfigurationController : BaseController
       #endregion
       var res = await _configStore.Delete(identifier);
       if (res)
+      {
+        _exportManager.RemoveIdentifierFromAdapters(identifier);
         return Ok(res);
+      }
 
       return NotFound(identifier);
     }

@@ -48,7 +48,7 @@ public class ExportManager : IExportManager
                    {
                      Console.WriteLine($"ExportManager.Process  _adapters : {item.Key}");
                    }
-
+                   Console.WriteLine($"ExportManager.Process  _adapters.count : {_adapters.Count}");
                    // get appropriate target arch object & notify for processing
                    var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
@@ -130,6 +130,8 @@ public class ExportManager : IExportManager
 
       }
 
+      Console.WriteLine("Initialize : modDefinitions..");
+
       if (!_exportMessageProcessor.Configure(modDefinitions))
       {
         _logger.LogError("Failed to setup and configure source module definitions. For detailed information, please check related log messages");
@@ -203,6 +205,15 @@ public class ExportManager : IExportManager
       _logger.LogError("_adapterResolver.Invoke- {0}", ex);
     }
     return true;
+  }
+  public bool RemoveIdentifierFromAdapters(Guid identifier)
+  {
+    if (_adapters.ContainsKey(identifier))
+    {
+      _adapters.Remove(identifier);
+      return true;
+    }
+    return false;
   }
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
