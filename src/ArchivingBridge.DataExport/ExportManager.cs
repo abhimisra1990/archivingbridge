@@ -102,7 +102,7 @@ public class ExportManager : IExportManager
         _logger.LogWarning("Currently there are no active archiving module configurations. Archiving requests will not be processed.");
         return true;
       }
-
+      moduleConfigs = moduleConfigs.Where(x => x.AdapterType == "prod-archive").ToList();
       var modDefinitions = new List<ModuleDefinition>();
 
       foreach (var item in moduleConfigs)
