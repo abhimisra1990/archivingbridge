@@ -149,8 +149,8 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_dataSources__bufferOra__ConnectionString: "{{ include \"utility-toolkit.connectionStringAuth\" (list . .Values.global.modules.archivingbridge.databases.archivingbridge) }}"
       
       # RabbitMQ -> configmap
-      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.parttrace.archiving.request"
-      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.parttrace.archiving"
+      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
+      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.archivingbridge.archiving"
 
       # APM
       NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
