@@ -86,12 +86,6 @@ export:
     - module: portal
       name: Portal_Registration
       bci_only: True
-    - module: parttrace
-      name: parttrace-admin
-      bci_only: True
-    - module: parttrace
-      name: PartQuality-Admin
-      bci_only: True
     - module: mat
       name: MaterialManagement_User
       bci_only: True
@@ -116,6 +110,10 @@ export:
     - module: paco
       secret_name: paco-client-secret
       user_key: PACO_CLIENT_ID
+    - module: parttrace
+      secret_name: parttrace-client-secret
+      user_key: parttrace_CLIENT_ID
+
 
 deployments:
   archivingbridge-service:
