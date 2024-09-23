@@ -183,6 +183,7 @@ deployments:
       - archivingbridge-client-secret
       - monitoring-secrets
       - data-source-secret-ab
+      - parttrace-client-secret
     envSecretKeys:
       - variable: MessageQueue__UserName
         secretName: rabbitmq-secret
