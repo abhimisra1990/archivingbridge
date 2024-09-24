@@ -1,5 +1,7 @@
 ﻿using Bosch.Foundation.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
+using Bosch.Nexeed.ArchivingBridge.RuntimeLogger;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -8,19 +10,19 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
 {
   [ApiController]
   [Route("[controller]")]
-  public class LoggingConfigurationController : BaseController
+  public class LoggingConfigurationController : ControllerBase
   {
-    private readonly ILogLevelSwitcher _loggingLevelSwitcher;
+    private readonly IRuntimeLogger<LoggingConfigurationController> _logger;
 
-    public LoggingConfigurationController(ILogger<LoggingConfigurationController> logger, IMediator mediator, ITenantAccessor tenantAccessor, ILogLevelSwitcher loggingLevelSwitcher) : base(logger, mediator, tenantAccessor)
+    public LoggingConfigurationController(IRuntimeLogger<LoggingConfigurationController> logger, IMediator mediator, ITenantAccessor tenantAccessor)
     {
-      _loggingLevelSwitcher = loggingLevelSwitcher;
+      _logger = logger;
     }
 
     [HttpPost("setLogLevel")]
     public IActionResult SetLogLevel([FromQuery] LogLevel logLevel)
     {
-      _loggingLevelSwitcher.SetLogLevel(logLevel);
+      _logger.Enable(logLevel);
       return Ok($"Log level set to {logLevel}");
     }
 

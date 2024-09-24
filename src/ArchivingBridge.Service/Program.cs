@@ -18,6 +18,7 @@ using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Mapping;
 using Bosch.Nexeed.ArchivingBridge.Persistence;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
+using Bosch.Nexeed.ArchivingBridge.RuntimeLogger;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
@@ -94,7 +95,7 @@ if (!migrateOnly)
   // ### DAL accessors
   builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
   builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
-  builder.Services.AddTransient<ILogLevelSwitcher, LoggingLevelSwitcher>();
+  builder.Services.AddSingleton(typeof(IRuntimeLogger<>), typeof(RuntimeLoggerBridge<>));
 
   // ### Health checks
   builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
