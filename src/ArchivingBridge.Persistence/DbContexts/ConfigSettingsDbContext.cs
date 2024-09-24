@@ -65,6 +65,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
           .HasColumnName("ADAPTERTYPE")
           .HasMaxLength(30);
 
+        entity.Property(e => e.ModuleConfig)
+          .HasColumnName("MODULECONFIG")
+          .HasMaxLength(400)
+          .IsRequired(false);         
+
         entity.Property(e => e.ConfigData)
           .HasColumnName("CONFIGDATA")
           .HasColumnType("text");
@@ -82,8 +87,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         entity.Property(e => e.Identifier)
           .HasColumnName("IDENTIFIER");
 
-        entity.HasIndex(e => new { e.TenantId, e.ModuleId }, "IX_ConfigSettings")
+        entity.HasIndex(e => new { e.TenantId, e.ModuleId, e.ModuleConfig }, "IX_ConfigSettings")
         .IsUnique();
+        
       });
 
       OnModelCreatingPartial(modelBuilder);

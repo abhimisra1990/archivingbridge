@@ -1,12 +1,15 @@
-﻿using System.Text.Json;
+﻿using System.Net.Http.Headers;
+using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
+using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 {
@@ -273,6 +276,41 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
 
     }
 
+    [TestMethod("ExportMessageProcessor_ProcessRequestAsyncTest_WithArchiveRouteParams_OK")]
+    public void ProcessRequestAsyncTest_WithArchiveRouteParams_OK()
+    {
+      var svMock = new Mock<ISchemaValidator>();
+      var repoMock = new Mock<IMediator>();
+      var target = new ExportMessageProcessor(_loggerMock, repoMock.Object, svMock.Object);
+
+      svMock.Setup(validator => validator.Validate(It.IsAny<Guid>(), It.IsAny<string>()))
+            .Returns(() => new ProcResult() { ErrorCode = ResponseCodes.Accepted });
+
+      var data = TestHelpers.ReadBinData(RES_DATA_BIN);
+      var tmp = System.Security.Cryptography.SHA256.Create()
+                      .ComputeHash(data);
+      var hash = Convert.ToHexString(tmp);
+
+      var modDefs = GetModuleDefinitionsWithArchiveRouteParams();
+      modDefs[0]
+        .ContentValidation.ValidationEnabled = true;
+      modDefs[0]
+        .Source.ValidateHash = true;
+
+
+      target.Configure(modDefs);
+
+      var request = GetRequest(hash);
+
+      var wi = new WorkItem<ArchivingExportRequest>(request);
+
+      var res = target.ProcessRequestAsync(wi)
+                      .GetAwaiter()
+                      .GetResult();
+
+      Assert.IsTrue(res.ErrorCode == ResponseCodes.Accepted);
+    }
+
 
     private static List<ModuleDefinition> GetModuleDefinitions()
     {
@@ -296,6 +334,29 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
       return modDefs;
     }
 
+    private static List<ModuleDefinition> GetModuleDefinitionsWithArchiveRouteParams()
+    {
+      var modDefs = new List<ModuleDefinition>();
+
+      modDefs.Add(new ModuleDefinition
+      {
+        ModuleId = TEST_MODULE_ID,
+        TenantId = TEST_OWNERID,
+        ConfigKey = Guid.NewGuid(),
+        ContentValidation = new ContentDataConfig
+        {
+          Schema = JsonDocument.Parse("{}")
+        },
+        Source = new SourceModuleConfig()
+        {
+
+        },
+        RouteParams = JObject.FromObject(new {plant = "FeS",product = "ABS8" })
+      });
+
+      return modDefs;
+    }
+
 
     private static ArchivingExportRequest GetRequest(string contentHash = "xxxx")
     {
@@ -314,7 +375,7 @@ namespace Bosch.Nexeed.ArchivingBridge.DataExport.Test
             {"uniquepart_id", "abcd"},
             {"serial_number", "xyz"}
           },
-          Source = "test:source",
+          Source = "{\"Plant\":\"FeS\",\"Product\":\"ABS8\"}",
           ContentHash = contentHash
         }
       };

@@ -17,10 +17,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.21")
+                .HasAnnotation("ProductVersion", "8.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
+            OracleModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
             modelBuilder.Entity("Bosch.Nexeed.ArchivingBridge.Persistence.Entities.ConfigSetting", b =>
                 {
@@ -36,12 +36,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                         .HasColumnName("ADAPTERTYPE");
 
                     b.Property<string>("ConfigData")
-                        .HasColumnType("text(2000)")
+                        .HasColumnType("text")
                         .HasColumnName("CONFIGDATA");
 
                     b.Property<DateTimeOffset>("LastChanged")
                         .HasColumnType("TIMESTAMP(7) WITH TIME ZONE")
                         .HasColumnName("LASTCHANGED");
+
+                    b.Property<string>("ModuleConfig")
+                        .HasMaxLength(400)
+                        .HasColumnType("NVARCHAR2(400)")
+                        .HasColumnName("MODULECONFIG");
 
                     b.Property<string>("ModuleId")
                         .IsRequired()
@@ -53,12 +58,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.Config
                         .HasColumnType("RAW(16)")
                         .HasColumnName("TENANTID");
 
-                    b.HasKey("Identifier")
-                        .HasName("PK_ABR_CFG_SETTINGS");
+                    b.HasKey("Identifier");
 
-                    b.HasIndex(new[] { "TenantId", "ModuleId" }, "IX_ConfigSettings")
+                    b.HasIndex(new[] { "TenantId", "ModuleId", "ModuleConfig" }, "IX_ConfigSettings")
                         .IsUnique()
-                        .HasDatabaseName("IX_ABR_CFG_SETTINGS_TENANTID_MODULEID");
+                        .HasFilter("\"MODULECONFIG\" IS NOT NULL");
 
                     b.ToTable("ABR_CFG_SETTINGS", (string)null);
                 });

@@ -36,7 +36,6 @@ public class ConfigurationController : BaseController
     _configValidator = configValidator;
   }
 
-
   /// <summary>
   /// Forces the (re-) initialization of a specific configuration-set 
   /// </summary>
@@ -44,7 +43,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/activate")]
   [Consumes("application/json")]
-  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(ModuleConfig),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -112,7 +111,7 @@ public class ConfigurationController : BaseController
       #endregion
       var res = await _configStore.Create(settings, TenantId);
       if (res == Guid.Empty)
-        return Conflict($"Configuration for module [ {settings.ModuleId} ] already exists.");
+        return Conflict($"Configuration already exists for the given module [ {settings.ModuleId} ] and the specified archive route parameters.");
 
       // TODO: Create extension method
       return Created(new Uri($"{Request.Scheme}://{Request.Host}{Request.Path}/"), res);
@@ -158,7 +157,7 @@ public class ConfigurationController : BaseController
       if (cfg == null)
         return await Create(settings);
 
-      await _configStore.Update(settings, TenantId);
+      await _configStore.Update(settings, identifier);
 
       return Ok(settings.Identifier);
     }
@@ -179,7 +178,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/{section}")]
   [Consumes("application/json")]
-  [ProducesResponseType(StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(bool),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -251,7 +250,6 @@ public class ConfigurationController : BaseController
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
-
 
   /// <summary>
   /// Gets a specific configuration section for a client module.
@@ -337,15 +335,15 @@ public class ConfigurationController : BaseController
   /// </summary>
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
-  [HttpGet("module-config/{moduleId}")]
-  [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
+  [HttpGet("config-data/{moduleId}")]
+  [ProducesResponseType(typeof(List<ModuleConfig>),StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
-  public async Task<ActionResult> ReadModuleConfig([FromRoute] string moduleId)
+  public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
     {
@@ -359,13 +357,55 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Configurations form the database for the given module id. 
-      var res = await _configStore.ReadModuleConfig(moduleId, TenantId);
+      List<ModuleConfig> res = _configStore.GetConfigurationData(moduleId, TenantId).Result;
       if (res != null && res.Count > 0)
       {
         return Ok(res);
       }
 
       return NotFound($"No archiving configuration found for the specified 'moduleId:{moduleId}'");
+    }
+    catch (Exception ex)
+    {
+      _logger.LogError(ex, ex.Message);
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
+    }
+  }
+
+  /// <summary>
+  /// Gets route params setting by module Id.
+  /// </summary>
+  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <returns>Structure of the requested configuration route params.</returns>
+  [HttpGet("module-config/{moduleId}")]
+  [ProducesResponseType(typeof(List<ModuleConfigDto>), StatusCodes.Status200OK)]
+  [ProducesResponseType(StatusCodes.Status400BadRequest)]
+  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  [ProducesResponseType(StatusCodes.Status403Forbidden)]
+  [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
+  {
+    try
+    {
+      #region Input Validations. 
+
+      Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(moduleId), moduleId } };
+      List<string?> errors = _configValidator.ValidateParameters(validationParams);
+      if (errors.Count > 0)
+        return BadRequest(errors);
+
+      #endregion
+
+      //Get Route Params form the database for the given module id. 
+      List<ModuleConfigDto> res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
+      if (res != null && res.Count > 0)
+      {
+        return Ok(res);
+      }
+
+      return NotFound($"No route params configuration found for the specified 'moduleId: {moduleId}'");
     }
     catch (Exception ex)
     {
