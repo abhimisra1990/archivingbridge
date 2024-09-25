@@ -80,6 +80,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     [JsonPropertyName("progress_date")]
     public string ProgressDate { get; set; } = null!;
+    public string lastknown_proc_no { get; set; } = null!;
+    public string hash_code { get; set; } = null!;
   }
 
   /// <summary>
