@@ -116,7 +116,6 @@ public class ConfigurationController : BaseController
       }
       else
       {
-        Console.WriteLine("Configuration controller : update adapters : calling initialize method. res : " + res);
         _exportManager.Initialize(res);
       }
       // TODO: Create extension method

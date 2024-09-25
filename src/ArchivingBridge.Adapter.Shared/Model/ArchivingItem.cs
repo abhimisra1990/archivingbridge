@@ -181,6 +181,34 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <summary>
     /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
     /// </summary>
+    /// <param name="identifier">The identifier.</param>
+    /// <param name="archiveName">Name of the archive.</param>
+    /// <param name="uniqueDateName">Name of the unique date.</param>
+    protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
+    {
+      Identifier = identifier;
+
+      UniqueDateName = uniqueDateName;
+
+      ArchiveName = archiveName;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
+    /// </summary>
+    /// <param name="identifier">The identifier.</param>
+    /// <param name="docId">The document identifier.</param>
+    /// <param name="archiveName">Name of the archive.</param>
+    /// <param name="uniqueDateName">Name of the unique date.</param>
+    public ArchivingItem(string identifier, string docId, string archiveName, string uniqueDateName)
+    : this(identifier, archiveName, uniqueDateName)
+    {
+      DocId = docId;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ArchivingItem" /> class.
+    /// </summary>
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>

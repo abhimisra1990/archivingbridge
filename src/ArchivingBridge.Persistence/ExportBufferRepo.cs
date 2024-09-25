@@ -31,9 +31,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         return _mapper.Map<ExportDataRecord>(res);
       }
     }
-    catch (Exception ex)
+    catch (Exception)
     {
-      Console.WriteLine($"ExportBufferRepo.Acquire : {ex}");
       _logger.LogWarning($"Record with ID: {recordId} not found.");
     }
     return null!;
@@ -101,7 +100,6 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     try
     {
-      Console.WriteLine("ExportBufferRepo: create :Inside..");
       var entity = new ExportBufferItem
       {
         Identifier = Guid.NewGuid(),
@@ -114,18 +112,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
         LastChanged = DateTimeOffset.Now
       };
 
-      Console.WriteLine($"ContentHash- : {record.ContentHash}");
-      Console.WriteLine($"record.ContentData : {record.ContentData}");
-      Console.WriteLine($"record.ContentData.length : {record.ContentData?.Length}");
-      Console.WriteLine(($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
-                       $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database."));
       _logger.LogDebug($"Storing export buffer item with Identifier: \"{entity.Identifier}\",  ConfigKey: \"{entity.ConfigKey}\", ContentId: \"{entity.ContentId}\", ContentType: \"{entity.ContentType}\", " +
                        $"ContentData: \"{entity.ContentData}\", ContentMetaInfo: \"{entity.ContentMetaInfo}\", LastChanged: \"{entity.LastChanged}\" into database.");
 
       var item = _dbContext.ExportBuffer.Add(entity);
 
       var res = await _dbContext.SaveChangesAsync(CancellationToken.None);
-      Console.WriteLine($"after ExportBuffer savechanges- : {res}");
       if (res > 0)
       {
         _logger.LogInformation($"Export buffer item created successfully with Identifier: {item.Entity.Identifier}.");
@@ -135,9 +127,8 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       _logger.LogWarning($"Failed to create export buffer item.");
       return Guid.Empty;
     }
-    catch (Exception ex)
+    catch (Exception)
     {
-      Console.WriteLine($"ExportBufferRepo: create : {ex}");
       return Guid.Empty;
     }
   }
@@ -388,13 +379,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     try
     {
-      Console.WriteLine("ExportBufferRepo: AddTransactionItem: inside...");
       _logger.LogDebug($"Adding transaction item for Identifier: {identifier} and InstanceId: {instanceId}.");
       _dbContext.ExportTransactions.Add(new ExportTransactionItem() { CreatedDate = DateTimeOffset.Now, ExportItemId = identifier, InstanceId = instanceId });
     }
-    catch (Exception ex)
+    catch (Exception)
     {
-      Console.WriteLine("ExportBufferRepo: AddTransactionItem: " + ex);
     }
   }
 

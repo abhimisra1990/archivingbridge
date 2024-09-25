@@ -63,7 +63,6 @@ public static class MessagingExtensions
       var Password = configuration.GetSection("MessageQueue:Password").Value;
 
       var Name = configuration.GetSection("MessageQueue:Name").Value;
-      Console.WriteLine("==== RabbitMQ Name ==== " + Name);
 
       services.Configure<RabbitMqSubscriberConfiguration>(section);
       services.Configure<RabbitMqPublisherConfiguration>(section);
@@ -82,9 +81,8 @@ public static class MessagingExtensions
 
       services.AddSingleton<IPublisher, RabbitMqPublisher>();
     }
-    catch (Exception ex)
+    catch (Exception)
     {
-      Console.WriteLine(" == RabbitMQ == " + ex.ToString());
     }
 
   }

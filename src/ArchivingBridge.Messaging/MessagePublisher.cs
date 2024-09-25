@@ -25,11 +25,9 @@ public class MessagePublisher : MessageHandlerBase, IMessagePublisher
   /// <inheritdoc />
   public async Task<ProcResult> PublishAsync<T>(T message, string topic, Dictionary<string, object>? headers = null) where T : Message
   {
-    Console.WriteLine("In message publisher...");
     var res = await _publisher.PublishAsync(message, topic, headers);
     if (res != null && res.Successful != null)
     {
-      Console.WriteLine("after Publish - " + res.Successful);
       if (!res.Successful.Value)
       {
         _logger.LogWarning("Failed to publish message with topic [ {topic} ] and ID [ {id} ]", topic, message.MsgId);

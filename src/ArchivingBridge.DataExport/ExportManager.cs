@@ -40,14 +40,6 @@ public class ExportManager : IExportManager
                {
                  try
                  {
-                   Console.WriteLine($"ExportManager.Process exportNotification.ConfigKey :  {exportNotification.ConfigKey}");
-                   Console.WriteLine($"ExportManager.Process  _adapters : {_adapters.Count}");
-                   Console.WriteLine($"ExportManager.Process  exportNotification : {exportNotification}");
-                   foreach (var item in _adapters)
-                   {
-                     Console.WriteLine($"ExportManager.Process  _adapters : {item.Key}");
-                   }
-                   Console.WriteLine($"ExportManager.Process  _adapters.count : {_adapters.Count}");
                    // get appropriate target arch object & notify for processing
                    var succeeded = _adapters[exportNotification.ConfigKey].ProcessRequest(exportNotification);
                    if (succeeded)
@@ -93,7 +85,6 @@ public class ExportManager : IExportManager
       var moduleConfigs = _configDataRepo.ReadAll()
                                          .GetAwaiter()
                                          .GetResult();
-      Console.WriteLine("New Deployment =================== ");
       _logger.LogInformation("New Deployment =================== ");
 
       _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
@@ -108,7 +99,6 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
-        Console.WriteLine("New Deployment =================== {0} ", item!.AdapterType);
         _logger.LogInformation("New Deployment =================== {0} ", item!.AdapterType);
 
         var res = InitializeAdapter(item!, configKey);
@@ -130,8 +120,6 @@ public class ExportManager : IExportManager
         });
 
       }
-
-      Console.WriteLine("Initialize : modDefinitions..");
 
       if (!_exportMessageProcessor.Configure(modDefinitions))
       {
@@ -161,11 +149,6 @@ public class ExportManager : IExportManager
   {
     try
     {
-      Console.WriteLine($"ExportManager.InitializeAdapter item.ModuleId : {item.ModuleId}");
-      Console.WriteLine($"ExportManager.InitializeAdapter item.TenantId : {item.TenantId}");
-      Console.WriteLine($"ExportManager.InitializeAdapter item.Identifier : {item.Identifier}");
-      Console.WriteLine($"ExportManager.InitializeAdapter item.AdapterType : {item.AdapterType}");
-      Console.WriteLine($"ExportManager.InitializeAdapter configKey : {configKey}");
       IArchivingAdapter? adapter = null;
       if (configKey != null)
       {
@@ -185,7 +168,6 @@ public class ExportManager : IExportManager
       if (adapter == null)
       {
         adapter = _adapterResolver.Invoke(item.AdapterType);
-        Console.WriteLine($"InitializeAdapter adapter - {adapter}");
       }
 
       if (!adapter.Initialize(item))
@@ -197,12 +179,10 @@ public class ExportManager : IExportManager
       if (!_adapters.ContainsKey(item.Identifier))
       {
         _adapters.Add(item.Identifier, adapter);
-        Console.WriteLine($"_adapters.ContainsKey {_adapters.Count} identifier - {item.Identifier}");
       }
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"ExportManager.InitializeAdapter ex {ex} ");
       _logger.LogError("_adapterResolver.Invoke- {0}", ex);
     }
     return true;
@@ -219,7 +199,6 @@ public class ExportManager : IExportManager
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)
   {
-    Console.WriteLine($"ArchivingItemProcessingRequested config key - {e.ConfigKey} identifier - {e.Identifier}");
     Process(e);
   }
 

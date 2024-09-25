@@ -19,7 +19,6 @@ public class ExportService : BackgroundService
   /// <inheritdoc />
   protected override Task ExecuteAsync(CancellationToken stoppingToken)
   {
-    Console.WriteLine("Starting archiving export service.");
     _logger.LogInformation("Starting archiving export service.");
     if (!_exportManager.Start())
     {

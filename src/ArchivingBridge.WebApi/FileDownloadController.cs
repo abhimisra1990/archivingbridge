@@ -40,18 +40,14 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     {
       try
       {
-        Console.WriteLine("file download started..");
         string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");
         var filePath = Path.Combine(resourceFolderPath, fileName);
-
-        Console.WriteLine("Filepath - " + filePath);
 
         var fileBytes = System.IO.File.ReadAllBytes(filePath);
         return File(fileBytes, "application/octet-stream", fileName);
       }
-      catch (Exception ex)
+      catch (Exception)
       {
-        Console.WriteLine(ex.Message);
         return StatusCode(StatusCodes.Status500InternalServerError);
       }
     }

@@ -2,7 +2,6 @@
 
 using System.Collections.Immutable;
 using System.Reflection;
-using System.Text.Json.Nodes;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Swagger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
@@ -92,7 +91,7 @@ public static class ServiceExtensions
       });
     });
 
-     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       app.UseSwaggerUI(c =>
       {
