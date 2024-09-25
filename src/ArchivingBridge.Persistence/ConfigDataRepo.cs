@@ -1,14 +1,12 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.DataExport.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
-using Bosch.Nexeed.ArchivingBridge.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
@@ -149,7 +147,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     return res.Entity.Identifier;
-
   }
 
   /// <summary>

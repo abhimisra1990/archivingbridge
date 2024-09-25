@@ -24,7 +24,6 @@ using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 // Set logging to IAS logging (unless in development)
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 
@@ -42,7 +41,6 @@ else
 
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
-
 
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);

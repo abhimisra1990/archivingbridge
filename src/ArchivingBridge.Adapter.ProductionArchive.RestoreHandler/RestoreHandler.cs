@@ -548,7 +548,6 @@ public class RestoreHandler
     _logger.LogInformation("Completed MoveAndDeleteFileFolder for {Path}", log.Path);
   }
 
-
   /// <summary>
   /// Copy the Complete folder with alle subfolder and files
   /// </summary>
@@ -648,7 +647,6 @@ public class RestoreHandler
     _logger.LogInformation($"Completed DeleteFileFolder for {log.Path}");
   }
 
-
   /// <summary>
   /// Scan a directory for importable files (recursive call)
   /// </summary>
@@ -708,7 +706,6 @@ public class RestoreHandler
     _logger.LogInformation($"Completed ScanDir for {dir.FullName}");
   }
 
-
   /// <summary>
   /// Check the directory for zip or xml file
   /// if xml is available, check if it is a valid Result.xml
@@ -744,7 +741,6 @@ public class RestoreHandler
 
       if (xmlFound)
       {
-
         return 1;
       }
     }
@@ -1466,7 +1462,6 @@ public class RestoreHandler
         newProcLog.ChecksumCorrect = true;
       }
 
-
       profiler?.Stop("CreateHash");
     }
   }
@@ -1997,4 +1992,3 @@ public class RestoreHandler
   #endregion Public Methods
 
 }
-

@@ -55,16 +55,12 @@ public static class MessagingExtensions
       var section = configuration.GetSection("MessageQueue");
 
       var Hostname = configuration.GetSection("MessageQueue:HostName").Value;
-      Console.WriteLine("==== RabbitMQ Hostname ==== " + Hostname);
 
       var VirtualHost = configuration.GetSection("MessageQueue:VirtualHost").Value;
-      Console.WriteLine("==== RabbitMQ VirtualHost ==== " + VirtualHost);
 
       var UserName = configuration.GetSection("MessageQueue:UserName").Value;
-      Console.WriteLine("==== RabbitMQ UserName ==== " + UserName);
 
       var Password = configuration.GetSection("MessageQueue:Password").Value;
-      Console.WriteLine("==== RabbitMQ Password ==== " + Password);
 
       var Name = configuration.GetSection("MessageQueue:Name").Value;
       Console.WriteLine("==== RabbitMQ Name ==== " + Name);
@@ -73,8 +69,6 @@ public static class MessagingExtensions
       services.Configure<RabbitMqPublisherConfiguration>(section);
       services.Configure<RabbitMqConfiguration>(section);
       services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
-
-
 
       services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
 

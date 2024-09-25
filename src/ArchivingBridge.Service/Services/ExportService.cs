@@ -45,4 +45,3 @@ public class ExportService : BackgroundService
     return base.StopAsync(cancellationToken);
   }
 }
-

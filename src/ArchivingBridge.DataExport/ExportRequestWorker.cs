@@ -248,7 +248,6 @@ internal class ExportRequestWorker
 
   internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
   {
-
     var pr = new ProcResult();
 
     try
