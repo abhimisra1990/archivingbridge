@@ -34,7 +34,7 @@ public class ExportBundleDeleteHandler : CommandHandlerBase, IRequestHandler<Exp
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the ExportBundleDelete request.");
     }
 
     return false;

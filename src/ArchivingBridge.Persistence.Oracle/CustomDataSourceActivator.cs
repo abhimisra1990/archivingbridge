@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Foundation.Database.EfHelpers.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Config;

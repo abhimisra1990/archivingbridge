@@ -116,7 +116,7 @@ internal class ExportRequestWorker
 
     try
     {
-
+      _logger.LogDebug($"Processing item: {item.MsgId} in ExportRequestWorker");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)
@@ -124,7 +124,6 @@ internal class ExportRequestWorker
 
       // # Schema validation
       if (!Validate(ValidateMetaInfo, _moduleDef, metaInfoRes.Data!.Item1, ref finalRes)) return finalRes;
-
 
       // #### Download appropriate archiving repo
       var downloadRes = await _mediator.Send(new RepoDataDownload
@@ -141,7 +140,6 @@ internal class ExportRequestWorker
 
       // #
       // #### END validation & data download
-
 
       // #### Store data to buffer DB
       var recordId = await _mediator.Send(new BufferItemCreate
@@ -174,7 +172,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"ExportRequestWorker.ProcessItem() Exception: {ex.Message}");
     }
 
     return finalRes;
@@ -189,7 +187,7 @@ internal class ExportRequestWorker
 
     if (!res)
     {
-      _logger.LogWarning("Failed to finalize Archiving Export request for message [ {msgId} ]. Acknowledge message could not be sent successfully. ", request.Context.MsgId);
+      _logger.LogWarning($"Failed to finalize Archiving Export request for message [ {request.Context.MsgId} ]. Acknowledge message could not be sent successfully. ");
     }
 
   }
@@ -207,7 +205,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"Error Occured on ExportRequestWorker: GetMetaInfo: {ex.Message}");
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
       pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";
@@ -230,8 +228,10 @@ internal class ExportRequestWorker
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
     var hc = Convert.ToHexString(tmp);
-
-    if (hashcode.Equals(hc)) return pr;
+    if (hashcode.Equals(hc))
+    {
+      return pr;
+    }
 
     return pr.Update(ResponseCodes.ArchivingExportRequest.InvalidHashcode, ERR_MSG_HASHCODE_MISMATCH);
 

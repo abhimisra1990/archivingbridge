@@ -1,6 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
-using Bosch.Foundation.Messaging.Shared.Model;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -71,7 +70,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"ExportMessageProcessor.cs : Configure: {ex.Message}");
 
       return false;
     }
@@ -205,7 +204,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
       modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
                     && m.Item1.RouteParams == null);
     }
-    
+
     if (modWorker == null)
     {
       _logger.LogWarning($"Received message [ {request.Context.MsgId} ] from unknown sender [ {request.Context.MsgSender} ] or no module configuration defined.");
@@ -258,7 +257,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   //  }
   //  catch (Exception ex)
   //  {
-  //    _logger.LogError(ex, null);
+  //    _logger.LogError(ex, ex.Message);
 
   //    pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
   //    pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";

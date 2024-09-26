@@ -26,7 +26,7 @@ public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, M
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"Error occured on  ModuleConfigRequestHandler: Handle : {ex.Message}");
     }
 
     return null;

@@ -33,6 +33,9 @@ if (builder.Environment.IsDevelopment())
 }
 else
 {
+  //Add configuration from appsettings and environment variables
+  builder.Configuration.AddCommonConfiguration();
+  AddPortalConfiguration(builder.Configuration);
   builder.Logging.AddNiasJsonLogging();
 }
 
@@ -149,6 +152,7 @@ else
   app.UseHttpCommunicationExceptionHandler();
 
   app.UseResponseCaching();
+  app.UseStaticFilesWithFileExtensionWhiteList();
 
   app.UseRouting();
   app.UseTenantMiddleware();
@@ -168,6 +172,16 @@ else
   app.UseFoundationSwagger();
 
   app.Run();
+}
+
+static void AddPortalConfiguration(IConfigurationBuilder builder)
+{
+  var additionalSettingsFile = Path.Combine(Environment.CurrentDirectory, "appsettings.Portal.json");
+  var isExists = File.Exists(additionalSettingsFile);
+  if (isExists)
+  {
+    builder.AddJsonFile(additionalSettingsFile, true, true);
+  }
 }
 
 [ExcludeFromCodeCoverage]

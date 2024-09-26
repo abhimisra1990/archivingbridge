@@ -26,7 +26,7 @@ public class BufferItemStateUpdateHandler : CommandHandlerBase, IRequestHandler<
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the buffer item state update.");
     }
     return false;
   }

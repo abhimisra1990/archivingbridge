@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Shared.Logger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
@@ -51,16 +52,16 @@ public class ExportManager : IExportManager
                  }
                  catch (Exception ex)
                  {
-                   _logger.LogError(ex, null);
+                   _logger.LogError(ex, "An error occurred in the Process method of the ExportManager class.");
                  }
-                 _logger.LogWarning("Failed to process new archiving message with ID {id} and related config key {key} by configured target system adapter.", exportNotification.Identifier, exportNotification.ConfigKey);
+                 _logger.LogWarning($"Failed to process new archiving message with ID {exportNotification.Identifier} and related config key {exportNotification.ConfigKey} by configured target system adapter.");
                });
 
 
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"Error occurred in ExportManager : Process:{ex.Message}");
     }
   }
 
@@ -84,6 +85,9 @@ public class ExportManager : IExportManager
       var moduleConfigs = _configDataRepo.ReadAll()
                                          .GetAwaiter()
                                          .GetResult();
+      _logger.LogInformation("New Deployment =================== ");
+
+      _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
 
       if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
@@ -95,6 +99,8 @@ public class ExportManager : IExportManager
 
       foreach (var item in moduleConfigs)
       {
+        _logger.LogInformation("New Deployment =================== {0} ", item!.AdapterType);
+
         var res = InitializeAdapter(item!, configKey);
 
         // Skip config element
@@ -123,7 +129,7 @@ public class ExportManager : IExportManager
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, $"Error occurred in ExportManager.cs: Initialize: {ex.Message}");
       return false;
     }
 
@@ -141,35 +147,54 @@ public class ExportManager : IExportManager
 
   internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
-    IArchivingAdapter? adapter = null;
-    if (configKey != null)
+    try
     {
-      // Only process config set with provided config identifier - skip all others
-      if (configKey.Value != item.Identifier)
+      IArchivingAdapter? adapter = null;
+      if (configKey != null)
       {
-        return null;
+        // Only process config set with provided config identifier - skip all others
+        if (configKey.Value != item.Identifier)
+        {
+          return null;
+        }
+
+        if (_adapters.ContainsKey(configKey.Value))
+        {
+          adapter = _adapters[configKey.Value];
+        }
       }
 
-      if (_adapters.ContainsKey(configKey.Value))
+
+      if (adapter == null)
       {
-        adapter = _adapters[configKey.Value];
+        adapter = _adapterResolver.Invoke(item.AdapterType);
+      }
+
+      if (!adapter.Initialize(item))
+      {
+        _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
+        return false;
+      }
+
+      if (!_adapters.ContainsKey(item.Identifier))
+      {
+        _adapters.Add(item.Identifier, adapter);
       }
     }
-
-    if (adapter == null)
-      adapter = _adapterResolver.Invoke(item.AdapterType);
-   
-
-    if (!adapter.Initialize(item))
+    catch (Exception ex)
     {
-      _logger.LogError("Failed to initialize adapter {adapter} in config set {id} for module {client}", item.AdapterType, item.Identifier, item.ModuleId);
-      return false;
+      _logger.LogError("_adapterResolver.Invoke- {0}", ex);
     }
-
-    if (!_adapters.ContainsKey(item.Identifier))
-      _adapters.Add(item.Identifier, adapter);
-
     return true;
+  }
+  public bool RemoveIdentifierFromAdapters(Guid identifier)
+  {
+    if (_adapters.ContainsKey(identifier))
+    {
+      _adapters.Remove(identifier);
+      return true;
+    }
+    return false;
   }
 
   private void ArchivingItemProcessingRequested(object? sender, ExportNotification e)

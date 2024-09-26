@@ -29,7 +29,7 @@ public class BufferItemDeleteHandler : CommandHandlerBase, IRequestHandler<Buffe
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while deleting the buffer item.");
     }
 
     return false;

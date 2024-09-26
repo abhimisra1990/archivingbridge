@@ -2,6 +2,7 @@
 using ArchivingBridge.Adapter.Shared.Exceptions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
+using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 {
@@ -47,6 +48,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     #endregion Contants
 
     #region Private Var(s)
+    private ILogger _logger;
 
     #endregion Private Var(s)
 
@@ -210,8 +212,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, ILogger logger)
     {
+      _logger = logger;
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
       ArchiveName = $"{Guid.NewGuid()}.zip";
@@ -234,8 +237,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     /// <param name="pathPattern">The path pattern.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
-      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern, ILogger logger)
+      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName, logger)
     {
       PathPattern = pathPattern;
 
@@ -269,7 +272,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       #region Unique Identifier
 
-      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName);
+      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName, _logger);
       if (!string.IsNullOrWhiteSpace(idValue))
       {
         Identifier = idValue;
@@ -279,7 +282,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
       #region Unique Date
 
-      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName);
+      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName, _logger);
       if (idDate.HasValue)
       {
         IdDate = idDate.Value;
@@ -309,6 +312,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         }
         else
         {
+          _logger.LogError($"Used path pattern property name \"{curPropertyName}\" was not found in JSON message properties.");
           throw new ParseException($"Used path pattern property name \"{curPropertyName}\" was not found in JSON message properties.");
         }
       }
@@ -327,6 +331,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
       {
         parsedPath = pathPattern.Remove(0);
       }
+
+      _logger.LogInformation("Archive path successfully parsed and generated.");
 
       return parsedPath;
     }
@@ -354,6 +360,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
           var dateString = parsedPattern.Substring(idxFoundDatePrefix + curDateFunctionPrefix.Length, idxFoundDatePostfix - (idxFoundDatePrefix + curDateFunctionPrefix.Length)).Replace("\"", "");
           if (!DateTime.TryParse(dateString, out var date))
           {
+            _logger.LogError($"Invalid date string \"{dateString}\" in JSON message properties found.");
             throw new ParseException($"Invalid date string \"{dateString}\" in JSON message properties found.");
           }
           else
@@ -362,6 +369,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
           }
         }
       }
+
+      _logger.LogInformation("Date functions successfully parsed.");
 
       return parsedPattern;
     }
@@ -382,6 +391,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
         var idxFoundCloseBracket = pathPattern.IndexOf('}', idxFoundOpenBracket + 1);
         if (idxFoundCloseBracket == -1)
         {
+          _logger.LogError($"Character '}}' expected after position {idxFoundOpenBracket}.");
           throw new JsonPropertyParseException(PathPatternJsonName, $"Character '}}' expected after position {idxFoundOpenBracket}.");
         }
 
@@ -389,6 +399,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
         if (propertyName.Length == 0)
         {
+          _logger.LogError($"Property name expected after position {idxFoundOpenBracket}.");
           throw new JsonPropertyParseException(PathPatternJsonName, $"Property name expected after position {idxFoundOpenBracket}.");
         }
 
@@ -402,6 +413,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
         idxFoundOpenBracket = pathPattern.IndexOf('{', idxFoundCloseBracket);
       }
+
+      _logger.LogInformation("Path pattern used property names successfully retrieved.");
 
       return pathPatternUsedPropertyNames;
     }

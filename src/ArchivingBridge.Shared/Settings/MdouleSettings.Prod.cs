@@ -80,6 +80,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Settings
     [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
     [JsonPropertyName("progress_date")]
     public string ProgressDate { get; set; } = null!;
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'lastknown_proc_no' field is required")]
+    [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
+    [JsonPropertyName("lastknown_proc_no")]
+    public string LastknownProcNo { get; set; } = null!;
+
+    [Required(AllowEmptyStrings = false, ErrorMessage = "'hash_code' field is required")]
+    [MaxLength(ValidationHelper.DEFAULT_STRING_MAX_LENGTH)]
+    [JsonPropertyName("hash_code")]
+    public string HashCode { get; set; } = null!;
   }
 
   /// <summary>
