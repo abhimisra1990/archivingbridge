@@ -16,8 +16,6 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/query")]
 public class QueryController : BaseController
 {
-  protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeQuery";
-  protected const string AUTHORIZATION_RESOURCE_TYPE = "urn:bosch:nexeed:archivingbridge:query";
   /// <inheritdoc />
   public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService) { }
 
@@ -33,6 +31,7 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
+
     return Ok(new QueryResponse());
   }
 
