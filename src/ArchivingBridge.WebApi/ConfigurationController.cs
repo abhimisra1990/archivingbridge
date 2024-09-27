@@ -20,7 +20,6 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiController]
 [Produces("application/json")]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/config")]
-[Authorize]
 public class ConfigurationController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeConfiguration";
@@ -408,7 +407,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
-  [ProducesResponseType(StatusCodes.Status500InternalServerError)]  
+  [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
@@ -432,7 +431,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Configurations form the database for the given module id. 
-      List<ModuleConfig> res = _configStore.GetConfigurationData(moduleId, TenantId).Result;
+      var res = _configStore.GetConfigurationData(moduleId, TenantId).Result;
       if (res != null && res.Count > 0)
       {
         return Ok(res);
@@ -482,7 +481,7 @@ public class ConfigurationController : BaseController
       #endregion
 
       //Get Route Params form the database for the given module id. 
-      List<ModuleConfigDto> res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
+      var res = await _configStore.GetModuleConfiguration(moduleId, TenantId);
       if (res != null && res.Count > 0)
       {
         return Ok(res);

@@ -1,6 +1,5 @@
 ﻿using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Common;
-using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -36,7 +35,6 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
     public IActionResult DownloadFile(string fileName)
     {
       try

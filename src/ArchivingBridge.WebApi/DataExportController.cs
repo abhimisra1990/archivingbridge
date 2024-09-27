@@ -19,7 +19,6 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiVersion("1.0")]
 [ApiController]
 [Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
-[Authorize]
 public class DataExportController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeExport";
