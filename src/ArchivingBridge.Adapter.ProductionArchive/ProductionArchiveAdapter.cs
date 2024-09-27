@@ -85,7 +85,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator);
 
-    _logger.LogInformation($"MetadataExtractor successfully initialized.");
+    _logger.LogInformation("MetadataExtractor successfully initialized.");
 
     // TODO: Get Workers count from config
     int workers = 1;
@@ -132,7 +132,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       CollectItem(item);
     }
 
-    _logger.LogInformation("Archiving queue processing stopped!");
+    _logger.LogInformation("Archiving queue processing stopped in ProductionArchiveAdapter");
   }
 
   private async Task CollectItem(ExportNotification? item)
@@ -147,7 +147,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         InstanceId = "Default" // Add current POD name/Identifier here
       });
 
-
       if (record == null)
       {
         _logger.LogWarning("Failed to read essential repo data for record identifier {id}", item.Identifier);
@@ -161,7 +160,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "Something went wrong! in CollectItem of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -178,7 +177,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "Something went wrong! in ProcessRecords of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -223,6 +222,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     else
     {
+      _logger.LogWarning("No export data bundles found for re-entering bundle copy process in ProductionArchiveAdapter");
       Thread.Sleep(SleepTimeReenterProcess);
     }
 

@@ -28,7 +28,7 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "An error occurred while handling the export data record request.");
     }
 
     return null;

@@ -50,25 +50,40 @@ public static class MessagingExtensions
 
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
-    var section = configuration.GetSection("MessageQueue");
+    try
+    {
+      var section = configuration.GetSection("MessageQueue");
 
-    services.Configure<RabbitMqSubscriberConfiguration>(section);
-    services.Configure<RabbitMqPublisherConfiguration>(section);
-    services.Configure<RabbitMqConfiguration>(section);
-    services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
+      var Hostname = configuration.GetSection("MessageQueue:HostName").Value;
 
-    services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
+      var VirtualHost = configuration.GetSection("MessageQueue:VirtualHost").Value;
 
-    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+      var UserName = configuration.GetSection("MessageQueue:UserName").Value;
 
-    services.AddSingleton<ICertificateProvider, CertificateProvider>();
-    //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));
+      var Password = configuration.GetSection("MessageQueue:Password").Value;
 
-    services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
-    services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
+      var Name = configuration.GetSection("MessageQueue:Name").Value;
 
-    services.AddSingleton<IPublisher, RabbitMqPublisher>();
+      services.Configure<RabbitMqSubscriberConfiguration>(section);
+      services.Configure<RabbitMqPublisherConfiguration>(section);
+      services.Configure<RabbitMqConfiguration>(section);
+      services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
 
+      services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
+
+      services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+
+      services.AddSingleton<ICertificateProvider, CertificateProvider>();
+      //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));
+
+      services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
+      services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
+
+      services.AddSingleton<IPublisher, RabbitMqPublisher>();
+    }
+    catch (Exception)
+    {
+    }
 
   }
 

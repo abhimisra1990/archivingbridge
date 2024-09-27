@@ -4,6 +4,7 @@ using Bosch.Foundation.OpenId.Authentication.Client;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
+using Bosch.Nexeed.ArchivingBridge.Validation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -21,6 +22,8 @@ public static class ExportExtensions
     services.AddSingleton<IExportManager, ExportManager>();
 
     services.AddAuthenticatedHttpClients(configuration, logger);
+
+    services.AddSingleton<IZipFileValidator, ZipFileValidator>();
 
   }
 }
