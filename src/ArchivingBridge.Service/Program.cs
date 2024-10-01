@@ -42,6 +42,12 @@ else
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
+builder.Services.Configure<HostOptions>(options =>
+{
+  options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+});
+
+
 // ### Init data sources
 builder.Services.AddDatasources(builder.Configuration);
 

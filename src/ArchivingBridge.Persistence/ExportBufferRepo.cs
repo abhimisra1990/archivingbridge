@@ -24,7 +24,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
       AddTransactionItem(recordId, instanceId);
       await _dbContext.SaveChangesAsync(CancellationToken.None);
 
-      var res = await _dbContext.ExportBuffer.FindAsync(recordId);
+      //var res = await _dbContext.ExportBuffer.FindAsync(recordId);
+      var resList = await _dbContext.ExportBuffer
+.FromSqlRaw("SELECT * FROM ABR_EXP_BUFFER WHERE IDENTIFIER = {0}", recordId)
+.ToListAsync();
+      var res = resList?[0];
+
       if (res != null)
       {
         _logger.LogInformation($"Record with ID: {recordId} acquired successfully.");
@@ -43,7 +48,11 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   {
     _logger.LogDebug($"Updating state in database for record id: \"{recordId}\".");
 
-    var item = await _dbContext.ExportBuffer.FindAsync(recordId);
+    //var item = await _dbContext.ExportBuffer.FindAsync(recordId);
+    var itemList = await _dbContext.ExportBuffer
+.FromSqlRaw("SELECT * FROM ABR_EXP_BUFFER WHERE IDENTIFIER = {0}", recordId)
+.ToListAsync();
+    var item = itemList?[0];
 
     if (item == null)
     {
@@ -268,7 +277,12 @@ public class ExportBufferRepo : DataRepoBase<IExportBufferDbContext>, IExportBuf
   public async Task<bool> UpdateBundle(Guid identifier, ExportBundleState? state = null, List<Guid>? bufferItems = null, string? customData = null)
   {
     _logger.LogDebug($"Updating bundle with Identifier: {identifier}.");
-    var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
+    //var bundle = await _dbContext.ExportBundles.FindAsync(identifier);
+    var bundleList = await _dbContext.ExportBundles
+.FromSqlRaw("SELECT * FROM ABR_EXP_BUNDLE WHERE IDENTIFIER = {0}", identifier)
+.ToListAsync();
+    var bundle = bundleList?[0];
+
     if (bundle == null)
     {
       _logger.LogWarning($"Bundle with Identifier: {identifier} not found.");
