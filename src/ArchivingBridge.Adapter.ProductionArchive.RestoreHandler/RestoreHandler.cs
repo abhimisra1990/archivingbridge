@@ -13,194 +13,196 @@ using Bosch.Nexeed.ArchivingBridge.Validation;
 using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.Extensions.Logging;
 
-namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler;
-
-#region Delegates
-
-public delegate void RestorePart(object? sender, RestorePartDataEventArgs e);
-public delegate void RestoreBinary(object? sender, RestoreBinaryDataEventArgs e);
-public delegate void ProgressCounterChanged(object? sender, ProgressCounterChangedEventArgs e);
-public delegate void ProgressCompleted(object? sender, EventArgs e);
-public delegate void ThreadStarted(object? sender, EventArgs e);
-
-public delegate void HasErrorOccurred(object? sender, ErrorOccurredAventArgs<Exception> e);
-public delegate void DisplayErrorOccurred(object? sender, ErrorOccurredAventArgs<Exception> e);
-
-#endregion Delegates
-
-public class RestoreHandler
+namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 {
-  #region Events
+  #region Delegates
 
-  /// <summary>
-  /// Fired when a PartData should be imported
-  /// </summary>
-  public event RestorePart? OnRestorePart;
+  public delegate void RestorePart(object? sender, RestorePartDataEventArgs e);
+  public delegate void RestoreBinary(object? sender, RestoreBinaryDataEventArgs e);
+  public delegate void ProgressCounterChanged(object? sender, ProgressCounterChangedEventArgs e);
+  public delegate void ProgressCompleted(object? sender, EventArgs e);
+  public delegate void ThreadStarted(object? sender, EventArgs e);
 
-  /// <summary>
-  /// Fired when a BinaryData should be imported
-  /// </summary>
-  public event RestoreBinary? OnRestoreBinary;
+  public delegate void HasErrorOccurred(object? sender, ErrorOccurredAventArgs<Exception> e);
+  public delegate void DisplayErrorOccurred(object? sender, ErrorOccurredAventArgs<Exception> e);
 
-  /// <summary>
-  /// Fired when a item was processed
-  /// </summary>
-  public event ProgressCounterChanged? OnProgressCounterChanged;
+  #endregion Delegates
 
-  /// <summary>
-  /// Fired when the complete Import Process is finished
-  /// </summary>
-  public event ProgressCompleted? OnProgressCompleted;
+  public class RestoreHandler
+  {
+    #region Events
 
-  /// <summary>
-  /// Fired when an error occurred
-  /// </summary>
-  public event HasErrorOccurred? OnErrorOccurred;
+    /// <summary>
+    /// Fired when a PartData should be imported
+    /// </summary>
+    public event RestorePart? OnRestorePart;
 
-  /// <summary>
-  /// Fired when an info occurred
-  /// </summary>
-  public event HasErrorOccurred? OnInfoOccurred;
+    /// <summary>
+    /// Fired when a BinaryData should be imported
+    /// </summary>
+    public event RestoreBinary? OnRestoreBinary;
 
-  /// <summary>
-  /// Fired when an Display error occurred
-  /// </summary>
-  public event DisplayErrorOccurred? OnDisplayErrorOccurred;
+    /// <summary>
+    /// Fired when a item was processed
+    /// </summary>
+    public event ProgressCounterChanged? OnProgressCounterChanged;
 
-  /// <summary>
-  /// Fired when the Thread is startet
-  /// </summary>
-  public event ThreadStarted? OnThreadStarted;
+    /// <summary>
+    /// Fired when the complete Import Process is finished
+    /// </summary>
+    public event ProgressCompleted? OnProgressCompleted;
 
-  #endregion Events
+    /// <summary>
+    /// Fired when an error occurred
+    /// </summary>
+    public event HasErrorOccurred? OnErrorOccurred;
 
-  #region Constants
+    /// <summary>
+    /// Fired when an info occurred
+    /// </summary>
+    public event HasErrorOccurred? OnInfoOccurred;
 
-  private ILogger _logger;
-  /// <summary>
-  /// Trace category
-  /// </summary>
-  private const string TRACE_CATEGORY = "ArchivingControl.ArchivingService";
+    /// <summary>
+    /// Fired when an Display error occurred
+    /// </summary>
+    public event DisplayErrorOccurred? OnDisplayErrorOccurred;
 
-  /// <summary>
-  /// Meta Extension
-  /// </summary>
-  private const string META_EXTENSION = "_META.XML";
+    /// <summary>
+    /// Fired when the Thread is startet
+    /// </summary>
+    public event ThreadStarted? OnThreadStarted;
 
-  /// <summary>
-  /// XML extension .xml
-  /// </summary>
-  private const string EXTENSION_XML = ".XML";
+    #endregion Events
 
-  /// <summary>
-  /// Zip Extension .zip
-  /// </summary>
-  private const string EXTENSION_ZIP = ".ZIP";
+    #region Constants
 
-  /// <summary>
-  /// XML-TAG for Archive Export
-  /// </summary>
-  private const string XMLTAG_ARCHIVE_EXPORT = "ARCHIVE_EXPORT";
+    private ILogger _logger;
+    /// <summary>
+    /// Trace category
+    /// </summary>
+    private const string TRACE_CATEGORY = "ArchivingControl.ArchivingService";
+
+    /// <summary>
+    /// Meta Extension
+    /// </summary>
+    private const string META_EXTENSION = "_META.XML";
+
+    /// <summary>
+    /// XML extension .xml
+    /// </summary>
+    private const string EXTENSION_XML = ".XML";
+
+    /// <summary>
+    /// Zip Extension .zip
+    /// </summary>
+    private const string EXTENSION_ZIP = ".ZIP";
+
+    /// <summary>
+    /// XML-TAG for Archive Export
+    /// </summary>
+    private const string XMLTAG_ARCHIVE_EXPORT = "ARCHIVE_EXPORT";
 
 
-  /// <summary>
-  /// XML-TAG for Signature
-  /// </summary>
-  private const string XMLTAG_SIGNATURE = "SIGNATURE";
+    /// <summary>
+    /// XML-TAG for Signature
+    /// </summary>
+    private const string XMLTAG_SIGNATURE = "SIGNATURE";
 
-  /// <summary>
-  /// User defined Oracle error - xml parsing error
-  /// </summary>
-  private const int ERROR_PARSING_DOCUMENT = 20000;
+    /// <summary>
+    /// User defined Oracle error - xml parsing error
+    /// </summary>
+    private const int ERROR_PARSING_DOCUMENT = 20000;
 
-  /// <summary>
-  /// User defined Oracle error - part allready exists in database
-  /// </summary>
-  private const int ERROR_DATA_EXISTS = 20001;
+    /// <summary>
+    /// User defined Oracle error - part allready exists in database
+    /// </summary>
+    private const int ERROR_DATA_EXISTS = 20001;
 
-  /// <summary>
-  /// User defined Oracle error - blob insert failed
-  /// </summary>
-  private const int ERROR_BLOB_FAILURE = 20002;
+    /// <summary>
+    /// User defined Oracle error - blob insert failed
+    /// </summary>
+    private const int ERROR_BLOB_FAILURE = 20002;
 
-  /// <summary>
-  /// OK Path
-  /// </summary>
-  private const string TAG_OK = "OK";
+    /// <summary>
+    /// OK Path
+    /// </summary>
+    private const string TAG_OK = "OK";
 
-  /// <summary>
-  /// NOK Path
-  /// </summary>
-  private const string TAG_NOK = "NOK";
+    /// <summary>
+    /// NOK Path
+    /// </summary>
+    private const string TAG_NOK = "NOK";
 
-  /// <summary>
-  /// BLANK
-  /// </summary>
-  private const string BLANK = "";
+    /// <summary>
+    /// BLANK
+    /// </summary>
+    private const string BLANK = "";
 
-  /// <summary>
-  /// Double Backslahs
-  /// </summary>
-  private const string DOUBLE_BACKSLASH = "\\";
+    /// <summary>
+    /// Double Backslahs
+    /// </summary>
+    private const string DOUBLE_BACKSLASH = "\\";
 
-  /// <summary>
-  /// Data Path
-  /// </summary>
-  private const string DATA_PATH = "\\_Data";
+    /// <summary>
+    /// Data Path
+    /// </summary>
+    private const string DATA_PATH = "\\_Data";
 
-  /// <summary>
-  /// Devider Userdomain
-  /// </summary>
-  private const string DEVIDER_USERDOMAIN = @"\";
+    /// <summary>
+    /// Devider Userdomain
+    /// </summary>
+    private const string DEVIDER_USERDOMAIN = @"\";
 
-  /// <summary>
-  /// Default domain
-  /// </summary>
-  private const string DEFAULT_DOMAIN = ".";
+    /// <summary>
+    /// Default domain
+    /// </summary>
+    private const string DEFAULT_DOMAIN = ".";
 
-  /// <summary>
-  /// New Line
-  /// </summary>
-  private const string NEW_LINE = "\r\n";
+    /// <summary>
+    /// New Line
+    /// </summary>
+    private const string NEW_LINE = "\r\n";
 
-  #endregion Constants
+    #endregion Constants
 
-  #region Private Members
+    #region Private Members
+
+    private ProcessLog? _lastProcessLog;
 
     /// <summary>
     /// Connection String
     /// </summary>
     private readonly string _systemKey;
 
-  /// <summary>
-  /// Error occured
-  /// </summary>
-  private bool _hasErrorOccured;
+    /// <summary>
+    /// Error occured
+    /// </summary>
+    private bool _hasErrorOccured;
 
-  /// <summary>
-  /// Restore options
-  /// </summary>
-  private readonly RestoreOptions _restOptions;
+    /// <summary>
+    /// Restore options
+    /// </summary>
+    private readonly RestoreOptions _restOptions;
 
-  /// <summary>
-  /// Signature
-  /// </summary>
-  private string? _signature;
+    /// <summary>
+    /// Signature
+    /// </summary>
+    private string? _signature;
 
     /// <summary>
     /// List of process logs
     /// </summary>
     private readonly List<ProcessLog> _processLogs = new();
 
-  /// <summary>
-  /// Plugin culture
-  /// </summary>
-  private string? _threadCulture;
+    /// <summary>
+    /// Plugin culture
+    /// </summary>
+    private string? _threadCulture;
 
-  /// <summary>
-  /// Background worker
-  /// </summary>
-  private BackgroundWorker? _workers;
+    /// <summary>
+    /// Background worker
+    /// </summary>
+    private BackgroundWorker? _workers;
 
     /// <summary>
     /// List of DocId´s to import
@@ -217,231 +219,231 @@ public class RestoreHandler
     /// </summary>
     private readonly string? _ixarArchiveName;
 
-  /// <summary>
-  /// logger of ZipFileValidator
-  /// </summary>
-  private readonly ILogger<ZipFileValidator> logger;
+    /// <summary>
+    /// logger of ZipFileValidator
+    /// </summary>
+    private readonly ILogger<ZipFileValidator> logger;
 
-  #endregion Private Members
+    #endregion Private Members
 
-  #region Properties
+    #region Properties
 
-  /// <summary>
-  /// Get/Set ProcessLogs
-  /// </summary>
-  public List<ProcessLog> ProcessLogs => _processLogs;
+    /// <summary>
+    /// Get/Set ProcessLogs
+    /// </summary>
+    public List<ProcessLog> ProcessLogs => _processLogs;
 
-  /// <summary>
-  /// Get/Set HasErrorOccurred
-  /// </summary>
-  private bool HasErrorOccurred
-  {
-    get => _hasErrorOccured;
-    set => _hasErrorOccured = value;
-  }
-
-  /// <summary>
-  /// Plugin culture
-  /// </summary>
-  public string? ThreadCulture
-  {
-    get => _threadCulture;
-    set => _threadCulture = value;
-  }
-
-  #endregion Properties
-
-  #region Constructor(s)
-
-  /// <summary>
-  /// Creates a new instance
-  /// </summary>
-  /// <param name="systemKey">The SystemKey</param>
-  /// <param name="restoreOptions">The Restore Options</param>
-  private RestoreHandler(string systemKey, RestoreOptions restoreOptions)
-  {
-    _systemKey = systemKey;
-    _restOptions = restoreOptions;
-  }
-
-  /// <summary>
-  /// Creates a new instance
-  /// </summary>
-  /// <param name="systemKey">The SystemKey</param>
-  /// <param name="restoreOptions">The Restore Options</param>
-  /// <param name="listDocId">The DocId´s to restore</param>
-  /// <param name="ixarRestorePoint">The name of the iXar Restore Point</param>
-  /// <param name="ixarArchiveName">The name of the iXar archive</param>
-  public RestoreHandler(ILogger logger, string systemKey, RestoreOptions restoreOptions, List<string> listDocId, string ixarRestorePoint, string ixarArchiveName) : this(systemKey, restoreOptions)
-  {
-    _logger = logger;
-    _listDocId = listDocId;
-    _ixarRestorePoint = ixarRestorePoint;
-    _ixarArchiveName = ixarArchiveName;
-  }
-
-  #endregion Constructor(s)
-
-  #region Private Callback Methods
-  /// <summary>
-  /// ProductionArchiveWorkers DoWork event
-  /// Iterates through all docID´s, checks the files that can be imported and importes the files into DB (over WCF)
-  /// </summary>
-  /// <param name="sender">The source of the event.</param>
-  /// <param name="e">The <see cref="DoWorkEventArgs"/> instance containing the event data.</param>
-  private void ProductionArchiveWorkers_DoWork(object? sender, DoWorkEventArgs e)
-  {
-    if ((_listDocId == null) ||
-        string.IsNullOrWhiteSpace(_ixarRestorePoint) || string.IsNullOrWhiteSpace(_ixarArchiveName))
+    /// <summary>
+    /// Get/Set HasErrorOccurred
+    /// </summary>
+    private bool HasErrorOccurred
     {
-      _logger.LogWarning("ListDocId is null or restore point/archive name is empty.");
-      return;
+      get => _hasErrorOccured;
+      set => _hasErrorOccured = value;
     }
 
-    var lastDocId = string.Empty;
-
-    try
+    /// <summary>
+    /// Plugin culture
+    /// </summary>
+    public string? ThreadCulture
     {
-      foreach (var docId in _listDocId)
+      get => _threadCulture;
+      set => _threadCulture = value;
+    }
+
+    #endregion Properties
+
+    #region Constructor(s)
+
+    /// <summary>
+    /// Creates a new instance
+    /// </summary>
+    /// <param name="systemKey">The SystemKey</param>
+    /// <param name="restoreOptions">The Restore Options</param>
+    private RestoreHandler(string systemKey, RestoreOptions restoreOptions)
+    {
+      _systemKey = systemKey;
+      _restOptions = restoreOptions;
+    }
+
+    /// <summary>
+    /// Creates a new instance
+    /// </summary>
+    /// <param name="systemKey">The SystemKey</param>
+    /// <param name="restoreOptions">The Restore Options</param>
+    /// <param name="listDocId">The DocId´s to restore</param>
+    /// <param name="ixarRestorePoint">The name of the iXar Restore Point</param>
+    /// <param name="ixarArchiveName">The name of the iXar archive</param>
+    public RestoreHandler(ILogger logger, string systemKey, RestoreOptions restoreOptions, List<string> listDocId, string ixarRestorePoint, string ixarArchiveName) : this(systemKey, restoreOptions)
+    {
+      _logger = logger;
+      _listDocId = listDocId;
+      _ixarRestorePoint = ixarRestorePoint;
+      _ixarArchiveName = ixarArchiveName;
+    }
+
+    #endregion Constructor(s)
+
+    #region Private Callback Methods
+    /// <summary>
+    /// ProductionArchiveWorkers DoWork event
+    /// Iterates through all docID´s, checks the files that can be imported and importes the files into DB (over WCF)
+    /// </summary>
+    /// <param name="sender">The source of the event.</param>
+    /// <param name="e">The <see cref="DoWorkEventArgs"/> instance containing the event data.</param>
+    private void ProductionArchiveWorkers_DoWork(object? sender, DoWorkEventArgs e)
+    {
+      if ((_listDocId == null) ||
+          string.IsNullOrWhiteSpace(_ixarRestorePoint) || string.IsNullOrWhiteSpace(_ixarArchiveName))
       {
-        lastDocId = docId;
+        _logger.LogWarning("ListDocId is null or restore point/archive name is empty.");
+        return;
+      }
 
-        // Get the file from production.archive .
-        var compId = String.Empty;
-        var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+      var lastDocId = string.Empty;
 
-        if (file != null)
+      try
+      {
+        foreach (var docId in _listDocId)
         {
-          switch (Path.GetExtension(compId)?.ToUpper())
+          lastDocId = docId;
+
+          // Get the file from production.archive .
+          var compId = String.Empty;
+          var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+
+          if (file != null)
           {
-            case EXTENSION_ZIP:
-              ProcessZipFile(file, docId);
-              break;
-            case EXTENSION_XML:
-              ProcessXmlPartFile(file, docId, compId);
-              break;
-            default:
-              _logger.LogWarning($"Unsupported file type for docId: {docId} in RestoreHandler");
-              OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
-              OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
-              break;
+            switch (Path.GetExtension(compId)?.ToUpper())
+            {
+              case EXTENSION_ZIP:
+                ProcessZipFile(file, docId);
+                break;
+              case EXTENSION_XML:
+                ProcessXmlPartFile(file, docId, compId);
+                break;
+              default:
+                _logger.LogWarning($"Unsupported file type for docId: {docId} in RestoreHandler");
+                OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
+                OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
+                break;
+            }
           }
         }
       }
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Error processing docId: {lastDocId} in RestoreHandler");
-      OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
-      OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
-    }
-  }
-
-  /// <summary>
-  /// Workers DoWork event
-  /// Iterates through all selected files/folders, checks the files that can be imported and importes the files into DB (over WCF)
-  /// </summary>
-  /// <param name="sender">The source of the event.</param>
-  /// <param name="e">The <see cref="DoWorkEventArgs"/> instance containing the event data.</param>
-  private void Workers_DoWork(object? sender, DoWorkEventArgs e)
-  {
-    try
-    {
-      //using (var impersonator = new MimicHandler())
+      catch (Exception ex)
       {
-        if (_threadCulture != null)
-        {
-          Thread.CurrentThread.CurrentCulture = new CultureInfo(_threadCulture);
-          Thread.CurrentThread.CurrentUICulture = new CultureInfo(_threadCulture);
-        }
+        _logger.LogError(ex, $"Error processing docId: {lastDocId} in RestoreHandler");
+        OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
+        OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
+      }
+    }
 
-        // Start the Import Process.
-        if (_restOptions.ImportPath.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+    /// <summary>
+    /// Workers DoWork event
+    /// Iterates through all selected files/folders, checks the files that can be imported and importes the files into DB (over WCF)
+    /// </summary>
+    /// <param name="sender">The source of the event.</param>
+    /// <param name="e">The <see cref="DoWorkEventArgs"/> instance containing the event data.</param>
+    private void Workers_DoWork(object? sender, DoWorkEventArgs e)
+    {
+      try
+      {
+        //using (var impersonator = new MimicHandler())
         {
-          // Zip Import
-          // Check if more than one file is selected.
-          if (CheckMultipleFilesSelected(_restOptions.ImportPath))
+          if (_threadCulture != null)
           {
-            // Multiple files select
-            var selectedFiles = _restOptions.ImportPath.Split('|').ToList();
+            Thread.CurrentThread.CurrentCulture = new CultureInfo(_threadCulture);
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo(_threadCulture);
+          }
 
-            foreach (var selectedFile in selectedFiles)
+          // Start the Import Process.
+          if (_restOptions.ImportPath.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+          {
+            // Zip Import
+            // Check if more than one file is selected.
+            if (CheckMultipleFilesSelected(_restOptions.ImportPath))
             {
-              ProcessSingleZipFile(selectedFile);
+              // Multiple files select
+              var selectedFiles = _restOptions.ImportPath.Split('|').ToList();
+
+              foreach (var selectedFile in selectedFiles)
+              {
+                ProcessSingleZipFile(selectedFile);
+              }
+            }
+            else
+            {
+              // Import only one file.
+              ProcessSingleZipFile(_restOptions.ImportPath);
             }
           }
           else
           {
-            // Import only one file.
-            ProcessSingleZipFile(_restOptions.ImportPath);
+            // Import complete Directory structure, possible with zip-files.
+            ScanRootDirectory(_restOptions.ImportPath);
           }
         }
-        else
-        {
-          // Import complete Directory structure, possible with zip-files.
-          ScanRootDirectory(_restOptions.ImportPath);
-        }
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, "Error during Workers_DoWork");
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
+        if (OnDisplayErrorOccurred != null)
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
       }
     }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, "Error during Workers_DoWork");
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
-      if (OnDisplayErrorOccurred != null)
-        OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(ex));
-    }
-  }
 
-  private void ProductionArchiveWorkers_RunWorkerCompleted(object? sender, RunWorkerCompletedEventArgs e)
-  {
-    // If no file is processed, show message
-    if (ProcessLogs.Count == 0)
+    private void ProductionArchiveWorkers_RunWorkerCompleted(object? sender, RunWorkerCompletedEventArgs e)
     {
-      _logger.LogInformation("No files processed in ProductionArchiveWorkers.");
-      if (OnInfoOccurred != null)
-        OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
-    }
+      // If no file is processed, show message
+      if (ProcessLogs.Count == 0)
+      {
+        _logger.LogInformation("No files processed in ProductionArchiveWorkers.");
+        if (OnInfoOccurred != null)
+          OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
+      }
 
       if (OnProgressCompleted != null)
         OnProgressCompleted(this, null!);
 
-    if (_workers == null)
-      return;
+      if (_workers == null)
+        return;
 
-    _workers.DoWork -= ProductionArchiveWorkers_DoWork;
-    _workers.RunWorkerCompleted -= ProductionArchiveWorkers_RunWorkerCompleted;
-    _workers.ProgressChanged -= ProductionArchiveWorkers_ProgressChanged;
-    _workers.Dispose();
-  }
-
-  /// <summary>
-  /// Workers WunWorkerCompleted event
-  /// Updates the Datasource of the dbViewImportHistory Grid and shows the Import Log
-  /// </summary>
-  /// <param name="sender">The source of the event.</param>
-  /// <param name="e">The <see cref="RunWorkerCompletedEventArgs"/> instance containing the event data.</param>
-  private void Workers_RunWorkerCompleted(object? sender, RunWorkerCompletedEventArgs e)
-  {
-    // If no file is processed, show message
-    if (ProcessLogs.Count == 0)
-    {
-      _logger.LogInformation("No files processed in Workers.");
-      if (OnInfoOccurred != null)
-        OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
+      _workers.DoWork -= ProductionArchiveWorkers_DoWork;
+      _workers.RunWorkerCompleted -= ProductionArchiveWorkers_RunWorkerCompleted;
+      _workers.ProgressChanged -= ProductionArchiveWorkers_ProgressChanged;
+      _workers.Dispose();
     }
+
+    /// <summary>
+    /// Workers WunWorkerCompleted event
+    /// Updates the Datasource of the dbViewImportHistory Grid and shows the Import Log
+    /// </summary>
+    /// <param name="sender">The source of the event.</param>
+    /// <param name="e">The <see cref="RunWorkerCompletedEventArgs"/> instance containing the event data.</param>
+    private void Workers_RunWorkerCompleted(object? sender, RunWorkerCompletedEventArgs e)
+    {
+      // If no file is processed, show message
+      if (ProcessLogs.Count == 0)
+      {
+        _logger.LogInformation("No files processed in Workers.");
+        if (OnInfoOccurred != null)
+          OnInfoOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_NoFileFound)));
+      }
 
       if (OnProgressCompleted != null)
         OnProgressCompleted(this, null!);
 
-    if (_workers == null)
-      return;
+      if (_workers == null)
+        return;
 
-    _workers.DoWork -= Workers_DoWork;
-    _workers.RunWorkerCompleted -= Workers_RunWorkerCompleted;
-    _workers.ProgressChanged -= Workers_ProgressChanged;
-    _workers.Dispose();
-  }
+      _workers.DoWork -= Workers_DoWork;
+      _workers.RunWorkerCompleted -= Workers_RunWorkerCompleted;
+      _workers.ProgressChanged -= Workers_ProgressChanged;
+      _workers.Dispose();
+    }
 
   private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
   {
@@ -463,318 +465,314 @@ public class RestoreHandler
       OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
   }
 
-  #endregion Private Callback Methods
+    #endregion Private Callback Methods
 
-  #region Private Methods
+    #region Private Methods
 
-  /// <summary>
-  /// Move files and folder after import
-  /// </summary>
-  /// <param name="log">Process log to update</param>
-  private void MoveFileFolder(ProcessLog log)
-  {
-    var oldPath = log.Path;
-    oldPath = oldPath.Replace(_restOptions.ImportPath, BLANK);
-    var OKPath = Path.Combine(_restOptions.ProcessedPath, TAG_OK) + oldPath;
-    var NOKPath = Path.Combine(_restOptions.ProcessedPath, TAG_NOK) + oldPath;
-    var targetPath = BLANK;
-
-    targetPath = log.ImportSuccessfull ? OKPath : NOKPath;
-
-    if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+    /// <summary>
+    /// Move files and folder after import
+    /// </summary>
+    /// <param name="log">Process log to update</param>
+    private void MoveFileFolder(ProcessLog log)
     {
-      var directoryInfoTarget = new DirectoryInfo(targetPath);
-      if (!directoryInfoTarget.Exists)
+      var oldPath = log.Path;
+      oldPath = oldPath.Replace(_restOptions.ImportPath, BLANK);
+      var OKPath = Path.Combine(_restOptions.ProcessedPath, TAG_OK) + oldPath;
+      var NOKPath = Path.Combine(_restOptions.ProcessedPath, TAG_NOK) + oldPath;
+      var targetPath = BLANK;
+
+      targetPath = log.ImportSuccessfull ? OKPath : NOKPath;
+
+      if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
       {
-        var dirPath = Path.GetDirectoryName((targetPath));
-        // Directory doesn´t exist
-        // Create directory.
-        if (dirPath != null) Directory.CreateDirectory(dirPath);
-        File.Copy(log.Path, targetPath, true);
+        var directoryInfoTarget = new DirectoryInfo(targetPath);
+        if (!directoryInfoTarget.Exists)
+        {
+          var dirPath = Path.GetDirectoryName((targetPath));
+          // Directory doesn´t exist
+          // Create directory.
+          if (dirPath != null) Directory.CreateDirectory(dirPath);
+          File.Copy(log.Path, targetPath, true);
+        }
       }
-    }
-    else  // No File, Folder Operation
-    {
-      // Copy Complete Folder.
-      CopyFolder(log.Path, targetPath);
-    }
-    _logger.LogInformation("Completed MoveFileFolder for {Path}", log.Path);
-  }
-
-  /// <summary>
-  /// Move and delete files and folders after import
-  /// </summary>
-  /// <param name="log">Process log to update</param>
-  private void MoveAndDeleteFileFolder(ProcessLog log)
-  {
-    var oldPath = log.Path;
-    oldPath = oldPath.Replace(_restOptions.ImportPath, BLANK);
-    var OKPath = Path.Combine(_restOptions.ProcessedPath, TAG_OK) + oldPath;
-    var NOKPath = Path.Combine(_restOptions.ProcessedPath, TAG_NOK) + oldPath;
-    var targetPath = BLANK;
-
-    if (log.ImportSuccessfull)
-    {
-      targetPath = OKPath;
-    }
-    else
-    {
-      targetPath = NOKPath;
-    }
-
-    if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
-    {
-      var dir = new DirectoryInfo(targetPath);
-      if (!dir.Exists)
+      else  // No File, Folder Operation
       {
-        var dirPath = Path.GetDirectoryName(targetPath);
-        if (dirPath != null) Directory.CreateDirectory(dirPath);
-        File.Copy(log.Path, targetPath, true);
+        // Copy Complete Folder.
+        CopyFolder(log.Path, targetPath);
+      }
+      _logger.LogInformation("Completed MoveFileFolder for {Path}", log.Path);
+    }
 
-        // Delete the file.
-        if (DeleteZipFile(log.Path))
+    /// <summary>
+    /// Move and delete files and folders after import
+    /// </summary>
+    /// <param name="log">Process log to update</param>
+    private void MoveAndDeleteFileFolder(ProcessLog log)
+    {
+      var oldPath = log.Path;
+      oldPath = oldPath.Replace(_restOptions.ImportPath, BLANK);
+      var OKPath = Path.Combine(_restOptions.ProcessedPath, TAG_OK) + oldPath;
+      var NOKPath = Path.Combine(_restOptions.ProcessedPath, TAG_NOK) + oldPath;
+      var targetPath = BLANK;
+
+      if (log.ImportSuccessfull)
+      {
+        targetPath = OKPath;
+      }
+      else
+      {
+        targetPath = NOKPath;
+      }
+
+      if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+      {
+        var dir = new DirectoryInfo(targetPath);
+        if (!dir.Exists)
+        {
+          var dirPath = Path.GetDirectoryName(targetPath);
+          if (dirPath != null) Directory.CreateDirectory(dirPath);
+          File.Copy(log.Path, targetPath, true);
+
+          // Delete the file.
+          if (DeleteZipFile(log.Path))
+            log.Deleted = true;
+        }
+      }
+      else // No File, Folder Operation.
+      {
+        // Copy Complete Folder and the delete it.
+        CopyFolder(log.Path, targetPath);
+        if (DeleteFolder(log.Path))
           log.Deleted = true;
       }
-    }
-    else // No File, Folder Operation.
-    {
-      // Copy Complete Folder and the delete it.
-      CopyFolder(log.Path, targetPath);
-      if (DeleteFolder(log.Path))
-        log.Deleted = true;
-    }
-    _logger.LogInformation("Completed MoveAndDeleteFileFolder for {Path}", log.Path);
-  }
-
-
-  /// <summary>
-  /// Copy the Complete folder with alle subfolder and files
-  /// </summary>
-  /// <param name="sourceFolder">The source folder</param>
-  /// <param name="targetFolder">The target folder</param>
-  private void CopyFolder(string sourceFolder, string targetFolder)
-  {
-    var directoryInfoSource = new DirectoryInfo(sourceFolder);
-
-    if (!Directory.Exists(targetFolder))
-      Directory.CreateDirectory(targetFolder);
-
-    foreach (var curDirectoryInfo in directoryInfoSource.GetDirectories())
-    {
-      CopyFolder(curDirectoryInfo.FullName, targetFolder + DOUBLE_BACKSLASH + curDirectoryInfo.Name);
+      _logger.LogInformation("Completed MoveAndDeleteFileFolder for {Path}", log.Path);
     }
 
-    foreach (var curFileInfo in directoryInfoSource.GetFiles())
+    /// <summary>
+    /// Copy the Complete folder with alle subfolder and files
+    /// </summary>
+    /// <param name="sourceFolder">The source folder</param>
+    /// <param name="targetFolder">The target folder</param>
+    private void CopyFolder(string sourceFolder, string targetFolder)
     {
-      curFileInfo.CopyTo(targetFolder + DOUBLE_BACKSLASH + curFileInfo.Name, true);
-    }
-    _logger.LogInformation("Completed CopyFolder from {Source} to {Target}", sourceFolder, targetFolder);
-  }
+      var directoryInfoSource = new DirectoryInfo(sourceFolder);
 
-  /// <summary>
-  /// PostProcess a single file/folder directly after import
-  /// </summary>
-  /// <param name="log">The file/folder to process</param>
-  private void PostSingleFileProcessing(ProcessLog log)
-  {
-    try
-    {
-      if (!String.IsNullOrEmpty(_restOptions.ProcessedPath))
+      if (!Directory.Exists(targetFolder))
+        Directory.CreateDirectory(targetFolder);
+
+      foreach (var curDirectoryInfo in directoryInfoSource.GetDirectories())
       {
-        // Move the files.
-        if (_restOptions.DeleteFiles)
+        CopyFolder(curDirectoryInfo.FullName, targetFolder + DOUBLE_BACKSLASH + curDirectoryInfo.Name);
+      }
+
+      foreach (var curFileInfo in directoryInfoSource.GetFiles())
+      {
+        curFileInfo.CopyTo(targetFolder + DOUBLE_BACKSLASH + curFileInfo.Name, true);
+      }
+      _logger.LogInformation("Completed CopyFolder from {Source} to {Target}", sourceFolder, targetFolder);
+    }
+
+    /// <summary>
+    /// PostProcess a single file/folder directly after import
+    /// </summary>
+    /// <param name="log">The file/folder to process</param>
+    private void PostSingleFileProcessing(ProcessLog log)
+    {
+      try
+      {
+        if (!String.IsNullOrEmpty(_restOptions.ProcessedPath))
         {
-          MoveAndDeleteFileFolder(log);
+          // Move the files.
+          if (_restOptions.DeleteFiles)
+          {
+            MoveAndDeleteFileFolder(log);
+          }
+          else
+          {
+            MoveFileFolder((log));
+          }
         }
-        else
+        else // NO ProcessPath is set
         {
-          MoveFileFolder((log));
+          if (_restOptions.DeleteFiles)
+          {
+            // Delete files without copy.
+            DeleteFileFolder(log);
+          }
         }
       }
-      else // NO ProcessPath is set
+      catch (Exception ex)
       {
-        if (_restOptions.DeleteFiles)
-        {
-          // Delete files without copy.
-          DeleteFileFolder(log);
-        }
+        _logger.LogError(ex, $"Error in PostSingleFileProcessing for {log.Path}");
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
       }
+      _logger.LogInformation($"Completed PostSingleFileProcessing for {log.Path}");
     }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Error in PostSingleFileProcessing for {log.Path}");
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
-      HasErrorOccurred = true;
-    }
-    _logger.LogInformation($"Completed PostSingleFileProcessing for {log.Path}");
-  }
-
-  /// <summary>
-  /// Deletes a single file/folder
-  /// </summary>
-  /// <param name="log"></param>
-  private void DeleteFileFolder(ProcessLog log)
-  {
-    try
+    /// <summary>
+    /// Deletes a single file/folder
+    /// </summary>
+    /// <param name="log"></param>
+    private void DeleteFileFolder(ProcessLog log)
     {
-      if (_restOptions.DeleteFiles && log.ImportSuccessfull)
+      try
       {
-        if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+        if (_restOptions.DeleteFiles && log.ImportSuccessfull)
         {
-          if (DeleteZipFile(log.Path))
+          if (log.Path.EndsWith(EXTENSION_ZIP, StringComparison.OrdinalIgnoreCase))
+          {
+            if (DeleteZipFile(log.Path))
+            {
+              log.Deleted = true;
+            }
+          }
+          else if (DeleteFolder(log.Path))
           {
             log.Deleted = true;
           }
         }
-        else if (DeleteFolder(log.Path))
-        {
-          log.Deleted = true;
-        }
       }
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Error in DeleteFileFolder for {log.Path}");
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
-
-      if (OnDisplayErrorOccurred != null)
-        OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
-    }
-    _logger.LogInformation($"Completed DeleteFileFolder for {log.Path}");
-  }
-
-
-  /// <summary>
-  /// Scan a directory for importable files (recursive call)
-  /// </summary>
-  /// <param name="dir">Directory to scan</param>
-  private void ScanDir(DirectoryInfo dir)
-  {
-    if (_workers is { CancellationPending: true })
-      return;
-
-    if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
-    {
-      _workers!.CancelAsync();
-      return;
-    }
-
-    try
-    {
-      // Recursive Method for iterating through all subdirectories
-
-      foreach (var d in dir.GetDirectories())
+      catch (Exception ex)
       {
-        // Iterate through all directories.
-        // Go one level deeper.
-        ScanDir(d);
-      }
+        _logger.LogError(ex, $"Error in DeleteFileFolder for {log.Path}");
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
 
+        if (OnDisplayErrorOccurred != null)
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + log.Path + NEW_LINE, ex)));
+      }
+      _logger.LogInformation($"Completed DeleteFileFolder for {log.Path}");
+    }
+
+    /// <summary>
+    /// Scan a directory for importable files (recursive call)
+    /// </summary>
+    /// <param name="dir">Directory to scan</param>
+    private void ScanDir(DirectoryInfo dir)
+    {
       if (_workers is { CancellationPending: true })
         return;
 
-      // Process the current directory.
-      switch (CheckZipOrXml(dir))
+      if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
       {
-        case 0:
-          //Nothing to Process
-          break;
-        case 1:
-          //XML to Process
-          ProcessXmlDir(dir);
-          break;
-        case 2:
-          //Zip to Process
-          ProcessZIPDir(dir);
-          break;
+        _workers!.CancelAsync();
+        return;
       }
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Error in ScanDir for {dir.FullName}");
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
 
-      if (OnDisplayErrorOccurred != null)
-        OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
-
-      HasErrorOccurred = true;
-    }
-    _logger.LogInformation($"Completed ScanDir for {dir.FullName}");
-  }
-
-
-  /// <summary>
-  /// Check the directory for zip or xml file
-  /// if xml is available, check if it is a valid Result.xml
-  /// </summary>
-  /// <param name="dI">Directoy to scan</param>
-  /// <returns>indicator for xml = 1, zip = 2 or nothing to process = 0</returns>
-  private int CheckZipOrXml(DirectoryInfo dI)
-  {
-    // Check directory for XML files or ZIP files and decide if Operation XML or Operation ZIP is necessary
-    var fileArray = dI.GetFiles();
-    var fileList = fileArray.ToList();
-
-    // Check if there are XML files available.
-    var res = (from a in fileList
-               where a.Name.ToUpper().Contains(EXTENSION_XML)
-               select a);
-
-    if (res.Any())
-    {
-      // XML files available
-      // Check if one of the XML files is a Result.xml.
-      bool xmlFound = false;
-
-      foreach (var file in dI.GetFiles("*" + EXTENSION_XML))
+      try
       {
-        if (ValidateResultXml(file))
+        // Recursive Method for iterating through all subdirectories
+
+        foreach (var d in dir.GetDirectories())
         {
-          // Valid Result.xml found
-          xmlFound = true;
-          break;
+          // Iterate through all directories.
+          // Go one level deeper.
+          ScanDir(d);
+        }
+
+        if (_workers is { CancellationPending: true })
+          return;
+
+        // Process the current directory.
+        switch (CheckZipOrXml(dir))
+        {
+          case 0:
+            //Nothing to Process
+            break;
+          case 1:
+            //XML to Process
+            ProcessXmlDir(dir);
+            break;
+          case 2:
+            //Zip to Process
+            ProcessZIPDir(dir);
+            break;
+        }
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, $"Error in ScanDir for {dir.FullName}");
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+
+        if (OnDisplayErrorOccurred != null)
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + dir + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
+      }
+      _logger.LogInformation($"Completed ScanDir for {dir.FullName}");
+    }
+
+    /// <summary>
+    /// Check the directory for zip or xml file
+    /// if xml is available, check if it is a valid Result.xml
+    /// </summary>
+    /// <param name="dI">Directoy to scan</param>
+    /// <returns>indicator for xml = 1, zip = 2 or nothing to process = 0</returns>
+    private int CheckZipOrXml(DirectoryInfo dI)
+    {
+      // Check directory for XML files or ZIP files and decide if Operation XML or Operation ZIP is necessary
+      var fileArray = dI.GetFiles();
+      var fileList = fileArray.ToList();
+
+      // Check if there are XML files available.
+      var res = (from a in fileList
+                 where a.Name.ToUpper().Contains(EXTENSION_XML)
+                 select a);
+
+      if (res.Any())
+      {
+        // XML files available
+        // Check if one of the XML files is a Result.xml.
+        bool xmlFound = false;
+
+        foreach (var file in dI.GetFiles("*" + EXTENSION_XML))
+        {
+          if (ValidateResultXml(file))
+          {
+            // Valid Result.xml found
+            xmlFound = true;
+            break;
+          }
+        }
+
+        if (xmlFound)
+        {
+          return 1;
         }
       }
 
-      if (xmlFound)
+      // Check for ZIP files.
+      var resZip = (from a in fileList
+                    where a.Name.ToUpper().Contains(EXTENSION_ZIP)
+                    select a);
+
+      if (resZip.Any())
       {
-
-        return 1;
+        // ZIP files available
+        return 2;
       }
+
+      _logger.LogWarning("No XML or ZIP files found");
+      return 0;
     }
 
-    // Check for ZIP files.
-    var resZip = (from a in fileList
-                  where a.Name.ToUpper().Contains(EXTENSION_ZIP)
-                  select a);
-
-    if (resZip.Any())
+    /// <summary>
+    /// Validates if the file is a Result.xml
+    /// </summary>
+    /// <param name="file">File to validate</param>
+    /// <returns>true if it is a valid Result.xml</returns>
+    private bool ValidateResultXml(FileInfo file)
     {
-      // ZIP files available
-      return 2;
-    }
-
-    _logger.LogWarning("No XML or ZIP files found");
-    return 0;
-  }
-
-  /// <summary>
-  /// Validates if the file is a Result.xml
-  /// </summary>
-  /// <param name="file">File to validate</param>
-  /// <returns>true if it is a valid Result.xml</returns>
-  private bool ValidateResultXml(FileInfo file)
-  {
-    try
-    {
-      // Validates the XML and check if it is a Result.xml file.
-      var doc = new XmlDocument();
-      doc.Load(file.FullName);
-      var root = doc.DocumentElement;
+      try
+      {
+        // Validates the XML and check if it is a Result.xml file.
+        var doc = new XmlDocument();
+        doc.Load(file.FullName);
+        var root = doc.DocumentElement;
 
       if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
@@ -785,214 +783,214 @@ public class RestoreHandler
         }
       }
 
-      return false;
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError(ex, $"Error occurred while validating Result.xml file: {file.FullName}");
-      return false;
-    }
-  }
-
-  /// <summary>
-  /// Extracts the filename from the complete path
-  /// </summary>
-  /// <param name="filename">filename with path</param>
-  /// <returns>filename without path</returns>
-  private string GetFileName(string filename)
-  {
-    int pos = filename.LastIndexOf("/");
-    if (pos > 0)
-    {
-      return filename.Substring(pos + 1, filename.Length - pos - 1);
-    }
-
-    return filename;
-  }
-
-  /// <summary>
-  /// Extracts the Guide from the filename
-  /// </summary>
-  /// <param name="filename">filename with original filename</param>
-  /// <returns>guid from filename</returns>
-  private string ExtractGuidFromFilename(string filename)
-  {
-    //Return the Guid from the complete Filename
-    int pos = filename.LastIndexOf("_");
-    int ext = filename.LastIndexOf(".");
-
-    if (pos > 0 && ext > 0)
-    {
-      return filename.Substring(pos + 1, ext - pos - 1);
-    }
-
-    if (ext > 0)
-    {
-      return filename.Substring(0, filename.Length - ext);
-    }
-
-    return filename;
-  }
-
-  /// <summary>
-  /// Process a directory with a valid Result.xml
-  /// Check signature, get binary files, submit to WCF Service for Import
-  /// </summary>
-  /// <param name="dI">Directory info to process</param>
-  private void ProcessXmlDir(DirectoryInfo dI)
-  {
-    if (_workers is { CancellationPending: true })
-      return;
-
-    Profiler profiler = new Profiler(String.Format("ProcessXMLDir: {0}", dI.FullName));
-
-    // Process the directory with a existing Result.xml .
-    var checksumIdentical = false;
-
-    FileInfo? resultXmlFile = null;
-    var binFiles = new List<FileInfo>();
-    FileInfo? checksumFile = null;
-    var newProcLog = new ProcessLog();
-    StreamReader? sreader = null;
-    FileStream? binStream = null;
-    FileStream? checksumstream = null;
-    FileStream? tempstream = null;
-
-    try
-    {
-      newProcLog = CollectFilesInDirectoryForXmlDir(dI, newProcLog, binFiles, ref resultXmlFile, ref checksumFile);
-
-      // All files collected.
-
-      // Check bin files and create hash.
-      if (binFiles.Count > 0)
+        return false;
+      }
+      catch (Exception ex)
       {
-        profiler.Start("CreateHash");
-        newProcLog.BinFilesFound = true;
-        newProcLog.BinFilesCount = binFiles.Count;
+        _logger.LogError(ex, $"Error occurred while validating Result.xml file: {file.FullName}");
+        return false;
+      }
+    }
+
+    /// <summary>
+    /// Extracts the filename from the complete path
+    /// </summary>
+    /// <param name="filename">filename with path</param>
+    /// <returns>filename without path</returns>
+    private string GetFileName(string filename)
+    {
+      int pos = filename.LastIndexOf("/");
+      if (pos > 0)
+      {
+        return filename.Substring(pos + 1, filename.Length - pos - 1);
+      }
+
+      return filename;
+    }
+
+    /// <summary>
+    /// Extracts the Guide from the filename
+    /// </summary>
+    /// <param name="filename">filename with original filename</param>
+    /// <returns>guid from filename</returns>
+    private string ExtractGuidFromFilename(string filename)
+    {
+      //Return the Guid from the complete Filename
+      int pos = filename.LastIndexOf("_");
+      int ext = filename.LastIndexOf(".");
+
+      if (pos > 0 && ext > 0)
+      {
+        return filename.Substring(pos + 1, ext - pos - 1);
+      }
+
+      if (ext > 0)
+      {
+        return filename.Substring(0, filename.Length - ext);
+      }
+
+      return filename;
+    }
+
+    /// <summary>
+    /// Process a directory with a valid Result.xml
+    /// Check signature, get binary files, submit to WCF Service for Import
+    /// </summary>
+    /// <param name="dI">Directory info to process</param>
+    private void ProcessXmlDir(DirectoryInfo dI)
+    {
+      if (_workers is { CancellationPending: true })
+        return;
+
+      Profiler profiler = new Profiler(String.Format("ProcessXMLDir: {0}", dI.FullName));
+
+      // Process the directory with a existing Result.xml .
+      var checksumIdentical = false;
+
+      FileInfo? resultXmlFile = null;
+      var binFiles = new List<FileInfo>();
+      FileInfo? checksumFile = null;
+      var newProcLog = new ProcessLog();
+      StreamReader? sreader = null;
+      FileStream? binStream = null;
+      FileStream? checksumstream = null;
+      FileStream? tempstream = null;
+
+      try
+      {
+        newProcLog = CollectFilesInDirectoryForXmlDir(dI, newProcLog, binFiles, ref resultXmlFile, ref checksumFile);
+
+        // All files collected.
+
+        // Check bin files and create hash.
+        if (binFiles.Count > 0)
+        {
+          profiler.Start("CreateHash");
+          newProcLog.BinFilesFound = true;
+          newProcLog.BinFilesCount = binFiles.Count;
 
           // Generate Checksum and compare with checksum.txt .
           var binaryFileSigner = new BinaryFileSigner();
           Byte[]? inBuf;
 
-        binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
+          binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
-        // Iterate through all bin files and generate the hash.
-        foreach (var fi in binFiles)
-        {
-          inBuf = null;
-          tempstream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-          inBuf = new byte[(int)tempstream.Length];
-          tempstream.Read(inBuf, 0, (int)tempstream.Length);
-          binaryFileSigner.AddFiletoHash(inBuf);
-          tempstream.Close();
-        }
+          // Iterate through all bin files and generate the hash.
+          foreach (var fi in binFiles)
+          {
+            inBuf = null;
+            tempstream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
+            inBuf = new byte[(int)tempstream.Length];
+            tempstream.Read(inBuf, 0, (int)tempstream.Length);
+            binaryFileSigner.AddFiletoHash(inBuf);
+            tempstream.Close();
+          }
 
           Byte[]? binaryHash = null;
           binaryHash = binaryFileSigner.GetByteHash();
 
-        // Open checksum.txt
-        if (checksumFile != null)
-        {
-          checksumstream = new FileStream(checksumFile.FullName, FileMode.Open, FileAccess.Read);
-          inBuf = new byte[(int)checksumstream.Length];
-          checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
+          // Open checksum.txt
+          if (checksumFile != null)
+          {
+            checksumstream = new FileStream(checksumFile.FullName, FileMode.Open, FileAccess.Read);
+            inBuf = new byte[(int)checksumstream.Length];
+            checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
 
             checksumstream.Close();
 
-          // Check if Hash of binaries are identical to checksum.txt .
-          if (binaryHash.SequenceEqual(inBuf))
+            // Check if Hash of binaries are identical to checksum.txt .
+            if (binaryHash.SequenceEqual(inBuf))
+            {
+              checksumIdentical = true;
+              newProcLog.ChecksumCorrect = true;
+            }
+          }
+
+          profiler.Stop("CreateHash");
+        }
+
+        sreader = ReadXmlFile(resultXmlFile, newProcLog, binFiles, checksumIdentical, sreader, profiler, ref binStream);
+      }
+      catch (Exception ex)
+      {
+        newProcLog.ImportSuccessfull = false;
+        newProcLog.ExceptionOccured = true;
+        newProcLog.ExceptionMessage = ex.Message;
+
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
+        _logger.LogError(ex, "Error occurred during ProcessXmlDir: {0}", dI.FullName);
+      }
+      finally
+      {
+        profiler.Start("Finally");
+
+        sreader?.Dispose();
+        binStream?.Dispose();
+        checksumstream?.Dispose();
+        tempstream?.Dispose();
+
+        ProcessLogs.Add(newProcLog);
+        PostSingleFileProcessing(newProcLog);
+        _workers!.ReportProgress(0);
+
+        profiler.Stop("Finally");
+
+        EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
+        _logger.LogInformation("ProcessXmlDir completed for directory: {0}", dI.FullName);
+      }
+    }
+
+    /// <summary>
+    /// Collects the files in directory for XML dir.
+    /// </summary>
+    /// <param name="dI">The directory info.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="checksumFile">The checksum file.</param>
+    /// <returns>a <see cref="ProcessLog"/> instance</returns>
+    private ProcessLog CollectFilesInDirectoryForXmlDir(DirectoryInfo dI, ProcessLog newProcLog, List<FileInfo> binFiles,
+      ref FileInfo? resultXmlFile, ref FileInfo? checksumFile)
+    {
+      foreach (var file in dI.GetFiles())
+      {
+        // Start ProcessLogging
+        newProcLog.Path = dI.FullName.Replace(DATA_PATH, BLANK);
+
+        if (file.Extension.ToUpper() == EXTENSION_XML)
+        {
+          if (file.Name.ToUpper().EndsWith(META_EXTENSION) || file.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
           {
-            checksumIdentical = true;
-            newProcLog.ChecksumCorrect = true;
+            // Meta file --> Ignore
+          }
+          // Check if it is as real result-file and no Bin file.
+          else if (CheckResultXmlFile(file, ref newProcLog))
+          {
+            resultXmlFile = file;
+          }
+          else
+          {
+            // Bin file, add to list
+            binFiles.Add(file);
           }
         }
-
-        profiler.Stop("CreateHash");
-      }
-
-      sreader = ReadXmlFile(resultXmlFile, newProcLog, binFiles, checksumIdentical, sreader, profiler, ref binStream);
-    }
-    catch (Exception ex)
-    {
-      newProcLog.ImportSuccessfull = false;
-      newProcLog.ExceptionOccured = true;
-      newProcLog.ExceptionMessage = ex.Message;
-
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-
-      HasErrorOccurred = true;
-      _logger.LogError(ex, "Error occurred during ProcessXmlDir: {0}", dI.FullName);
-    }
-    finally
-    {
-      profiler.Start("Finally");
-
-      sreader?.Dispose();
-      binStream?.Dispose();
-      checksumstream?.Dispose();
-      tempstream?.Dispose();
-
-      ProcessLogs.Add(newProcLog);
-      PostSingleFileProcessing(newProcLog);
-      _workers!.ReportProgress(0);
-
-      profiler.Stop("Finally");
-
-      EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
-      _logger.LogInformation("ProcessXmlDir completed for directory: {0}", dI.FullName);
-    }
-  }
-
-  /// <summary>
-  /// Collects the files in directory for XML dir.
-  /// </summary>
-  /// <param name="dI">The directory info.</param>
-  /// <param name="newProcLog">The new proc log.</param>
-  /// <param name="binFiles">The bin files.</param>
-  /// <param name="resultXmlFile">The result XML file.</param>
-  /// <param name="checksumFile">The checksum file.</param>
-  /// <returns>a <see cref="ProcessLog"/> instance</returns>
-  private ProcessLog CollectFilesInDirectoryForXmlDir(DirectoryInfo dI, ProcessLog newProcLog, List<FileInfo> binFiles,
-    ref FileInfo? resultXmlFile, ref FileInfo? checksumFile)
-  {
-    foreach (var file in dI.GetFiles())
-    {
-      // Start ProcessLogging
-      newProcLog.Path = dI.FullName.Replace(DATA_PATH, BLANK);
-
-      if (file.Extension.ToUpper() == EXTENSION_XML)
-      {
-        if (file.Name.ToUpper().EndsWith(META_EXTENSION) || file.Name.ToUpper() == _restOptions.MetaFileName.ToUpper())
+        // Extension not XML
+        else if (file.Name.ToUpper() == _restOptions.ChecksumFileName.ToUpper())
         {
-          // Meta file --> Ignore
-        }
-        // Check if it is as real result-file and no Bin file.
-        else if (CheckResultXmlFile(file, ref newProcLog))
-        {
-          resultXmlFile = file;
+          checksumFile = file;
         }
         else
         {
-          // Bin file, add to list
+          // File is bin file
           binFiles.Add(file);
         }
       }
-      // Extension not XML
-      else if (file.Name.ToUpper() == _restOptions.ChecksumFileName.ToUpper())
-      {
-        checksumFile = file;
-      }
-      else
-      {
-        // File is bin file
-        binFiles.Add(file);
-      }
-    }
 
-    return newProcLog;
-  }
+      return newProcLog;
+    }
 
     /// <summary>
     /// Reads the XML file.
@@ -1013,204 +1011,204 @@ public class RestoreHandler
       {
         sreader = new StreamReader(resultXmlFile.FullName);
 
-      using (var scope = new TransactionScope())
-      {
-        profiler.Start("OnRestorePart");
-
-        if (OnRestorePart != null)
-          OnRestorePart(this,
-            new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
-
-        profiler.Stop("OnRestorePart");
-
-        sreader.Close();
-        sreader.Dispose();
-
-        if (binFiles.Count > 0)
-        {
-          Byte[]? binFile = null;
-
-          profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
-          profiler.Start("OnRestoreBinary");
-
-          foreach (var fi in binFiles)
-          {
-            binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
-            binFile = new byte[(int)binStream.Length];
-            binStream.Read(binFile, 0, (int)binStream.Length);
-            binStream.Close();
-            binStream.Dispose();
-
-            if (OnRestoreBinary != null)
-              OnRestoreBinary(this,
-                new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
-          }
-
-          profiler.Stop("OnRestoreBinary");
-        }
-
-        scope.Complete();
-        newProcLog.ImportSuccessfull = true;
-        _workers!.ReportProgress(0);
-      }
-    }
-
-    _logger.LogInformation("ReadXmlFile method executed successfully.");
-
-    return sreader;
-  }
-
-  /// <summary>
-  /// Prozess Directory with zip files
-  /// </summary>
-  /// <param name="dI">Directory to process</param>
-  private void ProcessZIPDir(DirectoryInfo dI)
-  {
-    // Process the directory with zip-files.
-    if (_workers is { CancellationPending: true })
-      return;
-
-    foreach (var file in dI.GetFiles())
-    {
-      if (file.Extension.ToUpper() == EXTENSION_ZIP)
-      {
-        // Zip-File Found, check if is ArchiveExport Zip-File
-        ProcessZipFile(file);
-      }
-    }
-  }
-
-  /// <summary>
-  /// Restore a single XML Part file
-  /// </summary>
-  /// <param name="file">the xml part file</param>
-  /// <param name="docId">DocId from file</param>
-  private void ProcessXmlPartFile(byte[] file, string docId, string compId)
-  {
-    if (_workers is { CancellationPending: true })
-      return;
-
-    var newProcLog = new ProcessLog
-    {
-      Path = docId
-    };
-
-    StreamReader? resultXmlStreamReader = null;
-    MemoryStream? resultXmlFile = null;
-
-    try
-    {
-      resultXmlFile = new MemoryStream(file);
-
-      // Check if it is as real result-file.
-      if (!CheckResultXmlFile(resultXmlFile, ref newProcLog))
-      {
-        return;
-      }
-
-      if (newProcLog.SignatureCorrect)
-      {
         using (var scope = new TransactionScope())
         {
-          resultXmlStreamReader = new StreamReader(resultXmlFile);
-          resultXmlStreamReader.BaseStream.Position = 0;
+          profiler.Start("OnRestorePart");
 
           if (OnRestorePart != null)
-            OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
+            OnRestorePart(this,
+              new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
 
-            resultXmlStreamReader.Close();
+          profiler.Stop("OnRestorePart");
+
+          sreader.Close();
+          sreader.Dispose();
+
+          if (binFiles.Count > 0)
+          {
+            Byte[]? binFile = null;
+
+            profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
+            profiler.Start("OnRestoreBinary");
+
+            foreach (var fi in binFiles)
+            {
+              binStream = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read);
+              binFile = new byte[(int)binStream.Length];
+              binStream.Read(binFile, 0, (int)binStream.Length);
+              binStream.Close();
+              binStream.Dispose();
+
+              if (OnRestoreBinary != null)
+                OnRestoreBinary(this,
+                  new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(fi.Name), binFile, _restOptions));
+            }
+
+            profiler.Stop("OnRestoreBinary");
+          }
 
           scope.Complete();
-
           newProcLog.ImportSuccessfull = true;
           _workers!.ReportProgress(0);
         }
+      }
+
+      _logger.LogInformation("ReadXmlFile method executed successfully.");
+
+      return sreader;
+    }
+
+    /// <summary>
+    /// Prozess Directory with zip files
+    /// </summary>
+    /// <param name="dI">Directory to process</param>
+    private void ProcessZIPDir(DirectoryInfo dI)
+    {
+      // Process the directory with zip-files.
+      if (_workers is { CancellationPending: true })
+        return;
+
+      foreach (var file in dI.GetFiles())
+      {
+        if (file.Extension.ToUpper() == EXTENSION_ZIP)
+        {
+          // Zip-File Found, check if is ArchiveExport Zip-File
+          ProcessZipFile(file);
+        }
+      }
+    }
+
+    /// <summary>
+    /// Restore a single XML Part file
+    /// </summary>
+    /// <param name="file">the xml part file</param>
+    /// <param name="docId">DocId from file</param>
+    private void ProcessXmlPartFile(byte[] file, string docId, string compId)
+    {
+      if (_workers is { CancellationPending: true })
+        return;
+
+      var newProcLog = new ProcessLog
+      {
+        Path = docId
+      };
+
+      StreamReader? resultXmlStreamReader = null;
+      MemoryStream? resultXmlFile = null;
+
+      try
+      {
+        resultXmlFile = new MemoryStream(file);
+
+        // Check if it is as real result-file.
+        if (!CheckResultXmlFile(resultXmlFile, ref newProcLog))
+        {
+          return;
+        }
+
+        if (newProcLog.SignatureCorrect)
+        {
+          using (var scope = new TransactionScope())
+          {
+            resultXmlStreamReader = new StreamReader(resultXmlFile);
+            resultXmlStreamReader.BaseStream.Position = 0;
+
+            if (OnRestorePart != null)
+              OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
+
+            resultXmlStreamReader.Close();
+
+            scope.Complete();
+
+            newProcLog.ImportSuccessfull = true;
+            _workers!.ReportProgress(0);
+          }
+
+        }
+        else
+        {
+          // Signature not correct, error
+          if (OnErrorOccurred != null)
+            OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
+          _logger.LogError($"Signature is incorrect for document ID: {docId}");
+        }
 
       }
-      else
+      catch (Exception ex)
       {
-        // Signature not correct, error
+        newProcLog.ImportSuccessfull = false;
+        newProcLog.ExceptionOccured = true;
+        newProcLog.ExceptionMessage = ex.Message;
+
         if (OnErrorOccurred != null)
-          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(String.Format(Localization.Resources.Error_Signature_Incorrect, docId) + NEW_LINE)));
-        _logger.LogError($"Signature is incorrect for document ID: {docId}");
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
+
+        _logger.LogError($"Error occurred while processing XML part file for document ID: {docId}. Exception: {ex}");
       }
+      finally
+      {
+        if (resultXmlStreamReader != null)
+          resultXmlStreamReader.Dispose();
+        if (resultXmlFile != null)
+          resultXmlFile.Dispose();
 
+        ProcessLogs.Add(newProcLog);
+        _workers!.ReportProgress(0);
+
+        _logger.LogInformation($"Processed XML part file for document ID: {docId}");
+      }
     }
-    catch (Exception ex)
+
+    /// <summary>
+    /// Process a zil file stream
+    /// Check for valid Archive Importr zip file, Check signature, get binary files, submit to WCF Service for Import
+    /// </summary>
+    /// <param name="file">File to process</param>
+    /// <param name="docId">DocId from file</param>
+    private void ProcessZipFile(byte[] file, string docId)
     {
-      newProcLog.ImportSuccessfull = false;
-      newProcLog.ExceptionOccured = true;
-      newProcLog.ExceptionMessage = ex.Message;
+      if (_workers is { CancellationPending: true })
+        return;
 
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+      // Process as Zip-file
+      // Check if it is a ArchiveExport Zip-file
+      // Send data to WCF-Services
 
-      HasErrorOccurred = true;
+      ZipEntry? resultXmlFile = null;
+      var binFiles = new List<ZipEntry>();
+      ZipEntry? checksumFile = null;
+      var checksumIdentical = false;
 
-      _logger.LogError($"Error occurred while processing XML part file for document ID: {docId}. Exception: {ex}");
-    }
-    finally
-    {
-      if (resultXmlStreamReader != null)
-        resultXmlStreamReader.Dispose();
-      if (resultXmlFile != null)
-        resultXmlFile.Dispose();
+      Stream? binFileStream = null;
+      Stream? checksumStream = null;
+      Stream? binStream = null;
+      StreamReader? sreader = null;
 
-      ProcessLogs.Add(newProcLog);
-      _workers!.ReportProgress(0);
+      var newProcLog = new ProcessLog
+      {
+        Path = docId
+      };
 
-      _logger.LogInformation($"Processed XML part file for document ID: {docId}");
-    }
-  }
+      var memoryStream = new MemoryStream(file);
 
-  /// <summary>
-  /// Process a zil file stream
-  /// Check for valid Archive Importr zip file, Check signature, get binary files, submit to WCF Service for Import
-  /// </summary>
-  /// <param name="file">File to process</param>
-  /// <param name="docId">DocId from file</param>
-  private void ProcessZipFile(byte[] file, string docId)
-  {
-    if (_workers is { CancellationPending: true })
-      return;
-
-    // Process as Zip-file
-    // Check if it is a ArchiveExport Zip-file
-    // Send data to WCF-Services
-
-    ZipEntry? resultXmlFile = null;
-    var binFiles = new List<ZipEntry>();
-    ZipEntry? checksumFile = null;
-    var checksumIdentical = false;
-
-    Stream? binFileStream = null;
-    Stream? checksumStream = null;
-    Stream? binStream = null;
-    StreamReader? sreader = null;
-
-    var newProcLog = new ProcessLog
-    {
-      Path = docId
-    };
-
-    var memoryStream = new MemoryStream(file);
-
-    try
-    {
-
-      using (var importZipFile = new ZipFile(memoryStream))
+      try
       {
 
-        var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
+        using (var importZipFile = new ZipFile(memoryStream))
+        {
+
+          var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
 
           newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
-        //All files collected
+          //All files collected
 
-        //Check bin files and create hash
-        CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
+          //Check bin files and create hash
+          CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
               ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
@@ -1224,112 +1222,112 @@ public class RestoreHandler
                 new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
               sreader.Close();
 
-            //Send Binary Data to WCF if available
-            if (binFiles.Count > 0)
-            {
-              foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
+              //Send Binary Data to WCF if available
+              if (binFiles.Count > 0)
               {
-                binStream = importZipFile.GetInputStream(binFile);
-                var binArray = new byte[(int)binFile.Size];
-                binStream.Read(binArray, 0, (int)binFile.Size);
-                binStream.Close();
-                binStream.Dispose();
+                foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
+                {
+                  binStream = importZipFile.GetInputStream(binFile);
+                  var binArray = new byte[(int)binFile.Size];
+                  binStream.Read(binArray, 0, (int)binFile.Size);
+                  binStream.Close();
+                  binStream.Dispose();
 
-                OnRestoreBinary?.Invoke(this,
-                  new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray,
-                    _restOptions));
+                  OnRestoreBinary?.Invoke(this,
+                    new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray,
+                      _restOptions));
+                }
               }
-            }
 
-            scope.Complete();
-            newProcLog.ImportSuccessfull = true;
-            _workers?.ReportProgress(0);
+              scope.Complete();
+              newProcLog.ImportSuccessfull = true;
+              _workers?.ReportProgress(0);
+            }
           }
         }
       }
-    }
-    catch (Exception ex)
-    {
-      newProcLog.ImportSuccessfull = false;
-      newProcLog.ExceptionOccured = true;
-      newProcLog.ExceptionMessage = ex.Message;
-
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this,
-          new ErrorOccurredAventArgs<Exception>(
-            new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-
-      HasErrorOccurred = true;
-    }
-    finally
-    {
-      sreader?.Dispose();
-      binFileStream?.Dispose();
-      checksumStream?.Dispose();
-      binStream?.Dispose();
-      memoryStream?.Dispose();
-
-      ProcessLogs.Add(newProcLog);
-      _workers?.ReportProgress(0);
-    }
-  }
-
-  /// <summary>
-  /// Process a zip file
-  /// Check for valid Archive Importr zip file, Check signature, get binary files, submit to WCF Service for Import
-  /// </summary>
-  /// <param name="file">File to process</param>
-  private void ProcessZipFile(FileInfo file)
-  {
-    if ((_workers != null) && _workers.CancellationPending)
-      return;
-
-    ZipFileValidator zipFileValidator = new ZipFileValidator(logger);
-
-    if (!zipFileValidator.IsZipFile(file).GetAwaiter().GetResult())
-    {
-      _logger.LogError($"The file is an invalid zip file. so,processing stopped.");
-      return;
-    }
-
-    var profiler = new Profiler($"ProcessZipFile: {file.Name}");
-
-    // Process as Zip-file
-    // Check if it is a ArchiveExport Zip-file
-    // Send data to WCF-Services
-    ZipEntry? resultXmlFile = null;
-    var binFiles = new List<ZipEntry>();
-    ZipEntry? checksumFile = null;
-    bool checksumIdentical = false;
-
-    Stream? binFileStream = null;
-    Stream? checksumstream = null;
-    Stream? binStream = null;
-    StreamReader? sreader = null;
-
-    var newProcLog = new ProcessLog
-    {
-      Path = file.FullName
-    };
-
-    try
-    {
-      using (var importZipFile = new ZipFile(File.OpenRead(file.FullName)))
+      catch (Exception ex)
       {
-        profiler.Start("Add files to zip");
+        newProcLog.ImportSuccessfull = false;
+        newProcLog.ExceptionOccured = true;
+        newProcLog.ExceptionMessage = ex.Message;
 
-        var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
+        if (OnErrorOccurred != null)
+          OnErrorOccurred(this,
+            new ErrorOccurredAventArgs<Exception>(
+              new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+
+        HasErrorOccurred = true;
+      }
+      finally
+      {
+        sreader?.Dispose();
+        binFileStream?.Dispose();
+        checksumStream?.Dispose();
+        binStream?.Dispose();
+        memoryStream?.Dispose();
+
+        ProcessLogs.Add(newProcLog);
+        _workers?.ReportProgress(0);
+      }
+    }
+
+    /// <summary>
+    /// Process a zip file
+    /// Check for valid Archive Importr zip file, Check signature, get binary files, submit to WCF Service for Import
+    /// </summary>
+    /// <param name="file">File to process</param>
+    private void ProcessZipFile(FileInfo file)
+    {
+      if ((_workers != null) && _workers.CancellationPending)
+        return;
+
+      ZipFileValidator zipFileValidator = new ZipFileValidator(logger);
+
+      if (!zipFileValidator.IsZipFile(file).GetAwaiter().GetResult())
+      {
+        _logger.LogError($"The file is an invalid zip file. so,processing stopped.");
+        return;
+      }
+
+      var profiler = new Profiler($"ProcessZipFile: {file.Name}");
+
+      // Process as Zip-file
+      // Check if it is a ArchiveExport Zip-file
+      // Send data to WCF-Services
+      ZipEntry? resultXmlFile = null;
+      var binFiles = new List<ZipEntry>();
+      ZipEntry? checksumFile = null;
+      bool checksumIdentical = false;
+
+      Stream? binFileStream = null;
+      Stream? checksumstream = null;
+      Stream? binStream = null;
+      StreamReader? sreader = null;
+
+      var newProcLog = new ProcessLog
+      {
+        Path = file.FullName
+      };
+
+      try
+      {
+        using (var importZipFile = new ZipFile(File.OpenRead(file.FullName)))
+        {
+          profiler.Start("Add files to zip");
+
+          var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
 
           newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
-        profiler.Stop("Add files to zip");
+          profiler.Stop("Add files to zip");
 
-        // All files collected.
+          // All files collected.
 
-        // Check bin files and create hash.
-        CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
+          // Check bin files and create hash.
+          CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) && ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
@@ -1339,293 +1337,292 @@ public class RestoreHandler
               sreader = new StreamReader(importZipFile.GetInputStream(resultXmlFile));
               profiler.Start("OnRestorePart");
 
-            OnRestorePart?.Invoke(this, new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
+              OnRestorePart?.Invoke(this, new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
 
-            profiler.Stop("OnRestorePart");
+              profiler.Stop("OnRestorePart");
 
               sreader.Close();
 
-            // Send Binary Data to WCF if available.
-            if (binFiles.Count > 0)
-            {
-              profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
-              profiler.Start("OnRestoreBinary");
-              foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
+              // Send Binary Data to WCF if available.
+              if (binFiles.Count > 0)
               {
-                binStream = importZipFile.GetInputStream(binFile);
-                var binArray = new byte[(int)binFile.Size];
-                binStream.Read(binArray, 0, (int)binFile.Size);
-                binStream.Close();
-                binStream.Dispose();
+                profiler.AddMessage(String.Format("Binary files count: {0}", binFiles.Count));
+                profiler.Start("OnRestoreBinary");
+                foreach (var binFile in binFiles.Where(binFile => binFile.IsDirectory == false))
+                {
+                  binStream = importZipFile.GetInputStream(binFile);
+                  var binArray = new byte[(int)binFile.Size];
+                  binStream.Read(binArray, 0, (int)binFile.Size);
+                  binStream.Close();
+                  binStream.Dispose();
 
-                OnRestoreBinary?.Invoke(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray, _restOptions));
+                  OnRestoreBinary?.Invoke(this, new RestoreBinaryDataEventArgs(_systemKey, ExtractGuidFromFilename(binFile.Name), binArray, _restOptions));
+                }
+
+                profiler.Stop("OnRestoreBinary");
               }
 
-              profiler.Stop("OnRestoreBinary");
+              scope.Complete();
+              newProcLog.ImportSuccessfull = true;
+              _workers?.ReportProgress(0);
             }
-
-            scope.Complete();
-            newProcLog.ImportSuccessfull = true;
-            _workers?.ReportProgress(0);
           }
         }
       }
+      catch (Exception ex)
+      {
+        newProcLog.ImportSuccessfull = false;
+        newProcLog.ExceptionOccured = true;
+        newProcLog.ExceptionMessage = ex.Message;
+
+        OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
+        HasErrorOccurred = true;
+
+        _logger.LogError(ex, $"Error occurred while processing zip file: {file.FullName}");
+      }
+      finally
+      {
+        profiler.Start("Finally");
+
+        sreader?.Dispose();
+        binFileStream?.Dispose();
+        checksumstream?.Dispose();
+        binStream?.Dispose();
+
+        ProcessLogs.Add(newProcLog);
+        PostSingleFileProcessing(newProcLog);
+        _workers?.ReportProgress(0);
+
+        profiler.Stop("Finally");
+
+        EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
+
+        _logger.LogInformation($"Zip file processed: {file.FullName}");
+      }
     }
-    catch (Exception ex)
+
+    private static void CreateHashForBinFilesInZip(List<ZipEntry> binFiles, Profiler? profiler, ProcessLog newProcLog,
+      ref Stream? binFileStream, ZipFile importZipFile, ZipEntry? checksumFile, ref Stream? checksumstream,
+      ref bool checksumIdentical)
     {
-      newProcLog.ImportSuccessfull = false;
-      newProcLog.ExceptionOccured = true;
-      newProcLog.ExceptionMessage = ex.Message;
+      if (binFiles.Count > 0)
+      {
+        profiler?.Start("CreateHash");
 
-      OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + newProcLog.Path + NEW_LINE, ex)));
-      HasErrorOccurred = true;
-
-      _logger.LogError(ex, $"Error occurred while processing zip file: {file.FullName}");
-    }
-    finally
-    {
-      profiler.Start("Finally");
-
-      sreader?.Dispose();
-      binFileStream?.Dispose();
-      checksumstream?.Dispose();
-      binStream?.Dispose();
-
-      ProcessLogs.Add(newProcLog);
-      PostSingleFileProcessing(newProcLog);
-      _workers?.ReportProgress(0);
-
-      profiler.Stop("Finally");
-
-      EventTracer.Debug(TRACE_CATEGORY, profiler.ToString());
-
-      _logger.LogInformation($"Zip file processed: {file.FullName}");
-    }
-  }
-
-  private static void CreateHashForBinFilesInZip(List<ZipEntry> binFiles, Profiler? profiler, ProcessLog newProcLog,
-    ref Stream? binFileStream, ZipFile importZipFile, ZipEntry? checksumFile, ref Stream? checksumstream,
-    ref bool checksumIdentical)
-  {
-    if (binFiles.Count > 0)
-    {
-      profiler?.Start("CreateHash");
-
-      newProcLog.BinFilesFound = true;
-      newProcLog.BinFilesCount = binFiles.Count;
+        newProcLog.BinFilesFound = true;
+        newProcLog.BinFilesCount = binFiles.Count;
 
         // Generate Checksum and compare with checksum.txt .
         var bfs = new BinaryFileSigner();
         Byte[]? inbuf;
 
-      binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
+        binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
-      foreach (ZipEntry zipEntrybinFile in binFiles)
-      {
-        inbuf = null;
-        binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
-
-        inbuf = new byte[(int)zipEntrybinFile.Size];
-        binFileStream.Read(inbuf, 0, (int)zipEntrybinFile.Size);
-        bfs.AddFiletoHash(inbuf);
-        binFileStream.Close();
-        binFileStream.Dispose();
-      }
-
-      Byte[]? binaryHash = null;
-      binaryHash = bfs.GetByteHash();
-
-      inbuf = null;
-
-      // Open checksum.txt .
-      if (checksumFile != null)
-      {
-        checksumstream = importZipFile.GetInputStream(checksumFile);
-        inbuf = new byte[(int)checksumFile.Size];
-        checksumstream.Read(inbuf, 0, (int)checksumFile.Size);
-
-        checksumstream.Close();
-        checksumstream.Dispose();
-      }
-
-      if ((inbuf != null) && binaryHash.SequenceEqual(inbuf))
-      {
-        checksumIdentical = true;
-        newProcLog.ChecksumCorrect = true;
-      }
-
-
-      profiler?.Stop("CreateHash");
-    }
-  }
-
-  /// <summary>
-  /// Collects the files in zip file.
-  /// </summary>
-  /// <param name="importZipFile">The import zip file.</param>
-  /// <param name="newProcLog">The new proc log.</param>
-  /// <param name="binFiles">The bin files.</param>
-  /// <param name="resultXmlFile">The result XML file.</param>
-  /// <param name="checksumFile">The checksum file.</param>
-  /// <param name="useOrdinalStringCompare">if set to <c>true</c> use ordinal string to compare.</param>
-  /// <returns>a <see cref="ProcessLogInternalData"/> instance</returns>
-  private ProcessLogInternalData CollectFilesInZipFile(ZipFile importZipFile, ProcessLog newProcLog, List<ZipEntry> binFiles, ZipEntry? resultXmlFile, ZipEntry? checksumFile, bool useOrdinalStringCompare = true)
-  {
-    foreach (ZipEntry importZipEntry in importZipFile)
-    {
-      if (importZipEntry.IsDirectory)
-        continue;
-
-      // Iterate flat through the Zip file, ignore folder system.
-      // Meta check, checksum, Result, others Bin
-      if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
-      {
-        if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
-            (useOrdinalStringCompare && string.Equals(importZipEntry.Name.ToUpper(), _restOptions.MetaFileName.ToUpper(), StringComparison.Ordinal)) ||
-            (!useOrdinalStringCompare && importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper()))
+        foreach (ZipEntry zipEntrybinFile in binFiles)
         {
-          // Meta file --> Ignore
+          inbuf = null;
+          binFileStream = importZipFile.GetInputStream(zipEntrybinFile);
+
+          inbuf = new byte[(int)zipEntrybinFile.Size];
+          binFileStream.Read(inbuf, 0, (int)zipEntrybinFile.Size);
+          bfs.AddFiletoHash(inbuf);
+          binFileStream.Close();
+          binFileStream.Dispose();
         }
-        // Check if result if not it´s a Bin-file.
-        else if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
+
+        Byte[]? binaryHash = null;
+        binaryHash = bfs.GetByteHash();
+
+        inbuf = null;
+
+        // Open checksum.txt .
+        if (checksumFile != null)
         {
-          resultXmlFile = importZipEntry;
-          newProcLog.ResultXmlFound = true;
+          checksumstream = importZipFile.GetInputStream(checksumFile);
+          inbuf = new byte[(int)checksumFile.Size];
+          checksumstream.Read(inbuf, 0, (int)checksumFile.Size);
+
+          checksumstream.Close();
+          checksumstream.Dispose();
+        }
+
+        if ((inbuf != null) && binaryHash.SequenceEqual(inbuf))
+        {
+          checksumIdentical = true;
+          newProcLog.ChecksumCorrect = true;
+        }
+
+        profiler?.Stop("CreateHash");
+      }
+    }
+
+    /// <summary>
+    /// Collects the files in zip file.
+    /// </summary>
+    /// <param name="importZipFile">The import zip file.</param>
+    /// <param name="newProcLog">The new proc log.</param>
+    /// <param name="binFiles">The bin files.</param>
+    /// <param name="resultXmlFile">The result XML file.</param>
+    /// <param name="checksumFile">The checksum file.</param>
+    /// <param name="useOrdinalStringCompare">if set to <c>true</c> use ordinal string to compare.</param>
+    /// <returns>a <see cref="ProcessLogInternalData"/> instance</returns>
+    private ProcessLogInternalData CollectFilesInZipFile(ZipFile importZipFile, ProcessLog newProcLog, List<ZipEntry> binFiles, ZipEntry? resultXmlFile, ZipEntry? checksumFile, bool useOrdinalStringCompare = true)
+    {
+      foreach (ZipEntry importZipEntry in importZipFile)
+      {
+        if (importZipEntry.IsDirectory)
+          continue;
+
+        // Iterate flat through the Zip file, ignore folder system.
+        // Meta check, checksum, Result, others Bin
+        if (importZipEntry.Name.ToUpper().Contains(EXTENSION_XML))
+        {
+          if (importZipEntry.Name.ToUpper().EndsWith(META_EXTENSION) ||
+              (useOrdinalStringCompare && string.Equals(importZipEntry.Name.ToUpper(), _restOptions.MetaFileName.ToUpper(), StringComparison.Ordinal)) ||
+              (!useOrdinalStringCompare && importZipEntry.Name.ToUpper() == _restOptions.MetaFileName.ToUpper()))
+          {
+            // Meta file --> Ignore
+          }
+          // Check if result if not it´s a Bin-file.
+          else if (CheckResultXmlFile(importZipFile.GetInputStream(importZipEntry), ref newProcLog))
+          {
+            resultXmlFile = importZipEntry;
+            newProcLog.ResultXmlFound = true;
+          }
+          else
+          {
+            // Bin file, add to list.
+            binFiles.Add(importZipEntry);
+          }
+        }
+        else if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper()) // Extension not XML.
+        {
+          checksumFile = importZipEntry;
         }
         else
         {
-          // Bin file, add to list.
+          // File is bin file.
           binFiles.Add(importZipEntry);
         }
       }
-      else if (GetFileName(importZipEntry.Name).ToUpper() == _restOptions.ChecksumFileName.ToUpper()) // Extension not XML.
+
+      return new ProcessLogInternalData(newProcLog, resultXmlFile, checksumFile);
+    }
+
+
+    /// <summary>
+    /// Validate if the file is a Result.xml
+    /// </summary>
+    /// <param name="file">FileInfo file to validate</param>
+    /// <param name="procLog">prcoessLog for updating the status</param>
+    /// <returns>true if it is a valid Result.xml</returns>
+    private bool CheckResultXmlFile(FileInfo file, ref ProcessLog procLog)
+    {
+      // Validate if the file is a Result or a Meta file.
+      var doc = new XmlDocument();
+
+      try
       {
-        checksumFile = importZipEntry;
+        doc.Load(file.FullName);
       }
-      else
+      catch (XmlException ex)
       {
-        // File is bin file.
-        binFiles.Add(importZipEntry);
+        // File ist not a valid xml file and will be processed as a binary file
+        _logger.LogError(ex, $"Error loading XML file: {file.FullName}");
+        return false;
       }
-    }
 
-    return new ProcessLogInternalData(newProcLog, resultXmlFile, checksumFile);
-  }
+      var root = doc.DocumentElement;
 
-
-  /// <summary>
-  /// Validate if the file is a Result.xml
-  /// </summary>
-  /// <param name="file">FileInfo file to validate</param>
-  /// <param name="procLog">prcoessLog for updating the status</param>
-  /// <returns>true if it is a valid Result.xml</returns>
-  private bool CheckResultXmlFile(FileInfo file, ref ProcessLog procLog)
-  {
-    // Validate if the file is a Result or a Meta file.
-    var doc = new XmlDocument();
-
-    try
-    {
-      doc.Load(file.FullName);
-    }
-    catch (XmlException ex)
-    {
-      // File ist not a valid xml file and will be processed as a binary file
-      _logger.LogError(ex, $"Error loading XML file: {file.FullName}");
-      return false;
-    }
-
-    var root = doc.DocumentElement;
-
-    if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
-    {
-      // File is Result Data file.
-      procLog.ResultXmlFound = true;
-
-      var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
-      if (nodes is { Count: > 0 })
+      if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
       {
-        _signature = nodes[0]!.InnerText;
-        //Remove the Signature Node form XML
-        root.RemoveChild(nodes[0]!);
+        // File is Result Data file.
+        procLog.ResultXmlFound = true;
 
-        // Create HashCode of XML-file and Compare with Signature in XML file.
-        string newHash = XmlDocumentSigner.Get(doc);
-
-        if (newHash == _signature)
+        var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        if (nodes is { Count: > 0 })
         {
-          procLog.SignatureCorrect = true;
-          _logger.LogInformation($"Valid signature found in XML file: {file.FullName}");
+          _signature = nodes[0]!.InnerText;
+          //Remove the Signature Node form XML
+          root.RemoveChild(nodes[0]!);
+
+          // Create HashCode of XML-file and Compare with Signature in XML file.
+          string newHash = XmlDocumentSigner.Get(doc);
+
+          if (newHash == _signature)
+          {
+            procLog.SignatureCorrect = true;
+            _logger.LogInformation($"Valid signature found in XML file: {file.FullName}");
+            return true;
+          }
+
+          procLog.SignatureCorrect = false;
+          _logger.LogWarning($"Invalid signature found in XML file: {file.FullName}");
           return true;
         }
 
+        //NO Signature found
         procLog.SignatureCorrect = false;
-        _logger.LogWarning($"Invalid signature found in XML file: {file.FullName}");
+        _logger.LogWarning($"No signature found in XML file: {file.FullName}");
+
         return true;
       }
 
-      //NO Signature found
-      procLog.SignatureCorrect = false;
-      _logger.LogWarning($"No signature found in XML file: {file.FullName}");
-
-      return true;
-    }
-
-    return false;
-  }
-
-  /// <summary>
-  /// Validate if the file is a Result.xml
-  /// </summary>
-  /// <param name="file">file stream to validate</param>
-  /// <param name="procLog">processLog for updating the status</param>
-  /// <returns>true if it is a valid Result.xml</returns>
-  private bool CheckResultXmlFile(Stream file, ref ProcessLog procLog)
-  {
-    //Validate if the file is a Result or a Meta file
-    var doc = new XmlDocument();
-
-    try
-    {
-      doc.Load(file);
-    }
-    catch (XmlException)
-    {
-      // File ist not a valid xml file and will be processed as a binary file
       return false;
     }
 
-    var root = doc.DocumentElement;
-
-    if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
+    /// <summary>
+    /// Validate if the file is a Result.xml
+    /// </summary>
+    /// <param name="file">file stream to validate</param>
+    /// <param name="procLog">processLog for updating the status</param>
+    /// <returns>true if it is a valid Result.xml</returns>
+    private bool CheckResultXmlFile(Stream file, ref ProcessLog procLog)
     {
-      //File is Result Data file
-      procLog.ResultXmlFound = true;
+      //Validate if the file is a Result or a Meta file
+      var doc = new XmlDocument();
 
-      var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
-      if (nodes is { Count: > 0 })
+      try
       {
-        _signature = nodes[0]!.InnerText;
-        //Remove the Signature Node form XML
-        root.RemoveChild(nodes[0]!);
+        doc.Load(file);
+      }
+      catch (XmlException)
+      {
+        // File ist not a valid xml file and will be processed as a binary file
+        return false;
+      }
 
-        string newHash = XmlDocumentSigner.Get(doc);
-        if (newHash == _signature)
+      var root = doc.DocumentElement;
+
+      if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
+      {
+        //File is Result Data file
+        procLog.ResultXmlFound = true;
+
+        var nodes = root.SelectNodes(XMLTAG_SIGNATURE);
+        if (nodes is { Count: > 0 })
         {
-          procLog.SignatureCorrect = true;
+          _signature = nodes[0]!.InnerText;
+          //Remove the Signature Node form XML
+          root.RemoveChild(nodes[0]!);
+
+          string newHash = XmlDocumentSigner.Get(doc);
+          if (newHash == _signature)
+          {
+            procLog.SignatureCorrect = true;
+            return true;
+          }
+          procLog.SignatureCorrect = false;
           return true;
         }
+
+        // NO Signature found.
         procLog.SignatureCorrect = false;
         return true;
       }
 
-      // NO Signature found.
-      procLog.SignatureCorrect = false;
-      return true;
+      return false;
     }
-
-    return false;
-  }
 
     /// <summary>
     /// Delete a complete folder
@@ -1661,328 +1658,327 @@ public class RestoreHandler
         return false;
       }
 
-    return false;
-  }
-
-  /// <summary>
-  /// Check if in the ImportPath are MultipleFiles selected
-  /// </summary>
-  /// <param name="path">Path to check</param>
-  /// <returns>true if multiple files selected</returns>
-  private bool CheckMultipleFilesSelected(string path)
-  {
-    if (path.Contains("|"))
-    {
-      return true;
+      return false;
     }
 
-    return false;
-  }
-
-  /// <summary>
-  /// Splits the specified input string into the user and domain definition.
-  /// </summary>
-  /// <param name="input">Input string containing the user and maybe the 
-  /// domain separated by a backslash. (e.g. "DOMAIN\myuser")</param>
-  /// <param name="user">Output argument containing the user.</param>
-  /// <param name="domain">Output string containg the domain if specified; otherwise <see cref="DEFAULT_DOMAIN"/>.</param>
-  private static void SplitUserAndDomain(string input, out string user, out string domain)
-  {
-    if (input == null)
-      throw new ArgumentNullException("input");
-
-    if (input.Contains(DEVIDER_USERDOMAIN))
+    /// <summary>
+    /// Check if in the ImportPath are MultipleFiles selected
+    /// </summary>
+    /// <param name="path">Path to check</param>
+    /// <returns>true if multiple files selected</returns>
+    private bool CheckMultipleFilesSelected(string path)
     {
-      var userInfo = input.Split(DEVIDER_USERDOMAIN.ToCharArray());
-      domain = userInfo[0];
-      user = userInfo[1];
-    }
-    else
-    {
-      user = input;
-      domain = DEFAULT_DOMAIN;
-    }
-  }
-
-  /// <summary>
-  /// Get the file from the production.archive WebService
-  /// </summary>
-  /// <param name="url">URL of the production.archive WebService</param>
-  /// <param name="archive">Name of the archive</param>
-  /// <param name="docid">DocID to get</param>
-  /// <returns>MemoryStream of the file</returns>
-  private byte[]? GetFileFromUrl(string url, string archive, string docid, ref string compId)
-  {
-    try
-    {
-      byte[] result;
-      var buffer = new byte[4096];
-
-      var wr = WebRequest.Create(String.Format(url, archive, docid));
-
-      // Disable caching
-      var noCachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
-      wr.CachePolicy = noCachePolicy;
-
-      using (var response = wr.GetResponse())
+      if (path.Contains("|"))
       {
-        compId = response.Headers["X-compId"]!;
-        using (var responseStream = response.GetResponseStream())
-        {
-          using (var memoryStream = new MemoryStream())
-          {
-            var count = 0;
-            do
-            {
-              if (responseStream != null)
-              {
-                count = responseStream.Read(buffer, 0, buffer.Length);
-                memoryStream.Write(buffer, 0, count);
-              }
-
-            } while (count != 0);
-
-            result = memoryStream.ToArray();
-          }
-        }
+        return true;
       }
 
-      _logger.LogInformation("File downloaded successfully from URL: {0}", url);
-
-      return result;
+      return false;
     }
-    catch (Exception ex)
+
+    /// <summary>
+    /// Splits the specified input string into the user and domain definition.
+    /// </summary>
+    /// <param name="input">Input string containing the user and maybe the 
+    /// domain separated by a backslash. (e.g. "DOMAIN\myuser")</param>
+    /// <param name="user">Output argument containing the user.</param>
+    /// <param name="domain">Output string containg the domain if specified; otherwise <see cref="DEFAULT_DOMAIN"/>.</param>
+    private static void SplitUserAndDomain(string input, out string user, out string domain)
     {
-      _logger.LogError(ex, "Error occurred while downloading file from URL: {0}", url);
+      if (input == null)
+        throw new ArgumentNullException("input");
 
-      OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
-      OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
-      return null;
+      if (input.Contains(DEVIDER_USERDOMAIN))
+      {
+        var userInfo = input.Split(DEVIDER_USERDOMAIN.ToCharArray());
+        domain = userInfo[0];
+        user = userInfo[1];
+      }
+      else
+      {
+        user = input;
+        domain = DEFAULT_DOMAIN;
+      }
     }
-  }
 
-  #endregion Private Methods
-
-  #region Public Methods
-
-  /// <summary>
-  /// Process a single zip file
-  /// </summary>
-  /// <param name="filePath"></param>
-  public void ProcessSingleZipFile(string filePath)
-  {
-    if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
+    /// <summary>
+    /// Get the file from the production.archive WebService
+    /// </summary>
+    /// <param name="url">URL of the production.archive WebService</param>
+    /// <param name="archive">Name of the archive</param>
+    /// <param name="docid">DocID to get</param>
+    /// <returns>MemoryStream of the file</returns>
+    private byte[]? GetFileFromUrl(string url, string archive, string docid, ref string compId)
     {
       try
       {
-        var fileInfo = new FileInfo(filePath);
-        _logger.LogInformation($"Processing single zip file: {filePath}");
-        ProcessZipFile(fileInfo);
+        byte[] result;
+        var buffer = new byte[4096];
+
+        var wr = WebRequest.Create(String.Format(url, archive, docid));
+
+        // Disable caching
+        var noCachePolicy = new HttpRequestCachePolicy(HttpRequestCacheLevel.NoCacheNoStore);
+        wr.CachePolicy = noCachePolicy;
+
+        using (var response = wr.GetResponse())
+        {
+          compId = response.Headers["X-compId"]!;
+          using (var responseStream = response.GetResponseStream())
+          {
+            using (var memoryStream = new MemoryStream())
+            {
+              var count = 0;
+              do
+              {
+                if (responseStream != null)
+                {
+                  count = responseStream.Read(buffer, 0, buffer.Length);
+                  memoryStream.Write(buffer, 0, count);
+                }
+
+              } while (count != 0);
+
+              result = memoryStream.ToArray();
+            }
+          }
+        }
+
+        _logger.LogInformation("File downloaded successfully from URL: {0}", url);
+
+        return result;
       }
       catch (Exception ex)
       {
-        _logger.LogError($"Error processing single zip file: {filePath}. Exception: {ex}");
+        _logger.LogError(ex, "Error occurred while downloading file from URL: {0}", url);
+
+        OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
+        OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docid, new Exception(String.Format(Localization.Resources.Error_NoFileFromIxar, docid) + NEW_LINE, ex)));
+        return null;
+      }
+    }
+
+    #endregion Private Methods
+
+    #region Public Methods
+
+    /// <summary>
+    /// Process a single zip file
+    /// </summary>
+    /// <param name="filePath"></param>
+    public void ProcessSingleZipFile(string filePath)
+    {
+      if ((_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError == false)
+      {
+        try
+        {
+          var fileInfo = new FileInfo(filePath);
+          _logger.LogInformation($"Processing single zip file: {filePath}");
+          ProcessZipFile(fileInfo);
+        }
+        catch (Exception ex)
+        {
+          _logger.LogError($"Error processing single zip file: {filePath}. Exception: {ex}");
+          if (OnErrorOccurred != null)
+            OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
+
+          if (OnDisplayErrorOccurred != null)
+            OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
+
+          HasErrorOccurred = true;
+        }
+      }
+    }
+
+    /// <summary>
+    /// Restore from ProductionArchive
+    /// </summary>
+    public void StartProductionArchiveThread()
+    {
+      _threadCulture = Thread.CurrentThread.CurrentUICulture.ToString();
+      _logger.LogInformation("Starting production archive thread");
+
+      _workers = new BackgroundWorker();
+      _workers.WorkerReportsProgress = true;
+      _workers.WorkerSupportsCancellation = true;
+      _workers.DoWork += (ProductionArchiveWorkers_DoWork);
+      _workers.RunWorkerCompleted += (ProductionArchiveWorkers_RunWorkerCompleted);
+      _workers.ProgressChanged += (ProductionArchiveWorkers_ProgressChanged);
+      _workers.RunWorkerAsync();
+
+      if (OnThreadStarted != null)
+        OnThreadStarted(this, null!);
+    }
+
+    /// <summary>
+    /// Starts the Background worker thread
+    /// </summary>
+    public void StartThread()
+    {
+      //Check if ProcessedPath starts with ImportPath
+      if (_restOptions.ProcessedPath.StartsWith(_restOptions.ImportPath, StringComparison.OrdinalIgnoreCase))
+      {
+        _logger.LogError("ProcessedPath is part of ImportPath");
+        throw new Exception(Localization.Resources.Error_ProcessedPathPartofImportPath);
+      }
+
+      _threadCulture = Thread.CurrentThread.CurrentUICulture.ToString();
+      _logger.LogInformation("Starting background worker thread");
+
+      _workers = new BackgroundWorker();
+      _workers.WorkerReportsProgress = true;
+      _workers.WorkerSupportsCancellation = true;
+      _workers.DoWork += (Workers_DoWork);
+      _workers.RunWorkerCompleted += (Workers_RunWorkerCompleted);
+      _workers.ProgressChanged += (Workers_ProgressChanged);
+      _workers.RunWorkerAsync();
+
+      if (OnThreadStarted != null)
+        OnThreadStarted(this, null!);
+    }
+
+    /// <summary>
+    /// Stops the running thread
+    /// </summary>
+    public void StopThread()
+    {
+      if (_workers != null)
+      {
+        _logger.LogInformation("Stopping the running thread");
+        _workers.CancelAsync();
+      }
+    }
+
+    /// <summary>
+    /// Scan the root directory for importable files
+    /// </summary>
+    /// <param name="startDirectory">Path to the start directory</param>
+    public void ScanRootDirectory(string startDirectory)
+    {
+      if (_workers is { CancellationPending: true })
+        return;
+
+      if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
+      {
+        _workers!.CancelAsync();
+        return;
+      }
+
+      try
+      {
+        DirectoryInfo dI = new DirectoryInfo(startDirectory);
+        _logger.LogInformation($"Scanning root directory: {startDirectory}");
+
+        foreach (var dir in dI.GetDirectories())
+        {
+          ScanDir(dir);
+        }
+
+        if (_workers is { CancellationPending: true })
+          return;
+
+        // Process the current directory
+        switch (CheckZipOrXml(dI))
+        {
+          case 0:
+            // Nothing to Process
+            break;
+          case 1:
+            // XML to Process
+            ProcessXmlDir(dI);
+            break;
+          case 2:
+            // Zip to Process
+            ProcessZIPDir(dI);
+            break;
+        }
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error scanning root directory: {startDirectory}. Exception: {ex}");
         if (OnErrorOccurred != null)
-          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
+          OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
 
         if (OnDisplayErrorOccurred != null)
-          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + filePath + NEW_LINE, ex)));
+          OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
 
         HasErrorOccurred = true;
       }
     }
-  }
 
-  /// <summary>
-  /// Restore from ProductionArchive
-  /// </summary>
-  public void StartProductionArchiveThread()
-  {
-    _threadCulture = Thread.CurrentThread.CurrentUICulture.ToString();
-    _logger.LogInformation("Starting production archive thread");
-
-    _workers = new BackgroundWorker();
-    _workers.WorkerReportsProgress = true;
-    _workers.WorkerSupportsCancellation = true;
-    _workers.DoWork += (ProductionArchiveWorkers_DoWork);
-    _workers.RunWorkerCompleted += (ProductionArchiveWorkers_RunWorkerCompleted);
-    _workers.ProgressChanged += (ProductionArchiveWorkers_ProgressChanged);
-    _workers.RunWorkerAsync();
-
-      if (OnThreadStarted != null)
-        OnThreadStarted(this, null!);
-    }
-
-  /// <summary>
-  /// Starts the Background worker thread
-  /// </summary>
-  public void StartThread()
-  {
-    //Check if ProcessedPath starts with ImportPath
-    if (_restOptions.ProcessedPath.StartsWith(_restOptions.ImportPath, StringComparison.OrdinalIgnoreCase))
+    /// <summary>
+    /// Delete a Single zip file
+    /// </summary>
+    /// <param name="fileName">fullpath to the file to delete</param>
+    /// <returns>true if delete successfully</returns>
+    public bool DeleteZipFile(string fileName)
     {
-      _logger.LogError("ProcessedPath is part of ImportPath");
-      throw new Exception(Localization.Resources.Error_ProcessedPathPartofImportPath);
-    }
-
-    _threadCulture = Thread.CurrentThread.CurrentUICulture.ToString();
-    _logger.LogInformation("Starting background worker thread");
-
-    _workers = new BackgroundWorker();
-    _workers.WorkerReportsProgress = true;
-    _workers.WorkerSupportsCancellation = true;
-    _workers.DoWork += (Workers_DoWork);
-    _workers.RunWorkerCompleted += (Workers_RunWorkerCompleted);
-    _workers.ProgressChanged += (Workers_ProgressChanged);
-    _workers.RunWorkerAsync();
-
-      if (OnThreadStarted != null)
-        OnThreadStarted(this, null!);
-    }
-
-  /// <summary>
-  /// Stops the running thread
-  /// </summary>
-  public void StopThread()
-  {
-    if (_workers != null)
-    {
-      _logger.LogInformation("Stopping the running thread");
-      _workers.CancelAsync();
-    }
-  }
-
-  /// <summary>
-  /// Scan the root directory for importable files
-  /// </summary>
-  /// <param name="startDirectory">Path to the start directory</param>
-  public void ScanRootDirectory(string startDirectory)
-  {
-    if (_workers is { CancellationPending: true })
-      return;
-
-    if (!(_restOptions.AbortOnError && HasErrorOccurred == false) || _restOptions.AbortOnError)
-    {
-      _workers!.CancelAsync();
-      return;
-    }
-
-    try
-    {
-      DirectoryInfo dI = new DirectoryInfo(startDirectory);
-      _logger.LogInformation($"Scanning root directory: {startDirectory}");
-
-      foreach (var dir in dI.GetDirectories())
+      // Deletes a single Zip-File.  
+      try
       {
-        ScanDir(dir);
+        var file = new FileInfo(fileName);
+        if (file.Exists && !file.IsReadOnly)
+        {
+          file.Delete();
+          _logger.LogInformation($"Deleted zip file: {fileName}");
+          return true;
+        }
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error deleting zip file: {fileName}. Exception: {ex}");
+        return false;
       }
 
-      if (_workers is { CancellationPending: true })
-        return;
-
-      // Process the current directory
-      switch (CheckZipOrXml(dI))
-      {
-        case 0:
-          // Nothing to Process
-          break;
-        case 1:
-          // XML to Process
-          ProcessXmlDir(dI);
-          break;
-        case 2:
-          // Zip to Process
-          ProcessZIPDir(dI);
-          break;
-      }
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError($"Error scanning root directory: {startDirectory}. Exception: {ex}");
-      if (OnErrorOccurred != null)
-        OnErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-
-      if (OnDisplayErrorOccurred != null)
-        OnDisplayErrorOccurred(this, new ErrorOccurredAventArgs<Exception>(new Exception(Localization.Resources.Error_FilePath + startDirectory + NEW_LINE, ex)));
-
-      HasErrorOccurred = true;
-    }
-  }
-
-  /// <summary>
-  /// Delete a Single zip file
-  /// </summary>
-  /// <param name="fileName">fullpath to the file to delete</param>
-  /// <returns>true if delete successfully</returns>
-  public bool DeleteZipFile(string fileName)
-  {
-    // Deletes a single Zip-File.  
-    try
-    {
-      var file = new FileInfo(fileName);
-      if (file.Exists && !file.IsReadOnly)
-      {
-        file.Delete();
-        _logger.LogInformation($"Deleted zip file: {fileName}");
-        return true;
-      }
-    }
-    catch (Exception ex)
-    {
-      _logger.LogError($"Error deleting zip file: {fileName}. Exception: {ex}");
       return false;
     }
 
-    return false;
-  }
-
-  /// <summary>
-  /// Executes the production archive restore process.
-  /// </summary>
-  public void ExecuteProductionArchiveRestore()
-  {
-    var lastDocId = String.Empty;
-
-    try
+    /// <summary>
+    /// Executes the production archive restore process.
+    /// </summary>
+    public void ExecuteProductionArchiveRestore()
     {
-      foreach (var docId in _listDocId!)
+      var lastDocId = String.Empty;
+
+      try
       {
-        lastDocId = docId;
+        foreach (var docId in _listDocId!)
+        {
+          lastDocId = docId;
 
           // Get the file from production archive.
           var compId = String.Empty;
           var file = GetFileFromUrl(_ixarRestorePoint!, _ixarArchiveName!, docId, ref compId);
 
-        if (file != null)
-        {
-          switch (Path.GetExtension(compId)?.ToUpper())
+          if (file != null)
           {
-            case EXTENSION_ZIP:
-              ProcessZipFile(file, docId);
-              break;
+            switch (Path.GetExtension(compId)?.ToUpper())
+            {
+              case EXTENSION_ZIP:
+                ProcessZipFile(file, docId);
+                break;
 
-            case EXTENSION_XML:
-              ProcessXmlPartFile(file, docId, compId);
-              break;
+              case EXTENSION_XML:
+                ProcessXmlPartFile(file, docId, compId);
+                break;
 
-            default:
-              _logger.LogWarning($"Unsupported file type for docId: {docId}");
-              OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
-              OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
-              break;
+              default:
+                _logger.LogWarning($"Unsupported file type for docId: {docId}");
+                OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
+                OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(docId, new Exception(Localization.Resources.Error_FileTypeNotSupported)));
+                break;
+            }
           }
         }
       }
+      catch (Exception ex)
+      {
+        _logger.LogError($"Error executing production archive restore for docId: {lastDocId}. Exception: {ex}");
+        OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
+        OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
+      }
     }
-    catch (Exception ex)
-    {
-      _logger.LogError($"Error executing production archive restore for docId: {lastDocId}. Exception: {ex}");
-      OnErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
-      OnDisplayErrorOccurred?.Invoke(this, new ErrorOccurredAventArgs<Exception>(lastDocId, ex));
-    }
+
+    #endregion Public Methods
   }
-
-  #endregion Public Methods
-
 }
-

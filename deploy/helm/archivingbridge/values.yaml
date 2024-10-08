@@ -86,12 +86,6 @@ export:
     - module: portal
       name: Portal_Registration
       bci_only: True
-    - module: parttrace
-      name: parttrace-admin
-      bci_only: True
-    - module: parttrace
-      name: PartQuality-Admin
-      bci_only: True
     - module: mat
       name: MaterialManagement_User
       bci_only: True
@@ -116,6 +110,10 @@ export:
     - module: paco
       secret_name: paco-client-secret
       user_key: PACO_CLIENT_ID
+    - module: parttrace
+      secret_name: parttrace-client-secret
+      user_key: parttrace_CLIENT_ID
+
 
 deployments:
   archivingbridge-service:
@@ -177,6 +175,10 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
 
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientId: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__Scopes__0: "aud:$(parttrace_CLIENT_ID)"
+
       NEXEED_ARCHIVINGBRIDGE_TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       
       NEXEED_ARCHIVINGBRIDGE_AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
@@ -185,6 +187,7 @@ deployments:
       - archivingbridge-client-secret
       - monitoring-secrets
       - data-source-secret-ab
+      - parttrace-client-secret
     envSecretKeys:
       - variable: MessageQueue__UserName
         secretName: rabbitmq-secret

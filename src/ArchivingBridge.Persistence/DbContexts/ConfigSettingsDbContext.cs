@@ -24,7 +24,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
       if (DatabaseCreationContext.DatabaseType == DatasourceTypes.ORACLE)
       {
         var cnn = Database.GetDbConnection();
-        Console.WriteLine("====connection===="+cnn.ConnectionString);
         if (cnn.State != System.Data.ConnectionState.Open)
         {
           cnn.Open();
@@ -72,7 +71,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
         entity.Property(e => e.ModuleConfig)
           .HasColumnName("MODULECONFIG")
           .HasMaxLength(400)
-          .IsRequired(false);         
+          .IsRequired(false);
 
         entity.Property(e => e.ConfigData)
           .HasColumnName("CONFIGDATA")
@@ -93,7 +92,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts
 
         entity.HasIndex(e => new { e.TenantId, e.ModuleId, e.ModuleConfig }, "IX_ConfigSettings")
         .IsUnique();
-        
+
       });
 
       OnModelCreatingPartial(modelBuilder);

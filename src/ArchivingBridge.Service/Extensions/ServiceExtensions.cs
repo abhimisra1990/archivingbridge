@@ -91,7 +91,7 @@ public static class ServiceExtensions
       });
     });
 
-     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       app.UseSwaggerUI(c =>
       {

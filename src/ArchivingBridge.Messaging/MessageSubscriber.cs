@@ -42,7 +42,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
   private async Task SubscribeMessageReceivedEvents()
   {
-    Console.WriteLine("In SubscribeMessageReceivedEvents...");
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
 
     _importCompleteSubscriber.MessageReceived += ImportCompleteNotificationHandler;
@@ -68,7 +67,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 
   private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
-    Console.WriteLine("ExportRequestMessageHandler : started...");
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
     _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
