@@ -1,20 +1,20 @@
 ﻿DECLARE
     CURSOR c_table_data IS
         SELECT
-            Identifier,
-            ConfigKey,
-            ContentId,
-            ContentData,
-            ContentMetaInfo,
-            ContentType,
-            ContentHash,
-            ArchivingState,
-            ArchivingDate,
-            LastChanged,
-            RetryCount,
-            LastMessage,
-            BundleId,
-            CustomData
+            "Identifier",
+            "ConfigKey",
+            "ContentId",
+            "ContentData",
+            "ContentMetaInfo",
+            "ContentType",
+            "ContentHash",
+            "ArchivingState",
+            "ArchivingDate",
+            "LastChanged",
+            "RetryCount",
+            "LastMessage",
+            "BundleId",
+            "CustomData"
         FROM OLD_ABR_EXP_BUFFER;
     
     TYPE t_tableData IS TABLE OF OLD_ABR_EXP_BUFFER%ROWTYPE;

@@ -1,9 +1,9 @@
 ﻿DECLARE
     CURSOR c_table_data IS
         SELECT
-            ExportItemId,
-            CreatedDate,
-            InstanceId
+            "ExportItemId",
+            "CreatedDate",
+            "InstanceId"
         FROM OLD_ABR_EXP_TRANSACTIONS;
     
     TYPE t_tableData IS TABLE OF OLD_ABR_EXP_TRANSACTIONS%ROWTYPE;
