@@ -1,7 +1,6 @@
 ﻿using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Extensions;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -30,7 +29,7 @@ public class ProdArchiveExtensionsTests
     // Register a mock IDatasourceConfig to satisfy the dependency
     services.AddSingleton(Mock.Of<IDatasourceConfig>());
 
-    services.AddSingleton(Mock.Of<IDelayProvider>());
+    //services.AddSingleton(Mock.Of<IDelayProvider>());
 
     // Act
     services.AddProductionArchiveAdapter();

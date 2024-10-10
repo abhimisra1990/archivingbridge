@@ -7,7 +7,6 @@ using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuratio
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Moq;
@@ -20,7 +19,7 @@ public class ProductionArchiveAdapterTests
   private Mock<IMediator>? _mediatorMock;
   private Mock<ILogger<ProductionArchiveAdapter>>? _loggerMock;
   private ProductionArchiveAdapter? _productionArchiveAdapter;
-  private Mock<IDelayProvider>? _delayProviderMock;
+  //private Mock<IDelayProvider>? _delayProviderMock;
 
   [TestInitialize]
   public void Setup()
@@ -28,15 +27,14 @@ public class ProductionArchiveAdapterTests
     _loggerMock = new Mock<ILogger<ProductionArchiveAdapter>>();
     _mediatorMock = new Mock<IMediator>();
     _loggerMock = new Mock<ILogger<ProductionArchiveAdapter>>();
-    _delayProviderMock = new Mock<IDelayProvider>();
+    //_delayProviderMock = new Mock<IDelayProvider>();
 
     // Setup the delay provider to do nothing on Sleep
-    _delayProviderMock.Setup(dp => dp.SleepAsync(It.IsAny<int>())).Callback<int>((_) => { /* Do nothing */ });
+    //_delayProviderMock.Setup(dp => dp.SleepAsync(It.IsAny<int>())).Callback<int>((_) => { /* Do nothing */ });
 
     _productionArchiveAdapter = new ProductionArchiveAdapter(
         _loggerMock.Object,
-        _mediatorMock.Object,
-        _delayProviderMock.Object
+        _mediatorMock.Object
     );
   }
 
@@ -69,7 +67,7 @@ public class ProductionArchiveAdapterTests
 
     // Assert
     Assert.IsTrue(result);
-    _delayProviderMock?.Verify(dp => dp.SleepAsync(It.IsAny<int>()), Times.AtLeastOnce);
+    //_delayProviderMock?.Verify(dp => dp.SleepAsync(It.IsAny<int>()), Times.AtLeastOnce);
 
   }
 
@@ -160,7 +158,7 @@ public class ProductionArchiveAdapterTests
 
     // Assert
     _mediatorMock?.Verify(m => m.Send(It.IsAny<ExportBundleRequest>(), It.IsAny<CancellationToken>()), Times.Once);
-    _delayProviderMock?.Verify(d => d.SleepAsync(It.IsAny<int>()), Times.Never);
+    //_delayProviderMock?.Verify(d => d.SleepAsync(It.IsAny<int>()), Times.Never);
   }
 
   [TestMethod]

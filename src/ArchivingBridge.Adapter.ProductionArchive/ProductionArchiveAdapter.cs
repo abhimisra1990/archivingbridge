@@ -8,7 +8,6 @@ using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
@@ -49,7 +48,6 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   private readonly List<ExportDataRecord> _records = new List<ExportDataRecord>();
   private readonly object _bundleLockObj = new object();
   private int _reenterCopyProcessCount = 0;
-  private readonly IDelayProvider _delayProvider;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="ProductionArchiveAdapter"/> class.
@@ -57,11 +55,10 @@ public class ProductionArchiveAdapter : IArchivingAdapter
   /// <param name="logger">The logger.</param>
   /// <param name="mediator">The mediator.</param>
   /// <param name="delayProvider">The delay provider.</param>
-  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator, IDelayProvider delayProvider)
+  public ProductionArchiveAdapter(ILogger<ProductionArchiveAdapter> logger, IMediator mediator)
   {
     _logger = logger;
     _mediator = mediator;
-    _delayProvider = delayProvider;
   }
 
   /// <summary>
@@ -105,7 +102,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     _running = true;
 
-    _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator, _delayProvider);
+    _metadataExtractor = new MetadataExtractor(prodArchiveCfg, _logger, _mediator);
 
     _logger.LogInformation("MetadataExtractor successfully initialized.");
 
@@ -143,7 +140,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
         }
 
         Task.Run(() => ProcessRecords(records));
-        _delayProvider.SleepAsync(SleepTimeProcessing);
+        Thread.Sleep(SleepTimeProcessing);
         continue;
       }
 
@@ -224,7 +221,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     if (_metadataExtractor != null)
     {
       _logger.LogInformation($"{exportRecords.Length} items to be archived into production archive in this chunk.");
-      _metadataExtractor.ProcessRecordItems(exportRecords).GetAwaiter().GetResult();
+      _metadataExtractor.ProcessRecordItems(exportRecords);
     }
     else
     {
@@ -266,7 +263,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
 
     var exportDataBundles = await _mediator.Send(exportBundleRequest);
 
-    await ProcessExportDataBundles(exportDataBundles);
+    ProcessExportDataBundles(exportDataBundles);
 
     lock (_bundleLockObj)
     {
@@ -274,7 +271,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
   }
 
-  private async Task ProcessExportDataBundles(List<ExportDataBundle> exportDataBundles)
+  private void ProcessExportDataBundles(List<ExportDataBundle> exportDataBundles)
   {
     if (exportDataBundles?.Any() == true)
     {
@@ -285,7 +282,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     else
     {
-      await _delayProvider.SleepAsync(SleepTimeReenterProcess);
+      Thread.Sleep(SleepTimeReenterProcess);
     }
   }
 }

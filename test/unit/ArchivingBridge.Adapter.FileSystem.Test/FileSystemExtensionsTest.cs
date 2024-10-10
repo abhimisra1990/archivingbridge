@@ -2,7 +2,6 @@
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Adapter.FileSystem.Shared.Configuration;
-using Bosch.Nexeed.ArchivingBridge.Shared;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -46,7 +45,7 @@ namespace ArchivingBridge.Adapter.FileSystem.Test
       // Register a mock IDatasourceConfig to satisfy the dependency
       services.AddSingleton(Mock.Of<IDatasourceConfig>());
 
-      services.AddSingleton(Mock.Of<IDelayProvider>());
+      //services.AddSingleton(Mock.Of<IDelayProvider>());
 
       // Act
       services.AddFileSystemAdapter();
