@@ -1,6 +1,5 @@
 ﻿using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
-using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.RuntimeLogger;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -20,10 +19,18 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     }
 
     [HttpPost("setLogLevel")]
-    public IActionResult SetLogLevel([FromQuery] LogLevel logLevel)
+    public IActionResult SetLogLevel([FromQuery] string logLevel)
     {
-      _logger.Enable(logLevel);
-      return Ok($"Log level set to {logLevel}");
+      if (Enum.TryParse(typeof(LogLevel), logLevel, true, out var parsedLogLevel))
+      {
+        var logLevelEnum = (LogLevel)parsedLogLevel;
+        _logger.Enable(logLevelEnum);
+        return Ok($"Log level set to {logLevelEnum}");
+      }
+      else
+      {
+        return BadRequest($"Invalid log level: {logLevel}. Please use one of the following: Trace, Debug, Information, Warning, Error, Critical, None.");
+      }
     }
 
     [HttpGet("TestLogs")]
