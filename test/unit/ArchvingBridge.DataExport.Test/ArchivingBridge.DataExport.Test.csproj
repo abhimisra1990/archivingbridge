@@ -41,6 +41,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\ArchivingBridge.DataExport\ArchivingBridge.DataExport.csproj" />
+    <ProjectReference Include="..\..\..\src\ArchivingBridge.Persistence\ArchivingBridge.Persistence.csproj" />
   </ItemGroup>
 
   <ItemGroup>

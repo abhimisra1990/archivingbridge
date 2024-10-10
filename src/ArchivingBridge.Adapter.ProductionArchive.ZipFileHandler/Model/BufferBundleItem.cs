@@ -46,9 +46,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// Initializes a new instance of the <see cref="BufferBundleItem" /> class.
     /// </summary>
     /// <param name="identifier">The identifier.</param>
-    public BufferBundleItem(Guid identifier = new Guid())
+    public BufferBundleItem()
     {
-      Identifier = identifier;
+      Identifier = Guid.NewGuid();
     }
 
     #endregion Constructor(s)
@@ -63,6 +63,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
     /// The name of the bundle.
     /// </value>
     [JsonPropertyName("bundleName")]
-    public string BundleName { get; set; }
+    public string BundleName { get; set; } = string.Empty;
   }
 }

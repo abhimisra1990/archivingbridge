@@ -12,6 +12,7 @@ using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -36,14 +37,17 @@ public static class MessagingExtensions
     return services;
   }
 
-  public static void SetId(this ICorrelationIdAccessor obj, string id)
+  public static void SetId(this ICorrelationIdAccessor obj, string id, ILogger logger)
   {
     try
     {
       obj.CorrelationId = id;
     }
-    catch
-    { }
+    catch(Exception ex) 
+    {
+      logger.LogError($"Something went wrong when setting CorrelationId in MessagingExtension | {ex}");
+      throw;
+    }
   }
 
 
@@ -71,7 +75,7 @@ public static class MessagingExtensions
 
       services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
 
-      services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>()!);
 
       services.AddSingleton<ICertificateProvider, CertificateProvider>();
       //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));

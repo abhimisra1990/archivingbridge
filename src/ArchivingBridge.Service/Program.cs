@@ -85,7 +85,7 @@ if (!migrateOnly)
   builder.Services.AddCorrelationIdAccessor(builder.Configuration);
   builder.Services.AddHttpContextAccessor();
 
-  string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0");
+  string defaultTenantNo = builder.Configuration.GetValue<string>(DefaultTenantConfig.CONFIG_KEY + ":Tenant0")!;
   builder.Services.Configure<DefaultTenantConfig>(t =>
   {
     t.Tenant0 = defaultTenantNo;

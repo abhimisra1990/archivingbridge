@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
@@ -10,6 +11,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle;
 
 #region CustomConfigSettingsDbContext
 
+[ExcludeFromCodeCoverage]
 public class CustomConfigSettingsDbContext : ConfigSettingsDbContext
 {
   internal const string CONN_STRING = @"noConnectionString";

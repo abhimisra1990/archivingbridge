@@ -21,7 +21,6 @@ public class FileSystemAdapter : IArchivingAdapter
 
   private readonly IMediator _mediator;
   private readonly ILogger<FileSystemAdapter> _logger;
-  private readonly ILoggerFactory _loggerFactory;
 
   private Guid? _configKey;
   private readonly Queue<ExportNotification> _exportNotifications = new();
@@ -38,11 +37,10 @@ public class FileSystemAdapter : IArchivingAdapter
   /// <param name="logger">The logger.</param>
   /// <param name="mediator">The mediator.</param>
   /// <param name="loggerFactory">The logger factory.</param>
-  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator, ILoggerFactory loggerFactory)
+  public FileSystemAdapter(ILogger<FileSystemAdapter> logger, IMediator mediator)
   {
     _logger = logger;
     _mediator = mediator;
-    _loggerFactory = loggerFactory;
   }
 
   /// <inheritdoc />
@@ -131,13 +129,14 @@ public class FileSystemAdapter : IArchivingAdapter
           item = _exportNotifications.Dequeue();
         }
 
-        CollectItem(item);
+        CollectItem(item).GetAwaiter().GetResult();
       }
       catch (Exception ex)
       {
         _logger.LogError(ex, "Error occurred while processing the  WorkOff queue.");
       }
     }
+    _logger.LogInformation("Archiving queue processing stopped!");
   }
 
   /// <summary>

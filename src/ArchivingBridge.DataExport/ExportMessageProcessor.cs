@@ -233,6 +233,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
 
     finalRes.ErrorCode = accepted ? ResponseCodes.Accepted : ResponseCodes.ArchivingExportRequest.NotInitialized;
 
+    await Task.CompletedTask;
     return finalRes;
   }
 
