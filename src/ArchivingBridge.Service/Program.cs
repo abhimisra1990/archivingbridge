@@ -6,6 +6,7 @@ using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.OpenId.Macma;
+using Bosch.Foundation.SCS.PortalRegistration;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
@@ -20,7 +21,6 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
-using Bosch.Foundation.SCS.PortalRegistration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,18 +28,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 
 
-//Add configuration from appsettings and environment variables
-builder.Configuration.AddCommonConfiguration();
-AddPortalConfiguration(builder.Configuration);
-
 if (builder.Environment.IsDevelopment())
 {
   builder.Logging.AddConsole();
 }
 else
 {
+  //Add configuration from appsettings and environment variables
+  builder.Configuration.AddCommonConfiguration();
   builder.Logging.AddNiasJsonLogging();
 }
+AddPortalConfiguration(builder.Configuration);
 
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
@@ -129,7 +128,7 @@ if (!migrateOnly)
   builder.Services.AddMessaging(builder.Configuration);
 }
 
- 
+
 var app = builder.Build();
 var logger = app.Logger;
 logger.LogLifeCycle(LifeCycleLogExtensions.LifeCycleEvents.INITIALIZATION, $"Starting {nameof(Bosch.Nexeed.ArchivingBridge).ToUpperInvariant()}.");
