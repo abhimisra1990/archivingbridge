@@ -1,0 +1,482 @@
+{
+	"info": {
+		"_postman_id": "f571adc4-c295-4526-a86d-a866d326a046",
+		"name": "Archive Bridge Dev Server",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authorization",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.environment.set('access_token',pm.response.json().access_token)"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "fb5d8803-e45e-4874-80c8-982c72c53951",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u openid",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials"
+						},
+						{
+							"key": "client_id",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u"
+						},
+						{
+							"key": "client_secret",
+							"value": "fb5d8803-e45e-4874-80c8-982c72c53951"
+						},
+						{
+							"key": "scope",
+							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identifier\": \"9ae3fc39-f9c4-4723-a778-3a9a503f2559\",\r\n  \"moduleId\": \"test-client6\",\r\n  \"adapterType\": \"filesystem\",\r\n  \"tenantId\": \"7311EA8C-5D48-43FE-ACF9-980EEDF24B6C\",\r\n  \"settings\": {\r\n    \"contentFormat\": {\r\n      \"schema\": {\r\n        \"type\": \"object\",\r\n        \"properties\": {\r\n          \"uniquepart_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"order_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_attribute\": {\r\n            \"type\": \"integer\"\r\n          },\r\n          \"type_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"type_variant\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_state\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"batch\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknown_proc_no\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknownlocation\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_class\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"release\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lotid\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"package_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"packaging_result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"product\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"progress_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"working_code\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"hash_code\": {\r\n            \"type\": \"string\"\r\n          }\r\n        },\r\n        \"required\": [\r\n          \"uniquepart_id\",\r\n          \"result_date\",\r\n          \"progress_date\"\r\n        ]\r\n      },\r\n      \"validationEnabled\": true\r\n    },\r\n    \"module\": {\r\n      \"url\": \"https://fe0vmc3136.de.bosch.com/archiving-api/v1/{tenantId}/filedownload/{id}\",\r\n      \"clientName\": \"qdab_client\",\r\n      \"validateHash\": true,\r\n      \"maxWorkers\": 5,\r\n      \"downloadRetryCount\": 3,\r\n      \"downloadRetryDelayMs\": 10000\r\n    },\r\n    \"adapter\": {\r\n      \"name\": \"filesystem\",\r\n      \"exportWorkers\": 1,\r\n      \"pathPattern\": \"{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}\",\r\n      \"archiveRootPath\": \"/smb_mount/ArchivingBridgeLocal\",\r\n      \"tempDataPath\": \"/smb_mount/ABTempFilePath\",\r\n      \"uniqueIdentifierPropertyName\": \"uniquepart_id\",\r\n      \"uniqueDatePropertyName\": \"progress_date\",\r\n      \"archiveRouteParameters\": {\r\n        \"plant\": \"Plant1\",\r\n        \"product\": \"product1\"\r\n      },\r\n      \"uiInformation\": {\r\n        \"title\": \"ABS8\",\r\n        \"description\": \"Long Term Archive\"\r\n      }\r\n    }\r\n  }\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/{identifier}",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.sendRequest({\r",
+							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
+							"    method: 'POST',\r",
+							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
+							"    body: {\r",
+							"        mode: 'urlencoded',\r",
+							"        urlencoded: [\r",
+							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
+							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
+							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"          \r",
+							"        ]\r",
+							"    }\r",
+							"}, function (err, res) {\r",
+							"    var jsonData = res.json();\r",
+							"    if(jsonData.access_token) {\r",
+							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
+							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
+							"        console.log('access_token', jsonData.access_token)\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"9ae3fc39-f9c4-4723-a778-3a9a503f2559"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/{identifier}/{section}",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.sendRequest({\r",
+							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
+							"    method: 'POST',\r",
+							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
+							"    body: {\r",
+							"        mode: 'urlencoded',\r",
+							"        urlencoded: [\r",
+							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
+							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
+							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"          \r",
+							"        ]\r",
+							"    }\r",
+							"}, function (err, res) {\r",
+							"    var jsonData = res.json();\r",
+							"    if(jsonData.access_token) {\r",
+							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
+							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
+							"        console.log('access_token', jsonData.access_token)\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559/module",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"9ae3fc39-f9c4-4723-a778-3a9a503f2559",
+						"module"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/{identifier}/{section}",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {
+					"content-type": true
+				}
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "default"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identifier\": \"9ae3fc39-f9c4-4723-a778-3a9a503f2559\",\r\n    \"moduleId\": \"test-client6\",\r\n    \"adapterType\": \"filesystem\",\r\n    \"tenantId\": \"7311ea8c-5d48-43fe-acf9-980eedf24b6c\",\r\n    \"settings\": {\r\n        \"contentFormat\": {\r\n            \"schema\": {\r\n                \"type\": \"object\",\r\n                \"properties\": {\r\n                    \"uniquepart_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"serial_number\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"serial_number_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"order_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"part_attribute\": {\r\n                        \"type\": \"integer\"\r\n                    },\r\n                    \"type_number\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"type_variant\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"result_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"result_state\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"batch\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lastknown_proc_no\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lastknownlocation\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"part_class\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"release\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lotid\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"package_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"packaging_result_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"product\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"progress_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"working_code\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"hash_code\": {\r\n                        \"type\": \"string\"\r\n                    }\r\n                },\r\n                \"required\": [\r\n                    \"uniquepart_id\",\r\n                    \"result_date\",\r\n                    \"progress_date\"\r\n                ]\r\n            },\r\n            \"validationEnabled\": true\r\n        },\r\n        \"module\": {\r\n            \"url\": \"https://fe0vmc3136.de.bosch.com/archiving-api/v1/{tenantId}/filedownload/{id}\",\r\n            \"clientName\": \"qdab_client\",\r\n            \"validateHash\": true,\r\n            \"maxWorkers\": 9,\r\n            \"downloadRetryCount\": 3,\r\n            \"downloadRetryDelayMs\": 10000\r\n        },\r\n        \"adapter\": {\r\n            \"name\": \"filesystem\",\r\n            \"exportWorkers\": 1,\r\n            \"pathPattern\": \"{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}\",\r\n            \"archiveRootPath\": \"/smb_mount/ArchivingBridgeLocal\",\r\n            \"tempDataPath\": \"/smb_mount/ABTempFilePath\",\r\n            \"uniqueIdentifierPropertyName\": \"uniquepart_id\",\r\n            \"uniqueDatePropertyName\": \"progress_date\",\r\n            \"archiveRouteParameters\": {\r\n                \"plant\": \"Plant1\",\r\n                \"product\": \"product1\"\r\n            },\r\n            \"uiInformation\": {\r\n                \"title\": \"ABS8\",\r\n                \"description\": \"Long Term Archive\"\r\n            }\r\n        }\r\n    }\r\n}"
+				},
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"9ae3fc39-f9c4-4723-a778-3a9a503f2559"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/{identifier}",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify Delete method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"9ae3fc39-f9c4-4723-a778-3a9a503f2559"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
