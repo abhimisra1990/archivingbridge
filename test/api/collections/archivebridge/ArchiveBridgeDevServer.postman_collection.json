@@ -1,7 +1,7 @@
 {
 	"info": {
 		"_postman_id": "f571adc4-c295-4526-a86d-a866d326a046",
-		"name": "Archive Bridge Dev Server",
+		"name": "ArchiveBridgeDevServer",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -101,6 +101,22 @@
 		},
 		{
 			"name": "config",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"pm.test(\"response body should return identifier\", function () {\r",
+							"    pm.expect(pm.response.text()).to.include(\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\");\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
 			"request": {
 				"auth": {
 					"type": "bearer",
@@ -180,6 +196,22 @@
 					"listen": "test",
 					"script": {
 						"exec": [
+							"pm.test(\"mandatory string fields should exist\", function () {\r",
+							"    pm.expect(pm.response.text()).to.include(\"identifier\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"moduleId\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"adapterType\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"tenantId\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"settings\");\r",
+							"\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Mandatory string fields value should exist  \", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.identifier).to.eql(\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\");\r",
+							"    pm.expect(jsonData.moduleId).to.eql(\"test-client6\");\r",
+							"    pm.expect(jsonData.adapterType).to.eql(\"filesystem\");\r",
+							"   \r",
+							"});\r",
 							"\r",
 							"pm.test('Verify GET method Status code is 200', function () {\r",
 							"    pm.response.to.have.status(200);\r",
@@ -275,6 +307,14 @@
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
+							"pm.test(\"Verify response data is getting as per expection  \", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.clientName).to.eql(\"qdab_client\");\r",
+							"    pm.expect(jsonData.validateHash).to.eql(true);\r",
+							"    pm.expect(jsonData.maxWorkers).to.eql(5);\r",
+							"    pm.expect(jsonData.downloadRetryCount).to.eql(3);\r",
+							"    pm.expect(jsonData.downloadRetryDelayMs).to.eql(10000);\r",
+							"});\r",
 							"\r",
 							"pm.test('Content-Type header is Application/json',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
@@ -344,7 +384,6 @@
 							"pm.test('Verify GET method Status code is 200', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
-							"\r",
 							"\r",
 							"pm.test('Content-Type header is Application/json',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
@@ -424,7 +463,9 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"\r",
+							"pm.test(\"response body should return true\", function () {\r",
+							"    pm.response.to.have.body(\"true\");\r",
+							"});\r",
 							"pm.test('Verify Delete method Status code is 200', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
