@@ -31,7 +31,7 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> Execute([FromRoute] string moduleId, [FromBody] QueryDefinition queryDef)
   {
-
+    await Task.CompletedTask;
     return Ok(new QueryResponse());
   }
 
@@ -47,7 +47,7 @@ public class QueryController : BaseController
   [ApiExplorerSettings(IgnoreApi = true)]
   public async Task<ActionResult<QueryResponse>> GetResult([FromRoute] string moduleId, [FromRoute] Guid queryId, [FromBody] QueryDefinition queryDef)
   {
-
+    await Task.CompletedTask;
     return Ok(new QueryResponse());
   }
 
@@ -62,16 +62,16 @@ public class QueryDefinition
   public bool RunAsync { get; set; }
 
   [JsonPropertyName("conditions")]
-  public List<QueryCondition> Conditions { get; set; }
+  public List<QueryCondition>? Conditions { get; set; }
 }
 
 public class QueryCondition
 {
   [JsonPropertyName("id")]
-  public string Id { get; set; }
+  public string Id { get; set; } = string.Empty;
 
   [JsonPropertyName("field")]
-  public string Field { get; set; }
+  public string Field { get; set; } = string.Empty;
 
   [JsonPropertyName("comparer")]
   public string? Comparer { get; set; }
@@ -83,7 +83,7 @@ public class QueryCondition
   public List<string>? Values { get; set; }
 
   [JsonPropertyName("combintor")]
-  public string Combinator { get; set; }
+  public string Combinator { get; set; } = string.Empty;
 
   [JsonPropertyName("cRef")]
   public string? ConditionRefeference { get; set; }
@@ -101,13 +101,13 @@ public class QueryResponse
   public int ExecutionState { get; set; }
 
   [JsonPropertyName("results")]
-  public List<ArchiveItem> Results { get; set; }
+  public List<ArchiveItem>? Results { get; set; }
 }
 
 public class ArchiveItem
 {
   [JsonPropertyName("itemId")]
-  public string ItemId { get; set; }
+  public string ItemId { get; set; } = string.Empty;
 
   [JsonPropertyName("metaInfos")]
   public Dictionary<string, string>? MetaInfos { get; set; }

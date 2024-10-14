@@ -9,6 +9,7 @@ using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
 using Microsoft.Extensions.Logging;
+using System;
 using Exception = System.Exception;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
@@ -69,7 +70,7 @@ public class ExportManager : IExportManager
   {
     _exportMessageProcessor.ItemProcessed += ArchivingItemProcessingRequested;
 
-    return Initialize();
+    return Initialize().GetAwaiter().GetResult();
   }
 
   public void Stop()
@@ -78,7 +79,7 @@ public class ExportManager : IExportManager
   }
 
   /// <inheritdoc />
-  public bool Initialize(Guid? configKey = null)
+  public async Task<bool> Initialize(Guid? configKey = null)
   {
     try
     {
@@ -89,7 +90,7 @@ public class ExportManager : IExportManager
 
       _logger.LogInformation("Archiving Module Configuration Detected and it will be processed:  {0}", moduleConfigs.Count);
 
-      if (moduleConfigs == null || moduleConfigs.Count == 0)
+            if (moduleConfigs == null || moduleConfigs.Count == 0)
       {
         _logger.LogWarning("Currently there are no active archiving module configurations. Archiving requests will not be processed.");
         return true;
@@ -101,7 +102,7 @@ public class ExportManager : IExportManager
       {
         _logger.LogInformation("New Deployment =================== {0} ", item!.AdapterType);
 
-        var res = InitializeAdapter(item!, configKey);
+        var res = await InitializeAdapter(item!, configKey);
 
         // Skip config element
         if (res == null) continue;
@@ -111,7 +112,7 @@ public class ExportManager : IExportManager
 
         modDefinitions.Add(new ModuleDefinition
         {
-          ConfigKey = item.Identifier,
+          ConfigKey = item!.Identifier,
           ModuleId = item.ModuleId,
           TenantId = item.TenantId,
           Source = item.GetSourceModuleConfig()!,
@@ -145,7 +146,7 @@ public class ExportManager : IExportManager
   }
 
 
-  internal bool? InitializeAdapter(ModuleConfig item, Guid? configKey = null)
+  internal async Task<bool?> InitializeAdapter(ModuleConfig item, Guid? configKey = null)
   {
     try
     {

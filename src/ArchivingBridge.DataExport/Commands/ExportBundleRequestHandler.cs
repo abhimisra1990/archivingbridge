@@ -30,6 +30,6 @@ public class ExportBundleRequestHandler : CommandHandlerBase, IRequestHandler<Ex
       _logger.LogError(ex, "An error occurred while handling the export bundle request.");
     }
 
-    return null;
+    return null!;
   }
 }

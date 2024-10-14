@@ -39,7 +39,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         throw new XmlException("XML empty");
 
       //Generate a SHA-512 hash signature from the current unformatted XML text
-      SHA512 sha = new SHA512Managed();
+      SHA512 sha = SHA512.Create();
       var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(document.InnerXml));
       //Convert the signature into a human readable format (string)
       var hashCode = ByteArrayToString(hash);
@@ -61,7 +61,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
         throw new ArgumentNullException("document");
 
       //Make sure there is a root XML node
-      XmlNode root = document.DocumentElement;
+      XmlNode root = document.DocumentElement!;
       if (root == null)
         throw new XmlException("No root Element");
 
@@ -91,10 +91,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
       if (document == null)
         throw new ArgumentNullException("document");
 
-      XmlNode node = document.DocumentElement;
+      XmlNode node = document.DocumentElement!;
       if (node != null)
       {
-        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE);
+        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE)!;
         if (removeNode == null)
           return true;
         return node.RemoveChild(removeNode) != null;
@@ -114,15 +114,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Security
       if (document == null)
         throw new ArgumentNullException("document");
 
-      XmlNode node = document.DocumentElement;
+      XmlNode node = document.DocumentElement!;
       if (node != null)
       {
-        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE);
+        XmlNode removeNode = node.SelectSingleNode(XML_NODE_SIGNATURE)!;
         if (removeNode != null)
           return removeNode.InnerText;
       }
 
-      return null;
+      return null!;
     }
 
     #endregion

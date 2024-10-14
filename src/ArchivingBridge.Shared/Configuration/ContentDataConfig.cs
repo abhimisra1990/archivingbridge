@@ -8,7 +8,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Configuration;
 public class ContentDataConfig
 {
   [JsonPropertyName("schema")]
-  public JsonDocument Schema { get; set; }
+  public JsonDocument? Schema { get; set; }
 
   [JsonPropertyName("validationEnabled")]
   public bool ValidationEnabled { get; set; }

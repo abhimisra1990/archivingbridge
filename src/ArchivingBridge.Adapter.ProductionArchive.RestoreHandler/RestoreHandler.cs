@@ -192,7 +192,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// List of process logs
     /// </summary>
-    private List<ProcessLog> _processLogs = new();
+    private readonly List<ProcessLog> _processLogs = new();
 
     /// <summary>
     /// Plugin culture
@@ -207,17 +207,17 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// <summary>
     /// List of DocId´s to import
     /// </summary>
-    private List<string>? _listDocId;
+    private readonly List<string>? _listDocId;
 
     /// <summary>
     /// Name of the iXarRestorePoint
     /// </summary>
-    private string? _ixarRestorePoint;
+    private readonly string? _ixarRestorePoint;
 
     /// <summary>
     /// Name of the iXarArchive
     /// </summary>
-    private string? _ixarArchiveName;
+    private readonly string? _ixarArchiveName;
 
     /// <summary>
     /// logger of ZipFileValidator
@@ -406,7 +406,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
 
       if (OnProgressCompleted != null)
-        OnProgressCompleted(this, null);
+        OnProgressCompleted(this, null!);
 
       if (_workers == null)
         return;
@@ -434,7 +434,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       }
 
       if (OnProgressCompleted != null)
-        OnProgressCompleted(this, null);
+        OnProgressCompleted(this, null!);
 
       if (_workers == null)
         return;
@@ -445,25 +445,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.Dispose();
     }
 
-    private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
-    {
-      _logger.LogInformation("ProductionArchiveWorkers progress changed.");
-      if (OnProgressCounterChanged != null)
-        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
-    }
+  private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
+  {
+    _logger.LogInformation("ProductionArchiveWorkers progress changed.");
+    if (OnProgressCounterChanged != null)
+      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
+  }
 
-    /// <summary>
-    /// Workers ProgressChanged event
-    /// Calls the UpdateTextBox method to display the count of the processed files
-    /// </summary>
-    /// <param name="sender">The source of the event.</param>
-    /// <param name="e">The <see cref="ProgressChangedEventArgs"/> instance containing the event data.</param>
-    private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
-    {
-      _logger.LogInformation("Workers progress changed.");
-      if (OnProgressCounterChanged != null)
-        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count()));
-    }
+  /// <summary>
+  /// Workers ProgressChanged event
+  /// Calls the UpdateTextBox method to display the count of the processed files
+  /// </summary>
+  /// <param name="sender">The source of the event.</param>
+  /// <param name="e">The <see cref="ProgressChangedEventArgs"/> instance containing the event data.</param>
+  private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
+  {
+    _logger.LogInformation("Workers progress changed.");
+    if (OnProgressCounterChanged != null)
+      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
+  }
 
     #endregion Private Callback Methods
 
@@ -774,14 +774,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         doc.Load(file.FullName);
         var root = doc.DocumentElement;
 
-        if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
+      if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
+      {
+        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE)!;
+        if (nodes != null && nodes.Count > 0)
         {
-          XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE);
-          if (nodes != null && nodes.Count > 0)
-          {
-            return true;
-          }
+          return true;
         }
+      }
 
         return false;
       }
@@ -871,7 +871,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           // Generate Checksum and compare with checksum.txt .
           var binaryFileSigner = new BinaryFileSigner();
-          Byte[]? inBuf = null;
+          Byte[]? inBuf;
 
           binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
@@ -886,14 +886,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             tempstream.Close();
           }
 
-          if (tempstream != null)
-          {
-            tempstream.Dispose();
-          }
-
           Byte[]? binaryHash = null;
           binaryHash = binaryFileSigner.GetByteHash();
-          inBuf = null;
 
           // Open checksum.txt
           if (checksumFile != null)
@@ -903,7 +897,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
             checksumstream.Read(inBuf, 0, (int)checksumstream.Length);
 
             checksumstream.Close();
-            checksumstream.Dispose();
 
             // Check if Hash of binaries are identical to checksum.txt .
             if (binaryHash.SequenceEqual(inBuf))
@@ -1014,7 +1007,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       StreamReader? sreader, Profiler profiler, ref FileStream? binStream)
     {
       if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-          (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+          ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
       {
         sreader = new StreamReader(resultXmlFile.FullName);
 
@@ -1124,7 +1117,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               OnRestorePart(this, new RestorePartDataEventArgs(_systemKey, compId, resultXmlStreamReader.ReadToEnd(), _restOptions));
 
             resultXmlStreamReader.Close();
-            resultXmlStreamReader.Dispose();
 
             scope.Complete();
 
@@ -1209,7 +1201,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile, false);
 
-          newProcLog = processLogInternalData.NewProcLog;
+          newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
@@ -1219,7 +1211,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           CreateHashForBinFilesInZip(binFiles, null, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumStream, ref checksumIdentical);
 
           if ((resultXmlFile != null && newProcLog.SignatureCorrect) &&
-              (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+              ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
             using (var scope = new TransactionScope())
             {
@@ -1229,7 +1221,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               OnRestorePart?.Invoke(this,
                 new RestorePartDataEventArgs(_systemKey, resultXmlFile.Name, sreader.ReadToEnd(), _restOptions));
               sreader.Close();
-              sreader.Dispose();
 
               //Send Binary Data to WCF if available
               if (binFiles.Count > 0)
@@ -1327,7 +1318,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           var processLogInternalData = CollectFilesInZipFile(importZipFile, newProcLog, binFiles, resultXmlFile, checksumFile);
 
-          newProcLog = processLogInternalData.NewProcLog;
+          newProcLog = processLogInternalData.NewProcLog!;
           resultXmlFile = processLogInternalData.ResultXmlFile;
           checksumFile = processLogInternalData.ChecksumFile;
 
@@ -1338,7 +1329,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
           // Check bin files and create hash.
           CreateHashForBinFilesInZip(binFiles, profiler, newProcLog, ref binFileStream, importZipFile, checksumFile, ref checksumstream, ref checksumIdentical);
 
-          if ((resultXmlFile != null && newProcLog.SignatureCorrect) && (((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0)))
+          if ((resultXmlFile != null && newProcLog.SignatureCorrect) && ((binFiles.Count > 0 && checksumIdentical) || binFiles.Count == 0))
           {
             using (var scope = new TransactionScope())
             {
@@ -1351,7 +1342,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
               profiler.Stop("OnRestorePart");
 
               sreader.Close();
-              sreader.Dispose();
 
               // Send Binary Data to WCF if available.
               if (binFiles.Count > 0)
@@ -1424,7 +1414,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
         // Generate Checksum and compare with checksum.txt .
         var bfs = new BinaryFileSigner();
-        Byte[]? inbuf = null;
+        Byte[]? inbuf;
 
         binFiles.Sort((a, b) => string.Compare(a.Name, b.Name));
 
@@ -1817,7 +1807,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.RunWorkerAsync();
 
       if (OnThreadStarted != null)
-        OnThreadStarted(this, null);
+        OnThreadStarted(this, null!);
     }
 
     /// <summary>
@@ -1844,7 +1834,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.RunWorkerAsync();
 
       if (OnThreadStarted != null)
-        OnThreadStarted(this, null);
+        OnThreadStarted(this, null!);
     }
 
     /// <summary>
@@ -1958,7 +1948,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
 
           // Get the file from production archive.
           var compId = String.Empty;
-          var file = GetFileFromUrl(_ixarRestorePoint, _ixarArchiveName, docId, ref compId);
+          var file = GetFileFromUrl(_ixarRestorePoint!, _ixarArchiveName!, docId, ref compId);
 
           if (file != null)
           {

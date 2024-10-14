@@ -36,5 +36,5 @@ public class DbTableConfig
   /// <summary>
   /// Gets or sets the schema.
   /// </summary>
-  public string Schema { get; set; }
+  public string Schema { get; set; } = string.Empty;
 }
