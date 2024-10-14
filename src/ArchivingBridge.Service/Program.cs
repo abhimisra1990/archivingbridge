@@ -5,8 +5,8 @@ using Bosch.Foundation.ErrorHandling;
 using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
-using Bosch.Foundation.Messaging.Shared.Health.Extensions;
 using Bosch.Foundation.OpenId.Macma;
+using Bosch.Foundation.SCS.PortalRegistration;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
@@ -27,6 +27,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Set logging to IAS logging (unless in development)
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 
+
 if (builder.Environment.IsDevelopment())
 {
   builder.Logging.AddConsole();
@@ -35,9 +36,9 @@ else
 {
   //Add configuration from appsettings and environment variables
   builder.Configuration.AddCommonConfiguration();
-  AddPortalConfiguration(builder.Configuration);
   builder.Logging.AddNiasJsonLogging();
 }
+AddPortalConfiguration(builder.Configuration);
 
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
@@ -99,7 +100,7 @@ if (!migrateOnly)
   builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
 
   // ### Health checks
-  builder.Services.AddFoundationHealth(builder.Configuration).AddFoundationMessagingHealthChecks();
+  builder.Services.AddFoundationHealth(builder.Configuration);
 
   builder.SetupSwagger(builder.Configuration);
 
@@ -127,7 +128,10 @@ if (!migrateOnly)
   builder.Services.AddMessaging(builder.Configuration);
 }
 
+
 var app = builder.Build();
+var logger = app.Logger;
+logger.LogLifeCycle(LifeCycleLogExtensions.LifeCycleEvents.INITIALIZATION, $"Starting {nameof(Bosch.Nexeed.ArchivingBridge).ToUpperInvariant()}.");
 
 app.UseSecurityLogging();
 
@@ -155,7 +159,7 @@ else
 
   app.UseResponseCaching();
   app.UseStaticFilesWithFileExtensionWhiteList();
-
+  app.UseContextPathFromPortalConfig(app.Configuration, logger);
   app.UseRouting();
   app.UseTenantMiddleware();
 
@@ -167,7 +171,7 @@ else
 
   // Configure the HTTP request pipeline.
   app.UseHttpsRedirection();
-
+  app.ReplaceBaseHrefInIndexHtml(app.Configuration, logger);
   app.MapControllers();
 
   // Swagger

@@ -14,7 +14,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
   [ApiVersion("1.0")]
   [ApiController]
   [Produces("application/json")]
-  [Route("archiving-api/v{version:apiVersion}/{tenantId}/filedownload")]
+  [Route("v{version:apiVersion}/{tenantId}/filedownload")]
   public class FileDownloadController : BaseController
   {
     protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeConfiguration";

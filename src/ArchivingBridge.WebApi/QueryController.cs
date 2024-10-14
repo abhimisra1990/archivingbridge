@@ -13,7 +13,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 [ApiVersion("1.0")]
 [ApiController]
 [Produces("application/json")]
-[Route("archiving-api/v{version:apiVersion}/{tenantId}/query")]
+[Route("v{version:apiVersion}/{tenantId}/query")]
 public class QueryController : BaseController
 {
   /// <inheritdoc />
