@@ -4,4 +4,5 @@
 
 [glossary]
 
-include::../../99_glossary/example.adoc[]
+include::../../50_developer-guides/modules/api/pages/api.adoc[]
+// include::../../99_glossary/example.adoc[]
