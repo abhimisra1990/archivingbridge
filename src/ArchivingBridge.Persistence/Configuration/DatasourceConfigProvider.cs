@@ -27,11 +27,11 @@ public class DatasourceConfigProvider : IDatasourceConfig
       var section = _configuration.GetDatasourceSection().GetSection(key);
       var res = section.Get<ConfigurationDbSettings>();
 
-      return res.ConnectionString;
+      return res!.ConnectionString;
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, "Error occurred while getting connection string for key: {Key}", key);
+      _logger.LogError(ex, $"Error occurred while getting connection string for key: {key}");
       throw;
     }
   }

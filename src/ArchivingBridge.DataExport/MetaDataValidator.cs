@@ -32,7 +32,7 @@ public class MetaDataValidator : ISchemaValidator
   /// <inheritdoc />
   public void RegisterSchema(Guid schemaId, JsonDocument sourceSchema)
   {
-    _logger.LogDebug("Registering schema with ID: {schemaId}", schemaId);
+    _logger.LogDebug($"Registering schema with ID: {schemaId}");
 
     _schemas[schemaId] = JsonSchema.FromJsonAsync(sourceSchema.RootElement.GetRawText()).GetAwaiter().GetResult();
   }
@@ -40,7 +40,7 @@ public class MetaDataValidator : ISchemaValidator
   /// <inheritdoc />
   public ProcResult Validate(Guid schemaId, string jsonData)
   {
-    _logger.LogDebug("Validating data against schema with ID: {schemaId}", schemaId);
+    _logger.LogDebug($"Validating data against schema with ID: {schemaId}");
 
     var res = new ProcResult();
     try
@@ -51,7 +51,6 @@ public class MetaDataValidator : ISchemaValidator
 
       var validationErrors = schema.Validate(jsonData);
 
-      Console.WriteLine($"MetaDataValidator.cs : Validate: validationErrors : {validationErrors.Count}");
       if (validationErrors.Any())
       {
         var sb = new StringBuilder();
@@ -66,8 +65,7 @@ public class MetaDataValidator : ISchemaValidator
     }
     catch (Exception ex)
     {
-      Console.WriteLine("MetaDataValidator.cs : Validate:  " + ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on MetaDataValidator.cs : Validate: {ex.Message}");
       return res.Update(ResponseCodes.ArchivingExportRequest.SchemaValidationFailed, ex.Message);
     }
 

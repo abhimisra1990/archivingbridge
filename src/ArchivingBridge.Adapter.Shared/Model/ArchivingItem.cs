@@ -48,7 +48,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     #endregion Contants
 
     #region Private Var(s)
-    private ILogger _logger;
+    private readonly ILogger _logger;
 
     #endregion Private Var(s)
 
@@ -100,7 +100,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The name of the archive.
     /// </value>
-    public string ArchiveName { get; internal set; }
+    public string ArchiveName { get; internal set; } = string.Empty;
 
     /// <summary>
     /// Gets the name of the unique identifier.
@@ -108,7 +108,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The name of the unique identifier.
     /// </value>
-    public string UniqueIdentifierName { get; }
+    public string UniqueIdentifierName { get; } = string.Empty;
 
     /// <summary>
     /// Gets the name of the unique date.
@@ -116,7 +116,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The name of the unique date.
     /// </value>
-    public string UniqueDateName { get; }
+    public string UniqueDateName { get; } = string.Empty;
 
     /// <summary>
     /// Gets the path pattern.
@@ -124,7 +124,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The path pattern.
     /// </value>
-    public string PathPattern { get; }
+    public string PathPattern { get; } = string.Empty;
 
     /// <summary>
     /// Gets the meta information.
@@ -132,7 +132,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The meta information.
     /// </value>
-    public JsonDocument MetaInfo { get; }
+    public JsonDocument? MetaInfo { get; }
 
     /// <summary>
     /// Gets or sets the content of the zip.
@@ -148,7 +148,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The content hash.
     /// </value>
-    public string? ContentHash { get; set; }
+    public string? ContentHash { get; set; } 
 
     /// <summary>
     /// Gets the parsed archive path.
@@ -156,7 +156,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The parsed archive path.
     /// </value>
-    public string ParsedArchivePath { get; }
+    public string ParsedArchivePath { get; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a value indicating whether archiving item was successfully archived.
@@ -172,7 +172,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <value>
     /// The parent export data bundle.
     /// </value>
-    public ExportDataBundle ParentExportDataBundle { get; set; }
+    public ExportDataBundle? ParentExportDataBundle { get; set; }
 
     #endregion Properties
 
@@ -186,8 +186,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueDateName">Name of the unique date.</param>
     protected ArchivingItem(string identifier, string archiveName, string uniqueDateName)
     {
-
-
       Identifier = identifier;
 
       UniqueDateName = uniqueDateName;
@@ -202,10 +200,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="docId">The document identifier.</param>
     /// <param name="archiveName">Name of the archive.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ILogger logger, string identifier, string docId, string archiveName, string uniqueDateName)
+    public ArchivingItem(string identifier, string docId, string archiveName, string uniqueDateName)
     : this(identifier, archiveName, uniqueDateName)
     {
-      _logger = logger;
       DocId = docId;
     }
 
@@ -215,8 +212,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="exportDataRecord">The export buffer item.</param>
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, ILogger logger)
     {
+      _logger = logger;
       Identifier = exportDataRecord.Identifier.ToString(); // Identifier will be set to unique identifier value later.
       RecordId = exportDataRecord.Identifier;
       ArchiveName = $"{Guid.NewGuid()}.zip";
@@ -239,11 +237,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     /// <param name="uniqueIdentifierName">Name of the unique identifier.</param>
     /// <param name="uniqueDateName">Name of the unique date.</param>
     /// <param name="pathPattern">The path pattern.</param>
-    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern)
-      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName)
+    public ArchivingItem(ExportDataRecord exportDataRecord, string uniqueIdentifierName, string uniqueDateName, string pathPattern, ILogger logger)
+      : this(exportDataRecord, uniqueIdentifierName, uniqueDateName, logger)
     {
       PathPattern = pathPattern;
-
+      _logger = logger;
       ParsedArchivePath = ParseAndGetArchivePath(PathPattern);
     }
 
@@ -274,7 +272,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       #region Unique Identifier
 
-      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName);
+      var idValue = JsonHelper.GetRequiredStringValue(MetaInfo.RootElement, UniqueIdentifierName, _logger);
       if (!string.IsNullOrWhiteSpace(idValue))
       {
         Identifier = idValue;
@@ -284,7 +282,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
 
       #region Unique Date
 
-      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName);
+      var idDate = JsonHelper.GetRequiredDateValue(MetaInfo.RootElement, UniqueDateName, _logger);
       if (idDate.HasValue)
       {
         IdDate = idDate.Value;
@@ -302,7 +300,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.Shared.Model
     {
       var parsedPath = pathPattern;
 
-      var jsonProperties = JsonHelper.GetJsonPropertiesForSingleLevel(MetaInfo.RootElement);
+      var jsonProperties = JsonHelper.GetJsonPropertiesForSingleLevel(MetaInfo!.RootElement);
 
       var usedPropertyNames = GetPathPatternUsedPropertyNames(pathPattern);
 

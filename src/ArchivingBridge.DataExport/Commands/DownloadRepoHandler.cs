@@ -24,7 +24,7 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
 
     try
     {
-      for (var i = 0; i < request.ClientConfig.DownloadRetryCount; i++)
+      for (var i = 0; i < request.ClientConfig!.DownloadRetryCount; i++)
       {
         res = await Download(request);
 
@@ -36,12 +36,12 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, "An error occurred in the Handle method of DownloadRepoHandler class");
     }
 
     if (res.ErrorCode != ResponseCodes.Success)
     {
-      _logger.LogWarning("Retry-Count [ {retryCount} ] for archive repo data reached.", request.ClientConfig.DownloadRetryCount);
+      _logger.LogWarning("Retry-Count [ {retryCount} ] for archive repo data reached.", request.ClientConfig!.DownloadRetryCount);
     }
 
     return res;
@@ -56,12 +56,12 @@ public class DownloadRepoHandler : CommandHandlerBase, IRequestHandler<RepoDataD
 
       var client = scope.ServiceProvider.GetService<IArchivingSourceServiceClient>()!;
 
-      res = await client.GetData(request.Id, request.ClientConfig, request.TenantId);
+      res = await client.GetData(request.Id, request.ClientConfig!, request.TenantId);
 
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Failed to create client for archiving repo download. Request ID: {request.Id} ");
       res.Update(ResponseCodes.InternalError, $"Failed to create client for archiving repo download. Request ID: {request.Id} ");
     }
 

@@ -19,18 +19,16 @@ public class BufferItemCreateHandler : CommandHandlerBase, IRequestHandler<Buffe
   {
     try
     {
-      Console.WriteLine("BufferItemCreateHandler: Handle : Inside..");
       using var scope = _serviceScopeFactory.CreateScope();
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
 
-      var res = await repo.Create(request.Item);
+      var res = await repo.Create(request.Item!);
 
       return res;
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"BufferItemCreateHandler: Handle :  {ex.Message}");
       _logger.LogError(ex, "An error occurred while handling the buffer item creation.");
     }
 

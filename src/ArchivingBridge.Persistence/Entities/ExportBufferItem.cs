@@ -11,9 +11,9 @@ public class ExportBufferItem
 
   public string ContentId { get; set; } = null!;
   [Column(TypeName = "BLOB")]
-  public byte[] ContentData { get; set; }
+  public byte[]? ContentData { get; set; }
   public string? ContentMetaInfo { get; set; }
-  public string ContentType { get; set; }
+  public string ContentType { get; set; } = string.Empty;
   public string? ContentHash { get; set; }
 
   public short ArchivingState { get; set; }

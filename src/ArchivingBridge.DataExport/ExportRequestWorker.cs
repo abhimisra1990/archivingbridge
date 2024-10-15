@@ -33,7 +33,7 @@ internal class ExportRequestWorker
 
   private bool _running;
 
-  internal Action<ExportNotification> Notification { get; set; }
+  internal Action<ExportNotification>? Notification { get; set; }
 
   public ExportRequestWorker(ILogger logger, ModuleDefinition moduleDef, IMediator mediator, ISchemaValidator schemaValidator)
   {
@@ -43,7 +43,7 @@ internal class ExportRequestWorker
     _schemaValidator = schemaValidator;
 
 
-    _schemaValidator.RegisterSchema(_moduleDef.ConfigKey, _moduleDef.ContentValidation.Schema);
+    _schemaValidator.RegisterSchema(_moduleDef.ConfigKey, _moduleDef.ContentValidation!.Schema!);
   }
 
 
@@ -52,7 +52,7 @@ internal class ExportRequestWorker
     if (_running) return;
 
     _running = true;
-    for (var i = 0; i < _moduleDef.Source.MaxWorkers; i++)
+    for (var i = 0; i < _moduleDef.Source!.MaxWorkers; i++)
     {
       _tasks.Add(new Task(ProcessItems, TaskCreationOptions.LongRunning));
 
@@ -116,17 +116,15 @@ internal class ExportRequestWorker
 
     try
     {
-      _logger.LogDebug("Processing item: {ItemId}", item.MsgId);
+      _logger.LogDebug($"Processing item: {item.MsgId} in ExportRequestWorker");
       // # Deserialize content data
       var metaInfoRes = GetMetaInfo(item);
-      Console.WriteLine($"meta metaInfoRes : {metaInfoRes}");
       if (metaInfoRes.ErrorCode != ResponseCodes.Success)
         return finalRes.Update(metaInfoRes.ErrorCode, metaInfoRes.Message);
 
       // # Schema validation
       if (!Validate(ValidateMetaInfo, _moduleDef, metaInfoRes.Data!.Item1, ref finalRes)) return finalRes;
 
-      Console.WriteLine("Schema validation");
       // #### Download appropriate archiving repo
       var downloadRes = await _mediator.Send(new RepoDataDownload
       {
@@ -138,12 +136,11 @@ internal class ExportRequestWorker
       if (!EvalResult(downloadRes, ref finalRes)) return finalRes;
 
       // # Check hashcode
-      if (_moduleDef.Source.ValidateHash && !Validate(ValidateHashcode, downloadRes.Data, metaInfoRes.Data.Item2.ContentInfo.ContentHash, ref finalRes)) return finalRes;
+      if (_moduleDef.Source!.ValidateHash && !Validate(ValidateHashcode, downloadRes.Data, metaInfoRes.Data.Item2.ContentInfo.ContentHash, ref finalRes)) return finalRes;
 
       // #
       // #### END validation & data download
 
-      Console.WriteLine("after validation & data download");
       // #### Store data to buffer DB
       var recordId = await _mediator.Send(new BufferItemCreate
       {
@@ -175,8 +172,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
-      Console.WriteLine("ExportRequestWorker.ProcessItem() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"ExportRequestWorker.ProcessItem() Exception: {ex.Message}");
     }
 
     return finalRes;
@@ -191,7 +187,7 @@ internal class ExportRequestWorker
 
     if (!res)
     {
-      _logger.LogWarning("Failed to finalize Archiving Export request for message [ {msgId} ]. Acknowledge message could not be sent successfully. ", request.Context.MsgId);
+      _logger.LogWarning($"Failed to finalize Archiving Export request for message [ {request.Context.MsgId} ]. Acknowledge message could not be sent successfully. ");
     }
 
   }
@@ -209,8 +205,7 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"ExportRequestWorker.GetMetaInfo() Exception: {0}", ex.Message);
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on ExportRequestWorker: GetMetaInfo: {ex.Message}");
 
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.MetaInfoSerializationError;
       pr.Message = $"Failed deserialize payload of message [ {request.MsgId} ] and sender [ {request.MsgSender} ]";
@@ -233,11 +228,8 @@ internal class ExportRequestWorker
     var tmp = System.Security.Cryptography.SHA256.Create()//.HashAlgorithm.Create("SHA256")
                     .ComputeHash(data);
     var hc = Convert.ToHexString(tmp);
-    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : hashcode = {hashcode}");
-    Console.WriteLine($"ExportRequestWorker.ValidateHashcode : HC = {hc}");
     if (hashcode.Equals(hc))
     {
-      Console.WriteLine("hashcode.Equals(hc) : validated .. ");
       return pr;
     }
 
@@ -248,12 +240,11 @@ internal class ExportRequestWorker
 
   internal ProcResult ValidateMetaInfo(ModuleDefinition modDef, string metaInfoRaw)
   {
-
     var pr = new ProcResult();
 
     try
     {
-      if (!modDef.ContentValidation.ValidationEnabled) return pr;
+      if (!modDef.ContentValidation!.ValidationEnabled) return pr;
 
       var res = _schemaValidator.Validate(modDef.ConfigKey, metaInfoRaw);
       if (res.Success()) return pr;
@@ -263,7 +254,6 @@ internal class ExportRequestWorker
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"ExportRequestWorker.ValidateMetaInfo() Exception: {0}", ex.Message);
       _logger.LogWarning(ex, null);
       pr.ErrorCode = ResponseCodes.ArchivingExportRequest.InternalAppError;
       pr.Message = ERR_MSG_VALIDATION_FAILED;

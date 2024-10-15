@@ -40,4 +40,3 @@ public class ExportBundleDeleteHandler : CommandHandlerBase, IRequestHandler<Exp
     return false;
   }
 }
-

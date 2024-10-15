@@ -47,7 +47,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// </summary>
   private async Task SubscribeMessageReceivedEvents()
   {
-    Console.WriteLine("In SubscribeMessageReceivedEvents...");
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
 
     _importCompleteSubscriber.MessageReceived += ImportCompleteNotificationHandler;
@@ -85,7 +84,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
     var responseKey = string.Empty;
-    _correlationIdAccessor.SetId(e.Message.CorrelationId);
+    _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
 
     if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
         && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
@@ -135,7 +134,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
       var response = item.Context.Acknowledgement();
 
       // ### Eval processing result
-      if (item.Result.ErrorCode == ResponseCodes.Success) // SUCCEEDED
+      if (item.Result!.ErrorCode == ResponseCodes.Success) // SUCCEEDED
       {
         response.AckCode = ResponseCodes.Success;
         response.PayLoad = new MessagePayload();
@@ -159,7 +158,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error Occured on  MessageSubscriber: AcknowledgeExportRequest: {ex.Message}");
       return false;
     }
     finally

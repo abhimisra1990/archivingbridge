@@ -20,7 +20,6 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
   {
     try
     {
-      Console.WriteLine("ExportDataRecordRequestHandler : Handle: Inside.. ");
       using var scope = _serviceScopeFactory.CreateScope();
 
       var repo = scope.ServiceProvider.GetService<IExportBufferRepo>()!;
@@ -29,10 +28,9 @@ public class ExportDataRecordRequestHandler : CommandHandlerBase, IRequestHandle
     }
     catch (Exception ex)
     {
-      Console.WriteLine($"ExportDataRecordRequestHandler : Handle: ex - {ex}");
       _logger.LogError(ex, "An error occurred while handling the export data record request.");
     }
 
-    return null;
+    return null!;
   }
 }

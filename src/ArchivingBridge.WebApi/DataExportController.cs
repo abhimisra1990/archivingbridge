@@ -1,5 +1,4 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
-#if DEBUG
 
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Common;
@@ -19,7 +18,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 
 [ApiVersion("1.0")]
 [ApiController]
-[Route("archiving-api/v{version:apiVersion}/{tenantId}/export")]
+[Route("v{version:apiVersion}/{tenantId}/export")]
 public class DataExportController : BaseController
 {
   protected const string AUTHORIZATION_RESOURCE_ID = "ArchivingBridgeExport";
@@ -126,5 +125,3 @@ public class DataExportController : BaseController
     if (string.IsNullOrWhiteSpace(_correlationIdAccessor.CorrelationId)) _correlationIdAccessor.CorrelationId = Guid.NewGuid().ToString();
   }
 }
-
-#endif

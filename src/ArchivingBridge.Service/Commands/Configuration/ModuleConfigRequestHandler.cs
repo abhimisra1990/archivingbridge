@@ -7,7 +7,7 @@ using MediatR;
 
 namespace Bosch.Nexeed.ArchivingBridge.Service.Commands.Configuration;
 
-public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, ModuleConfig>
+public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, ModuleConfig?>
 {
   private readonly ILogger<ModuleConfigRequestHandler> _logger;
   private readonly IConfigDataRepo _configDataRepo;
@@ -26,7 +26,7 @@ public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, M
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, ex.Message);
+      _logger.LogError(ex, $"Error occured on  ModuleConfigRequestHandler: Handle : {ex.Message}");
     }
 
     return null;

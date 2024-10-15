@@ -12,6 +12,7 @@ using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Messaging.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -45,19 +46,17 @@ public static class MessagingExtensions
     return services;
   }
 
-  /// <summary>
-  /// Sets the correlation ID for an object implementing the ICorrelationIdAccessor interface.
-  /// </summary>
-  /// <param name="obj">The object implementing the ICorrelationIdAccessor interface.</param>
-  /// <param name="id">The correlation ID to set.</param>
-  public static void SetId(this ICorrelationIdAccessor obj, string id)
+  public static void SetId(this ICorrelationIdAccessor obj, string id, ILogger logger)
   {
     try
     {
       obj.CorrelationId = id;
     }
-    catch
-    { }
+    catch(Exception ex) 
+    {
+      logger.LogError($"Something went wrong when setting CorrelationId in MessagingExtension | {ex}");
+      throw;
+    }
   }
 
   /// <summary>
@@ -89,14 +88,9 @@ public static class MessagingExtensions
   {
     var connector = section.GetSection(MessagingConstants.CONNECTOR);
     var Hostname = connector.GetSection("HostName").Value;
-    Console.WriteLine("==== RabbitMQ HostName ==== " + Hostname);
     var VirtualHost = connector.GetSection("VirtualHost").Value;
-    Console.WriteLine("==== RabbitMQ VirtualHost ==== " + VirtualHost);
     var UserName = connector.GetSection("UserName").Value;
-    Console.WriteLine("==== RabbitMQ UserName ==== " + UserName);
     var Password = connector.GetSection("Password").Value;
-    Console.WriteLine("==== RabbitMQ Password ==== " + Password);
     var Name = connector.GetSection("Name").Value;
-    Console.WriteLine("==== RabbitMQ Name ==== " + Name);
   }
 }

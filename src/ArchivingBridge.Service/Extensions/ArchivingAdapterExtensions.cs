@@ -27,9 +27,9 @@ public static class ArchivingAdapterExtensions
                                                                          switch (key.ToLower())
                                                                          {
                                                                            case GlobalConst.SupportedArchivingSystems.ProductionArchive:
-                                                                             return serviceProvider.GetService<ProductionArchiveAdapter>();
+                                                                             return serviceProvider.GetService<ProductionArchiveAdapter>()!;
                                                                            case GlobalConst.SupportedArchivingSystems.FileSystem:
-                                                                             return serviceProvider.GetService<FileSystemAdapter>();
+                                                                             return serviceProvider.GetService<FileSystemAdapter>()!;
 
                                                                            default:
                                                                              throw new KeyNotFoundException(); // or maybe return null, up to you
@@ -42,6 +42,7 @@ public static class ArchivingAdapterExtensions
     #region Validations
     services.AddScoped<IConfigValidator, ConfigValidationService>();
     services.AddScoped<IValidationService, ValidationService>();
+
     #endregion
   }
 

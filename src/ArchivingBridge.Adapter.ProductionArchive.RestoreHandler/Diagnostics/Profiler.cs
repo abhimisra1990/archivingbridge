@@ -15,13 +15,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
   {
     private Dictionary<string, Stopwatch> _stopwatches;
     private readonly Stopwatch _swTotal;
-    private StringBuilder _messages;
+    private StringBuilder? _messages;
     private readonly ReaderWriterLockSlim _rwLock = new ReaderWriterLockSlim();
 
     /// <summary>
     /// Gets or sets the object identifier, if the current operation involves a part
     /// </summary>
-    public string Identifier { get; set; }
+    public string Identifier { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a flag that controls whether the Identifier is removed from the trace output if it is empty. The default is false.
@@ -31,7 +31,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     /// <summary>
     /// Gets or sets the location string, if the current operation involves a location
     /// </summary>
-    public string Location { get; set; }
+    public string Location { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets a flag that controls whether the Location is removed from the trace output if it is empty. The default is false.
@@ -41,7 +41,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     /// <summary>
     /// Gets the method name (settable through the constructor)
     /// </summary>
-    public string MethodName { get; private set; }
+    public string MethodName { get; private set; } = string.Empty;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="T:ArchivingBridge.Adapter.RestoreHandler.Diagnostics.Profiler" /> class.
@@ -51,6 +51,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     {
       this.Init(methodName);
       this._swTotal = Stopwatch.StartNew();
+      _stopwatches = new Dictionary<string, Stopwatch>();
     }
 
     /// <summary>Creates and starts a new Stopwatch instance.</summary>
@@ -62,10 +63,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
       this._rwLock.EnterUpgradeableReadLock();
       try
       {
-        Stopwatch stopwatch;
+        Stopwatch? stopwatch;
         if (this._stopwatches.TryGetValue(id, out stopwatch))
         {
-          stopwatch.Start();
+          stopwatch?.Start();
         }
         else
         {
@@ -97,10 +98,10 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
       try
       {
         this._rwLock.EnterReadLock();
-        Stopwatch stopwatch;
+        Stopwatch? stopwatch;
         if (!this._stopwatches.TryGetValue(id, out stopwatch))
           return;
-        stopwatch.Stop();
+        stopwatch?.Stop();
       }
       finally
       {
@@ -222,6 +223,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
     {
       private readonly Profiler _profiler;
       private readonly string _id;
+      private bool _disposed = false;
 
       /// <summary>
       /// Initializes a new instance of the <see cref="T:ArchivingBridge.Adapter.RestoreHandler.Diagnostics.Profiler.MeasureHelper" /> class.
@@ -234,11 +236,33 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler.Diagnostics
         this._id = id;
       }
 
+      ~MeasureHelper()
+      {
+        Dispose(false);
+      }
+
       /// <summary>
       /// Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
       /// Calls the "Stop" method of current profiler instance using the provided 'id'.
       /// </summary>
-      public void Dispose() => this._profiler.Stop(this._id);
+      public void Dispose()
+      {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+      }
+
+      protected virtual void Dispose(bool disposing)
+      {
+        if (!_disposed)
+        {
+          if (disposing) 
+          {
+            this._profiler.Stop(this._id);
+          }
+
+          _disposed = true;
+        }
+      }
     }
   }
 }

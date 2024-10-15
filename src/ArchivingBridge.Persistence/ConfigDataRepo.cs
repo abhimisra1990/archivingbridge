@@ -1,15 +1,16 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using AutoMapper;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using Bosch.Nexeed.ArchivingBridge.DataExport.Helpers;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json.Linq;
+
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence;
 
@@ -46,6 +47,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     var record = item.First();
 
+    await Task.CompletedTask;
     return MapRecord(record);
   }
 
@@ -145,7 +147,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     await _dbContext.SaveChangesAsync(CancellationToken.None);
 
     return res.Entity.Identifier;
-
   }
 
   /// <summary>
@@ -202,7 +203,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
 
     Dictionary<string, JsonDocument> modSettings;
     if (!string.IsNullOrWhiteSpace(item.ConfigData))
-      modSettings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+      modSettings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData)!;
     else
     {
       modSettings = new Dictionary<string, JsonDocument>();
@@ -229,7 +230,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     var item = await _dbContext.ConfigSettings.FindAsync(identifier);
     if (item == null) return null;
 
-    var res = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData);
+    var res = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(item.ConfigData!);
     if (res == null) return null;
 
     return res[section];
@@ -240,8 +241,8 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     var res = new List<ModuleConfigDto>();
 
     // Fetch configuration settings from the database
-    var configSettings = await _dbContext.ConfigSettings
-        .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
+    List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
+        .Where(cs => cs.ModuleId.ToLower() == moduleId.ToLower() && cs.TenantId.Equals(Guid.Parse(tenantId)) && !string.IsNullOrWhiteSpace(cs.ModuleConfig))
         .ToListAsync();
 
     // Return empty result if no configurations found
@@ -305,11 +306,13 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   private ConfigSetting? Get(string moduleId, string tenantId, string? moduleConfig)
   {
     var tenantGuid = Guid.Parse(tenantId);
-    return _dbContext.ConfigSettings
-                     .FirstOrDefault(c => c.ModuleId == moduleId &&
-                                          c.TenantId == tenantGuid &&
-                                          (c.ModuleConfig == moduleConfig ||
-                                           (c.ModuleConfig == null && moduleConfig == null)));
+    var configSettings = _dbContext.ConfigSettings
+                           .Where(c => c.ModuleId.ToLower() == moduleId.ToLower() &&
+                                       c.TenantId == tenantGuid)
+                           .ToList(); // Execute query to fetch data
+    //Validation for case sensitivity in route parameters.
+    return configSettings.Find(c =>
+            PayloadParserHelper.CaseInsensitiveEquals(moduleConfig, c.ModuleConfig));
   }
 
   private async Task Delete(ConfigSetting item)
@@ -326,7 +329,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
       AdapterType = record.AdapterType,
 
       ModuleId = record.ModuleId,
-      Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData)
+      Settings = JsonSerializer.Deserialize<Dictionary<string, JsonDocument>>(record.ConfigData!)
     };
 
     return mc;

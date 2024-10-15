@@ -26,20 +26,19 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
   {
     #region Private Var(s)
 
-    private IxarAttributes _ixarAttributes;
-    private List<string> _listCreatedDirectories;
-    private List<Tuple<ZipMetadata, bool>> _bundledZipMetaDataList;
+    private readonly IxarAttributes _ixarAttributes;
+    private readonly List<string> _listCreatedDirectories;
+    private readonly List<Tuple<ZipMetadata, bool>> _bundledZipMetaDataList;
     private long _numberOfCreatedDirectories;
     private long _countArchives;
-    private int _bundleSize;
+    private readonly int _bundleSize;
     private Stopwatch? _stopWatch;
-    private static string _ciInputShare = string.Empty;
-    private string _bundlesCachePath = string.Empty;
-    private string _workingPath = string.Empty;
-    private string _identifierPropertyName = String.Empty;
-    private string _identifierColumnName = String.Empty;
-    private string _datePropertyName = String.Empty;
-    private string _dateColumnName = String.Empty;
+    private readonly string _bundlesCachePath = string.Empty;
+    private readonly string _workingPath = string.Empty;
+    private readonly string _identifierPropertyName = String.Empty;
+    private readonly string _identifierColumnName = String.Empty;
+    private readonly string _datePropertyName = String.Empty;
+    private readonly string _dateColumnName = String.Empty;
 
     private readonly ILogger _logger;
     private readonly IMediator _mediator;
@@ -82,9 +81,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// or
     /// The directory {workingTempDirectory} for the key {SettingsKeyIxarTempDir} does not allow write access.
     /// or
-    /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!
+    /// The directory {ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not exist or access is denied!
     /// or
-    /// The directory {_ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.</exception>
+    /// The directory {ciInputShare} for the key {SettingsKeyModuleCiInputShare} does not allow write access.</exception>
     public MetadataExtractor(ProdArchiveConfig prodArchiveConfig, ILogger logger, IMediator mediator)
     {
       _logger = logger;
@@ -107,16 +106,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       if (!CanWriteToPath(workingTempDirectory))
         throw new ArgumentException($"The directory {workingTempDirectory} for the key {ZfhConstants.SettingsKeyIxarTempDir} does not allow write access.");
 
-      _ciInputShare = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare);
+      string ciInputShare = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare);
 
-      if (IsPathInvalid(_ciInputShare))
-        throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} is invalid!");
+      if (IsPathInvalid(ciInputShare))
+        throw new ArgumentException($"The directory {ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} is invalid!");
 
-      if (!Directory.Exists(_ciInputShare))
-        throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} does not exist or access is denied!");
+      if (!Directory.Exists(ciInputShare))
+        throw new ArgumentException($"The directory {ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} does not exist or access is denied!");
 
-      if (!CanWriteToPath(_ciInputShare))
-        throw new ArgumentException($"The directory {_ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} does not allow write access.");
+      if (!CanWriteToPath(ciInputShare))
+        throw new ArgumentException($"The directory {ciInputShare} for the key {ZfhConstants.SettingsKeyModuleCiInputShare} does not allow write access.");
 
       _listCreatedDirectories = new List<string>();
 
@@ -164,12 +163,12 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           _logger.LogDebug($"ContentMetaInfo for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentMetaInfo}\".");
           _logger.LogDebug($"ContentHash for {exportDataRecordItem.Identifier} is \"{exportDataRecordItem.ContentHash}\".");
 
-          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName));
+          archivingItems.Add(new ArchivingItem(exportDataRecordItem, _identifierPropertyName, _datePropertyName, _logger));
         }
       }
       catch (JsonException jExc)
       {
-        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc.Message}\".");
+        _logger.LogError($"Preparation of archiving items aborted, because of \"{jExc}\".");
       }
 
       _logger.LogInformation("Step 3: Exporting archiving items.");
@@ -218,16 +217,16 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
             MoveSingleBundleFromCacheFolderToCiInputShare(bundleFPath, _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyModuleCiInputShare));
 
-            foreach (var curExportDataRecord in curBundle.ExportDataRecords)
+            foreach (var curExportDataRecord in curBundle.ExportDataRecords!)
             {
-              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName) { ParentExportDataBundle = curBundle });
+              archivingItems.Add(new ArchivingItem(curExportDataRecord, _identifierPropertyName, _datePropertyName, _logger) { ParentExportDataBundle = curBundle });
             }
 
             _logger.LogInformation($"Successfully processed abandoned bundle zip file \"{bundleFName}\".");
           }
-          catch (Exception exc)
+          catch (Exception ex)
           {
-            _logger.LogError($"Re-entering bundle copy process of bundle item [{curBundle.Identifier}] failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
+            _logger.LogError($"Re-entering bundle copy process of bundle item [{curBundle.Identifier}] failed, because of \"{ex.Message}\" at \"{ex.StackTrace}\".");
             UpdateExportBundleEntry(curBundle.Identifier, curBundle.CustomData, ExportBundleState.Failed);
           }
         }
@@ -257,9 +256,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
 
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Re-entering bundle copy process failed, because of \"{exc.Message}\" at \"{exc.StackTrace}\".");
+        _logger.LogError($"Re-entering bundle copy process failed, because of \"{ex.Message}\" at \"{ex.StackTrace}\".");
       }
     }
 
@@ -271,7 +270,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// Process list of archiving items.
     /// </summary>
     /// <param name="archivingItems">The archiving items.</param>
-    protected void ProcessArchivingItems(IList<ArchivingItem> archivingItems)
+    protected async Task ProcessArchivingItems(IList<ArchivingItem> archivingItems)
     {
       _logger.LogInformation($"Preparing {archivingItems.Count} zip archives to export to production archive.");
 
@@ -296,7 +295,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         }
         else
         {
-          bundleArchiveCount = AssignArchiveItemToZipBundle(zipMetadata, archiveItem, bufferBundleItem, bundleArchiveCount);
+          bundleArchiveCount = await AssignArchiveItemToZipBundle(zipMetadata, archiveItem, bufferBundleItem, bundleArchiveCount);
         }
 
         _countArchives++;
@@ -306,7 +305,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           bundleArchiveCount = 0;
 
-          ProcessCreateBundleAndSendToCiShare(archivingItems, idx, bufferBundleItem);
+          await ProcessCreateBundleAndSendToCiShare(archivingItems, idx, bufferBundleItem);
         }
       }
     }
@@ -319,8 +318,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="bufferBundleItem">Buffer with all record ids</param>
     /// <param name="bundleArchiveCount">Current bundle size</param>
     /// <returns>New bundle size</returns>
-    private int AssignArchiveItemToZipBundle(ZipMetadata zipMetadata, ArchivingItem archiveItem,
-      BufferBundleItem bufferBundleItem, int bundleArchiveCount)
+    private async Task<int> AssignArchiveItemToZipBundle(ZipMetadata zipMetadata, ArchivingItem archiveItem,
+          BufferBundleItem bufferBundleItem, int bundleArchiveCount)
     {
       var createdAddFilesSuccessfully = InitIxarAttributes(zipMetadata, archiveItem);
 
@@ -350,7 +349,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="archivingItems">All items that are currently involved in the archiving process</param>
     /// <param name="idx">Index of last processed item in list</param>
     /// <param name="bufferBundleItem">Bundle with all items that can be send to CI</param>
-    private void ProcessCreateBundleAndSendToCiShare(IList<ArchivingItem> archivingItems, int idx, BufferBundleItem bufferBundleItem)
+    private async Task ProcessCreateBundleAndSendToCiShare(IList<ArchivingItem> archivingItems, int idx, BufferBundleItem bufferBundleItem)
     {
       _bundledZipMetaDataList.Clear();
 
@@ -409,9 +408,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       foreach (var curArchivingItem in archivingItems)
       {
-        if (!curArchivingItem.WasSuccessfullyArchived && !failedBundles.Contains(curArchivingItem.ParentExportDataBundle))
+        if (!curArchivingItem.WasSuccessfullyArchived && !failedBundles.Contains(curArchivingItem.ParentExportDataBundle!))
         {
-          failedBundles.Add(curArchivingItem.ParentExportDataBundle);
+          failedBundles.Add(curArchivingItem.ParentExportDataBundle!);
         }
       }
 
@@ -458,9 +457,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         _logger.LogInformation($"Copying created file \"{bundleFName}\" to \"{bundlesCacheFolder}\".");
         File.Copy(bundleFilePath, Path.Combine(bundlesCacheFolder, bundleFName), true);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not copy bundle zip file \"{bundleFilePath}\" to bundles cache folder \"{bundlesCacheFolder}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -486,9 +485,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           SecurelyDeleteFile(currFile);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not move zip files from \"{bundlesCacheFolder}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -513,9 +512,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         SecurelyDeleteFile(bundleFullPath);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not move bundle zip file \"{bundleFullPath}\" to CI Input Share \"{ciInputShare}\", because of \"{ex}\".");
         throw;
       }
     }
@@ -524,7 +523,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     protected void LogMeasurement()
     {
       // Calculate throughput
-      var elapsedMilliseconds = _stopWatch.ElapsedMilliseconds;
+      var elapsedMilliseconds = _stopWatch!.ElapsedMilliseconds;
       var archivesPerTime = (_countArchives / ((double)elapsedMilliseconds / 1000));
       _logger.LogInformation($"Totally {_countArchives} archives in {elapsedMilliseconds} ms. Rate: {archivesPerTime} archives/sec");
     }
@@ -567,9 +566,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         _logger.LogInformation($"Extraction finished at: {DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}.");
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"CI production archive processing error \"{exc.Message}\" occurred.");
+        _logger.LogError($"CI production archive processing error \"{ex}\" occurred.");
 
         successfullyFinished = false;
       }
@@ -587,13 +586,13 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// <param name="archivingItems">The archiving items.</param>
     /// <param name="ciProdArchiveTimeOutMinutes">The ci product archive time out minutes.</param>
     /// <returns>a list of failed <see cref="ArchivingItem"/> instances, if found</returns>
-    private List<ArchivingItem>? WaitForFailedItems(CiProdArchiveHandler ciProdArchiveAccessor, IList<ArchivingItem> archivingItems, uint ciProdArchiveTimeOutMinutes)
+    private List<ArchivingItem> WaitForFailedItems(CiProdArchiveHandler ciProdArchiveAccessor, IList<ArchivingItem> archivingItems, uint ciProdArchiveTimeOutMinutes)
     {
       var stopWatchTimeOut = new Stopwatch();
 
       stopWatchTimeOut.Start();
 
-      List<ArchivingItem>? failedArchivingItems;
+      List<ArchivingItem> failedArchivingItems;
 
       do
       {
@@ -700,7 +699,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
       _ixarAttributes.CommandsComp = $"{zipFileName} ZIP {zipFileName}";
 
-      foreach (var curJsonProperty in archiveItem.MetaInfo.RootElement.EnumerateObject())
+      foreach (var curJsonProperty in archiveItem.MetaInfo!.RootElement.EnumerateObject())
       {
         _ixarAttributes.AddJsonAttribute(curJsonProperty.Name, curJsonProperty.Value);
         _ixarAttributes.AddAttribute(curJsonProperty.Name, curJsonProperty.Value.ToString());
@@ -780,9 +779,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
 
         Thread.Sleep(500);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError(exc, "Error occurred while creating file.");
+        _logger.LogError(ex, "Error occurred while creating file.");
         return false;
       }
 
@@ -792,15 +791,15 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           File.Delete(filePath);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogWarning(exc, "Warning: Failed to delete file.");
+          _logger.LogWarning(ex, "Failed to delete file.");
         }
 
         Thread.Sleep(500);
       }
 
-      _logger.LogInformation("Can Write to path: {0}", path);
+      _logger.LogInformation($"Can Write to path: {path}");
 
       return true;
     }
@@ -809,7 +808,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     /// Securely deletes a file.
     /// </summary>
     /// <param name="filePath">The file path.</param>
-    private void SecurelyDeleteFile(string filePath)
+    public virtual void SecurelyDeleteFile(string filePath)
     {
       for (var idx = 0; File.Exists(filePath) && (idx < MaxDeleteCount); idx++)
       {
@@ -863,9 +862,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           Directory.CreateDirectory(bundlePath);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{exc.Message}\".");
+          _logger.LogError($"Could not create directory \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -887,9 +886,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           Directory.Delete(bundlePath, true);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not recursively delete directory \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -927,9 +926,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
         {
           Directory.Move(sourceDirectoryPath, destDirectoryName);
         }
-        catch (Exception exc)
+        catch (Exception ex)
         {
-          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{exc.Message}\".");
+          _logger.LogError($"Could not move directory \"{sourceDirectoryPath}\" to \"{bundlePath}\", because of \"{ex}\".");
           throw;
         }
       }
@@ -940,9 +939,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       {
         ZipFile.CreateFromDirectory(bundlePath, bundleZipFPath, CompressionLevel.Fastest, false);
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not create zip file from \"{bundlePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -953,9 +952,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
           Directory.CreateDirectory(_bundlesCachePath);
         }
       }
-      catch (Exception exc)
+      catch (Exception ex)
       {
-        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{exc.Message}\".");
+        _logger.LogError($"Could not create directory \"{_bundlesCachePath}\", because of \"{ex}\".");
         throw;
       }
 
@@ -1116,9 +1115,9 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var dateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat);
 
-      foreach (var curAttribute in _ixarAttributes.Attributes)
+      foreach (var curAttribute in _ixarAttributes.Attributes!)
       {
-        if (!_ixarAttributes.DataTypeMappings.ContainsKey(curAttribute.Key))
+        if (!_ixarAttributes.DataTypeMappings!.ContainsKey(curAttribute.Key))
         {
           var message = $"Data type for meta data value \"{curAttribute.Key}\" was not provided.";
           _logger.LogError(message);
@@ -1162,7 +1161,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
     {
       var dateTimeFormat = _ixarAttributes.GetSettings(ZfhConstants.SettingsKeyIxattrDatetimeformat);
 
-      foreach (var curJsonAttribute in _ixarAttributes.JsonAttributes)
+      foreach (var curJsonAttribute in _ixarAttributes.JsonAttributes!)
       {
         switch (curJsonAttribute.Value.ValueKind)
         {
