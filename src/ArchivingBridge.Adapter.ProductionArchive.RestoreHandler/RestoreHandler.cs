@@ -224,6 +224,11 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// </summary>
     private readonly ILogger<ZipFileValidator> logger;
 
+    /// <summary>
+    /// logger of ZipFileValidator
+    /// </summary>
+    private readonly ILogger<ZipFileValidator> logger;
+
     #endregion Private Members
 
     #region Properties

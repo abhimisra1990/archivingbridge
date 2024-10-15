@@ -178,4 +178,38 @@ public static class ServiceExtensions
     // Add global environment variable prefix
     configManager.AddEnvironmentVariables(Constants.EnvConfigurationPrefixes.NexeedConfiguratorGlobal);
   }
+
+  public static readonly ImmutableDictionary<string, string> StaticFileExtensionsWhiteList = new Dictionary<string, string>
+    {
+      { ".css", "text/css" },
+      { ".html", "text/html" },
+      { ".gif", "image/gif" },
+      { ".js", "application/javascript" },
+      { ".json", "application/json" },
+      { ".pdf", "application/pdf" },
+      { ".ttf", "application/x-font-ttf" },
+      { ".woff", "application/font-woff" }, // https://www.w3.org/TR/WOFF/#appendix-b
+      { ".woff2", "font/woff2" } // https://www.w3.org/TR/WOFF2/#IMT
+    }.ToImmutableDictionary();
+
+  /// <summary>
+  /// Serves the Static Files with the provided whitelist of extensions, all other extensions will be denied
+  /// </summary>
+  public static IApplicationBuilder UseStaticFilesWithFileExtensionWhiteList(this IApplicationBuilder builder)
+  {
+    var fileExtensionProvider = new FileExtensionContentTypeProvider(StaticFileExtensionsWhiteList);
+    var options = new StaticFileOptions { ContentTypeProvider = fileExtensionProvider };
+    return builder.UseStaticFiles(options);
+  }
+  /// <summary>
+  /// Used in all services to ensure a common default configuration
+  /// Put in here only things which are used by ALL services.
+  /// </summary>
+  /// <param name="configManager"></param>
+  public static void AddCommonConfiguration(this ConfigurationManager configManager)
+  {
+    configManager.AddJsonFile("appsettings.json", false, false);
+    // Add global environment variable prefix
+    configManager.AddEnvironmentVariables(Constants.EnvConfigurationPrefixes.NexeedConfiguratorGlobal);
+  }
 }
