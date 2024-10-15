@@ -106,12 +106,14 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"Status code is 201\", function () {\r",
-							"    pm.response.to.have.status(201);\r",
-							"});\r",
+							"\r",
 							"pm.test(\"response body should return identifier\", function () {\r",
-							"    pm.expect(pm.response.text()).to.include(\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\");\r",
-							"});"
+							"    pm.response.to.have.body('\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\"');\r",
+							"});\r",
+							"pm.test(\"Successful POST request\", function () {\r",
+							"    pm.expect(pm.response.code).to.be.oneOf([201]);\r",
+							"});\r",
+							""
 						],
 						"type": "text/javascript"
 					}
