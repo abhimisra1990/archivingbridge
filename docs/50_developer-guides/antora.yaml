@@ -1,0 +1,6 @@
+name: TMP
+title: Archiving Bridge API Documentation
+start_page: ROOT:index.adoc
+nav:
+  - modules/glossary/nav.adoc
+  - modules/api/nav.adoc
