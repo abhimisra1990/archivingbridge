@@ -224,11 +224,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
     /// </summary>
     private readonly ILogger<ZipFileValidator> logger;
 
-    /// <summary>
-    /// logger of ZipFileValidator
-    /// </summary>
-    private readonly ILogger<ZipFileValidator> logger;
-
     #endregion Private Members
 
     #region Properties
@@ -450,25 +445,25 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
       _workers.Dispose();
     }
 
-  private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
-  {
-    _logger.LogInformation("ProductionArchiveWorkers progress changed.");
-    if (OnProgressCounterChanged != null)
-      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
-  }
+    private void ProductionArchiveWorkers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
+    {
+      _logger.LogInformation("ProductionArchiveWorkers progress changed.");
+      if (OnProgressCounterChanged != null)
+        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
+    }
 
-  /// <summary>
-  /// Workers ProgressChanged event
-  /// Calls the UpdateTextBox method to display the count of the processed files
-  /// </summary>
-  /// <param name="sender">The source of the event.</param>
-  /// <param name="e">The <see cref="ProgressChangedEventArgs"/> instance containing the event data.</param>
-  private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
-  {
-    _logger.LogInformation("Workers progress changed.");
-    if (OnProgressCounterChanged != null)
-      OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
-  }
+    /// <summary>
+    /// Workers ProgressChanged event
+    /// Calls the UpdateTextBox method to display the count of the processed files
+    /// </summary>
+    /// <param name="sender">The source of the event.</param>
+    /// <param name="e">The <see cref="ProgressChangedEventArgs"/> instance containing the event data.</param>
+    private void Workers_ProgressChanged(object? sender, ProgressChangedEventArgs e)
+    {
+      _logger.LogInformation("Workers progress changed.");
+      if (OnProgressCounterChanged != null)
+        OnProgressCounterChanged(sender, new ProgressCounterChangedEventArgs(_processLogs.Count));
+    }
 
     #endregion Private Callback Methods
 
@@ -779,14 +774,14 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.RestoreHandler
         doc.Load(file.FullName);
         var root = doc.DocumentElement;
 
-      if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
-      {
-        XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE)!;
-        if (nodes != null && nodes.Count > 0)
+        if (root is { Name: XMLTAG_ARCHIVE_EXPORT })
         {
-          return true;
+          XmlNodeList nodes = root.SelectNodes(XMLTAG_SIGNATURE)!;
+          if (nodes != null && nodes.Count > 0)
+          {
+            return true;
+          }
         }
-      }
 
         return false;
       }
