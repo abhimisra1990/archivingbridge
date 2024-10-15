@@ -1,0 +1,9 @@
+= API
+:page-layout: notitle
+
+++++
+    <div class="paragraph">
+        <redoc spec-url="_attachments/apidoc.json"></redoc>
+        <script src="https://portal.bosch-nexeed.com/redoc.standalone.js"></script>
+    </div>
+++++
