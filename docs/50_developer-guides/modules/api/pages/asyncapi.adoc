@@ -1,6 +1,0 @@
-= Event API Documentation
-:page-layout: notitle-max
-
-++++
-<iframe src="_attachments/async.html"></iframe>
-++++
