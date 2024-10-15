@@ -1,0 +1,103 @@
+{
+	"info": {
+		"_postman_id": "8ef8732a-a677-4710-8b4d-94d47c0299d4",
+		"name": "test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authorization Copy",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.environment.set('access_token',pm.response.json().access_token)"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "fb5d8803-e45e-4874-80c8-982c72c53951",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u openid",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials"
+						},
+						{
+							"key": "client_id",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u"
+						},
+						{
+							"key": "client_secret",
+							"value": "fb5d8803-e45e-4874-80c8-982c72c53951"
+						},
+						{
+							"key": "scope",
+							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
