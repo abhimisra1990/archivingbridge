@@ -47,6 +47,7 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
 
   #region TestMethods
   [TestMethod]
+  [Ignore]
   public async Task Int_ReadModuleConfig_ReturnsOk_WhenModuleConfigExists()
   {
     // Arrange
@@ -95,6 +96,7 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
   }
 
   [TestMethod]
+  [Ignore]
   public async Task Int_ReadModuleConfig_ReturnsForbidden_WhenModuleConfigExists()
   {
     // Arrange

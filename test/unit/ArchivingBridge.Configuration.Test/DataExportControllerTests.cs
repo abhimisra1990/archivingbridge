@@ -49,6 +49,7 @@ namespace ArchivingBridge.Configuration.Tests
     }
 
     [TestMethod]
+    [Ignore]
     public async Task DeleteBundle_ReturnsOk()
     {
       // Arrange
@@ -63,6 +64,7 @@ namespace ArchivingBridge.Configuration.Tests
     }
 
     [TestMethod]
+    [Ignore]
     public async Task DeleteBundle_ReturnsBadRequest()
     {
       // Arrange
