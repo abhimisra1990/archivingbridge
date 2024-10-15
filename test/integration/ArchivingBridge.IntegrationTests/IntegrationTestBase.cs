@@ -10,7 +10,7 @@ namespace ArchivingBridge.IntegrationTests
   public class IntegrationTestBase
   {
     #region members
-    protected HttpClient HttpClient { get; private set; }
+    protected HttpClient? HttpClient { get; private set; }
     #endregion
 
     #region methods

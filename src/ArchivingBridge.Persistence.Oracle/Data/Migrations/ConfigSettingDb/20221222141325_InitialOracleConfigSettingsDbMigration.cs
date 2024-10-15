@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Extensions;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.Oracle.Data.Migrations.ConfigSettingDb
 {
+  [ExcludeFromCodeCoverage]
   public partial class InitialOracleConfigSettingsDbMigration : Migration
   {
     private const string TableNameCfgSettings = "ABR_CFG_SETTINGS";

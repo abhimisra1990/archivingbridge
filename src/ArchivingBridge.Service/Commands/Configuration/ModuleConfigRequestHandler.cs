@@ -7,7 +7,7 @@ using MediatR;
 
 namespace Bosch.Nexeed.ArchivingBridge.Service.Commands.Configuration;
 
-public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, ModuleConfig>
+public class ModuleConfigRequestHandler : IRequestHandler<ModuleConfigRequest, ModuleConfig?>
 {
   private readonly ILogger<ModuleConfigRequestHandler> _logger;
   private readonly IConfigDataRepo _configDataRepo;

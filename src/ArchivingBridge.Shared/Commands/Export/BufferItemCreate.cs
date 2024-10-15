@@ -7,6 +7,6 @@ namespace Bosch.Nexeed.ArchivingBridge.Commands.Export;
 
 public class BufferItemCreate : IRequest<Guid>
 {
-  public ExportDataRecord Item { get; set; }
+  public ExportDataRecord? Item { get; set; }
 
 }

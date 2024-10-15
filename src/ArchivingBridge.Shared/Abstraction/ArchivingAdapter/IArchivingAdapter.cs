@@ -9,7 +9,7 @@ public interface IArchivingAdapter
 {
   bool ProcessRequest(ExportNotification exportNotification);
 
-  public bool Initialize(ModuleConfig? config);
+  bool Initialize(ModuleConfig? config);
 
 }
 
