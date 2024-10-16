@@ -1,5 +1,5 @@
 = HTTP API documentation
-:page-layout: notitle
+:page-layout: notitle-max
 
 ++++
     <div class="paragraph">
