@@ -213,7 +213,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDatePropertyName, "progress_date");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDateColumnName, "PROGRESS_DATE");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarTempDir, @"C:\Temp\ArchivingBridgeTest\WorkingTmpDir");
-
+      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
       _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsDoctype, "application/x-zip-compressed");
       //_dictConfigData.Add(SettingsKeyCommandsRetentionPeriod, ""); <-- Should not be used as it limits the time an archive document is available in prod. archive.
       _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsArchivid, "ZM");
@@ -227,18 +227,8 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
 
       _dictConfigData.Add(ZfhConstants.BundleSize, "5000");
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, "Qd_FeP_Cp4");
-      AddRestorepoint(_dictConfigData);
     }
 #pragma warning restore // Restore warnings
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-    "Security",
-    "S4449:Use https instead of http",
-    Justification = "The server only supports HTTP.")]
-    private void AddRestorepoint(Dictionary<string, string> dictConfigData)
-    {
-      dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
-    }
 
     #endregion Private Methods
   }

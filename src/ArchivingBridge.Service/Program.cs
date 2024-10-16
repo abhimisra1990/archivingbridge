@@ -6,7 +6,6 @@ using Bosch.Foundation.Health;
 using Bosch.Foundation.Logging.Extensions;
 using Bosch.Foundation.Logging.Json;
 using Bosch.Foundation.OpenId.Macma;
-using Bosch.Foundation.SCS.PortalRegistration;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
@@ -157,7 +156,7 @@ else
 
   app.UseResponseCaching();
   app.UseStaticFilesWithFileExtensionWhiteList();
-  app.UseContextPathFromPortalConfig(app.Configuration, logger);
+  //app.UseContextPathFromPortalConfig(app.Configuration, logger);
   app.UseRouting();
   app.UseTenantMiddleware();
 
@@ -169,7 +168,7 @@ else
 
   // Configure the HTTP request pipeline.
   app.UseHttpsRedirection();
-  app.ReplaceBaseHrefInIndexHtml(app.Configuration, logger);
+  //app.ReplaceBaseHrefInIndexHtml(app.Configuration, logger);
   app.MapControllers();
 
   // Swagger
