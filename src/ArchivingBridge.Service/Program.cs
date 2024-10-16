@@ -35,10 +35,10 @@ if (builder.Environment.IsDevelopment())
 else
 {
   //Add configuration from appsettings and environment variables
-  builder.Configuration.AddCommonConfiguration();
+  //builder.Configuration.AddCommonConfiguration();
   builder.Logging.AddNiasJsonLogging();
 }
-AddPortalConfiguration(builder.Configuration);
+//AddPortalConfiguration(builder.Configuration);
 
 builder.Services.AddLogging();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
