@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Bosch.Nexeed.ArchivingBridge.Adapter.ProductionArchive.Shared.Configuration;
@@ -972,11 +973,21 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler
       var uuidSb = new StringBuilder();
       uuidSb.Append(Guid.NewGuid().ToString().Replace("-", ""));
 
-      var random = new Random();
-      for (var idx = 0; idx < 4; idx++)
+      using (var rng = RandomNumberGenerator.Create())
       {
-        var character = (random.Next() % 2 == 0) ? (char)random.Next(65, 90) : (char)random.Next(97, 122);
-        uuidSb.Append(character);
+        var randomBytes = new byte[1];
+
+        for (var idx = 0; idx < 4; idx++)
+        {
+          rng.GetBytes(randomBytes);
+          int randomValue = randomBytes[0] % 52;
+
+          var character = (randomValue < 26)
+              ? (char)('A' + randomValue)
+              : (char)('a' + (randomValue - 26));
+
+          uuidSb.Append(character);
+        }
       }
 
       return $"{bundleProductPrefix}_{uuidSb}";

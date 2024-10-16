@@ -40,14 +40,34 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     {
       try
       {
+        // Define a trusted base directory for the resources folder
         string resourceFolderPath = Path.Combine(AppContext.BaseDirectory, "resources");
-        var filePath = Path.Combine(resourceFolderPath, fileName);
 
+        // Get the full path for the requested file
+        string filePath = Path.GetFullPath(Path.Combine(resourceFolderPath, fileName));
+
+        // Ensure the file path is within the trusted directory
+        if (!filePath.StartsWith(resourceFolderPath))
+        {
+          // If not, throw an exception or handle it as an invalid file request
+          return BadRequest("Invalid file path.");
+        }
+
+        // Ensure the file exists before trying to read it
+        if (!System.IO.File.Exists(filePath))
+        {
+          return NotFound("File not found.");
+        }
+
+        // Read the file bytes safely
         var fileBytes = System.IO.File.ReadAllBytes(filePath);
+
+        // Return the file as a download
         return File(fileBytes, "application/octet-stream", fileName);
       }
       catch (Exception)
       {
+        // Return a 500 status code in case of an error
         return StatusCode(StatusCodes.Status500InternalServerError);
       }
     }

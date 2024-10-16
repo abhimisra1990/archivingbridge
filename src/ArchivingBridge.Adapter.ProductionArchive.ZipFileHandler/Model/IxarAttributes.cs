@@ -191,7 +191,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.BundleSize, prodArchiveConfig.Export.MaxBundleSize.ToString());
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, prodArchiveConfig.IxAttrib.TableNamePattern);
     }
-
+#pragma warning disable // Disable all warnings
     [Conditional("DEBUG")]
     private void FillConfigDataForTesting()
     {
@@ -227,7 +227,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.BundleSize, "5000");
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, "Qd_FeP_Cp4");
     }
-
+#pragma warning restore // Restore warnings
     #endregion Private Methods
   }
 }
