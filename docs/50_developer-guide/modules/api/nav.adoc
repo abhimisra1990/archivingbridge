@@ -1,2 +1,2 @@
 * API documentations
-** xref:api:api.adoc[HTTP API]
+** xref:api.adoc[HTTP API]
