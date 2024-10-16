@@ -1,0 +1,356 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+      "title": "DataPublisher.Service REST API",
+      "description": "RESTful API for the Nexeed.DataPublisher.Service Service 2.4.24121.05.",
+      "contact": {
+        "name": "Nexeed Helpdesk",
+        "url": "https://www.bosch-connected-industry.com/de/de",
+        "email": "Nexeed.Helpdesk@bosch.com"
+      },
+      "license": {
+        "name": "Copyright by Robert Bosch Manufacturing Solutions GmbH"
+      },
+      "version": "1.0"
+    },
+    "servers": [
+      {
+        "url": "/datapublisher"
+      }
+    ],
+    "paths": {
+      "/module-api/v1/{tenantId}/modules/{externalId}": {
+        "put": {
+          "tags": [
+            "ModuleRegistration"
+          ],
+          "summary": "Creates or updates the module registration.",
+          "description": "Creates or updates the module registration for all tenants.\r\n            The module registration is tenant independent, the tenantId is only used for authorization purposes.",
+          "operationId": "ModuleRegistration_PutModule",
+          "parameters": [
+            {
+              "name": "externalId",
+              "in": "path",
+              "description": "The id (MACMA public client id) of the module to be registered.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "tenantId",
+              "in": "path",
+              "description": "The tenant id (only used for authorization purposes).",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          ],
+          "requestBody": {
+            "description": "The module with the data needed for the registration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateModuleRequest"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateModuleRequest"
+                }
+              },
+              "application/*+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateModuleRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "400": {
+              "description": "Bad Request",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "text/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Client Error",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "text/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            },
+            "403": {
+              "description": "Forbidden"
+            }
+          },
+          "security": [
+            {
+              "OpenIdConnect": [
+                "[{\"ResourceId\":\"Module\",\"ResourceType\":\"urn:bosch:nexeed:datapublisher:module\",\"TenantId\":null,\"Privilege\":2}]"
+              ]
+            }
+          ]
+        },
+        "delete": {
+          "tags": [
+            "ModuleRegistration"
+          ],
+          "summary": "Deletes the module registration.",
+          "description": "Deletes the module registration for all tenants.\r\n            The module registration is tenant independent, the tenantId is only used for authorization purposes.\r\n            The module can only be deleted if its data types are not processed by any chain definition.",
+          "operationId": "ModuleRegistration_DeleteModule",
+          "parameters": [
+            {
+              "name": "externalId",
+              "in": "path",
+              "description": "The id (MACMA public client id) of the module to be deleted.",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "tenantId",
+              "in": "path",
+              "description": "The tenant id (only used for authorization purposes).",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "No Content"
+            },
+            "404": {
+              "description": "Not Found",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "text/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Client Error",
+              "content": {
+                "text/plain": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                },
+                "text/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                  }
+                }
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            },
+            "403": {
+              "description": "Forbidden"
+            }
+          },
+          "security": [
+            {
+              "OpenIdConnect": [
+                "[{\"ResourceId\":\"Module\",\"ResourceType\":\"urn:bosch:nexeed:datapublisher:module\",\"TenantId\":null,\"Privilege\":3}]"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "Microsoft.AspNetCore.Mvc.ProblemDetails": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "nullable": true
+            },
+            "title": {
+              "type": "string",
+              "nullable": true
+            },
+            "status": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "detail": {
+              "type": "string",
+              "nullable": true
+            },
+            "instance": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "additionalProperties": { }
+        },
+        "Nexeed.DataPublisher.Domain.Enums.ActivationMode": {
+          "enum": [
+            "None",
+            "Sync",
+            "Async"
+          ],
+          "type": "string"
+        },
+        "Nexeed.DataPublisher.Service.API.Model.V1.Config.ActivationConfig": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "$ref": "#/components/schemas/Nexeed.DataPublisher.Domain.Enums.ActivationMode"
+            },
+            "url": {
+              "type": "string",
+              "description": "The url of the api exposed by the module to receive the message for (de)activation.\r\nRequired if the mode is Sync.",
+              "nullable": true
+            },
+            "exchangeName": {
+              "type": "string",
+              "description": "The exchange used by the module to receive the message for (de)activation.\r\nRequired if the mode is Async.",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false,
+          "description": "Configuration for the notification of (de)activation of chains that process a data type.\r\nWhen the first chain that processes a data type is activated, an activation message is sent for that data type.\r\nWhen the last chain that processes a data type is deactivated, a deactivation message is sent for that data type.\r\nIn this way the module can start or stop sending messages of a specific type accordingly."
+        },
+        "Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateDataTypeRequest": {
+          "required": [
+            "exchangeName",
+            "name",
+            "version"
+          ],
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Name of the data type. It must be unique together with the version."
+            },
+            "version": {
+              "type": "string",
+              "description": "Version of the data type. Only Semantic Versioning is supported."
+            },
+            "exchangeName": {
+              "type": "string",
+              "description": "The RabbitMQ exchange on which the data type is published."
+            },
+            "vHostName": {
+              "type": "string",
+              "description": "The virtual host name of the RabbitMQ server (if other than the default).",
+              "nullable": true
+            },
+            "schema": {
+              "type": "string",
+              "description": "The Json Schema that can be used for the schema validation.",
+              "nullable": true
+            },
+            "nameLocalization": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "nullable": true
+              },
+              "description": "Dictionary with localized names of the data type to be displayed in the UI.",
+              "nullable": true
+            }
+          },
+          "additionalProperties": false,
+          "description": "DTO to create or update a data type"
+        },
+        "Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateModuleRequest": {
+          "required": [
+            "dataTypes",
+            "name"
+          ],
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Unique name of the module."
+            },
+            "activation": {
+              "$ref": "#/components/schemas/Nexeed.DataPublisher.Service.API.Model.V1.Config.ActivationConfig"
+            },
+            "dataTypes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Nexeed.DataPublisher.Service.API.Model.V1.Request.ModuleRegistration.CreateOrUpdateDataTypeRequest"
+              },
+              "description": "List of data types that the module can send."
+            }
+          },
+          "additionalProperties": false,
+          "description": "DTO to create or update a registered module"
+        }
+      },
+      "securitySchemes": {
+        "OpenIdConnect": {
+          "type": "openIdConnect",
+          "description": "Scheme, which uses Open ID Connect flows for authorization.",
+          "openIdConnectUrl": "https://foundation-4.devspace.bosch-nexeed.com/iam/access-management/v1/tenants/7311ea8c-5d48-43fe-acf9-980eedf24b6c/.well-known/openid-configuration"
+        }
+      }
+    }
+  }
