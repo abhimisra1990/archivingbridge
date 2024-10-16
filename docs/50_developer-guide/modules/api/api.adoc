@@ -1,9 +1,0 @@
-= HTTP API documentation
-:page-layout: notitle-max
-
-++++
-    <div class="paragraph">
-        <redoc spec-url="_attachments/publicApi.json" scroll-y-offset="h1.page"></redoc>
-        <script src="https://portal.bosch-nexeed.com/redoc.standalone.js"></script>
-    </div>
-++++
