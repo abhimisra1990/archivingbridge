@@ -2,5 +2,5 @@ name: Archiving Bridge
 title: Archiving Bridge API Documentation
 start_page: ROOT:index.adoc
 nav:
-  - 50_developer-guides/glossary/nav.adoc
-  - 50_developer-guides/modules/api/nav.adoc
+  - docs/glossary/nav.adoc
+  - modules/api/nav.adoc
