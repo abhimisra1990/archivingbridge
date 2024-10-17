@@ -21,7 +21,8 @@ public class ZipFileValidatorTests
   public void IsZipFile_ValidZipFile_ReturnsTrue()
   {
     // Arrange
-    var file = new FileInfo("./Resources/test.zip");
+   
+    var file = new FileInfo(Path.Combine(AppContext.BaseDirectory, "Resources", "test.zip"));
 
     // Act
     var result = _zipFileValidator.IsZipFile(file);
@@ -34,7 +35,7 @@ public class ZipFileValidatorTests
   public void IsZipFile_InvalidZipFile_ReturnsFalse()
   {
     // Arrange
-    var file = new FileInfo("./Resources/test");
+    var file = new FileInfo(Path.Combine(AppContext.BaseDirectory, "Resources", "test"));
 
     // Act
     var result = _zipFileValidator.IsZipFile(file);

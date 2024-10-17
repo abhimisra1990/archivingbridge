@@ -1,10 +1,11 @@
-﻿using System;
+﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.SqlServer.Data.Migrations.ExportBufferDb
 {
+  [ExcludeFromCodeCoverage]
   public partial class InitialSqlServerExportBufferDbMigration : Migration
   {
     protected override void Up(MigrationBuilder migrationBuilder)

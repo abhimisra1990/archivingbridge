@@ -7,7 +7,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
   [TestClass]
   public class ValidationHelperTests
   {
-    private Dictionary<string, JsonDocument> mockSettings;
+    private Dictionary<string, JsonDocument> mockSettings = null!;
 
     [TestInitialize]
     public void Setup()
@@ -179,7 +179,7 @@ namespace ArchivingBridge.Configuration.Validation.Tests
             };
 
       // Act
-      var result = settings.GetJsonStringForSection("section1");
+      var result = settings!.GetJsonStringForSection("section1");
 
       // Assert
       Assert.IsNull(result);

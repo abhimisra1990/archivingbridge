@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Diagnostics.CodeAnalysis;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Options;
@@ -7,12 +8,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 
+[ExcludeFromCodeCoverage]
 public class ExportBufferDbContext : ExportBufferDbContext<ExportBufferDbContext>
 {
   /// <inheritdoc />
   public ExportBufferDbContext(DbContextOptions<ExportBufferDbContext> dbCtxOptions, ExportBufferOptions options) : base(dbCtxOptions, options) { }
 }
 
+[ExcludeFromCodeCoverage]
 public partial class ExportBufferDbContext<TContext> : DbContext, IExportBufferDbContext where TContext : DbContext
 {
   private readonly ExportBufferOptions _options;

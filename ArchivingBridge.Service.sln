@@ -61,6 +61,14 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Integration
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Configuration.Test", "test\unit\ArchivingBridge.Configuration.Test\ArchivingBridge.Configuration.Test.csproj", "{2996E499-1C37-409F-943B-939FF2D85E2D}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Persistence.Test", "test\unit\ArchivingBridge.Persistence.Test\ArchivingBridge.Persistence.Test.csproj", "{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test", "test\unit\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test\ArchivingBridge.Adapter.ProductionArchive.RestoreHandler.Test.csproj", "{6F80F3D3-FDCA-4484-A422-1E13A6480A73}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Adapter.Shared.Test", "test\unit\ArchivingBridge.Adapter.Shared.Test\ArchivingBridge.Adapter.Shared.Test.csproj", "{14AD9749-901E-4E62-BC34-F95CFF13B644}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ArchivingBridge.Shared.Test", "test\unit\ArchivingBridge.Shared.Test\ArchivingBridge.Shared.Test.csproj", "{311C61EF-A246-4E3C-A1FE-90186A4F2285}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -163,6 +171,22 @@ Global
 		{2996E499-1C37-409F-943B-939FF2D85E2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2996E499-1C37-409F-943B-939FF2D85E2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2996E499-1C37-409F-943B-939FF2D85E2D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D67F74C7-7907-43AC-9D1B-CAE27A9FD8E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6F80F3D3-FDCA-4484-A422-1E13A6480A73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F80F3D3-FDCA-4484-A422-1E13A6480A73}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F80F3D3-FDCA-4484-A422-1E13A6480A73}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F80F3D3-FDCA-4484-A422-1E13A6480A73}.Release|Any CPU.Build.0 = Release|Any CPU
+		{14AD9749-901E-4E62-BC34-F95CFF13B644}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{14AD9749-901E-4E62-BC34-F95CFF13B644}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{14AD9749-901E-4E62-BC34-F95CFF13B644}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{14AD9749-901E-4E62-BC34-F95CFF13B644}.Release|Any CPU.Build.0 = Release|Any CPU
+		{311C61EF-A246-4E3C-A1FE-90186A4F2285}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{311C61EF-A246-4E3C-A1FE-90186A4F2285}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{311C61EF-A246-4E3C-A1FE-90186A4F2285}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{311C61EF-A246-4E3C-A1FE-90186A4F2285}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
