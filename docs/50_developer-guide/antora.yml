@@ -1,5 +1,5 @@
 name: Archiving Bridge
 title: Archiving Bridge API Documentation
-start_page: api:api.adoc
+start_page: api.adoc
 nav:
   - modules/api/nav.adoc

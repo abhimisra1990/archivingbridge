@@ -1,1 +1,1 @@
-* xref:api.adoc[API documentation]
+** xref:api.adoc[API documentation]
