@@ -1,40 +1,43 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
-namespace ArchivingBridge.IntegrationTests
+namespace ArchivingBridge.IntegrationTests;
+
+/// <summary>
+/// common class for all integration testClasses
+/// </summary>
+public class IntegrationTestBase
 {
-  /// <summary>
-  /// common class for all integration testClasses
-  /// </summary>
-  public class IntegrationTestBase
+  #region members
+  protected HttpClient HttpClient { get; private set; }
+  #endregion
+
+  #region methods
+
+  public void LoadConfiguration()
   {
-    #region members
-    protected HttpClient? HttpClient { get; private set; }
-    #endregion
+    HttpClient = GetWebFactory().CreateClient();
+    HttpClient.DefaultRequestHeaders.Authorization =
+      new AuthenticationHeaderValue(scheme: "TestScheme");
 
-    #region methods
-
-    public void LoadConfiguration()
-    {
-      HttpClient = GetWebFactory().CreateClient();
-    }
-
-    /// <summary>
-    /// WebApplication factory
-    /// </summary>
-    /// <returns></returns>
-    internal static WebApplicationFactory<Program> GetWebFactory()
-    {
-      var webFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-      {
-        var configBuilder =
-          new ConfigurationBuilder();
-        builder.UseConfiguration(configBuilder.Build());
-        builder.UseEnvironment("Integration");
-      });
-      return webFactory;
-    }
-    #endregion
   }
+
+  /// <summary>
+  /// WebApplication factory
+  /// </summary>
+  /// <returns></returns>
+  internal static WebApplicationFactory<Program> GetWebFactory()
+  {
+    var webFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+    {
+      var configBuilder =
+        new ConfigurationBuilder();
+      builder.UseConfiguration(configBuilder.Build());
+      builder.UseEnvironment("Integration");
+    });
+    return webFactory;
+  }
+  #endregion
 }

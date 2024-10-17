@@ -3,6 +3,7 @@
 using System.Text.Json.Serialization;
 using Bosch.Foundation.Abstractions;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -16,9 +17,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi;
 public class QueryController : BaseController
 {
   /// <inheritdoc />
-  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor) : base(logger, mediator, tenantAccessor) { }
-
-
+  public QueryController(ILogger<QueryController> logger, IMediator mediator, ITenantAccessor tenantAccessor, IAuthorizationService authorizationService) : base(logger, mediator, tenantAccessor, authorizationService) { }
 
   [HttpPost("{moduleId}")]
   [Consumes("application/json")]

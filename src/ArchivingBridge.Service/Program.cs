@@ -133,6 +133,8 @@ var app = builder.Build();
 var logger = app.Logger;
 logger.LogLifeCycle(LifeCycleLogExtensions.LifeCycleEvents.INITIALIZATION, $"Starting {nameof(Bosch.Nexeed.ArchivingBridge).ToUpperInvariant()}.");
 
+app.UseSecurityLogging();
+
 if (migrateOnly)
 {
   // Execute DB migrations
@@ -145,7 +147,7 @@ else
 
   ////Add security headers
   app.UseSecurityHeaders(sHeaderOpt);
-
+  app.UseMiddleware<SecurityLoggingMiddleware>();
   app.UseMiddleware<Tenant0Middleware>();
 
   app.UseCorrelationIdMiddleware();
