@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Security.Claims;
 using ArchivingBridge.IntegrationTests;
+using Bosch.Foundation.Abstractions;
 using Bosch.Nexeed.ArchivingBridge.Persistence.DbContexts;
 using Bosch.Nexeed.ArchivingBridge.Persistence.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -23,6 +24,7 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
   private readonly string CONFIG_URI = "v1/" + TenantId.ToString() + "/config/config-data/";
   private readonly WebApplicationFactory<StartUp> _webAppFactory;
   private readonly Mock<IAuthorizationService> _mockAuthorizationService;
+  private readonly Mock<ITenantAccessor> _tenantAccessorMock;
   #endregion
 
   #region Constructor
@@ -30,13 +32,18 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
   {
     LoadConfiguration();
 
+    _tenantAccessorMock = new Mock<ITenantAccessor>();
     _mockAuthorizationService = new Mock<IAuthorizationService>();
+
+    _tenantAccessorMock.Setup(t => t.TenantId).Returns(TenantId.ToString());
+
     _webAppFactory = new IntegrationTestFactory().WithWebHostBuilder(builder =>
     {
       builder
           .ConfigureServices(collection =>
           {
             collection.AddSingleton(_mockAuthorizationService.Object);
+            collection.AddSingleton(_tenantAccessorMock.Object);
             collection.ConfigureDbContext();
           });
     });
@@ -78,7 +85,7 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
         builder.ConfigureTestServices(services =>
         {
           services.AddSingleton<IAuthorizationService>(mockAuthorizationService.Object);
-
+          services.AddSingleton<ITenantAccessor>(_tenantAccessorMock.Object);
         });
       }).CreateClient();
 
@@ -116,11 +123,13 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
       mockAuthorizationService
           .Setup(auth => auth.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
           .ReturnsAsync(AuthorizationResult.Failed);
+
       var client = _webAppFactory.WithWebHostBuilder(builder =>
       {
         builder.ConfigureTestServices(services =>
         {
           services.AddSingleton<IAuthorizationService>(mockAuthorizationService.Object);
+          services.AddSingleton<ITenantAccessor>(_tenantAccessorMock.Object);
         });
       }).CreateClient();
 

@@ -408,9 +408,8 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
-  public async Task<ActionResult> GetConfigurationData([FromRoute] string TenantId, [FromRoute] string moduleId)
-    {
+  public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
+  {
     try
     {
       if (!await IsAuthorized(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE))
