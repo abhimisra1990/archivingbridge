@@ -150,7 +150,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
       }
     }
 
-    _logger.LogInformation("Archiving queue processing stopped!");
+    _logger.LogInformation("Archiving queue processing stopped in ProductionArchiveAdapter");
   }
 
   private void ProcessRecord(ExportDataRecord? record, ExportNotification item)
@@ -188,7 +188,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
+      _logger.LogError(ex, "Something went wrong! in ProcessRecords of ProductionArchiveAdapter");
       throw;
     }
   }
@@ -282,6 +282,7 @@ public class ProductionArchiveAdapter : IArchivingAdapter
     }
     else
     {
+      _logger.LogWarning("No export data bundles found for re-entering bundle copy process in ProductionArchiveAdapter");
       Thread.Sleep(SleepTimeReenterProcess);
     }
   }
