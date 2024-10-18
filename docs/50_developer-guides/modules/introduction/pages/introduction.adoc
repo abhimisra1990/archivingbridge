@@ -1,0 +1,14 @@
+= Introduction
+
+The Archiving Bridge Service is a base module supporting customers to fulfill their product liability for manufactured products. It handles the data exchange between Nexeed IAS modules and a Long-Term storage system. The Long-Term storage system is a third-party system and will not be delivered or operated by BCI.
+
+IAS Archiving Bridge supports the export of data (from IAS 2023.02) as well as the (re-)import of data (IAS 2024.01). It offers a bridge functionality between the source Nexeed IAS module and a third-party Long-Term storage system.
+
+.The processed data covers the following main content:
+* Payload
+* Meta-Data (for identification of data)
+* Checksum (for security reasons → identify manipulation during processing)
+
+."Adapters" are available to connect to the following third-party Long-Term storage systems:
+* File share (for further processing through customer)
+* Bosch Digital (BD) Production.Archive (Bosch internal)
