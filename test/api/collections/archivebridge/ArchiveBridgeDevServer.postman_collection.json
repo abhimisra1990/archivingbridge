@@ -110,8 +110,10 @@
 							"pm.test(\"response body should return identifier\", function () {\r",
 							"    pm.response.to.have.body('\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\"');\r",
 							"});\r",
-							"pm.test(\"Successful POST request\", function () {\r",
-							"    pm.expect(pm.response.code).to.be.oneOf([201]);\r",
+							"\r",
+							"\r",
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
 							"});\r",
 							""
 						],
@@ -162,7 +164,7 @@
 			"response": []
 		},
 		{
-			"name": "config/{identifier}",
+			"name": "config/identifier/Dev",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -268,7 +270,7 @@
 			"response": []
 		},
 		{
-			"name": "config/{identifier}/{section}",
+			"name": "config/identifier/section/Dev",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -367,7 +369,7 @@
 			"response": []
 		},
 		{
-			"name": "config/{identifier}/{section}",
+			"name": "config/identifier/section/Dev",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -450,6 +452,54 @@
 			"response": []
 		},
 		{
+			"name": "filedownload/Dev",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/filedownload/96072063-8738-4268-8980-d2d95ef3934f",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"filedownload",
+						"96072063-8738-4268-8980-d2d95ef3934f"
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "config/{identifier}",
 			"event": [
 				{
@@ -516,6 +566,564 @@
 						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
 						"config",
 						"9ae3fc39-f9c4-4723-a778-3a9a503f2559"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Authorization/INT",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.environment.set('access_token',pm.response.json().access_token)\r",
+							"\r",
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "1ehysjoo5e0n5140eos8s40vcj",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "4e5340ad-ad31-48aa-87ef-bc405d048ee0",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "aud:1ehysjoo5e0n5140eos8s40vcj openid",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://iam.bci-int11.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=1ehysjoo5e0n5140eos8s40vcj&client_secret=4e5340ad-ad31-48aa-87ef-bc405d048ee0&scope=aud:1ehysjoo5e0n5140eos8s40vcj",
+					"protocol": "https",
+					"host": [
+						"iam",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "client_credentials"
+						},
+						{
+							"key": "client_id",
+							"value": "1ehysjoo5e0n5140eos8s40vcj"
+						},
+						{
+							"key": "client_secret",
+							"value": "4e5340ad-ad31-48aa-87ef-bc405d048ee0"
+						},
+						{
+							"key": "scope",
+							"value": "aud:1ehysjoo5e0n5140eos8s40vcj"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Config/INT",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"\r",
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identifier\": \"98d425b1-e1f2-4602-9c5a-8818f23e9a7c\",\r\n  \"moduleId\": \"test-client3\",\r\n  \"adapterType\": \"filesystem\",\r\n  \"tenantId\": \"7311ea8c-5d48-43fe-acf9-980eedf24b6c\",\r\n  \"settings\": {\r\n    \"contentFormat\": {\r\n      \"schema\": {\r\n        \"type\": \"object\",\r\n        \"properties\": {\r\n          \"uniquepart_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"order_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_attribute\": {\r\n            \"type\": \"integer\"\r\n          },\r\n          \"type_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"type_variant\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_state\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"batch\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknown_proc_no\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknownlocation\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_class\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"release\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lotid\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"package_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"packaging_result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"product\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"progress_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"working_code\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"hash_code\": {\r\n            \"type\": \"string\"\r\n          }\r\n        },\r\n        \"required\": [\r\n          \"uniquepart_id\",\r\n          \"result_date\",\r\n          \"progress_date\"\r\n        ]\r\n      },\r\n      \"validationEnabled\": true\r\n    },\r\n    \"module\": {\r\n      \"url\": \"https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/{tenantId}/filedownload/{id}\",\r\n      \"clientName\": \"qdab_client\",\r\n      \"validateHash\": true,\r\n      \"maxWorkers\": 5,\r\n      \"downloadRetryCount\": 3,\r\n      \"downloadRetryDelayMs\": 10000\r\n    },\r\n    \"adapter\": {\r\n      \"name\": \"filesystem\",\r\n      \"exportWorkers\": 1,\r\n      \"pathPattern\": \"{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}\",\r\n      \"archiveRootPath\": \"/smb_mount/ArchivingBridgeLocal\",\r\n      \"tempDataPath\": \"/smb_mount/ABTempFilePath\",\r\n      \"uniqueIdentifierPropertyName\": \"uniquepart_id\",\r\n      \"uniqueDatePropertyName\": \"progress_date\",\r\n      \"archiveRouteParameters\": {\r\n        \"plant\": \"Plant1\",\r\n        \"product\": \"product1\"\r\n      },\r\n      \"uiInformation\": {\r\n        \"title\": \"ABS8\",\r\n        \"description\": \"Long Term Archive\"\r\n      }\r\n    }\r\n  }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/identifier/INT",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.sendRequest({\r",
+							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
+							"    method: 'POST',\r",
+							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
+							"    body: {\r",
+							"        mode: 'urlencoded',\r",
+							"        urlencoded: [\r",
+							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
+							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
+							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"          \r",
+							"        ]\r",
+							"    }\r",
+							"}, function (err, res) {\r",
+							"    var jsonData = res.json();\r",
+							"    if(jsonData.access_token) {\r",
+							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
+							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
+							"        console.log('access_token', jsonData.access_token)\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"mandatory string fields should exist\", function () {\r",
+							"    pm.expect(pm.response.text()).to.include(\"identifier\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"moduleId\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"adapterType\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"tenantId\");\r",
+							"    pm.expect(pm.response.text()).to.include(\"settings\");\r",
+							"\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Mandatory string fields value should exist  \", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.identifier).to.eql(\"98d425b1-e1f2-4602-9c5a-8818f23e9a7c\");\r",
+							"    pm.expect(jsonData.moduleId).to.eql(\"test-client3\");\r",
+							"    pm.expect(jsonData.adapterType).to.eql(\"filesystem\");\r",
+							"   \r",
+							"});\r",
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/98d425b1-e1f2-4602-9c5a-8818f23e9a7c",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"98d425b1-e1f2-4602-9c5a-8818f23e9a7c"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/identifier/section/INT",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {
+					"content-type": true
+				}
+			},
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "default"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identifier\": \"98d425b1-e1f2-4602-9c5a-8818f23e9a7c\",\r\n    \"moduleId\": \"test-client6\",\r\n    \"adapterType\": \"filesystem\",\r\n    \"tenantId\": \"7311ea8c-5d48-43fe-acf9-980eedf24b6c\",\r\n    \"settings\": {\r\n        \"contentFormat\": {\r\n            \"schema\": {\r\n                \"type\": \"object\",\r\n                \"properties\": {\r\n                    \"uniquepart_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"serial_number\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"serial_number_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"order_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"part_attribute\": {\r\n                        \"type\": \"integer\"\r\n                    },\r\n                    \"type_number\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"type_variant\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"result_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"result_state\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"batch\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lastknown_proc_no\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lastknownlocation\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"part_class\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"release\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"lotid\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"package_id\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"packaging_result_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"product\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"progress_date\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"working_code\": {\r\n                        \"type\": \"string\"\r\n                    },\r\n                    \"hash_code\": {\r\n                        \"type\": \"string\"\r\n                    }\r\n                },\r\n                \"required\": [\r\n                    \"uniquepart_id\",\r\n                    \"result_date\",\r\n                    \"progress_date\"\r\n                ]\r\n            },\r\n            \"validationEnabled\": true\r\n        },\r\n        \"module\": {\r\n            \"url\": \"https://fe0vmc3136.de.bosch.com/archiving-api/v1/{tenantId}/filedownload/{id}\",\r\n            \"clientName\": \"qdab_client\",\r\n            \"validateHash\": true,\r\n            \"maxWorkers\": 9,\r\n            \"downloadRetryCount\": 3,\r\n            \"downloadRetryDelayMs\": 10000\r\n        },\r\n        \"adapter\": {\r\n            \"name\": \"filesystem\",\r\n            \"exportWorkers\": 1,\r\n            \"pathPattern\": \"{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}\",\r\n            \"archiveRootPath\": \"/smb_mount/ArchivingBridgeLocal\",\r\n            \"tempDataPath\": \"/smb_mount/ABTempFilePath\",\r\n            \"uniqueIdentifierPropertyName\": \"uniquepart_id\",\r\n            \"uniqueDatePropertyName\": \"progress_date\",\r\n            \"archiveRouteParameters\": {\r\n                \"plant\": \"Plant1\",\r\n                \"product\": \"product1\"\r\n            },\r\n            \"uiInformation\": {\r\n                \"title\": \"ABS8New\",\r\n                \"description\": \"Long Term Archive\"\r\n            }\r\n        }\r\n    }\r\n}"
+				},
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/98d425b1-e1f2-4602-9c5a-8818f23e9a7c",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"98d425b1-e1f2-4602-9c5a-8818f23e9a7c"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/identifier/section/INT",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.sendRequest({\r",
+							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
+							"    method: 'POST',\r",
+							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
+							"    body: {\r",
+							"        mode: 'urlencoded',\r",
+							"        urlencoded: [\r",
+							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
+							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
+							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"          \r",
+							"        ]\r",
+							"    }\r",
+							"}, function (err, res) {\r",
+							"    var jsonData = res.json();\r",
+							"    if(jsonData.access_token) {\r",
+							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
+							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
+							"        console.log('access_token', jsonData.access_token)\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Verify response data is getting as per expection  \", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"     pm.expect(jsonData.clientName).to.eql(\"qdab_client\");\r",
+							"    pm.expect(jsonData.validateHash).to.eql(true);\r",
+							"    pm.expect(jsonData.maxWorkers).to.eql(9);\r",
+							"    pm.expect(jsonData.downloadRetryCount).to.eql(3);\r",
+							"    pm.expect(jsonData.downloadRetryDelayMs).to.eql(10000);\r",
+							"});\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/98d425b1-e1f2-4602-9c5a-8818f23e9a7c/module",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"98d425b1-e1f2-4602-9c5a-8818f23e9a7c",
+						"module"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "filedownload/INT",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Succesfully post request', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/filedownload/96072063-8738-4268-8980-d2d95ef3934f",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"filedownload",
+						"96072063-8738-4268-8980-d2d95ef3934f"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "config/identifier/INT",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"response body should return true\", function () {\r",
+							"    pm.response.to.have.body(\"true\");\r",
+							"});\r",
+							"pm.test('Verify Delete method Status code is 200', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/98d425b1-e1f2-4602-9c5a-8818f23e9a7c",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"98d425b1-e1f2-4602-9c5a-8818f23e9a7c"
 					]
 				}
 			},
