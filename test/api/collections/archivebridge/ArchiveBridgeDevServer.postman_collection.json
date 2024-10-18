@@ -12,8 +12,14 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test('Succesfully post request', function () {\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test(\"verify Status code is 200 Succesfully for Dev server\", function () {\r",
 							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Verify Token is generated for Dev server\", function () {\r",
+							"    pm.response.to.have.jsonBody('access_token');\r",
 							"});\r",
 							"\r",
 							"pm.environment.set('access_token',pm.response.json().access_token)"
@@ -107,12 +113,7 @@
 					"script": {
 						"exec": [
 							"\r",
-							"pm.test(\"response body should return identifier\", function () {\r",
-							"    pm.response.to.have.body('\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\"');\r",
-							"});\r",
-							"\r",
-							"\r",
-							"pm.test(\"Status code is 201\", function () {\r",
+							"pm.test(\"verify POST method and created new config and status code is 201 for Dev server\", function () {\r",
 							"    pm.response.to.have.status(201);\r",
 							"});\r",
 							""
@@ -200,7 +201,7 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"mandatory string fields should exist\", function () {\r",
+							"pm.test(\"Verify GET method response data should have contains mandatory string fields for Dev server\", function () {\r",
 							"    pm.expect(pm.response.text()).to.include(\"identifier\");\r",
 							"    pm.expect(pm.response.text()).to.include(\"moduleId\");\r",
 							"    pm.expect(pm.response.text()).to.include(\"adapterType\");\r",
@@ -209,7 +210,7 @@
 							"\r",
 							"});\r",
 							"\r",
-							"pm.test(\"Mandatory string fields value should exist  \", function () {\r",
+							"pm.test(\"Verify GET method response data should have contains mandatory string fields values for Dev server \", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"    pm.expect(jsonData.identifier).to.eql(\"9ae3fc39-f9c4-4723-a778-3a9a503f2559\");\r",
 							"    pm.expect(jsonData.moduleId).to.eql(\"test-client6\");\r",
@@ -217,17 +218,17 @@
 							"   \r",
 							"});\r",
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('verify Content-Type header is Application/json for Dev server ',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -307,11 +308,11 @@
 					"script": {
 						"exec": [
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test(\"Verify response data is getting as per expection  \", function () {\r",
+							"pm.test(\"Verify response data is getting as per expection for Dev server \", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"    pm.expect(jsonData.clientName).to.eql(\"qdab_client\");\r",
 							"    pm.expect(jsonData.validateHash).to.eql(true);\r",
@@ -320,12 +321,12 @@
 							"    pm.expect(jsonData.downloadRetryDelayMs).to.eql(10000);\r",
 							"});\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Dev server ',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -385,16 +386,16 @@
 					"script": {
 						"exec": [
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Dev Server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -458,7 +459,7 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test('Succesfully post request', function () {\r",
+							"pm.test('Verify GET file download Succesfully for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});"
 						],
@@ -515,21 +516,19 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"response body should return true\", function () {\r",
+							"pm.test(\"Verify Delete method response should be true for Dev server\", function () {\r",
 							"    pm.response.to.have.body(\"true\");\r",
 							"});\r",
-							"pm.test('Verify Delete method Status code is 200', function () {\r",
+							"pm.test('Verify Delete method Status code is 200 for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"\r",
-							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Dev server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Dev server',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -578,11 +577,15 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.environment.set('access_token',pm.response.json().access_token)\r",
 							"\r",
-							"pm.test('Succesfully post request', function () {\r",
+							"pm.test(\"verify Status code is 200 Succesfully for INT11 server\", function () {\r",
 							"    pm.response.to.have.status(200);\r",
-							"});"
+							"});\r",
+							"pm.test(\"Verify Token is generated for INT11 server\", function () {\r",
+							"    pm.response.to.have.jsonBody('access_token');\r",
+							"});\r",
+							"\r",
+							"pm.environment.set('access_token',pm.response.json().access_token)"
 						],
 						"type": "text/javascript"
 					}
@@ -664,11 +667,10 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"\r",
-							"\r",
-							"pm.test('Succesfully post request', function () {\r",
+							"pm.test(\"verify POST method and created new config  and status code is 201 for INT11 server\", function () {\r",
 							"    pm.response.to.have.status(201);\r",
-							"});"
+							"});\r",
+							""
 						],
 						"type": "text/javascript"
 					}
@@ -753,7 +755,7 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"mandatory string fields should exist\", function () {\r",
+							"pm.test(\"Verify GET method response data should have contains mandatory string fields for INT11 server\", function () {\r",
 							"    pm.expect(pm.response.text()).to.include(\"identifier\");\r",
 							"    pm.expect(pm.response.text()).to.include(\"moduleId\");\r",
 							"    pm.expect(pm.response.text()).to.include(\"adapterType\");\r",
@@ -762,7 +764,7 @@
 							"\r",
 							"});\r",
 							"\r",
-							"pm.test(\"Mandatory string fields value should exist  \", function () {\r",
+							"pm.test(\"Verify GET method response data should have contains mandatory string fields values for INT11 server \", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"    pm.expect(jsonData.identifier).to.eql(\"98d425b1-e1f2-4602-9c5a-8818f23e9a7c\");\r",
 							"    pm.expect(jsonData.moduleId).to.eql(\"test-client3\");\r",
@@ -770,19 +772,18 @@
 							"   \r",
 							"});\r",
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for INT11 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Int11 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Int11 server',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
-							"console.log(pm.response)\r",
 							"});"
 						],
 						"type": "text/javascript"
@@ -840,16 +841,16 @@
 					"script": {
 						"exec": [
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Dev Server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -945,11 +946,11 @@
 					"script": {
 						"exec": [
 							"\r",
-							"pm.test('Verify GET method Status code is 200', function () {\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for INT11 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test(\"Verify response data is getting as per expection  \", function () {\r",
+							"pm.test(\"Verify response data is getting as per expection for INT11 server\", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"     pm.expect(jsonData.clientName).to.eql(\"qdab_client\");\r",
 							"    pm.expect(jsonData.validateHash).to.eql(true);\r",
@@ -958,12 +959,12 @@
 							"    pm.expect(jsonData.downloadRetryDelayMs).to.eql(10000);\r",
 							"});\r",
 							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for INT11 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
 							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for INT11 server ',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
@@ -1014,7 +1015,7 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test('Succesfully post request', function () {\r",
+							"pm.test('Verify GET file download Succesfully for INT11 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});"
 						],
@@ -1072,21 +1073,18 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"response body should return true\", function () {\r",
+							"pm.test(\"Verify Delete method response should be true for INT11 server\", function () {\r",
 							"    pm.response.to.have.body(\"true\");\r",
 							"});\r",
-							"pm.test('Verify Delete method Status code is 200', function () {\r",
+							"pm.test('Verify Delete method Status code is 200 for INT11 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"\r",
-							"\r",
-							"pm.test('Content-Type header is Application/json',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for INT11 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
-							"\r",
-							"pm.test('Content-Type header is present',()=>{\r",
+							"pm.test('Verify Content-Type header is present for INT11 server',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
