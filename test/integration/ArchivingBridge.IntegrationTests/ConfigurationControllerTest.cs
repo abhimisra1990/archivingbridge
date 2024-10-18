@@ -20,7 +20,7 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
   #region Globals
   private static Guid TenantId = Guid.NewGuid();
   private const string MODULEID = "test-client";
-  private readonly string CONFIG_URI = "archiving-api/v1/" + TenantId.ToString() + "/config/config-data/";
+  private readonly string CONFIG_URI = "v1/" + TenantId.ToString() + "/config/config-data/";
   private readonly WebApplicationFactory<StartUp> _webAppFactory;
   private readonly Mock<IAuthorizationService> _mockAuthorizationService;
   #endregion
@@ -47,7 +47,6 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
 
   #region TestMethods
   [TestMethod]
-  [Ignore]
   public async Task Int_ReadModuleConfig_ReturnsOk_WhenModuleConfigExists()
   {
     // Arrange
@@ -96,7 +95,6 @@ public class ConfigurationControllerIntegrationTests : IntegrationTestBase
   }
 
   [TestMethod]
-  [Ignore]
   public async Task Int_ReadModuleConfig_ReturnsForbidden_WhenModuleConfigExists()
   {
     // Arrange

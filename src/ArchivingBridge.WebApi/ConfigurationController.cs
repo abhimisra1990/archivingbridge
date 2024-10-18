@@ -408,7 +408,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
+  public async Task<ActionResult> GetConfigurationData([FromRoute] string TenantId, [FromRoute] string moduleId)
   {
     try
     {
