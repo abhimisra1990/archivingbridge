@@ -41,6 +41,11 @@ namespace ArchivingBridge.Configuration.Tests
       httpContextMock.Setup(c => c.User).Returns(claimsPrincipal);
       httpContextMock.Setup(x => x.User.Identity!.IsAuthenticated).Returns(true);
 
+      _tenantAccessorMock.Setup(c => c.TenantId).Returns(ValidTenantId);
+      _authorizationServiceMock
+          .Setup(auth => auth.AuthorizeAsync(It.IsAny<ClaimsPrincipal>(), It.IsAny<object>(), It.IsAny<IEnumerable<IAuthorizationRequirement>>()))
+          .ReturnsAsync(AuthorizationResult.Success);
+
       _controller = new DataExportController(_loggerMock.Object, _exportManagerMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _correlationIdAccessorMock.Object, _authorizationServiceMock.Object);
       _controller.ControllerContext = new ControllerContext()
       {
@@ -49,7 +54,6 @@ namespace ArchivingBridge.Configuration.Tests
     }
 
     [TestMethod]
-    [Ignore]
     public async Task DeleteBundle_ReturnsOk()
     {
       // Arrange
@@ -64,7 +68,6 @@ namespace ArchivingBridge.Configuration.Tests
     }
 
     [TestMethod]
-    [Ignore]
     public async Task DeleteBundle_ReturnsBadRequest()
     {
       // Arrange

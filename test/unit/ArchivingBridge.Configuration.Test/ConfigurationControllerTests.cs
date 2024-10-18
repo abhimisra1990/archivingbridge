@@ -151,10 +151,10 @@ public class ConfigurationControllerTests
   /// </summary>
   /// <returns></returns>
   [TestMethod]
-  [Ignore]
   public async Task ReadModuleConfig_ReturnsOk_WhenConfigFound()
   {
-    _configStoreMock.Setup(repo => repo.GetConfigurationData(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfig>() { new ModuleConfig() });
+    _configStoreMock.Setup(repo => repo.GetModuleConfiguration(It.IsAny<string>(), ValidTenantId)).ReturnsAsync(new List<ModuleConfigDto>() { new ModuleConfigDto() });
+
     // Act
     var result = await _controller.GetModuleConfig(ValidModuleId);
     // Assert
