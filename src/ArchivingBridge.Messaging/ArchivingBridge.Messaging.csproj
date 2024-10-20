@@ -17,7 +17,7 @@
     <PackageReference Include="Bosch.Foundation.Abstractions" Version="2402.7.2" />
     <PackageReference Include="Bosch.Foundation.Messaging.RabbitMQ" Version="2402.4.3" />
     <PackageReference Include="Bosch.Foundation.Messaging.SubscriptionHandler" Version="2402.4.0" />
-    <PackageReference Include="MediatR" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
   </ItemGroup>
 
