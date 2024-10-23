@@ -1,5 +1,5 @@
 name: ArchivingBridge
-title: Archiving Bridge
+title: Archiving Bridge Documentation
 start_page: introduction:introduction.adoc
 nav:
   - modules/introduction/nav.adoc
