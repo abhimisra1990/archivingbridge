@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "ArchivingBridge API",
-    "description": "ArchivingBridge API",
+    "title": "Archiving Bridge API",
+    "description": "Archiving Bridge API",
     "version": "v1"
   },
   "servers": [
