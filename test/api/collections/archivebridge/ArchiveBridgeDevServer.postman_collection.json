@@ -571,65 +571,6 @@
 			"response": []
 		},
 		{
-			"name": "config Copy",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"\r",
-							"pm.test(\"Dev server : verify POST method and created new config and status code is 201\", function () {\r",
-							"    pm.response.to.have.status(201);\r",
-							"});\r",
-							""
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "{{access_token}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"identifier\": \"9ae3fc39-f9c4-4723-a778-3a9a503f2559\",\r\n  \"moduleId\": \"test-client6\",\r\n  \"adapterType\": \"filesystem\",\r\n  \"tenantId\": \"7311EA8C-5D48-43FE-ACF9-980EEDF24B6C\",\r\n  \"settings\": {\r\n    \"contentFormat\": {\r\n      \"schema\": {\r\n        \"type\": \"object\",\r\n        \"properties\": {\r\n          \"uniquepart_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"serial_number_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"order_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_attribute\": {\r\n            \"type\": \"integer\"\r\n          },\r\n          \"type_number\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"type_variant\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"result_state\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"batch\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknown_proc_no\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lastknownlocation\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"part_class\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"release\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"lotid\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"package_id\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"packaging_result_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"product\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"progress_date\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"working_code\": {\r\n            \"type\": \"string\"\r\n          },\r\n          \"hash_code\": {\r\n            \"type\": \"string\"\r\n          }\r\n        },\r\n        \"required\": [\r\n          \"uniquepart_id\",\r\n          \"result_date\",\r\n          \"progress_date\"\r\n        ]\r\n      },\r\n      \"validationEnabled\": true\r\n    },\r\n    \"module\": {\r\n      \"url\": \"https://fe0vmc3136.de.bosch.com/archiving-api/v1/{tenantId}/filedownload/{id}\",\r\n      \"clientName\": \"qdab_client\",\r\n      \"validateHash\": true,\r\n      \"maxWorkers\": 5,\r\n      \"downloadRetryCount\": 3,\r\n      \"downloadRetryDelayMs\": 10000\r\n    },\r\n    \"adapter\": {\r\n      \"name\": \"filesystem\",\r\n      \"exportWorkers\": 1,\r\n      \"pathPattern\": \"{year(progress_date)}/{month(progress_date)}/{day(progress_date)}/{hour(progress_date)}\",\r\n      \"archiveRootPath\": \"/smb_mount/ArchivingBridgeLocal\",\r\n      \"tempDataPath\": \"/smb_mount/ABTempFilePath\",\r\n      \"uniqueIdentifierPropertyName\": \"uniquepart_id\",\r\n      \"uniqueDatePropertyName\": \"progress_date\",\r\n      \"archiveRouteParameters\": {\r\n        \"plant\": \"Plant1\",\r\n        \"product\": \"product1\"\r\n      },\r\n      \"uiInformation\": {\r\n        \"title\": \"ABS8\",\r\n        \"description\": \"Long Term Archive\"\r\n      }\r\n    }\r\n  }\r\n}\r\n",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/",
-					"protocol": "https",
-					"host": [
-						"fe0vmc3136",
-						"de",
-						"bosch",
-						"com"
-					],
-					"path": [
-						"archiving-api",
-						"v1",
-						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
-						"config",
-						""
-					]
-				}
-			},
-			"response": []
-		},
-		{
 			"name": "Authorization/INT",
 			"event": [
 				{
