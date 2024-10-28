@@ -36,11 +36,21 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     [HttpGet("TestLogs")]
     public IActionResult TestLogs(string data)
     {
-      _logger.LogInformation("X----------------------------------------X INFO " + data);
-      _logger.LogDebug("X----------------------------------------X DEBUG " + data);
-      _logger.LogWarning("X----------------------------------------X WARN " + data);
-      _logger.LogError("X----------------------------------------X ERROR " + data);
-      return Ok("Test Ended");
+      try
+      {
+        _logger.LogInformation("X----------------------------------------X INFO " + data);
+        _logger.LogDebug("X----------------------------------------X DEBUG " + data);
+        _logger.LogWarning("X----------------------------------------X WARN " + data);
+        _logger.LogError("X----------------------------------------X ERROR " + data);
+        throw new Exception("Test exception");
+
+        return Ok("Test Ended");
+      }
+      catch (Exception ex)
+      {
+        _logger.LogError(ex, ex.Message);
+        return Ok("Test Ended");
+      }
     }
   }
 }

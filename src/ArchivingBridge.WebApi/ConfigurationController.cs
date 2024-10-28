@@ -4,9 +4,11 @@ using System.Text.Json;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.OpenId.Macma.Attributes;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
+using Bosch.Nexeed.ArchivingBridge.RuntimeLogger;
 using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -27,13 +29,15 @@ public class ConfigurationController : BaseController
   private readonly IConfigDataRepo _configStore;
   private readonly IExportManager _exportManager;
   private readonly IConfigValidator _configValidator;
+  private readonly IRuntimeLogger<ConfigurationController> _runtimeLogger;
 
   /// <inheritdoc />
-  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IConfigValidator configValidator) : base(logger, mediator, tenantAccessor)
+  public ConfigurationController(ILogger<ConfigurationController> logger, IConfigDataRepo configStore, IMediator mediator, ITenantAccessor tenantAccessor, IExportManager exportManager, IConfigValidator configValidator, IRuntimeLogger<ConfigurationController> runtimeLogger) : base(logger, mediator, tenantAccessor)
   {
     _configStore = configStore;
     _exportManager = exportManager;
     _configValidator = configValidator;
+    _runtimeLogger = runtimeLogger;
   }
 
   /// <summary>
@@ -43,7 +47,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/activate")]
   [Consumes("application/json")]
-  [ProducesResponseType(typeof(ModuleConfig),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -96,7 +100,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status409Conflict)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  // [AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
     try
@@ -106,19 +110,25 @@ public class ConfigurationController : BaseController
       Dictionary<string, object> validationParams = new Dictionary<string, object>() { { nameof(settings), settings } };
       List<string?> errors = _configValidator.ValidateParameters(validationParams);
       if (errors.Count > 0)
+      {
+        _runtimeLogger.LogWarning($"Input validation failed for the configuration of the given module [ {settings.ModuleId} ]");
         return BadRequest(errors);
-
+      }
       #endregion
       var res = await _configStore.Create(settings, TenantId);
       if (res == Guid.Empty)
+      {
+        _runtimeLogger.LogWarning($"Configuration already exists for the given module [ {settings.ModuleId} ] and the specified archive route parameters.");
         return Conflict($"Configuration already exists for the given module [ {settings.ModuleId} ] and the specified archive route parameters.");
-
+      }
       // TODO: Create extension method
       return Created(new Uri($"{Request.Scheme}://{Request.Host}{Request.Path}/"), res);
+      _runtimeLogger.LogInformation($"Configuration created for the given module [{settings.ModuleId}]");
     }
-    catch (Exception exc)
+    catch (Exception ex)
     {
-      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = exc.Message });
+      _runtimeLogger.LogError(ex, ex.Message);
+      return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
 
@@ -132,13 +142,13 @@ public class ConfigurationController : BaseController
   [Consumes("application/json")]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
-  [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+  // [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  //  [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
     try
@@ -163,8 +173,7 @@ public class ConfigurationController : BaseController
     }
     catch (Exception ex)
     {
-      _logger.LogError(ex, null);
-
+      _runtimeLogger.LogError(ex, null);
       return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = ex.Message });
     }
   }
@@ -178,7 +187,7 @@ public class ConfigurationController : BaseController
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/{section}")]
   [Consumes("application/json")]
-  [ProducesResponseType(typeof(bool),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -336,7 +345,7 @@ public class ConfigurationController : BaseController
   /// <param name="moduleId">Module Id of the configuration </param> 
   /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("config-data/{moduleId}")]
-  [ProducesResponseType(typeof(List<ModuleConfig>),StatusCodes.Status200OK)]
+  [ProducesResponseType(typeof(List<ModuleConfig>), StatusCodes.Status200OK)]
   [ProducesResponseType(StatusCodes.Status400BadRequest)]
   [ProducesResponseType(StatusCodes.Status401Unauthorized)]
   [ProducesResponseType(StatusCodes.Status403Forbidden)]

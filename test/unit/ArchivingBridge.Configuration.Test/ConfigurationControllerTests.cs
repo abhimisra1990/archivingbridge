@@ -1,4 +1,5 @@
 ﻿using Bosch.Foundation.Abstractions;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration;
@@ -32,6 +33,7 @@ namespace ArchivingBridge.Configuration.Tests
     private Mock<IConfigValidator> _validationMock = null!;
     private ConfigurationController _controller = null!;
     private Mock<ILogger<ConfigValidationService>> _configLoggerMock = null!;
+    private Mock<IRuntimeLogger<ConfigurationController>> _runtimeLoggerMock = null!;
     /// <summary>
     /// /Initialize the test class
     /// </summary>
@@ -46,10 +48,11 @@ namespace ArchivingBridge.Configuration.Tests
       _exportManagerMock = new Mock<IExportManager>();
       _validationMock = new Mock<IConfigValidator>();
       _configLoggerMock = new Mock<ILogger<ConfigValidationService>>();
+      _runtimeLoggerMock = new Mock<IRuntimeLogger<ConfigurationController>>();
 
       _tenantAccessorMock.Setup(ta => ta.TenantId).Returns(ValidTenantId);
       _validationMock.Setup(ta => ta.ValidateParameters(It.IsAny<Dictionary<string, object>>())).Returns(new List<string>());
-      _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, _validationMock.Object);
+      _controller = new ConfigurationController(_loggerMock.Object, _configStoreMock.Object, _mediatorMock.Object, _tenantAccessorMock.Object, _exportManagerMock.Object, _validationMock.Object, _runtimeLoggerMock.Object);
       var httpContextMock = new Mock<HttpContext>();
 
       _controller.ControllerContext = new ControllerContext()

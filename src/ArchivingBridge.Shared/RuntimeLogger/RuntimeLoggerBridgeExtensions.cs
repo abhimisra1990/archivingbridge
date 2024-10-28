@@ -15,6 +15,11 @@ namespace Bosch.Nexeed.ArchivingBridge.RuntimeLogger
       runtimeLogger.LogIfLevelEnabled(LogLevel.Error, message);
     }
 
+    public static void LogError(this IRuntimeLogger runtimeLogger, Exception exception, string message)
+    {
+      runtimeLogger.LogIfLevelEnabled(LogLevel.Error, exception, message);
+    }
+
     public static void LogCritical(this IRuntimeLogger runtimeLogger, string message)
     {
       runtimeLogger.LogIfLevelEnabled(LogLevel.Critical, message);

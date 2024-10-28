@@ -10,6 +10,7 @@ using Bosch.Foundation.OpenId.Macma;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
+using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
@@ -95,6 +96,7 @@ if (!migrateOnly)
   // ### DAL accessors
   builder.Services.AddTransient<IConfigDataRepo, ConfigDataRepo>();
   builder.Services.AddTransient<IExportBufferRepo, ExportBufferRepo>();
+  builder.Services.AddSingleton<GlobalLogLevelStore>();
   builder.Services.AddSingleton(typeof(IRuntimeLogger<>), typeof(RuntimeLoggerBridge<>));
 
   // ### Health checks

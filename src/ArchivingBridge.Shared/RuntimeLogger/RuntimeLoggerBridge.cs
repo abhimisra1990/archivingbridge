@@ -3,38 +3,94 @@ using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.RuntimeLogger
 {
-  public class RuntimeLoggerBridge<T> : IRuntimeLogger<T>
+  // Separate service to hold the global state
+  public class GlobalLogLevelStore
   {
-    private readonly ILogger<T> _logger;
-    private static readonly HashSet<LogLevel> _logEnabledStore = new();
+    private static readonly HashSet<LogLevel> _logLevels = new();
+    private static readonly object _lockObject = new();
 
-    public RuntimeLoggerBridge(ILogger<T> logger)
+    public bool IsEnabled(LogLevel logLevel)
     {
-      _logger = logger;
-      _logEnabledStore.Clear();
-      RuntimeLoggerBridge<T>.BuildLogEnabledLevels(logger);
+      lock (_lockObject)
+      {
+        return _logLevels.Contains(logLevel);
+      }
     }
 
-    private static void BuildLogEnabledLevels(ILogger logger)
+    public void SetLogLevel(LogLevel logLevel)
     {
-      var logLevels = Enum.GetValues(typeof(LogLevel)).Cast<LogLevel>();
-      foreach (var logLevel in logLevels)
+      lock (_lockObject)
       {
-        if (logger.IsEnabled(logLevel))
+        switch (logLevel)
         {
-          _logEnabledStore.Add(logLevel);
+          case LogLevel.Debug:
+            LogLevelSetterHelper.SetDebugLevel(_logLevels);
+            break;
+          case LogLevel.Information:
+            LogLevelSetterHelper.SetInfoLogLevel(_logLevels);
+            break;
+          case LogLevel.Warning:
+            LogLevelSetterHelper.SetWarnLogLevel(_logLevels);
+            break;
+          case LogLevel.Error:
+            LogLevelSetterHelper.SetErrorLogLevel(_logLevels);
+            break;
+          case LogLevel.Critical:
+            LogLevelSetterHelper.SetCriticalLogLevel(_logLevels);
+            break;
         }
       }
     }
 
-    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => _logger.BeginScope(state);
+    public void InitializeFrom(ILogger logger)
+    {
+      lock (_lockObject)
+      {
+        if (_logLevels.Count == 0)
+        {
+          var logLevels = Enum.GetValues(typeof(LogLevel)).Cast<LogLevel>();
+          foreach (var level in logLevels)
+          {
+            if (logger.IsEnabled(level))
+            {
+              _logLevels.Add(level);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  public class RuntimeLoggerBridge<T> : IRuntimeLogger<T>
+  {
+    private readonly ILogger<T> _logger;
+    private readonly GlobalLogLevelStore _logStore;
+
+    public RuntimeLoggerBridge(ILogger<T> logger, GlobalLogLevelStore logStore)
+    {
+      _logger = logger;
+      _logStore = logStore;
+      _logStore.InitializeFrom(logger);
+    }
+
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull =>
+        _logger.BeginScope(state);
 
     public bool IsEnabled(LogLevel logLevel)
     {
-      return _logEnabledStore.Contains(logLevel);
+      return _logStore.IsEnabled(logLevel);
     }
 
-    public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+    public void LogIfLevelEnabled(LogLevel logLevel, Exception? exception, string message)
+    {
+      if (IsEnabled(logLevel))
+      {
+        _logger.Log(logLevel, exception, message);
+      }
+    }
+
+    public void LogIfLevelEnabled<TState>(LogLevel logLevel, EventId eventId, TState state,
+        Exception? exception, Func<TState, Exception?, string> formatter)
     {
       if (IsEnabled(logLevel))
       {
@@ -52,22 +108,8 @@ namespace Bosch.Nexeed.ArchivingBridge.RuntimeLogger
 
     public bool Enable(LogLevel logLevel)
     {
-      switch (logLevel)
-      {
-        case LogLevel.Debug:
-          LogLevelSetterHelper.SetDebugLevel(_logEnabledStore);
-          return true;
-        case LogLevel.Information:
-          LogLevelSetterHelper.SetInfoLogLevel(_logEnabledStore);
-          return true;
-        case LogLevel.Warning:
-          LogLevelSetterHelper.SetWarnLogLevel(_logEnabledStore);
-          return true;
-        case LogLevel.Error:
-          LogLevelSetterHelper.SetErrorLogLevel(_logEnabledStore);
-          return true;
-      }
-      return false;
+      _logStore.SetLogLevel(logLevel);
+      return true;
     }
   }
 }
