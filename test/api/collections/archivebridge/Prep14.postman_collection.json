@@ -270,7 +270,7 @@
 					]
 				},
 				"url": {
-					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token",
+					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=authorization_code&code={{authorization_code}}&client_id=1pro83syajuyn1rs1q2u5ju6xz-frontend&redirect_uri=https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&code_verifier=lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
 					"protocol": "https",
 					"host": [
 						"iam",
@@ -287,6 +287,28 @@
 						"protocol",
 						"openid-connect",
 						"token"
+					],
+					"query": [
+						{
+							"key": "grant_type",
+							"value": "authorization_code"
+						},
+						{
+							"key": "code",
+							"value": "{{authorization_code}}"
+						},
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend"
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c"
+						},
+						{
+							"key": "code_verifier",
+							"value": "lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu"
+						}
 					]
 				}
 			},
@@ -299,7 +321,7 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"verify POST method and created new config  and status code is 201 for INT11 server\", function () {\r",
+							"pm.test(\"verify POST method and created new config  and status code is 201 for prep14 server\", function () {\r",
 							"    pm.response.to.have.status(201);\r",
 							"});\r",
 							""
@@ -367,18 +389,18 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"Verify Delete method response should be true for INT11 server\", function () {\r",
+							"pm.test(\"Verify Delete method response should be true for prep14 server\", function () {\r",
 							"    pm.response.to.have.body(\"true\");\r",
 							"});\r",
-							"pm.test('Verify Delete method Status code is 200 for INT11 server', function () {\r",
+							"pm.test('Verify Delete method Status code is 200 for prep14 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test('Verify Content-Type header is Application/json for INT11 server',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for prep14 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
-							"pm.test('Verify Content-Type header is present for INT11 server',()=>{\r",
+							"pm.test('Verify Content-Type header is present for prep14 server',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
