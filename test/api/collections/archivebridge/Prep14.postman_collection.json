@@ -219,7 +219,7 @@
 							"\r",
 							" pm.environment.set('access_token',pm.response.json().access_token)\r",
 							"} else {\r",
-							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"   // postman.setNextRequest(\"PARTTRACE: Logout\")\r",
 							"    throw new Error(\"Bearer token request failed\")\r",
 							"}"
 						],
@@ -346,6 +346,76 @@
 						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
 						"config",
 						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "prep14:config/identifier Copy",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Verify Delete method response should be true for INT11 server\", function () {\r",
+							"    pm.response.to.have.body(\"true\");\r",
+							"});\r",
+							"pm.test('Verify Delete method Status code is 200 for INT11 server', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test('Verify Content-Type header is Application/json for INT11 server',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"pm.test('Verify Content-Type header is present for INT11 server',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/7b0ae1e9-2244-4006-bc57-19b58c2f4747",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-prep14",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"7b0ae1e9-2244-4006-bc57-19b58c2f4747"
 					]
 				}
 			},
