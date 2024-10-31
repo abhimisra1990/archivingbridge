@@ -254,12 +254,12 @@
 						},
 						{
 							"key": "redirect_uri",
-							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant={{tenant_id}}",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c",
 							"type": "text"
 						},
 						{
 							"key": "code_verifier",
-							"value": "{{code_verifier}}",
+							"value": "lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
 							"type": "text"
 						},
 						{
