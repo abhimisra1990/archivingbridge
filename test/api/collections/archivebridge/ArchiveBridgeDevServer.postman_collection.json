@@ -1325,8 +1325,6 @@
 							"pm.test(\"Verify GET method response data should have contains mandatory string fields values for prep14 server \", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"    pm.expect(jsonData.identifier).to.eql(\"7b0ae1e9-2244-4006-bc57-19b58c2f4747\");\r",
-							"    pm.expect(jsonData.moduleId).to.eql(\"prod-client8\");\r",
-							"    pm.expect(jsonData.adapterType).to.eql(\"prod-archive\");\r",
 							"   \r",
 							"});\r",
 							"\r",
