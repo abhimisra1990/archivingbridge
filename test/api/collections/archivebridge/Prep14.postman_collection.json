@@ -222,7 +222,7 @@
 							" console.log(\"access_token:\", pm.environment.get(\"access_token\"));\r",
 							"} else {\r",
 							"   // postman.setNextRequest(\"PARTTRACE: Logout\")\r",
-							"    throw new Error(\"Bearer token request failed\")\r",
+							"    throw new Error(\"Bearer token request failed\", pm.response.json())\r",
 							"}"
 						],
 						"type": "text/javascript"
