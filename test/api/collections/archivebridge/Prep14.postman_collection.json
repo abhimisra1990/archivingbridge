@@ -272,7 +272,7 @@
 					]
 				},
 				"url": {
-					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=authorization_code&code={{authorization_code}}&client_id=1pro83syajuyn1rs1q2u5ju6xz-frontend&redirect_uri=https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&code_verifier=lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
+					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=authorization_code&code={{authorization_code}}&client_id={{archivebridge_public_client_id}}&redirect_uri=https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&code_verifier=lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
 					"protocol": "https",
 					"host": [
 						"iam",
@@ -301,7 +301,7 @@
 						},
 						{
 							"key": "client_id",
-							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend"
+							"value": "{{archivebridge_public_client_id}}"
 						},
 						{
 							"key": "redirect_uri",
