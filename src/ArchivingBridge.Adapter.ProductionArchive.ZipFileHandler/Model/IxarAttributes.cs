@@ -192,6 +192,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, prodArchiveConfig.IxAttrib.TableNamePattern);
     }
 
+#pragma warning disable // Disable all warnings
     [Conditional("DEBUG")]
     private void FillConfigDataForTesting()
     {
@@ -204,7 +205,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxattrDatetimeformat, "YYYY-MM-DD HH24:MI:SS.FF TZH:TZM");
 
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarCiProdArchiveTimeOutMinutes, "2880");
-      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
+
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarArchiveName, "ZM");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarConnectionString, "<INSERT VALID DB CONN-STRING DURING DEV>");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarIdentifierPropertyName, "uniquepart_id");
@@ -212,7 +213,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDatePropertyName, "progress_date");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarDateColumnName, "PROGRESS_DATE");
       _dictConfigData.Add(ZfhConstants.SettingsKeyIxarTempDir, @"C:\Temp\ArchivingBridgeTest\WorkingTmpDir");
-
+      _dictConfigData.Add(ZfhConstants.SettingsKeyIxarRestorePoint, "http://RB-ARC-AS-Q01.de.bosch.com:8080/archive?get&amp;pVersion=0045&amp;contRep={0}&amp;docId={1}");
       _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsDoctype, "application/x-zip-compressed");
       //_dictConfigData.Add(SettingsKeyCommandsRetentionPeriod, ""); <-- Should not be used as it limits the time an archive document is available in prod. archive.
       _dictConfigData.Add(ZfhConstants.SettingsKeyCommandsArchivid, "ZM");
@@ -227,6 +228,7 @@ namespace Bosch.Nexeed.ArchivingBridge.Adapter.ZipFileHandler.Model
       _dictConfigData.Add(ZfhConstants.BundleSize, "5000");
       _dictConfigData.Add(ZfhConstants.BundleProductPrefix, "Qd_FeP_Cp4");
     }
+#pragma warning restore // Restore warnings
 
     #endregion Private Methods
   }

@@ -4,4 +4,4 @@
 
 [glossary]
 
-include::../../99_glossary/example.adoc[]
+ include::../../99_glossary/example.adoc[]
