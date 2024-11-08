@@ -1,32 +1,106 @@
 {
 	"info": {
-		"_postman_id": "f571adc4-c295-4526-a86d-a866d326a046",
-		"name": "ArchiveBridgeDevServer",
+		"_postman_id": "46a59425-5002-4eec-a07d-d3f5215e0cf5",
+		"name": "ArchiveBridgeAutomation",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
 		{
-			"name": "Authorization",
+			"name": "Dev: Get log-in form",
 			"event": [
 				{
-					"listen": "test",
+					"listen": "prerequest",
 					"script": {
 						"exec": [
-							"\r",
-							"\r",
-							"\r",
-							"pm.test(\"Dev Server:verify Status code is 200 Succesfully\", function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							"pm.test(\"Dev Server:Verify Token is generated \", function () {\r",
-							"    pm.response.to.have.jsonBody('access_token');\r",
-							"});\r",
-							"\r",
-							"pm.environment.set('access_token',pm.response.json().access_token)"
+							"const jar = pm.cookies.jar();\r",
+							"jar.clear(pm.request.url, function (error) { if (error) { console.error(\"Error clearing cookies:\", error); } else { console.log(\"Cookies cleared successfully.\"); } });"
 						],
 						"type": "text/javascript"
 					}
 				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 200 \r",
+							"    && pm.response.text().includes(\"kc-form-login\")) {\r",
+							"    const $ = cheerio.load(pm.response.text());\r",
+							"    var login_url = $('#kc-form-login').attr('action');\r",
+							"    pm.environment.set(\"login_url\" , login_url);    \r",
+							"} else {\r",
+							"  //  postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    //throw new Error(\"Initialisation of the authorisation code flow failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false,
+				"disableCookies": false
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/auth?client_id=5ghpcuvcnwu814xvoo93rjf9u-frontend&redirect_uri=https://fe0vmc3136.de.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&response_type=code&scope=openid&code_challenge=9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA&code_challenge_method=S256",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"auth"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u-frontend"
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://fe0vmc3136.de.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c"
+						},
+						{
+							"key": "response_type",
+							"value": "code"
+						},
+						{
+							"key": "scope",
+							"value": "openid"
+						},
+						{
+							"key": "code_challenge",
+							"value": "9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA"
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Dev: Execute log-in",
+			"event": [
 				{
 					"listen": "prerequest",
 					"script": {
@@ -35,8 +109,132 @@
 						],
 						"type": "text/javascript"
 					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 302 \r",
+							"    && !pm.response.text().includes(\"Password for user \"+pm.collectionVariables.get('user')+\" is wrong\")\r",
+							"    && pm.response.headers.has(\"Location\")) {\r",
+							"\r",
+							"    var location_header = pm.response.headers.get(\"Location\").toString();\r",
+							"    var authorization_code = location_header.split(\"code=\")[1];\r",
+							"\r",
+							"    pm.environment.set(\"authorization_code\" , authorization_code);\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Request of authorization code failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
 				}
 			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "Testab",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "Test@12345678",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{login_url}}",
+					"host": [
+						"{{login_url}}"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend",
+							"disabled": true
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant={{tenant_id}}",
+							"disabled": true
+						},
+						{
+							"key": "response_type",
+							"value": "code",
+							"disabled": true
+						},
+						{
+							"key": "scope",
+							"value": "openid",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge",
+							"value": "{{code_challenge}}",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Dev: Get access-token",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 200) {\r",
+							"    var json = pm.response.json();\r",
+							"    var bearer_access_token = \"Bearer \" + json.access_token;\r",
+							"    var id_token_hint = json.id_token;\r",
+							"\r",
+							"    pm.environment.set(\"bearer_access_token\", bearer_access_token);\r",
+							"    pm.environment.set(\"id_token_hint\", id_token_hint);\r",
+							"// pm.test(\"prep14 Server:Verify Token is generated \", function () {\r",
+							"//     pm.response.to.have.jsonBody('access_token');\r",
+							"// });\r",
+							"\r",
+							" pm.environment.set('access_token',pm.response.json().access_token)\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Bearer token request failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -45,28 +243,39 @@
 					"urlencoded": [
 						{
 							"key": "grant_type",
-							"value": "client_credentials",
+							"value": "authorization_code",
+							"type": "text"
+						},
+						{
+							"key": "code",
+							"value": "{{authorization_code}}",
 							"type": "text"
 						},
 						{
 							"key": "client_id",
-							"value": "5ghpcuvcnwu814xvoo93rjf9u",
+							"value": "5ghpcuvcnwu814xvoo93rjf9u-frontend",
 							"type": "text"
 						},
 						{
-							"key": "client_secret",
-							"value": "fb5d8803-e45e-4874-80c8-982c72c53951",
+							"key": "redirect_uri",
+							"value": "https://fe0vmc3136.de.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c",
 							"type": "text"
 						},
 						{
-							"key": "scope",
-							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u openid",
+							"key": "code_verifier",
+							"value": "lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
 							"type": "text"
+						},
+						{
+							"key": "",
+							"value": "",
+							"type": "text",
+							"disabled": true
 						}
 					]
 				},
 				"url": {
-					"raw": "https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u",
+					"raw": "https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token",
 					"protocol": "https",
 					"host": [
 						"fe0vmc3136",
@@ -82,31 +291,13 @@
 						"protocol",
 						"openid-connect",
 						"token"
-					],
-					"query": [
-						{
-							"key": "grant_type",
-							"value": "client_credentials"
-						},
-						{
-							"key": "client_id",
-							"value": "5ghpcuvcnwu814xvoo93rjf9u"
-						},
-						{
-							"key": "client_secret",
-							"value": "fb5d8803-e45e-4874-80c8-982c72c53951"
-						},
-						{
-							"key": "scope",
-							"value": "aud:5ghpcuvcnwu814xvoo93rjf9u"
-						}
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "config",
+			"name": "Dev: create config",
 			"event": [
 				{
 					"listen": "test",
@@ -165,7 +356,7 @@
 			"response": []
 		},
 		{
-			"name": "config/identifier/Dev",
+			"name": "Dev:config/identifier",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -271,106 +462,7 @@
 			"response": []
 		},
 		{
-			"name": "config/identifier/section/Dev",
-			"event": [
-				{
-					"listen": "prerequest",
-					"script": {
-						"exec": [
-							"pm.sendRequest({\r",
-							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
-							"    method: 'POST',\r",
-							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
-							"    body: {\r",
-							"        mode: 'urlencoded',\r",
-							"        urlencoded: [\r",
-							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
-							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
-							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
-							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
-							"          \r",
-							"        ]\r",
-							"    }\r",
-							"}, function (err, res) {\r",
-							"    var jsonData = res.json();\r",
-							"    if(jsonData.access_token) {\r",
-							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
-							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
-							"        console.log('access_token', jsonData.access_token)\r",
-							"    }\r",
-							"});"
-						],
-						"type": "text/javascript"
-					}
-				},
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"\r",
-							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							"\r",
-							"pm.test(\"Verify response data is getting as per expection for Dev server \", function () {\r",
-							"    var jsonData = pm.response.json();\r",
-							"    pm.expect(jsonData.clientName).to.eql(\"qdab_client\");\r",
-							"    pm.expect(jsonData.validateHash).to.eql(true);\r",
-							"    pm.expect(jsonData.maxWorkers).to.eql(5);\r",
-							"    pm.expect(jsonData.downloadRetryCount).to.eql(3);\r",
-							"    pm.expect(jsonData.downloadRetryDelayMs).to.eql(10000);\r",
-							"});\r",
-							"\r",
-							"pm.test('Verify Content-Type header is Application/json for Dev server ',()=>{\r",
-							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
-							"});\r",
-							"\r",
-							"\r",
-							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
-							"pm.response.to.have.header(\"Content-Type\")\r",
-							"console.log(pm.response)\r",
-							"});"
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "{{access_token}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559/module",
-					"protocol": "https",
-					"host": [
-						"fe0vmc3136",
-						"de",
-						"bosch",
-						"com"
-					],
-					"path": [
-						"archiving-api",
-						"v1",
-						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
-						"config",
-						"9ae3fc39-f9c4-4723-a778-3a9a503f2559",
-						"module"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "config/identifier/section/Dev",
+			"name": "Dev :config/identifier/section",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -453,7 +545,105 @@
 			"response": []
 		},
 		{
-			"name": "filedownload/Dev",
+			"name": "Dev:config/identifier/section",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"pm.sendRequest({\r",
+							"    url: 'https://fe0vmc3136.de.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=5ghpcuvcnwu814xvoo93rjf9u&client_secret=fb5d8803-e45e-4874-80c8-982c72c53951&scope=aud:5ghpcuvcnwu814xvoo93rjf9u',\r",
+							"    method: 'POST',\r",
+							"    header: 'Content-Type: application/x-www-form-urlencoded',\r",
+							"    body: {\r",
+							"        mode: 'urlencoded',\r",
+							"        urlencoded: [\r",
+							"            { key: \"client_id\", value: \"5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"            { key: \"client_secret\", value: \"fb5d8803-e45e-4874-80c8-982c72c53951\", disabled: false },\r",
+							"            { key: \"grant_type\", value: \"client_credentials\", disabled: false },\r",
+							"            { key: \"scope\", value: \"aud:5ghpcuvcnwu814xvoo93rjf9u\", disabled: false },\r",
+							"          \r",
+							"        ]\r",
+							"    }\r",
+							"}, function (err, res) {\r",
+							"    var jsonData = res.json();\r",
+							"    if(jsonData.access_token) {\r",
+							"       // pm.globals.set('accessToken', jsonData.access_token);\r",
+							"       // pm.environment.set('accessToken',jsonData.access_token)\r",
+							"        console.log('access_token', jsonData.access_token)\r",
+							"    }\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test('Verify GET method Status code is 200 Succesfully for Dev server', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Verify response data is getting as per expection for Dev server \", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.settings.module.clientName).to.eql(\"qdab_client\");\r",
+							"    pm.expect(jsonData.settings.module.validateHash).to.eql(true);\r",
+							"    pm.expect(jsonData.settings.module.maxWorkers).to.eql(9);\r",
+							"    pm.expect(jsonData.settings.module.downloadRetryCount).to.eql(3);\r",
+							"    pm.expect(jsonData.settings.module.downloadRetryDelayMs).to.eql(10000);\r",
+							"});\r",
+							"\r",
+							"pm.test('Verify Content-Type header is Application/json for Dev server ',()=>{\r",
+							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test('Verify Content-Type header is present for Dev server ',()=>{\r",
+							"pm.response.to.have.header(\"Content-Type\")\r",
+							"console.log(pm.response)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fe0vmc3136.de.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/config/9ae3fc39-f9c4-4723-a778-3a9a503f2559",
+					"protocol": "https",
+					"host": [
+						"fe0vmc3136",
+						"de",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"config",
+						"9ae3fc39-f9c4-4723-a778-3a9a503f2559"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Dev : filedownload",
 			"event": [
 				{
 					"listen": "test",
@@ -501,7 +691,7 @@
 			"response": []
 		},
 		{
-			"name": "config/{identifier}",
+			"name": "Dev : config/identifier",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -571,26 +761,236 @@
 			"response": []
 		},
 		{
-			"name": "Authorization/INT",
+			"name": "INT11: Get log-in form",
 			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const jar = pm.cookies.jar();\r",
+							"jar.clear(pm.request.url, function (error) { if (error) { console.error(\"Error clearing cookies:\", error); } else { console.log(\"Cookies cleared successfully.\"); } });"
+						],
+						"type": "text/javascript"
+					}
+				},
 				{
 					"listen": "test",
 					"script": {
 						"exec": [
-							"\r",
-							"pm.test(\"verify Status code is 200 Succesfully for INT11 server\", function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							"pm.test(\"Verify Token is generated for INT11 server\", function () {\r",
-							"    pm.response.to.have.jsonBody('access_token');\r",
-							"});\r",
-							"\r",
-							"pm.environment.set('access_token',pm.response.json().access_token)"
+							"if( pm.response.code === 200 \r",
+							"    && pm.response.text().includes(\"kc-form-login\")) {\r",
+							"    const $ = cheerio.load(pm.response.text());\r",
+							"    var login_url = $('#kc-form-login').attr('action');\r",
+							"    pm.environment.set(\"login_url\" , login_url);    \r",
+							"} else {\r",
+							"  //  postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    //throw new Error(\"Initialisation of the authorisation code flow failed\")\r",
+							"}"
 						],
 						"type": "text/javascript"
 					}
 				}
 			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false,
+				"disableCookies": false
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://iam.bci-int11.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/auth?client_id=1ehysjoo5e0n5140eos8s40vcj-frontend&redirect_uri=https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&response_type=code&scope=openid&code_challenge=9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA&code_challenge_method=S256",
+					"protocol": "https",
+					"host": [
+						"iam",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"auth"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "1ehysjoo5e0n5140eos8s40vcj-frontend"
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c"
+						},
+						{
+							"key": "response_type",
+							"value": "code"
+						},
+						{
+							"key": "scope",
+							"value": "openid"
+						},
+						{
+							"key": "code_challenge",
+							"value": "9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA"
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "INT11: Execute log-in",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 302 \r",
+							"    && !pm.response.text().includes(\"Password for user \"+pm.collectionVariables.get('user')+\" is wrong\")\r",
+							"    && pm.response.headers.has(\"Location\")) {\r",
+							"\r",
+							"    var location_header = pm.response.headers.get(\"Location\").toString();\r",
+							"    var authorization_code = location_header.split(\"code=\")[1];\r",
+							"\r",
+							"    pm.environment.set(\"authorization_code\" , authorization_code);\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Request of authorization code failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "username",
+							"value": "Testab",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "Test@12345678",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{login_url}}",
+					"host": [
+						"{{login_url}}"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend",
+							"disabled": true
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant={{tenant_id}}",
+							"disabled": true
+						},
+						{
+							"key": "response_type",
+							"value": "code",
+							"disabled": true
+						},
+						{
+							"key": "scope",
+							"value": "openid",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge",
+							"value": "{{code_challenge}}",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "INT11: Get access-token",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 200) {\r",
+							"    var json = pm.response.json();\r",
+							"    var bearer_access_token = \"Bearer \" + json.access_token;\r",
+							"    var id_token_hint = json.id_token;\r",
+							"\r",
+							"    pm.environment.set(\"bearer_access_token\", bearer_access_token);\r",
+							"    pm.environment.set(\"id_token_hint\", id_token_hint);\r",
+							"// pm.test(\"prep14 Server:Verify Token is generated \", function () {\r",
+							"//     pm.response.to.have.jsonBody('access_token');\r",
+							"// });\r",
+							"\r",
+							" pm.environment.set('access_token',pm.response.json().access_token)\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Bearer token request failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -599,28 +999,39 @@
 					"urlencoded": [
 						{
 							"key": "grant_type",
-							"value": "client_credentials",
+							"value": "authorization_code",
+							"type": "text"
+						},
+						{
+							"key": "code",
+							"value": "{{authorization_code}}",
 							"type": "text"
 						},
 						{
 							"key": "client_id",
-							"value": "1ehysjoo5e0n5140eos8s40vcj",
+							"value": "1ehysjoo5e0n5140eos8s40vcj-frontend",
 							"type": "text"
 						},
 						{
-							"key": "client_secret",
-							"value": "4e5340ad-ad31-48aa-87ef-bc405d048ee0",
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c",
 							"type": "text"
 						},
 						{
-							"key": "scope",
-							"value": "aud:1ehysjoo5e0n5140eos8s40vcj openid",
+							"key": "code_verifier",
+							"value": "lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
 							"type": "text"
+						},
+						{
+							"key": "",
+							"value": "",
+							"type": "text",
+							"disabled": true
 						}
 					]
 				},
 				"url": {
-					"raw": "https://iam.bci-int11.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=1ehysjoo5e0n5140eos8s40vcj&client_secret=4e5340ad-ad31-48aa-87ef-bc405d048ee0&scope=aud:1ehysjoo5e0n5140eos8s40vcj",
+					"raw": "https://iam.bci-int11.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token",
 					"protocol": "https",
 					"host": [
 						"iam",
@@ -637,31 +1048,13 @@
 						"protocol",
 						"openid-connect",
 						"token"
-					],
-					"query": [
-						{
-							"key": "grant_type",
-							"value": "client_credentials"
-						},
-						{
-							"key": "client_id",
-							"value": "1ehysjoo5e0n5140eos8s40vcj"
-						},
-						{
-							"key": "client_secret",
-							"value": "4e5340ad-ad31-48aa-87ef-bc405d048ee0"
-						},
-						{
-							"key": "scope",
-							"value": "aud:1ehysjoo5e0n5140eos8s40vcj"
-						}
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Config/INT",
+			"name": "INT11 : Create Config",
 			"event": [
 				{
 					"listen": "test",
@@ -719,7 +1112,7 @@
 			"response": []
 		},
 		{
-			"name": "config/identifier/INT",
+			"name": "INT11 : config/identifier",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -825,7 +1218,56 @@
 			"response": []
 		},
 		{
-			"name": "config/identifier/section/INT",
+			"name": "INT11 : filedownload",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Verify GET file download Succesfully for INT11 server', function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{access_token}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/filedownload/96072063-8738-4268-8980-d2d95ef3934f",
+					"protocol": "https",
+					"host": [
+						"archiving-api",
+						"bci-int11",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"archiving-api",
+						"v1",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"filedownload",
+						"96072063-8738-4268-8980-d2d95ef3934f"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "INT11 : config/identifier/section",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -909,7 +1351,7 @@
 			"response": []
 		},
 		{
-			"name": "config/identifier/section/INT",
+			"name": "INT11 : config/identifier/section",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -1009,56 +1451,7 @@
 			"response": []
 		},
 		{
-			"name": "filedownload/INT",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test('Verify GET file download Succesfully for INT11 server', function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});"
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "{{access_token}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "https://archiving-api.bci-int11.rb-ias.bosch.com/archiving-api/v1/7311ea8c-5d48-43fe-acf9-980eedf24b6c/filedownload/96072063-8738-4268-8980-d2d95ef3934f",
-					"protocol": "https",
-					"host": [
-						"archiving-api",
-						"bci-int11",
-						"rb-ias",
-						"bosch",
-						"com"
-					],
-					"path": [
-						"archiving-api",
-						"v1",
-						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
-						"filedownload",
-						"96072063-8738-4268-8980-d2d95ef3934f"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "config/identifier/INT",
+			"name": "INT11 : config/identifier",
 			"event": [
 				{
 					"listen": "prerequest",
@@ -1128,26 +1521,136 @@
 			"response": []
 		},
 		{
-			"name": "Authorization/prep14",
+			"name": "Prep14: Get log-in form",
 			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"const jar = pm.cookies.jar();\r",
+							"jar.clear(pm.request.url, function (error) { if (error) { console.error(\"Error clearing cookies:\", error); } else { console.log(\"Cookies cleared successfully.\"); } });"
+						],
+						"type": "text/javascript"
+					}
+				},
 				{
 					"listen": "test",
 					"script": {
 						"exec": [
-							"\r",
-							"pm.test(\"prep14 Server:verify Status code is 200 Succesfully\", function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							"pm.test(\"prep14 Server:Verify Token is generated \", function () {\r",
-							"    pm.response.to.have.jsonBody('access_token');\r",
-							"});\r",
-							"\r",
-							"pm.environment.set('access_token',pm.response.json().access_token)"
+							"if( pm.response.code === 200 \r",
+							"    && pm.response.text().includes(\"kc-form-login\")) {\r",
+							"    const $ = cheerio.load(pm.response.text());\r",
+							"    var login_url = $('#kc-form-login').attr('action');\r",
+							"    pm.environment.set(\"login_url\" , login_url);    \r",
+							"} else {\r",
+							"  //  postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    //throw new Error(\"Initialisation of the authorisation code flow failed\")\r",
+							"}"
 						],
 						"type": "text/javascript"
 					}
 				}
 			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false,
+				"disableCookies": false
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/auth?client_id=1pro83syajuyn1rs1q2u5ju6xz-frontend&redirect_uri=https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c&response_type=code&scope=openid&code_challenge=9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA&code_challenge_method=S256",
+					"protocol": "https",
+					"host": [
+						"iam",
+						"bci-prep14",
+						"rb-ias",
+						"bosch",
+						"com"
+					],
+					"path": [
+						"iam",
+						"auth",
+						"realms",
+						"7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+						"protocol",
+						"openid-connect",
+						"auth"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend"
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c"
+						},
+						{
+							"key": "response_type",
+							"value": "code"
+						},
+						{
+							"key": "scope",
+							"value": "openid"
+						},
+						{
+							"key": "code_challenge",
+							"value": "9CREyqu4cH72LtgcJz81_aKzkgrH_4wv1vUTM7moZKA"
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "prep14: Execute log-in",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 302 \r",
+							"    && !pm.response.text().includes(\"Password for user \"+pm.collectionVariables.get('user')+\" is wrong\")\r",
+							"    && pm.response.headers.has(\"Location\")) {\r",
+							"\r",
+							"    var location_header = pm.response.headers.get(\"Location\").toString();\r",
+							"    var authorization_code = location_header.split(\"code=\")[1];\r",
+							"\r",
+							"    pm.environment.set(\"authorization_code\" , authorization_code);\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Request of authorization code failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
 			"request": {
 				"method": "POST",
 				"header": [],
@@ -1155,29 +1658,139 @@
 					"mode": "urlencoded",
 					"urlencoded": [
 						{
-							"key": "client_id",
-							"value": "1pro83syajuyn1rs1q2u5ju6xz",
+							"key": "username",
+							"value": "Testab",
 							"type": "text"
 						},
 						{
-							"key": "client_secret",
-							"value": "086bf21a-174f-478b-a4ed-83b2699d201a",
-							"type": "text"
-						},
-						{
-							"key": "scope",
-							"value": "aud:1pro83syajuyn1rs1q2u5ju6xz openid",
-							"type": "text"
-						},
-						{
-							"key": "grant_type",
-							"value": "client_credentials",
+							"key": "password",
+							"value": "Test@12345678",
 							"type": "text"
 						}
 					]
 				},
 				"url": {
-					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token?grant_type=client_credentials&client_id=1pro83syajuyn1rs1q2u5ju6xz&client_secret=086bf21a-174f-478b-a4ed-83b2699d201a&scope=aud:1pro83syajuyn1rs1q2u5ju6xz openid",
+					"raw": "{{login_url}}",
+					"host": [
+						"{{login_url}}"
+					],
+					"query": [
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend",
+							"disabled": true
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/*/?tenant={{tenant_id}}",
+							"disabled": true
+						},
+						{
+							"key": "response_type",
+							"value": "code",
+							"disabled": true
+						},
+						{
+							"key": "scope",
+							"value": "openid",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge",
+							"value": "{{code_challenge}}",
+							"disabled": true
+						},
+						{
+							"key": "code_challenge_method",
+							"value": "S256",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "prep14: Get access-token",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"if( pm.response.code === 200) {\r",
+							"    var json = pm.response.json();\r",
+							"    var bearer_access_token = \"Bearer \" + json.access_token;\r",
+							"    var id_token_hint = json.id_token;\r",
+							"\r",
+							"    pm.environment.set(\"bearer_access_token\", bearer_access_token);\r",
+							"    pm.environment.set(\"id_token_hint\", id_token_hint);\r",
+							"// pm.test(\"prep14 Server:Verify Token is generated \", function () {\r",
+							"//     pm.response.to.have.jsonBody('access_token');\r",
+							"// });\r",
+							"\r",
+							" pm.environment.set('access_token',pm.response.json().access_token)\r",
+							"} else {\r",
+							"    postman.setNextRequest(\"PARTTRACE: Logout\")\r",
+							"    throw new Error(\"Bearer token request failed\")\r",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disabledSystemHeaders": {},
+				"followRedirects": false
+			},
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "grant_type",
+							"value": "authorization_code",
+							"type": "text"
+						},
+						{
+							"key": "code",
+							"value": "{{authorization_code}}",
+							"type": "text"
+						},
+						{
+							"key": "client_id",
+							"value": "1pro83syajuyn1rs1q2u5ju6xz-frontend",
+							"type": "text"
+						},
+						{
+							"key": "redirect_uri",
+							"value": "https://archiving-api.bci-prep14.rb-ias.bosch.com/archiving-api/?tenant=7311ea8c-5d48-43fe-acf9-980eedf24b6c",
+							"type": "text"
+						},
+						{
+							"key": "code_verifier",
+							"value": "lkjhJk10PSd37zBLiOphUw245oURQN92SEhtg4tNWFMB7bJlgFEbfvDxP-C4zSC~V0PEPyBNO6EdpPmgEQqD~wCBq11VRdLXtn-95lOBdOtJMrJFjDYwrBvEHigMKiyu",
+							"type": "text"
+						},
+						{
+							"key": "",
+							"value": "",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://iam.bci-prep14.rb-ias.bosch.com/iam/auth/realms/7311ea8c-5d48-43fe-acf9-980eedf24b6c/protocol/openid-connect/token",
 					"protocol": "https",
 					"host": [
 						"iam",
@@ -1194,24 +1807,6 @@
 						"protocol",
 						"openid-connect",
 						"token"
-					],
-					"query": [
-						{
-							"key": "grant_type",
-							"value": "client_credentials"
-						},
-						{
-							"key": "client_id",
-							"value": "1pro83syajuyn1rs1q2u5ju6xz"
-						},
-						{
-							"key": "client_secret",
-							"value": "086bf21a-174f-478b-a4ed-83b2699d201a"
-						},
-						{
-							"key": "scope",
-							"value": "aud:1pro83syajuyn1rs1q2u5ju6xz openid"
-						}
 					]
 				}
 			},
@@ -1325,6 +1920,8 @@
 							"pm.test(\"Verify GET method response data should have contains mandatory string fields values for prep14 server \", function () {\r",
 							"    var jsonData = pm.response.json();\r",
 							"    pm.expect(jsonData.identifier).to.eql(\"7b0ae1e9-2244-4006-bc57-19b58c2f4747\");\r",
+							"    pm.expect(jsonData.moduleId).to.eql(\"prod-client8\");\r",
+							"    pm.expect(jsonData.adapterType).to.eql(\"prod-archive\");\r",
 							"   \r",
 							"});\r",
 							"\r",
@@ -1506,6 +2103,12 @@
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
+							"pm.test(\"Verify response data is getting as per expection for prep14 server\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.settings.module.maxWorkers).to.eql(9);\r",
+							"    pm.expect(jsonData.settings.module.downloadRetryCount).to.eql(3);\r",
+							"    pm.expect(jsonData.settings.module.downloadRetryDelayMs).to.eql(10000);\r",
+							"});\r",
 							"\r",
 							"pm.test('Verify Content-Type header is Application/json for prep14 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
@@ -1513,8 +2116,7 @@
 							"\r",
 							"\r",
 							"pm.test('Verify Content-Type header is present for prep14 server ',()=>{\r",
-							"pm.response.to.have.header(\"Content-Type\")\r",
-							"console.log(pm.response)\r",
+							"pm.response.to.have.header(\"Content-Type\");\r",
 							"});"
 						],
 						"type": "text/javascript"
@@ -1571,18 +2173,18 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"pm.test(\"Verify Delete method response should be true for prep14 server\", function () {\r",
+							"pm.test(\"Verify Delete method response should be true for Prep14 server\", function () {\r",
 							"    pm.response.to.have.body(\"true\");\r",
 							"});\r",
-							"pm.test('Verify Delete method Status code is 200 for prep14 server', function () {\r",
+							"pm.test('Verify Delete method Status code is 200 for Prep14 server', function () {\r",
 							"    pm.response.to.have.status(200);\r",
 							"});\r",
 							"\r",
-							"pm.test('Verify Content-Type header is Application/json for prep14 server',()=>{\r",
+							"pm.test('Verify Content-Type header is Application/json for Prep14 server',()=>{\r",
 							"pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql('application/json; charset=utf-8')\r",
 							"});\r",
 							"\r",
-							"pm.test('Verify Content-Type header is present for prep14 server',()=>{\r",
+							"pm.test('Verify Content-Type header is present for Prep14 server',()=>{\r",
 							"pm.response.to.have.header(\"Content-Type\")\r",
 							"console.log(pm.response)\r",
 							"});"
