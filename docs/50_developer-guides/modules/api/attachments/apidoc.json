@@ -15,13 +15,13 @@
         "tags": [
           "Configuration"
         ],
-        "summery":"Create or Update Configuration details",
-        "description":"Retrieve all configuration setting details for the specified identifier, which is used solely for authorization purposes.",
+        "summery":"Update Configuration details",
+        "description":"Update Configuration details.\r\n   Update the respective configuration details based on the Identifier.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Identifier of the configuration-set to activate.",
+            "description":"The configuration is updated using the identifier parameter.",
             "required": true,
             "schema": {
               "type": "string",
@@ -31,7 +31,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The configuration is fetched using the tenantId parameter.",
             "required": true,
             "schema": {
               "type": "string"
@@ -112,8 +112,8 @@
         "tags": [
           "Configuration"
         ],
-        "summery":"Creates new configurations for the respective client module.",
-        "description":"Creates a new configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).",
+        "summery":"Generates new configurations for the corresponding client module.",
+        "description":"Generates new configurations for the corresponding client module.",
         "parameters": [
           {
             "name": "tenantId",
@@ -227,13 +227,13 @@
         "tags": [
           "Configuration"
         ],
-        "summery":"Creates or updates a (new) configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).",
-        "description":"It creates a new configuration-set for the client module or update the configuration details for the respective module.",
+        "summery":"Create or Update Configuration.",
+        "description":"Create or Update Configuration.\r\n    Create a new configuration or update the existing one if it already exists.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Identifier of the modules' configuration set",
+            "description":"The configuration is updated using the identifier parameter.",
             "required": true,
             "schema": {
               "type": "string",
@@ -243,7 +243,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The configuration is updated using the tenantId parameter, which is also used for authorization.",
             "required": true,
             "schema": {
               "type": "string"
@@ -352,13 +352,13 @@
         "tags": [
           "Configuration"
         ],
-        "summary":"Gets the configuration-set for a specific client module.",
-        "description":"Gets the configuration-set for a specific client module.",
+        "summary":"Retrieves the configuration set for a specific client module.",
+        "description":"Retrieves the configuration\r\n  set for a specific client module.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Identifier of the configuration-set.",
+            "description":"The configuration is retrived using the identifier parameter.",
             "required": true,
             "schema": {
               "type": "string",
@@ -368,7 +368,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The configuration is retrived using the tenantId parameter, which is also used for authorization.",
             "required": true,
             "schema": {
               "type": "string"
@@ -474,7 +474,7 @@
           {
             "name": "identifier",
             "in": "path",
-            "description":"Configuration-set identifier.",
+            "description":"The identifier acts as a parameter, and deletion will occur based on this identifier.",
             "required": true,
             "schema": {
               "type": "string",
@@ -586,13 +586,13 @@
         "tags": [
           "Configuration"
         ],
-        "summary":"Updates a specific configuration section within a modules' config set.",
-        "description":"Updates a specific configuration section within a modules' config set.",
+        "summary":"Update  specific configuration section within a modules' config set.",
+        "description":"Update  specific configuration\r\n    It updates a perticular section within a  configurataion set.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Configuration set identifier.",
+            "description":"The section will update using the identifier parameter.",
             "required": true,
             "schema": {
               "type": "string",
@@ -602,7 +602,7 @@
           {
             "name": "section",
             "in": "path",
-            "description":"The section name.",
+            "description":"The specific section that will be updated.",
             "required": true,
             "schema": {
               "type": "string"
@@ -611,7 +611,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "tenant id is the parameter used for the updation",
             "required": true,
             "schema": {
               "type": "string"
@@ -717,13 +717,13 @@
         "tags": [
           "Configuration"
         ],
-        "summary":"Gets a specific configuration section for a client module.",
-        "description":"Gets a specific configuration section for a client module.",
+        "summary":"Retrieve specific configuration section.",
+        "description":"Retrieve specific configuration section.\r\n    The End point is responsible for retrivation of specific section of configuration.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Identifier of the configuration-set",
+            "description":"Identifier is used as a input parameter to retrive the configuration section.",
             "required": true,
             "schema": {
               "type": "string",
@@ -733,7 +733,7 @@
           {
             "name": "section",
             "in": "path",
-            "description":"The section name.",
+            "description":"Section is used as a input parameter to retrive the configuration section.",
             "required": true,
             "schema": {
               "type": "string"
@@ -742,7 +742,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The tenant id is used for authorization purposes.",
             "required": true,
             "schema": {
               "type": "string"
@@ -842,13 +842,13 @@
         "tags": [
           "Configuration"
         ],
-        "summary":"Gets configuration settings by module Id.",
-        "description":"Gets configuration settings by module Id.",
+        "summary":"Retrieves configuration settings by module id.",
+        "description":"Retrieves configuration settings by module id.",
         "parameters": [
           {
             "name": "moduleId",
             "in": "path",
-            "description":"Module Id of the configuration",
+            "description":"Here module id asts as input parameter to retrieve Configuration settings",
             "required": true,
             "schema": {
               "type": "string"
@@ -857,7 +857,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "Here module id asts as input parameter to retrieve Configuration settings, which is also used for authorization.",
             "required": true,
             "schema": {
               "type": "string"
@@ -942,13 +942,13 @@
         "tags": [
           "Configuration"
         ],
-        "summary":"Gets route params setting by module Id.",
-        "description":"Gets route params setting by module Id.",
+        "summary":"Retrieves route parameter settings by module id.",
+        "description":"Retrieves route parameter settings by module id.",
         "parameters": [
           {
             "name": "moduleId",
             "in": "path",
-            "description":"Module Id of the configuration",
+            "description":"Module id is used as parameter which is used to retrieve the route parameters",
             "required": true,
             "schema": {
               "type": "string"
@@ -957,7 +957,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The tenant id used as parameter which is used to retrieve the route parameters as well as authorization perposes.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1042,13 +1042,13 @@
         "tags": [
           "DataExport"
         ],
-        "summery":"Retry the archiving process for files that failed to archive.",
-        "description":"Retry the archiving process for files that failed to archive.",
+        "summery":"Retry archiving for files that previously failed.",
+        "description":"Retry archiving for files that previously failed.",
         "parameters": [
           {
             "name": "moduleId",
             "in": "path",
-            "description":"Module Id of the configuration",
+            "description":"The module id assists in retrying the process for files that failed to archive.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1057,7 +1057,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The tenant id assists in retrying the process for files that failed to archive, as well as for authorization.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1202,13 +1202,13 @@
         "tags": [
           "DataExport"
         ],
-        "summary":"Retrieve all details of the bundles.",
-        "description":"Retrieve all details of the bundles.",
+        "summary":"Retrieve all bundle details.",
+        "description":"Retrieve all bundle details.",
         "parameters": [
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The tenant id is used to retrieve the bundle details.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1319,13 +1319,13 @@
         "tags": [
           "DataExport"
         ],
-        "summary":"Delete the bundle for respective identifier",
-        "description":"Delete the bundle for respective identifier",
+        "summary":"Delete the bundle for the corresponding identifier.",
+        "description":"Delete the bundle for the corresponding identifier.",
         "parameters": [
           {
             "name": "identifier",
             "in": "path",
-            "description":"Identifier of the bundle-set to activate.",
+            "description":"Identifier acts as input parameter for deletion.",
             "required": true,
             "schema": {
               "type": "string",
@@ -1335,7 +1335,7 @@
           {
             "name": "tenantId",
             "in": "path",
-            "description": "The tenant id (only used for authorization purposes).",
+            "description": "The tenant id is used for authorization purposes.",
             "required": true,
             "schema": {
               "type": "string"
@@ -1766,15 +1766,15 @@
         "description": "Uses OpenID Connect from Multi-tenant Access Control",
         "flows": {
           "clientCredentials": {
-            "tokenUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
+            "tokenUrl": "archiving-api/v1/tenantId/config/openid-connect/token",
             "scopes": {
               "aud:XXXXX": "Client ID of Archiving Bridge"
             }
           },
           "authorizationCode": {
-            "authorizationUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/auth",
-            "tokenUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
-            "refreshUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
+            "authorizationUrl": "archiving-api/v1/tenantId/config/openid-connect/auth",
+            "tokenUrl": "archiving-api/v1/tenantId/config/openid-connect/token",
+            "refreshUrl": "archiving-api/v1/tenantId/config/openid-connect/token",
             "scopes": {}
           }
         }
