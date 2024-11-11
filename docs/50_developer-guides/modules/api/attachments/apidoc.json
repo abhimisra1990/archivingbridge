@@ -8,6 +8,7 @@
   "servers": [
     {
       "url": "/archivingbridge"
+      "url": "/archivingbridge"
     }],
   "paths": {
     "/archiving-api/v1/{tenantId}/config/{identifier}/activate": {
@@ -118,6 +119,7 @@
           {
             "name": "tenantId",
             "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
             "description": "The tenant id (only used for authorization purposes).",
             "required": true,
             "schema": {
@@ -470,6 +472,8 @@
         ],
         "summary":"Delete a specific configuration-set.",
         "description":"Delete a specific configuration-set.",
+        "summary":"Delete a specific configuration-set.",
+        "description":"Delete a specific configuration-set.",
         "parameters": [
           {
             "name": "identifier",
@@ -484,6 +488,7 @@
           {
             "name": "tenantId",
             "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
             "description": "The tenant id (only used for authorization purposes).",
             "required": true,
             "schema": {
@@ -1468,10 +1473,13 @@
         ],
         "summary":"Download the Respective file.",
         "description":"Download the Respective file.",
+        "summary":"Download the Respective file.",
+        "description":"Download the Respective file.",
         "parameters": [
           {
             "name": "fileName",
             "in": "path",
+            "description":"Filename for the file to be downloaded.",
             "description":"Filename for the file to be downloaded.",
             "required": true,
             "schema": {
@@ -1481,6 +1489,7 @@
           {
             "name": "tenantId",
             "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
             "description": "The tenant id (only used for authorization purposes).",
             "required": true,
             "schema": {
@@ -1762,12 +1771,15 @@
     },
     "securitySchemes": {
       "MACMA": {
+      "MACMA": {
         "type": "oauth2",
+        "description": "Uses OpenID Connect from Multi-tenant Access Control",
         "description": "Uses OpenID Connect from Multi-tenant Access Control",
         "flows": {
           "clientCredentials": {
             "tokenUrl": "archiving-api/v1/tenantId/config/openid-connect/token",
             "scopes": {
+              "aud:XXXXX": "Client ID of Archiving Bridge"
               "aud:XXXXX": "Client ID of Archiving Bridge"
             }
           },
