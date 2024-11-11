@@ -152,6 +152,9 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
       NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.archivingbridge.integration"
 
+      NEXEED_ARCHIVINGBRIDGE_Messaging__Subscriber__Queue__Name: "q.archivingbridge.archiving.request"
+      NEXEED_ARCHIVINGBRIDGE_Messaging__Subscriber__Exchange__Name: "x.archivingbridge.integration"
+
       # APM
       NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
       NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_VERSION: "{{ include \"utility-toolkit.imageTag\" (list . \"archivingbridge-service\") }}"
