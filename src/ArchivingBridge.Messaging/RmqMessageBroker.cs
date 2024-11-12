@@ -1,4 +1,5 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using System.Text.Json;
 using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
 using Bosch.Foundation.Messaging.RabbitMQ.Configuration;
 using Bosch.Foundation.Messaging.Shared;
@@ -174,28 +175,41 @@ public class RmqMessageBroker : IRmqMessageBroker
   /// <returns></returns>
   private async Task<MessagingResult> CreateExchanges()
   {
-    var result = new MessagingResult
+    try
     {
-      IsSuccessful = true,
-      ErrorMessage = ""
-    };
-
-    var resultPub = await CreatePublisher(config.Publisher.Exchange);
-
-    var tasks = config.Exchanges?.Select(CreateExchange);
-    var results = await Task.WhenAll(tasks);
-    results = results.Append(resultPub).ToArray();
-
-    results.ToList().ForEach(partialResult =>
-    {
-      if (!partialResult.IsSuccessful)
+      logger.LogDebug("create exchange called");
+      var result = new MessagingResult
       {
-        result.IsSuccessful = false;
-        result.ErrorMessage += partialResult.Payload + ": " + partialResult.ErrorMessage + ";";
-      }
-    });
+        IsSuccessful = true,
+        ErrorMessage = ""
+      };
+      logger.LogDebug("create exchange called - exchange name : " + JsonSerializer.Serialize(config.Publisher.Exchange));
+      var resultPub = await CreatePublisher(config.Publisher.Exchange);
+      logger.LogDebug("resultPub : " + JsonSerializer.Serialize(resultPub));
+      var tasks = config.Exchanges?.Select(CreateExchange);
+      var results = await Task.WhenAll(tasks);
+      results = results.Append(resultPub).ToArray();
 
-    return result;
+      results.ToList().ForEach(partialResult =>
+      {
+        if (!partialResult.IsSuccessful)
+        {
+          result.IsSuccessful = false;
+          result.ErrorMessage += partialResult.Payload + ": " + partialResult.ErrorMessage + ";";
+        }
+      });
+
+      return result;
+    }
+    catch (Exception ex)
+    {
+      logger.LogError(ex, "Error in CreateExchanges");
+      return new MessagingResult
+      {
+        IsSuccessful = false,
+        ErrorMessage = "Error in CreateExchanges"
+      };
+    }
   }
   /// <summary>
   /// this is to create exchange
