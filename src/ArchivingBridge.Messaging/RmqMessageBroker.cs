@@ -328,7 +328,7 @@ public class RmqMessageBroker : IRmqMessageBroker
         logger.LogError(failureMessage);
         retry++;
       }
-
+      logger.LogInformation("connector : " + JsonSerializer.Serialize(connector));
       currentConnection = connector.Connection;
       logger.LogInformation("currentConnection : " + JsonSerializer.Serialize(currentConnection));
       if (currentConnection != null && currentConnection.IsOpen)
