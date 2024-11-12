@@ -29,7 +29,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Set logging to IAS logging (unless in development)
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
 
-
+builder.Logging.AddConsole();
 if (builder.Environment.IsDevelopment())
 {
   builder.Logging.AddConsole();

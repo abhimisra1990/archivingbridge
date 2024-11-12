@@ -30,6 +30,7 @@ public class RmqMessageBroker : IRmqMessageBroker
   /// <param name="logger">The logger.</param>
   public RmqMessageBroker(IRabbitMqConnector connector, IOptions<Configuration.MessagingConfiguration> config, ILogger<IRmqMessageBroker>? logger)
   {
+    Console.WriteLine("RmqMessageBroker initialized : constructor called");
     this.connector = connector;
     this.logger = logger;
     this.config = config.Value;
