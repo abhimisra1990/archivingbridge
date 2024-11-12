@@ -177,15 +177,15 @@ public class RmqMessageBroker : IRmqMessageBroker
   {
     try
     {
-      logger.LogDebug("create exchange called");
+      logger.LogInformation("create exchange called");
       var result = new MessagingResult
       {
         IsSuccessful = true,
         ErrorMessage = ""
       };
-      logger.LogDebug("create exchange called - exchange name : " + JsonSerializer.Serialize(config.Publisher.Exchange));
+      logger.LogInformation("create exchange called - exchange name : " + JsonSerializer.Serialize(config.Publisher.Exchange));
       var resultPub = await CreatePublisher(config.Publisher.Exchange);
-      logger.LogDebug("resultPub : " + JsonSerializer.Serialize(resultPub));
+      logger.LogInformation("resultPub : " + JsonSerializer.Serialize(resultPub));
       var tasks = config.Exchanges?.Select(CreateExchange);
       var results = await Task.WhenAll(tasks);
       results = results.Append(resultPub).ToArray();
