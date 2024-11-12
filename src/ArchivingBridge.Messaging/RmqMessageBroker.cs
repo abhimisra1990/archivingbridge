@@ -308,13 +308,15 @@ public class RmqMessageBroker : IRmqMessageBroker
     {
       if (currentConnection != null && currentConnection.IsOpen)
       {
+        logger.LogInformation("currentConnection is open");
         return currentConnection;
       }
 
-      logger.LogDebug("Acquiring message connection");
+      logger.LogInformation("Acquiring message connection");
 
       var retry = 0;
       var connectResult = await connector.ConnectAsync();
+      logger.LogInformation("connectResult.Successful : " + connectResult.Successful);
       while (connectResult.Successful != true && retry < 5)
       {
         var failureMessage = "Error occurred while connecting to broker";
@@ -328,7 +330,7 @@ public class RmqMessageBroker : IRmqMessageBroker
       }
 
       currentConnection = connector.Connection;
-
+      logger.LogInformation("currentConnection : " + JsonSerializer.Serialize(currentConnection));
       if (currentConnection != null && currentConnection.IsOpen)
       {
         logger.LogInformation("Messaging connection acquired successful");
