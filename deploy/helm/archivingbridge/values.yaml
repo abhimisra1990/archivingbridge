@@ -192,10 +192,10 @@ deployments:
       - data-source-secret-ab
       - parttrace-client-secret
     envSecretKeys:
-      - variable: MessageQueue__UserName
+      - variable: Messaging__Connector__UserName
         secretName: rabbitmq-secret
         key: RABBITMQ_USERNAME
-      - variable: MessageQueue__Password
+      - variable: Messaging__Connector__Password
         secretName: rabbitmq-secret
         key: RABBITMQ_PASSWORD
     labels:
