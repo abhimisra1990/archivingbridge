@@ -123,7 +123,7 @@ public class RmqMessageBroker : IRmqMessageBroker
 
     try
     {
-      logger.LogDebug("Creating queue " + queue.Name);
+      logger.LogInformation("Creating queue " + queue.Name);
       var connection = await GetConnection();
       if (connection == null)
         return new MessaginResultWithPayload();
@@ -223,7 +223,7 @@ public class RmqMessageBroker : IRmqMessageBroker
 
     try
     {
-      logger.LogDebug("Creating exchange :" + exchange.Name);
+      logger.LogInformation("Creating exchange :" + exchange.Name);
       var connection = await GetConnection();
       if (connection == null)
         return new MessaginResultWithPayload();
@@ -233,7 +233,7 @@ public class RmqMessageBroker : IRmqMessageBroker
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToLower(), exchange.IsDurable, exchange.AutoDelete);
         foreach (var binding in exchange.BindToExchanges)
         {
-          logger.LogDebug("BindToExchanges :" + JsonSerializer.Serialize(binding));
+          logger.LogInformation("BindToExchanges :" + JsonSerializer.Serialize(binding));
           if (binding.RoutingKeys == null || !binding.RoutingKeys.Any())
           {
             logger.LogDebug("routingKey is empty");
@@ -243,14 +243,14 @@ public class RmqMessageBroker : IRmqMessageBroker
           {
             foreach (var routingKey in binding.RoutingKeys)
             {
-              logger.LogDebug("routingKey :" + routingKey);
+              logger.LogInformation("routingKey :" + routingKey);
               channel.ExchangeBind(exchange.Name, binding.Name, routingKey, binding.Arguments);
             }
           }
         }
 
         result.IsSuccessful = true;
-        logger.LogDebug("Exchange " + exchange.Name + " created successfully");
+        logger.LogInformation("Exchange " + exchange.Name + " created successfully");
       }
     }
     catch (Exception ex)
@@ -274,17 +274,18 @@ public class RmqMessageBroker : IRmqMessageBroker
 
     try
     {
-      logger.LogDebug($"Creating publisher {exchange.Name}");
+      logger.LogInformation($"Creating publisher {exchange.Name}");
       var connection = await GetConnection();
       if (connection == null)
         return new MessaginResultWithPayload();
 
+      logger.LogInformation($"Creating publisher connection :  {connection}");
       using (var channel = connection.CreateModel())
       {
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToString().ToLower(), exchange.Durable, exchange.AutoDelete);
 
         result.IsSuccessful = true;
-        logger.LogDebug($" Publisher Exchange {exchange.Name} created successfully");
+        logger.LogInformation($" Publisher Exchange {exchange.Name} created successfully");
       }
     }
     catch (Exception ex)
