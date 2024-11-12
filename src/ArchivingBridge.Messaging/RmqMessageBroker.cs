@@ -223,7 +223,7 @@ public class RmqMessageBroker : IRmqMessageBroker
 
     try
     {
-      logger.LogDebug("Creating exchange " + exchange.Name);
+      logger.LogDebug("Creating exchange :" + exchange.Name);
       var connection = await GetConnection();
       if (connection == null)
         return new MessaginResultWithPayload();
@@ -233,14 +233,17 @@ public class RmqMessageBroker : IRmqMessageBroker
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToLower(), exchange.IsDurable, exchange.AutoDelete);
         foreach (var binding in exchange.BindToExchanges)
         {
+          logger.LogDebug("BindToExchanges :" + JsonSerializer.Serialize(binding));
           if (binding.RoutingKeys == null || !binding.RoutingKeys.Any())
           {
+            logger.LogDebug("routingKey is empty");
             channel.ExchangeBind(exchange.Name, binding.Name, string.Empty, binding.Arguments);
           }
           else
           {
             foreach (var routingKey in binding.RoutingKeys)
             {
+              logger.LogDebug("routingKey :" + routingKey);
               channel.ExchangeBind(exchange.Name, binding.Name, routingKey, binding.Arguments);
             }
           }
