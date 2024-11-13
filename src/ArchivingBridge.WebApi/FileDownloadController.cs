@@ -26,6 +26,15 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
       _configStore = configStore;
       _exportManager = exportManager;
     }
+
+    /// <summary>
+    /// Download the Respective file.
+    /// </summary>
+    /// <remarks>
+    /// Download the Respective file.
+    /// </remarks>
+    /// <param name="fileName">Filename for the file to be downloaded.</param>
+    /// <returns></returns>
     [HttpGet("{fileName}")]
     [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -36,6 +45,7 @@ namespace Bosch.Nexeed.ArchivingBridge.WebApi
     [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+    [PublicApi]
     public IActionResult DownloadFile(string fileName)
     {
       try

@@ -11,6 +11,7 @@ using Bosch.Nexeed.ArchivingBridge.Validation.ModuleConfigValidations;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.WebApi;
@@ -37,9 +38,13 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Forces the (re-) initialization of a specific configuration-set 
+  /// Update Configuration details
   /// </summary>
-  /// <param name="identifier">Identifier of of the configuration-set to activate.</param>
+  /// <remark>
+  /// Update Configuration details.  
+  /// Update the respective configuration details based on the Identifier.
+  /// </remark>
+  /// <param name="identifier">The configuration is updated using the identifier parameter.</param>
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpPut("{identifier}/activate")]
   [Consumes("application/json")]
@@ -49,6 +54,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status403Forbidden)]
   [ProducesResponseType(StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+  
   [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
   public async Task<ActionResult> ReloadConfig([FromRoute] Guid identifier)
   {
@@ -65,9 +71,9 @@ public class ConfigurationController : BaseController
 
       if (cfg == null) return NotFound(identifier);
 
-      var res = await _exportManager.Initialize(identifier);
+      //var res = await _exportManager.Initialize(identifier);
 
-      if (!res)
+      //if (!res)
         return StatusCode(StatusCodes.Status500InternalServerError, new { errorMessage = "Client module initialization failed." });
     }
     catch (Exception ex)
@@ -80,11 +86,17 @@ public class ConfigurationController : BaseController
     return Ok();
   }
 
+
   /// <summary>
-  /// Creates a new configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).
+  /// Creates or updates the module registration.
   /// </summary>
-  /// <param name="settings">(Complete) configuration set for the new client module (incl. settings for the target system adapter configuration data).</param>
-  /// <returns>Identifier of the newly created configuration-set.</returns>
+  /// <remarks>Creates or updates the module registration for all tenants.
+  /// The module registration is tenant independent, the tenantId is only used for authorization purposes.
+  /// </remarks>
+  /// <param name="externalId">The id (MACMA public client id) of the module to be registered.</param>
+  /// <param name="request">The module with the data needed for the registration.</param>
+  /// <param name="tenantId">The tenant id (only used for authorization purposes).</param>
+  /// <returns>The registered module.</returns>
   [HttpPost]
   [Consumes("application/json")]
   [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
@@ -97,6 +109,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Add, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult<Guid>> Create([FromBody] ModuleConfig settings)
   {
     try
@@ -128,10 +141,14 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Creates or updates a (new) configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).
+  /// Create or Update Configuration.
   /// </summary>
-  /// <param name="identifier">Identifier of the modules' configuration set.</param>
-  /// <param name="settings">(Complete) configuration set for the new client module (incl. settings for the target system adapter configuration data).</param>
+  /// <remarks>
+  /// Create or Update Configuration.    
+  /// Create a new configuration or update the existing one if it already exists. 
+  /// </remarks>
+  /// <param name="identifier">The configuration is updated using the identifier parameter.</param>
+  /// <param name="settings">Configuration for insertion or update, whether new or existing.</param>
   /// <returns>Identifier of the configuration-set.</returns>
   [HttpPut("{identifier}")]
   [Consumes("application/json")]
@@ -144,6 +161,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult<Guid>> CreateOrUpdate([FromRoute] Guid identifier, [FromBody] ModuleConfig settings)
   {
     try
@@ -175,8 +193,12 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Updates a specific configuration section within a modules' config set.
+  /// Update  specific configuration section within a modules' config set.
   /// </summary>
+  /// <remarks>
+  /// Update  specific configuration 
+  /// It updates a specific section within a configuration set.
+  /// </remarks>
   /// <param name="identifier">Configuration set identifier.</param>
   /// <param name="section">The section name.</param>
   /// <param name="content">Essential configuration data of the section to update.</param>
@@ -192,6 +214,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Modify, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> UpdateSection([FromRoute] Guid identifier, [FromRoute] string section, [FromBody] JsonDocument content)
   {
     try
@@ -218,9 +241,13 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Gets the configuration-set for a specific client module.
+  /// Retrieves the configuration set for a specific client module.
   /// </summary>
-  /// <param name="identifier">Identifier of the configuration-set.</param>
+  /// <remarks>
+  /// Retrieves the configuration. 
+  /// set for a specific client module.
+  /// </remarks>
+  /// <param name="identifier">he configuration is retrieved using the identifier parameter.</param>
   /// <returns>(Complete) configuration-set structure for a module.</returns>
   [HttpGet("{identifier}")]
   [ProducesResponseType(typeof(ModuleConfig), StatusCodes.Status200OK)]
@@ -232,6 +259,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> Read([FromRoute] Guid identifier)
   {
     try
@@ -257,10 +285,14 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Gets a specific configuration section for a client module.
+  /// Retrieve specific configuration section.
   /// </summary>
-  /// <param name="identifier">Identifier of the configuration-set</param>
-  /// <param name="section">The section name.</param>
+  /// <remarks>
+  /// Retrieve specific configuration section.   
+  /// The End point is responsible for Retrieval of specific section of configuration.
+  /// </remarks>
+  /// <param name="identifier">Identifier is used as a input parameter to retrive the configuration section.</param>
+  /// <param name="section">Section is used as a input parameter to retrive the configuration section.</param>
   /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("{identifier}/{section}")]
   [ProducesResponseType(typeof(JsonDocument), StatusCodes.Status200OK)]
@@ -297,9 +329,12 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Deletes a specific configuration-set.
+  /// Delete a specific configuration-set.
   /// </summary>
-  /// <param name="identifier">Configuration-set identifier.</param>
+  /// <remarks>
+  /// Delete a specific configuration-set.
+  /// </remarks>
+  /// <param name="identifier">The identifier acts as a parameter, and deletion will occur based on this identifier.</param>
   /// <returns>HttpStatusCode that represents the result of the operation.</returns>
   [HttpDelete("{identifier}")]
   [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
@@ -311,6 +346,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> Delete([FromRoute] Guid identifier)
   {
     try
@@ -339,9 +375,12 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Gets configuration settings by module Id.
+  /// Retrieves configuration settings by module id.
   /// </summary>
-  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <remarks>
+  ///Retrieves configuration settings by module id.
+  /// </remarks>
+  /// <param name="moduleId">Here module id asts as input parameter to retrieve Configuration settings</param> 
   /// <returns>Structure of the requested configuration section.</returns>
   [HttpGet("config-data/{moduleId}")]
   [ProducesResponseType(typeof(List<ModuleConfig>), StatusCodes.Status200OK)]
@@ -351,6 +390,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> GetConfigurationData([FromRoute] string moduleId)
   {
     try
@@ -382,9 +422,12 @@ public class ConfigurationController : BaseController
   }
 
   /// <summary>
-  /// Gets route params setting by module Id.
+  /// Retrieves route parameter settings by module id.
   /// </summary>
-  /// <param name="moduleId">Module Id of the configuration </param> 
+  /// <remarks>
+  /// Retrieves route parameter settings by module id.
+  /// </remarks>
+  /// <param name="moduleId">Module id is used as parameter which is used to retrieve the route parameters </param> 
   /// <returns>Structure of the requested configuration route params.</returns>
   [HttpGet("module-config/{moduleId}")]
   [ProducesResponseType(typeof(List<ModuleConfigDto>), StatusCodes.Status200OK)]
@@ -394,6 +437,7 @@ public class ConfigurationController : BaseController
   [ProducesResponseType(typeof(Guid), StatusCodes.Status404NotFound)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> GetModuleConfig([FromRoute] string moduleId)
   {
     try

@@ -19,14 +19,14 @@ public class ExportService : BackgroundService
   /// <inheritdoc />
   protected override Task ExecuteAsync(CancellationToken stoppingToken)
   {
-    _logger.LogInformation("Starting archiving export service.");
-    if (!_exportManager.Start())
-    {
-      _logger.LogError("Failed to start archiving export service! Check application log for detailed information.");
-      throw new InvalidOperationException("Failed to start archiving export service! Check application log for detailed information.");
-    }
-    _started = true;
-    _logger.LogInformation("Archiving export service started successfully.");
+    //_logger.LogInformation("Starting archiving export service.");
+    //if (!_exportManager.Start())
+    //{
+    //  _logger.LogError("Failed to start archiving export service! Check application log for detailed information.");
+    //  throw new InvalidOperationException("Failed to start archiving export service! Check application log for detailed information.");
+    //}
+    //_started = true;
+    //_logger.LogInformation("Archiving export service started successfully.");
 
     return Task.CompletedTask;
   }

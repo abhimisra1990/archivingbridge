@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using Bosch.Foundation.Abstractions.Defaults;
 using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;
@@ -21,6 +22,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Service.Extensions;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Bosch.Nexeed.ArchivingBridge.WebApi.Extensions;
+using Elastic.Apm.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -174,6 +176,7 @@ else
 
   // Swagger
   app.UseFoundationSwagger();
+
 
   app.Run();
 }

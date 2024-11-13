@@ -4,6 +4,7 @@ using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.OpenId.Macma.Attributes;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Commands.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Commands.Export;
 using Bosch.Nexeed.ArchivingBridge.Model.Export;
@@ -34,7 +35,13 @@ public class DataExportController : BaseController
     _correlationIdAccessor = correlationIdAccessor;
   }
 
-
+  /// <summary>
+  /// Retry archiving for files that previously failed.
+  /// </summary>
+  /// <remark>
+  /// Retry archiving for files that previously failed.
+  /// </remark>
+  /// <returns></returns>
   [HttpPost]
   [Route("{moduleId}")]
   [ProducesResponseType(StatusCodes.Status200OK)]
@@ -44,6 +51,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Execute, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> Process([FromRoute] string moduleId, [FromBody] List<Guid> bufferItems)
   {
     if (moduleId == null)
@@ -78,7 +86,13 @@ public class DataExportController : BaseController
     return Ok();
   }
 
-
+  /// <summary>
+  /// Retrieve all bundle details. 
+  /// </summary>
+  /// <remarks>
+  /// Retrieve all bundle details.
+  /// </remarks>
+  /// <returns></returns>
   [HttpGet]
   [Route("bundles")]
   [ProducesResponseType(typeof(ExportDataBundle), StatusCodes.Status200OK)]
@@ -87,6 +101,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Read, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult<ExportDataBundle>> GetBundles()
   {
     EvalCorrelationId();
@@ -96,6 +111,14 @@ public class DataExportController : BaseController
     return Ok(bundles);
   }
 
+  /// <summary>
+  /// Delete the bundle for the corresponding identifier.
+  /// </summary>
+  /// <remarks>
+  /// Delete the bundle for the corresponding identifier.
+  /// </remarks>
+  /// <param name="identifier">Identifier acts as input parameter for deletion.</param>
+  /// <returns></returns>
   [HttpDelete]
   [Route("bundles/{identifier}")]
   [ProducesResponseType(typeof(ExportDataBundle), StatusCodes.Status200OK)]
@@ -105,6 +128,7 @@ public class DataExportController : BaseController
   [ProducesResponseType(StatusCodes.Status406NotAcceptable)]
   [ProducesResponseType(StatusCodes.Status500InternalServerError)]
   [AuthorizeResource(Privilege.Delete, AUTHORIZATION_RESOURCE_ID, AUTHORIZATION_RESOURCE_TYPE)]
+  [PublicApi]
   public async Task<ActionResult> DeleteBundle([FromRoute] Guid identifier)
   {
     EvalCorrelationId();

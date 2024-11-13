@@ -3,8 +3,11 @@
 using System.Collections.Immutable;
 using System.Reflection;
 using Bosch.Foundation.Health;
+using Bosch.Foundation.OpenId.Common;
 using Bosch.Foundation.Swagger;
+using Bosch.Foundation.Tenant;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.ArchivingAdapter;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
 using Bosch.Nexeed.ArchivingBridge.DataExport;
 using Bosch.Nexeed.ArchivingBridge.Messaging;
@@ -13,6 +16,7 @@ using Bosch.Nexeed.ArchivingBridge.Persistence.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Services;
 using Elastic.Apm.NetCoreAll;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.OpenApi.Models;
@@ -31,13 +35,25 @@ public static class ServiceExtensions
           { $"aud:{configuration.GetValue<string>("OIDC:ClientId")}", GlobalConst.ApiName }
       };
 
-      services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME),
-                                                new OpenApiInfo
-                                                {
-                                                  Title = GlobalConst.ApiName,
-                                                  Version = "v1",
-                                                  Description = GlobalConst.ApiName,
-                                                }, scopes: scopes);
+      //services.AddSwaggerGenWithDefaultSecurity(configuration.GetValue<string>(GlobalConst.AuthResources.OPENID_SERVICEURL_CONFIG_NAME),
+      //                                          new OpenApiInfo
+      //                                          {
+      //                                            Title = GlobalConst.ApiName,
+      //                                            Version = "v1",
+      //                                            Description = GlobalConst.ApiName,
+      //                                          }, scopes: scopes);
+
+      // Add a custom SwaggerDoc configuration for the "v1" version
+
+      services.AddSwaggerGen(c =>
+      {
+        c.SwaggerDoc("v1", new OpenApiInfo
+        {
+          Title = GlobalConst.ApiName,
+          Version = "v1",
+          Description = "This API provides information about items in the inventory."
+        });
+      });
 
       services.AddSwaggerGen(options =>
       {
@@ -51,8 +67,12 @@ public static class ServiceExtensions
           var newId = new string(cleanedId);
           return newId;
         });
+        options.DocumentFilter<PublicApiFilter>();
       });
+      
     }
+
+
 
     #region Versioning
     services.AddApiVersioning(options =>
@@ -89,7 +109,9 @@ public static class ServiceExtensions
           swagger.Servers = new List<OpenApiServer> { new OpenApiServer { Url = serverUrl } };
         }
       });
+
     });
+
 
     if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
@@ -97,6 +119,8 @@ public static class ServiceExtensions
       {
         c.SwaggerEndpoint("v1/archivingbridge-openapi.json", GlobalConst.ApiName + " - v1");
       });
+      
+      
     }
 
     return app;
@@ -177,5 +201,41 @@ public static class ServiceExtensions
     configManager.AddJsonFile("appsettings.json", false, false);
     // Add global environment variable prefix
     configManager.AddEnvironmentVariables(Constants.EnvConfigurationPrefixes.NexeedConfiguratorGlobal);
+  }
+  private static OpenIDConfig GetOpenIDConfig(this WebApplicationBuilder builderGetOpenIdConfig)
+  {
+    return builderGetOpenIdConfig.Configuration.GetSection(GlobalConst.ConfigSections.OIDC).Get<OpenIDConfig>();
+  }
+  /// <summary>
+  /// Adds swagger UI and public API documentation 
+  /// </summary>
+  /// <param name="builder"></param>
+  /// <returns></returns>
+  public static WebApplicationBuilder AddSwagger(this WebApplicationBuilder builder)
+  {
+    var openIdConfiguration = GetOpenIDConfig(builder);
+    var tenantConfig = builder.Configuration.GetSection(DefaultTenantConfig.CONFIG_KEY)
+      .Get<DefaultTenantConfig>();
+
+    builder.Services.AddSwaggerGenWithOpenIdConnect($"{openIdConfiguration.ServiceUrl}/access-management/v1/tenants/{tenantConfig.Tenant0}");
+
+    builder.Services.ConfigureSwaggerGen(options =>
+    {
+      options.CustomOperationIds(e => $"{e.ActionDescriptor.RouteValues["controller"]}_{e.ActionDescriptor.RouteValues["action"]}");
+      // set properties with custom SwaggerRequiredAttribute as required and not nullable
+      options.SchemaFilter<SwaggerRequiredSchemaFilter>();
+    });
+
+    if (!builder.Environment.IsDevelopment())
+    {
+      builder.Services.ConfigureSwaggerGen(options =>
+      {
+        // filter out non public api doc elements
+        options.SchemaFilter<PublicApiFilter>();
+        options.DocumentFilter<PublicApiFilter>();
+      });
+    }
+
+    return builder;
   }
 }

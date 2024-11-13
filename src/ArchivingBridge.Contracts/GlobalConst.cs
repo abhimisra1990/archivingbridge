@@ -78,4 +78,16 @@ public static class GlobalConst
     public const string RESOURCE_TYPE_HEALTH = "urn:com:bosch:bci:operation";
     public const string OPENID_SERVICEURL_CONFIG_NAME = "OIDC:ServiceUrl";
   }
+  public static class ConfigSections
+  {
+    /// <summary>
+    /// Auth config section
+    /// </summary>
+    public const string OIDC = "OIDC";
+
+    /// <summary>
+    /// Deployment config section
+    /// </summary>
+    public const string DEPLOYMENT = "DeploymentSettings";
+  }
 }
