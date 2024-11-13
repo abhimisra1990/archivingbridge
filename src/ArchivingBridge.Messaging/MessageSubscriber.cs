@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using System.Text;
 using Bosch.Foundation.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Abstractions;
 using Bosch.Foundation.Messaging.Shared.Model;
@@ -81,31 +82,45 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// </summary>
   private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
-    _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
-
-    var responseKey = string.Empty;
-    _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
-
-    if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
-        && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
+    try
     {
-      responseKey = e.Headers[MessagingConstants.MSG_RESPONSE_KEY]?.ToString();
+      _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
+
+      var responseKey = string.Empty;
+      _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
+
+      if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
+          && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
+      {
+        responseKey = e.Headers[MessagingConstants.MSG_RESPONSE_KEY]?.ToString();
+      }
+      else
+      {
+        _logger.LogInformation("ExportRequestMessageHandler topic request ACK");
+        responseKey = new StringBuilder(MessagingConstants.TOPIC_REQUEST_ACK).Replace("{{sender}}", e.Message.MsgSender)
+          .Replace("{{contentId}}", e.Message.ContentId).ToString();
+        _logger.LogInformation("Export Request topic request ACK : " + responseKey);
+      }
+      var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
+      {
+        ResponseTopic = responseKey
+      };
+
+      // ### Process message
+      var res = await _mediator.Send(new ExportMessageProcessingRequest
+      {
+        Source = workItem
+
+      });
+
+      if (res.ErrorCode != ResponseCodes.Accepted)
+      {
+        await AcknowledgeExportRequest(workItem);
+      }
     }
-    var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
+    catch (Exception ex)
     {
-      ResponseTopic = responseKey
-    };
-
-    // ### Process message
-    var res = await _mediator.Send(new ExportMessageProcessingRequest
-    {
-      Source = workItem
-
-    });
-
-    if (res.ErrorCode != ResponseCodes.Accepted)
-    {
-      await AcknowledgeExportRequest(workItem);
+      _logger.LogError("'ExportRequest' error message [ {Message} ].", ex.Message);
     }
   }
 

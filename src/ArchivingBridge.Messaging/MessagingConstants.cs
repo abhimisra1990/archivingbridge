@@ -26,4 +26,5 @@ internal static class MessagingConstants
 
   public const string MESSAGE_TOPICS = "MessageTopics";
 
+  public const string TOPIC_REQUEST_ACK = "nx-archiving-acks.{{sender}}.{{contentId}}";
 }
