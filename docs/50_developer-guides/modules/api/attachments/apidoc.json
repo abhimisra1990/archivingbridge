@@ -1,0 +1,1784 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Archiving Bridge API",
+    "description": "Archiving Bridge API",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "/archivingbridge"
+    }],
+  "paths": {
+    "/archiving-api/v1/{tenantId}/config/{identifier}/activate": {
+      "put": {
+        "tags": [
+          "Configuration"
+        ],
+        "summery":"Create or Update Configuration details",
+        "description":"Retrieve all configuration setting details for the specified identifier, which is used solely for authorization purposes.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Identifier of the configuration-set to activate.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":4}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":4}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/config": {
+      "post": {
+        "tags": [
+          "Configuration"
+        ],
+        "summery":"Creates new configurations for the respective client module.",
+        "description":"Creates a new configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/archiving-api/v1/{tenantId}/config/{identifier}": {
+      "put": {
+        "tags": [
+          "Configuration"
+        ],
+        "summery":"Creates or updates a (new) configuration-set for a client module (= application that provides data to be transferred to a specific long-archiving system).",
+        "description":"It creates a new configuration-set for the client module or update the configuration details for the respective module.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Identifier of the modules' configuration set",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":2}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":2}]"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Gets the configuration-set for a specific client module.",
+        "description":"Gets the configuration-set for a specific client module.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Identifier of the configuration-set.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Delete a specific configuration-set.",
+        "description":"Delete a specific configuration-set.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Configuration-set identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":3}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":3}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/config/{identifier}/{section}": {
+      "put": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Updates a specific configuration section within a modules' config set.",
+        "description":"Updates a specific configuration section within a modules' config set.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Configuration set identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "section",
+            "in": "path",
+            "description":"The section name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":2}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":2}]"
+            ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Gets a specific configuration section for a client module.",
+        "description":"Gets a specific configuration section for a client module.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Identifier of the configuration-set",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "section",
+            "in": "path",
+            "description":"The section name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/config/config-data/{moduleId}": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Gets configuration settings by module Id.",
+        "description":"Gets configuration settings by module Id.",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "in": "path",
+            "description":"Module Id of the configuration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/config/module-config/{moduleId}": {
+      "get": {
+        "tags": [
+          "Configuration"
+        ],
+        "summary":"Gets route params setting by module Id.",
+        "description":"Gets route params setting by module Id.",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "in": "path",
+            "description":"Module Id of the configuration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfigDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeConfiguration\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:config\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/export/{moduleId}": {
+      "post": {
+        "tags": [
+          "DataExport"
+        ],
+        "summery":"Retry the archiving process for files that failed to archive.",
+        "description":"Retry the archiving process for files that failed to archive.",
+        "parameters": [
+          {
+            "name": "moduleId",
+            "in": "path",
+            "description":"Module Id of the configuration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":4}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":4}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/export/bundles": {
+      "get": {
+        "tags": [
+          "DataExport"
+        ],
+        "summary":"Retrieve all details of the bundles.",
+        "description":"Retrieve all details of the bundles.",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":0}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/export/bundles/{identifier}": {
+      "delete": {
+        "tags": [
+          "DataExport"
+        ],
+        "summary":"Delete the bundle for respective identifier",
+        "description":"Delete the bundle for respective identifier",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description":"Identifier of the bundle-set to activate.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        },
+        "security": [
+          {
+            "Bearer": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":3}]"
+            ]
+          },
+          {
+            "OAuth2": [
+              "[{\"ResourceId\":\"ArchivingBridgeExport\",\"ResourceType\":\"urn:bosch:nexeed:archivingbridge:export\",\"TenantId\":null,\"Privilege\":3}]"
+            ]
+          }
+        ]
+      }
+    },
+    "/archiving-api/v1/{tenantId}/filedownload/{fileName}": {
+      "get": {
+        "tags": [
+          "FileDownload"
+        ],
+        "summary":"Download the Respective file.",
+        "description":"Download the Respective file.",
+        "parameters": [
+          {
+            "name": "fileName",
+            "in": "path",
+            "description":"Filename for the file to be downloaded.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "in": "path",
+            "description": "The tenant id (only used for authorization purposes).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfig": {
+        "required": [
+          "adapterType",
+          "identifier",
+          "moduleId",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moduleId": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "adapterType": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenantId": {
+            "maxLength": 50,
+            "minLength": 1,
+            "type": "string"
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": { },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Bosch.Nexeed.ArchivingBridge.Contracts.Model.Configuration.ModuleConfigDto": {
+        "required": [
+          "adapterType",
+          "archiveRouteParameters",
+          "uiInformation"
+        ],
+        "type": "object",
+        "properties": {
+          "archiveRouteParameters": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "adapterType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "uiInformation": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Bosch.Nexeed.ArchivingBridge.Model.Export.ExportBundleState": {
+        "enum": [
+          0,
+          1,
+          10,
+          20
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataBundle": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportBundleState"
+          },
+          "customData": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastChanged": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dateCreated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exportDataRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataRecord"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Bosch.Nexeed.ArchivingBridge.Model.Export.ExportDataRecord": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "configKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentData": {
+            "type": "string",
+            "format": "byte",
+            "nullable": true
+          },
+          "contentMetaInfo": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "archivingState": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "archivingDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastChanged": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "retryCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "lastMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "customData": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Microsoft.AspNetCore.Mvc.ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      }
+    },
+    "securitySchemes": {
+      "MACMA": {
+        "type": "oauth2",
+        "description": "Uses OpenID Connect from Multi-tenant Access Control",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
+            "scopes": {
+              "aud:XXXXX": "Client ID of Archiving Bridge"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/auth",
+            "tokenUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
+            "refreshUrl": "archivingbridge-base-url/access-management/v1/tenantId/config/openid-connect/token",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  }
+}
