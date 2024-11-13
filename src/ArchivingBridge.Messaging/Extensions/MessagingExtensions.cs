@@ -92,11 +92,5 @@ public static class MessagingExtensions
     var UserName = connector.GetSection("UserName").Value;
     var Password = connector.GetSection("Password").Value;
     var Name = connector.GetSection("Name").Value;
-
-    Console.WriteLine("Hostname :" + Hostname);
-    Console.WriteLine("VirtualHost :" + VirtualHost);
-    Console.WriteLine("UserName :" + UserName);
-    Console.WriteLine("Password :" + Password);
-    Console.WriteLine("Name :" + Name);
   }
 }

@@ -1,5 +1,4 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
-using System.Text.Json;
 using Bosch.Foundation.Messaging.RabbitMQ.Abstraction;
 using Bosch.Foundation.Messaging.RabbitMQ.Configuration;
 using Bosch.Foundation.Messaging.Shared;
@@ -30,7 +29,6 @@ public class RmqMessageBroker : IRmqMessageBroker
   /// <param name="logger">The logger.</param>
   public RmqMessageBroker(IRabbitMqConnector connector, IOptions<Configuration.MessagingConfiguration> config, ILogger<IRmqMessageBroker>? logger)
   {
-    Console.WriteLine("RmqMessageBroker initialized : constructor called");
     this.connector = connector;
     this.logger = logger;
     this.config = config.Value;
@@ -48,9 +46,6 @@ public class RmqMessageBroker : IRmqMessageBroker
       ErrorMessage = ""
     };
 
-    logger.LogInformation("Initializing messaging component");
-
-    logger.LogInformation("Creating exchanges");
     var brokerExchangeResponse = await CreateExchanges();
     if (!brokerExchangeResponse.IsSuccessful)
     {
@@ -62,7 +57,6 @@ public class RmqMessageBroker : IRmqMessageBroker
       logger.LogInformation("Exchanges created successfully");
     }
 
-    logger.LogInformation("Creating queues");
     var brokerQueueResponse = await CreateQueues();
     if (!brokerQueueResponse.IsSuccessful)
     {
@@ -178,15 +172,12 @@ public class RmqMessageBroker : IRmqMessageBroker
   {
     try
     {
-      logger.LogInformation("create exchange called");
       var result = new MessagingResult
       {
         IsSuccessful = true,
         ErrorMessage = ""
       };
-      logger.LogInformation("create exchange called - exchange name : " + JsonSerializer.Serialize(config.Publisher.Exchange));
       var resultPub = await CreatePublisher(config.Publisher.Exchange);
-      logger.LogInformation("resultPub : " + JsonSerializer.Serialize(resultPub));
       var tasks = config.Exchanges?.Select(CreateExchange);
       var results = await Task.WhenAll(tasks);
       results = results.Append(resultPub).ToArray();
@@ -224,7 +215,6 @@ public class RmqMessageBroker : IRmqMessageBroker
 
     try
     {
-      logger.LogInformation("Creating exchange :" + exchange.Name);
       var connection = await GetConnection();
       if (connection == null)
         return new MessaginResultWithPayload();
@@ -234,17 +224,14 @@ public class RmqMessageBroker : IRmqMessageBroker
         channel.ExchangeDeclare(exchange.Name, exchange.Type.ToLower(), exchange.IsDurable, exchange.AutoDelete);
         foreach (var binding in exchange.BindToExchanges)
         {
-          logger.LogInformation("BindToExchanges :" + JsonSerializer.Serialize(binding));
           if (binding.RoutingKeys == null || !binding.RoutingKeys.Any())
           {
-            logger.LogDebug("routingKey is empty");
             channel.ExchangeBind(exchange.Name, binding.Name, string.Empty, binding.Arguments);
           }
           else
           {
             foreach (var routingKey in binding.RoutingKeys)
             {
-              logger.LogInformation("routingKey :" + routingKey);
               channel.ExchangeBind(exchange.Name, binding.Name, routingKey, binding.Arguments);
             }
           }
@@ -317,7 +304,6 @@ public class RmqMessageBroker : IRmqMessageBroker
 
       var retry = 0;
       var connectResult = await connector.ConnectAsync();
-      logger.LogInformation("connectResult.Successful : " + connectResult.Successful);
       while (connectResult.Successful != true && retry < 5)
       {
         var failureMessage = "Error occurred while connecting to broker";
@@ -329,9 +315,7 @@ public class RmqMessageBroker : IRmqMessageBroker
         logger.LogError(failureMessage);
         retry++;
       }
-      logger.LogInformation("connector : " + JsonSerializer.Serialize(connector));
       currentConnection = connector.Connection;
-      logger.LogInformation("currentConnection : " + JsonSerializer.Serialize(currentConnection));
       if (currentConnection != null && currentConnection.IsOpen)
       {
         logger.LogInformation("Messaging connection acquired successful");
