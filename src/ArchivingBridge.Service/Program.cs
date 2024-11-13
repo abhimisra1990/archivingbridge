@@ -128,12 +128,6 @@ if (!migrateOnly)
 
   // ### Add messaging environment
   builder.Services.AddMessaging(builder.Configuration);
-
-  builder.Services.Configure<HostOptions>(options =>
-  {
-    options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
-  });
-
 }
 
 
@@ -182,6 +176,13 @@ else
 
   // Swagger
   app.UseFoundationSwagger();
+  InitializeMessaging(app, messagingEnabled);
+
+  app.Run();
+}
+
+static void InitializeMessaging(WebApplication app, bool messagingEnabled)
+{
   if (messagingEnabled)
   {
     var brokeService = app.Services.GetService<IRmqMessageBroker>();
@@ -191,10 +192,7 @@ else
       app.Logger.LogError("Messaging initialization failed: {0}", initResult.ErrorMessage);
     }
   }
-
-  app.Run();
 }
-
 static void AddPortalConfiguration(IConfigurationBuilder builder)
 {
   var additionalSettingsFile = Path.Combine(Environment.CurrentDirectory, "appsettings.Portal.json");
