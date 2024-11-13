@@ -37,7 +37,7 @@ public static class ArchivingAdapterExtensions
                                                                        });
 
     services.AddSingleton<IExportMessageProcessor, ExportMessageProcessor>();
-    //services.AddSingleton<IExportManager, ExportManager>();
+    services.AddSingleton<IExportManager, ExportManager>();
 
     #region Validations
     services.AddScoped<IConfigValidator, ConfigValidationService>();
