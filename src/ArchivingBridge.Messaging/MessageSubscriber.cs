@@ -16,6 +16,9 @@ using Microsoft.Extensions.Options;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging;
 
+/// <summary>
+/// Represents a message subscriber for archiving bridge.
+/// </summary>
 public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
 {
   private readonly ISubscriber<ArchivingExportRequest> _exportRequestSubscriber;
@@ -25,13 +28,13 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   private readonly ICorrelationIdAccessor _correlationIdAccessor;
 
   public MessageSubscriber(ILogger<MessageSubscriber> logger,
-    IConnector connector,
-    ISubscriber<ArchivingExportRequest> exportRequestSubscriber,
-    ISubscriber<ImportCompleteNotification> importCompleteSubscriber,
-    IMessagePublisher publisher,
-    IMediator mediator,
-    ICorrelationIdAccessor correlationIdAccessor,
-    IOptions<MessageTopicConfig> options) : base(logger, connector, options)
+      IConnector connector,
+      ISubscriber<ArchivingExportRequest> exportRequestSubscriber,
+      ISubscriber<ImportCompleteNotification> importCompleteSubscriber,
+      IMessagePublisher publisher,
+      IMediator mediator,
+      ICorrelationIdAccessor correlationIdAccessor,
+      IOptions<MessageTopicConfig> options) : base(logger, connector, options)
   {
     _exportRequestSubscriber = exportRequestSubscriber;
     _importCompleteSubscriber = importCompleteSubscriber;
@@ -40,6 +43,9 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _correlationIdAccessor = correlationIdAccessor;
   }
 
+  /// <summary>
+  /// Subscribes to the message received events.
+  /// </summary>
   private async Task SubscribeMessageReceivedEvents()
   {
     _exportRequestSubscriber.MessageReceived += ExportRequestMessageHandler;
@@ -51,6 +57,9 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     await _exportRequestSubscriber.SubscribeAsync(_topicDefinitions.ArchivingRequest);
   }
 
+  /// <summary>
+  /// Unsubscribes from the message received events.
+  /// </summary>
   private async Task UnsubscribeMessageReceivedEvents()
   {
     await _exportRequestSubscriber.UnsubscribeAsync(_topicDefinitions.ArchivingRequest);
@@ -60,87 +69,60 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     _importCompleteSubscriber.MessageReceived -= ImportCompleteNotificationHandler;
   }
 
+  /// <summary>
+  /// Handles the import complete notification message.
+  /// </summary>
   private void ImportCompleteNotificationHandler(object? sender, MessageTransaction<ImportCompleteNotification> e)
   {
     _logger.LogInformation("Received 'ImportCompleteNotification' message [ {msgId} ].", e.Message.MsgId);
   }
 
+  /// <summary>
+  /// Handles the export request message.
+  /// </summary>
   private async void ExportRequestMessageHandler(object? sender, MessageTransaction<ArchivingExportRequest> e)
   {
-    _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
-
-    _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
-
-    // TODO: Add message to an internal queue and create a defined number of worker threads!!!
-
-
-
-    //var topic = $"nx-archiving-acks.{e.Message.MsgSender}.{response.ContentId}";
-    var topic = new StringBuilder(_topicDefinitions.ArchivingRequestAckFormat).Replace("{{sender}}", e.Message.MsgSender)
-                                                                              .Replace("{{contentId}}", e.Message.ContentId)
-                                                                              .ToString();
-
-    var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
+    try
     {
-      ResponseTopic = topic
-    };
+      _logger.LogInformation("Received 'ExportRequest' message [ {msgId} ].", e.Message.MsgId);
 
-    // ### Process message
-    var res = await _mediator.Send(new ExportMessageProcessingRequest
-    {
-      Source = workItem
+      var responseKey = string.Empty;
+      _correlationIdAccessor.SetId(e.Message.CorrelationId, _logger);
 
-    });
+      if (e.Headers?.ContainsKey(MessagingConstants.MSG_RESPONSE_KEY) == true
+          && e.Headers[MessagingConstants.MSG_RESPONSE_KEY] is string)
+      {
+        responseKey = e.Headers[MessagingConstants.MSG_RESPONSE_KEY]?.ToString();
+      }
+      else
+      {
+        _logger.LogInformation("ExportRequestMessageHandler topic request ACK");
+        responseKey = new StringBuilder(MessagingConstants.TOPIC_REQUEST_ACK).Replace("{{sender}}", e.Message.MsgSender)
+          .Replace("{{contentId}}", e.Message.ContentId).ToString();
+        _logger.LogInformation("Export Request topic request ACK : " + responseKey);
+      }
+      var workItem = new WorkItem<ArchivingExportRequest>(e.Message, e.TransactionId)
+      {
+        ResponseTopic = responseKey
+      };
 
+      // ### Process message
+      var res = await _mediator.Send(new ExportMessageProcessingRequest
+      {
+        Source = workItem
 
-    if (res.ErrorCode != ResponseCodes.Accepted)
-    {
-      // ### Send NOK response message
-      await AcknowledgeExportRequest(workItem);
+      });
 
-      //var response = e.Message.Acknowledgement();
-
-
-      //response.AckCode = ResponseCodes.Failed;
-      //response.SetError(res.ErrorCode, res.Message);
-
-      //// ### Commit message to underlying messaging system
-      //_exportRequestSubscriber.Acknowledge(e.TransactionId);
-
-      //// ### Send NOK response message
-      //await PublishResponse(response, topic);
+      if (res.ErrorCode != ResponseCodes.Accepted)
+      {
+        await AcknowledgeExportRequest(workItem);
+      }
     }
-
-    //try
-    //{
-    //  // ### Eval processing result
-    //  if (res.ErrorCode == ResponseCodes.Success) // SUCCEEDED
-    //  {
-    //    response.AckCode = ResponseCodes.Success;
-    //    response.PayLoad = new MessagePayload();
-    //  }
-    //  else // FAILED
-    //  {
-    //    response.AckCode = ResponseCodes.Failed;
-    //    response.SetError(res.ErrorCode, res.Message);
-    //  }
-
-    //}
-    //catch (Exception ex)
-    //{
-    //  _logger.LogError(ex, ex.Message);
-
-    //  response.AckCode = ResponseCodes.InternalError;
-    //}
-    //finally
-    //{
-    //  // ### Commit message to underlying messaging system
-    //  _exportRequestSubscriber.Acknowledge(e.TransactionId);
-    //}
-    //  // ### Finally send response message
-    //await PublishResponse(response, topic);
+    catch (Exception ex)
+    {
+      _logger.LogError("'ExportRequest' error message [ {Message} ].", ex.Message);
+    }
   }
-
 
   #region IMessageSubscriber Members
 
@@ -155,11 +137,7 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   /// <inheritdoc />
   public override async Task StopAsync()
   {
-    //await _exportRequestSubscriber.DetachSubscriptionHandler();
-    //await _importCompleteSubscriber.DetachSubscriptionHandler();
-
     await UnsubscribeMessageReceivedEvents();
-
     await base.StopAsync();
   }
 
@@ -169,7 +147,6 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
     try
     {
       var response = item.Context.Acknowledgement();
-
 
       // ### Eval processing result
       if (item.Result!.ErrorCode == ResponseCodes.Success) // SUCCEEDED
@@ -208,27 +185,5 @@ public class MessageSubscriber : MessageHandlerBase, IMessageSubscriber
   }
 
   #endregion
-
-  //private async Task PublishResponse(ArchivingExportAck response, string topic)
-  //{
-  //  try
-  //  {
-  //    response.MsgTopic = topic;
-  //    var res = await _publisher.PublishAsync(response, topic);
-  //    if (res.ErrorCode != 0)
-  //    {
-  //      _logger.LogWarning("Failed to publish acknowledge message for export request [ {msgId} ] ", response.MsgId);
-  //    }
-  //    else
-  //    {
-  //      _logger.LogInformation("Successfully published acknowledge message for export request [ {msgId} ] ", response.MsgId);
-  //    }
-  //  }
-  //  catch (Exception ex)
-  //  {
-  //    _logger.LogError(ex, ex.Message);
-  //  }
-
-  //}
 
 }

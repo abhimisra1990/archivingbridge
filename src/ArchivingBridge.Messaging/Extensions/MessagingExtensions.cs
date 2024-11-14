@@ -18,8 +18,17 @@ using Newtonsoft.Json.Linq;
 
 namespace Bosch.Nexeed.ArchivingBridge.Messaging.Extensions;
 
+/// <summary>
+/// Extension methods for configuring messaging environment.
+/// </summary>
 public static class MessagingExtensions
 {
+  /// <summary>
+  /// Adds the messaging environment to the service collection.
+  /// </summary>
+  /// <param name="services">The service collection.</param>
+  /// <param name="configuration">The configuration.</param>
+  /// <returns>The updated service collection.</returns>
   public static IServiceCollection AddMessagingEnvironment(this IServiceCollection services, IConfiguration configuration)
   {
     JsonConvert.DefaultSettings = () => new JsonSerializerSettings().AddTypedJsonConverter();
@@ -43,52 +52,45 @@ public static class MessagingExtensions
     {
       obj.CorrelationId = id;
     }
-    catch(Exception ex) 
+    catch (Exception ex)
     {
       logger.LogError($"Something went wrong when setting CorrelationId in MessagingExtension | {ex}");
       throw;
     }
   }
 
-
-
+  /// <summary>
+  /// Adding required dependency for RabbitMQ messaging.
+  /// </summary>
+  /// <param name="services"></param>
+  /// <param name="configuration"></param>
   private static void AddRabbitMqMessaging(this IServiceCollection services, IConfiguration configuration)
   {
-    try
-    {
-      var section = configuration.GetSection("MessageQueue");
-
-      var Hostname = configuration.GetSection("MessageQueue:HostName").Value;
-
-      var VirtualHost = configuration.GetSection("MessageQueue:VirtualHost").Value;
-
-      var UserName = configuration.GetSection("MessageQueue:UserName").Value;
-
-      var Password = configuration.GetSection("MessageQueue:Password").Value;
-
-      var Name = configuration.GetSection("MessageQueue:Name").Value;
-
-      services.Configure<RabbitMqSubscriberConfiguration>(section);
-      services.Configure<RabbitMqPublisherConfiguration>(section);
-      services.Configure<RabbitMqConfiguration>(section);
-      services.Configure<MessageTopicConfig>(configuration.GetSection("MessageTopics"));
-
-      services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
-
-    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>()!);
-
-      services.AddSingleton<ICertificateProvider, CertificateProvider>();
-      //services.TryAddSingleton(typeof(RabbitMqSubscriber<>));
-
-      services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
-      services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
-
-      services.AddSingleton<IPublisher, RabbitMqPublisher>();
-    }
-    catch (Exception)
-    {
-    }
+    var section = configuration.GetSection(MessagingConstants.MESSAGING);
+    services.Configure<MessagingConfiguration>(section);
+    services.AddSingleton<ICertificateProvider, CertificateProvider>();
+    services.AddOptions<RabbitMqConfiguration>();
+    services.Configure<RabbitMqConfiguration>(section.GetSection(MessagingConstants.CONNECTOR));
+    LoggRmqConnctionInfo(section);
+    services.Configure<RabbitMqSubscriberConfiguration>(section.GetSection(MessagingConstants.SUBSCRIBER));
+    services.Configure<RabbitMqPublisherConfiguration>(section.GetSection(MessagingConstants.PUBLISHER));
+    services.Configure<MessageTopicConfig>(section.GetSection(MessagingConstants.MESSAGE_TOPICS));
+    services.AddSingleton<IRabbitMqConnector, RabbitMqConnector>();
+    services.AddSingleton<IConnector>(provider => provider.GetService<IRabbitMqConnector>());
+    services.AddSingleton<IRmqMessageBroker, RmqMessageBroker>();
+    services.AddSingleton<IPublisher, RabbitMqPublisher>();
+    services.AddSingleton<ISubscriber<ArchivingExportRequest>, RabbitMqSubscriber<ArchivingExportRequest>>();
+    services.AddSingleton<ISubscriber<ImportCompleteNotification>, RabbitMqSubscriber<ImportCompleteNotification>>();
 
   }
 
+  private static void LoggRmqConnctionInfo(IConfigurationSection section)
+  {
+    var connector = section.GetSection(MessagingConstants.CONNECTOR);
+    var Hostname = connector.GetSection("HostName").Value;
+    var VirtualHost = connector.GetSection("VirtualHost").Value;
+    var UserName = connector.GetSection("UserName").Value;
+    var Password = connector.GetSection("Password").Value;
+    var Name = connector.GetSection("Name").Value;
+  }
 }
