@@ -115,6 +115,8 @@ if (!migrateOnly)
   // ### Export Data Handling
   builder.Services.AddDataExportHandling(builder.Configuration);
 
+  builder.Services.AddPortalAPIsAndStartRegistration(builder.Configuration);
+
   builder.Services.AddMvc().AddValidationResponseHandler();
   builder.Services.AddExceptionHandlerContainer();
 
