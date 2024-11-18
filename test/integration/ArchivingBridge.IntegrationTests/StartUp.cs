@@ -62,8 +62,8 @@ app.UseTenantMiddleware();
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers().AllowAnonymous();
-app.UseDefaultFiles();
-app.UseStaticFilesWithFileExtensionWhiteList(); // was added in program.cs line 163
+// app.UseDefaultFiles();
+// app.UseStaticFilesWithFileExtensionWhiteList(); // was added in program.cs line 163
 
 app.Run();
 
