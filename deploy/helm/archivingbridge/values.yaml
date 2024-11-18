@@ -199,15 +199,15 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_AclConfigurations__ApplicationInfo__ApplicationName: "$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_AclConfigurations__ApplicationInfo__SystemId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
     # Portal settings
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Url: "{{ include \"utility-toolkit.nexeedUrl\" . }}"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__Id: "$(archivingbridge_CLIENT_ID)"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__BaseUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"archivingbridge\") }}"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__AuthProviderClientId: "$(archivingbridge_CLIENT_ID)"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_PORTAL__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__TopLevelEntries__0__resourceId: "gateway-archivingbridge"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__IFrameSubViews__0__resourceId: "gateway-archivingbridge"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__IFrameSubViews__1__resourceId: "gateway-archivingbridge"
-    NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__InitialDelayInSeconds: "45"   
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Url: "{{ include \"utility-toolkit.nexeedUrl\" . }}"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__Id: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__BaseUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"archivingbridge\") }}"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Info__AuthProviderClientId: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_PORTAL__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__TopLevelEntries__0__resourceId: "gateway-archivingbridge"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__IFrameSubViews__0__resourceId: "gateway-archivingbridge"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__Views__IFrameSubViews__1__resourceId: "gateway-archivingbridge"
+      NEXEED_ARCHIVINGBRIDGE_GLOBAL_Portal__InitialDelayInSeconds: "45"   
     envSecrets: 
       - archivingbridge-client-secret
       - monitoring-secrets
