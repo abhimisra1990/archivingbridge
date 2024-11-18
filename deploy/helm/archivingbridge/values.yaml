@@ -179,11 +179,7 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__HttpsRequired: "false"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(PORTAL_CLIENT_ID)"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__ClientId: "$(archivingbridge_CLIENT_ID)"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__ARCHIVINGBRIDGE__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
-
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
       
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__Scopes__0: "aud:macma"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__InformationRouterClient__Scopes__0: "aud:$(OIDC__CLIENTID)"
@@ -216,6 +212,7 @@ deployments:
       - monitoring-secrets
       - data-source-secret-ab
       - parttrace-client-secret
+      - portal-client-id-secret
     envSecretKeys:
       - variable: Messaging__Connector__UserName
         secretName: rabbitmq-secret
