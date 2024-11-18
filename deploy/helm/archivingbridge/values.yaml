@@ -179,6 +179,8 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__HttpsRequired: "false"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__Scopes__0: "aud:$(PORTAL_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__ClientId: "$(archivingbridge_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__ARCHIVINGBRIDGE__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
 
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}/protocol/openid-connect/token"
@@ -189,6 +191,7 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
+      
 
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientId: "$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
