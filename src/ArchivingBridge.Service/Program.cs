@@ -160,7 +160,8 @@ else
   app.UseHttpCommunicationExceptionHandler();
 
   app.UseResponseCaching();
-  //app.UseStaticFilesWithFileExtensionWhiteList();
+  app.UseDefaultFiles();
+  app.UseStaticFilesWithFileExtensionWhiteList(); // added in program.cs line 163
   app.UseContextPathFromPortalConfig(app.Configuration, logger);
   app.UseRouting();
   app.UseTenantMiddleware();
