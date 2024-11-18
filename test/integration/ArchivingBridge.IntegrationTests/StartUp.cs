@@ -63,7 +63,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers().AllowAnonymous();
 app.UseDefaultFiles();
-app.UseStaticFilesWithFileExtensionWhiteList(); // added in program.cs line 163
+app.UseStaticFilesWithFileExtensionWhiteList(); // was added in program.cs line 163
 
 app.Run();
 
