@@ -189,8 +189,8 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
       
 
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientId: "$(archivingbridge_CLIENT_ID)"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientId: "$(parttrace_CLIENT_ID)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(parttrace-client-secret)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__Scopes__0: "aud:$(parttrace_CLIENT_ID)"
 
       NEXEED_ARCHIVINGBRIDGE_TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
