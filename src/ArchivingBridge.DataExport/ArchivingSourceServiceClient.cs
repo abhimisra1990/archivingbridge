@@ -64,13 +64,10 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
       var ClientId = PartTraceability.GetSection("ClientId").Value;
       var ClientSecret = PartTraceability.GetSection("ClientSecret").Value;
       var Scopes = PartTraceability.GetSection("Scopes:0").Value;
-
       _logger.LogWarning("GetData smc.ClientName : " + smc.ClientName);
       _logger.LogWarning("GetData smc.ClientId : " + ClientId);
       _logger.LogWarning("GetData smc.ClientSecret : " + ClientSecret);
       _logger.LogWarning("GetData smc.Scopes : " + Scopes);
-
-
 
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
