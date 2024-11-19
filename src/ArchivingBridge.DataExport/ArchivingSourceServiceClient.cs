@@ -6,6 +6,7 @@ using Bosch.Nexeed.ArchivingBridge.Abstraction.Clients;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Model;
 using Bosch.Nexeed.ArchivingBridge.Validation;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Bosch.Nexeed.ArchivingBridge.DataExport;
@@ -27,6 +28,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
   private readonly ICorrelationIdAccessor? _correlationIdAccessor;
   private readonly JsonSerializerOptions? _serializerOptions;
   private readonly IZipFileValidator _zipFileValidator;
+  private readonly IConfiguration _configuration;
 
 
   #endregion
@@ -37,7 +39,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     ITenantAccessor tenantAccessor,
     IZipFileValidator zipFileValidator,
     ICorrelationIdAccessor? correlationIdAccessor = null,
-    JsonSerializerOptions? serializerOptions = null)
+    JsonSerializerOptions? serializerOptions = null, IConfiguration? configuration = null)
   {
     _logger = logger;
     _httpClientFactory = httpClientFactory;
@@ -45,6 +47,7 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     _correlationIdAccessor = correlationIdAccessor;
     _serializerOptions = serializerOptions;
     _zipFileValidator = zipFileValidator;
+    _configuration = configuration;
   }
 
   public async Task<ProcResult<byte[]>> GetData(string id, SourceModuleConfig smc, string tenantId)
@@ -54,6 +57,20 @@ public class ArchivingSourceServiceClient : IArchivingSourceServiceClient
     try
     {
       var client = _httpClientFactory.CreateClient(smc.ClientName);
+
+      var section1 = _configuration.GetSection("OIDC:NamedHttpClients");
+      var clients = section1.GetSection("Clients");
+      var PartTraceability = clients.GetSection("PartTraceability");
+      var ClientId = PartTraceability.GetSection("ClientId").Value;
+      var ClientSecret = PartTraceability.GetSection("ClientSecret").Value;
+      var Scopes = PartTraceability.GetSection("Scopes:0").Value;
+
+      _logger.LogWarning("GetData smc.ClientName : " + smc.ClientName);
+      _logger.LogWarning("GetData smc.ClientId : " + ClientId);
+      _logger.LogWarning("GetData smc.ClientSecret : " + ClientSecret);
+      _logger.LogWarning("GetData smc.Scopes : " + Scopes);
+
+
 
       var targetUrl = SetUriParameter(smc.Url, tenantId, PLACEHOLDER_TENANT_ID);
       targetUrl = SetUriParameter(targetUrl, id, PLACEHOLDER_ID);
