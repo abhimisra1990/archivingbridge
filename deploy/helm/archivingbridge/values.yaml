@@ -190,7 +190,7 @@ deployments:
       
 
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientId: "$(parttrace_CLIENT_ID)"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(parttrace-client-secret)"
+      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__ClientSecret: "$(parttrace_CLIENT_SECRET)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability_client__Scopes__0: "aud:$(parttrace_CLIENT_ID)"
 
       NEXEED_ARCHIVINGBRIDGE_TenantConfig__Tenant0: "{{ .Values.global.nexeedMacmaTenant0Id }}"
