@@ -201,6 +201,7 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_Portal__Url: "{{ include \"utility-toolkit.nexeedUrl\" . }}"
       NEXEED_ARCHIVINGBRIDGE_Portal__Info__Id: "$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_Portal__Info__BaseUrl: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"archivingbridge\") }}"
+      NEXEED_ARCHIVINGBRIDGE_Portal__Info__Version: '{{ include "utility-toolkit.imageTag" (list . "archivingbridge-service") }}'
       NEXEED_ARCHIVINGBRIDGE_Portal__Info__AuthProviderClientId: "$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_PORTAL__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       NEXEED_ARCHIVINGBRIDGE_Portal__Views__TopLevelEntries__0__resourceId: "gateway-archivingbridge"
