@@ -150,7 +150,10 @@ deployments:
       
       # RabbitMQ -> configmap
       NEXEED_ARCHIVINGBRIDGE_MessageQueue__Queue__Name: "q.archivingbridge.archiving.request"
-      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.archivingbridge.archiving"
+      NEXEED_ARCHIVINGBRIDGE_MessageQueue__Exchange__Name: "x.archivingbridge.integration"
+
+      NEXEED_ARCHIVINGBRIDGE_Messaging__Subscriber__Queue__Name: "q.archivingbridge.archiving.request"
+      NEXEED_ARCHIVINGBRIDGE_Messaging__Subscriber__Exchange__Name: "x.archivingbridge.integration"
 
       # APM
       NEXEED_ARCHIVINGBRIDGE_ELASTIC_APM_SERVICE_NAME: "ias.archivingbridge.archivingbridge-service"
@@ -189,10 +192,10 @@ deployments:
       - data-source-secret-ab
       - parttrace-client-secret
     envSecretKeys:
-      - variable: MessageQueue__UserName
+      - variable: Messaging__Connector__UserName
         secretName: rabbitmq-secret
         key: RABBITMQ_USERNAME
-      - variable: MessageQueue__Password
+      - variable: Messaging__Connector__Password
         secretName: rabbitmq-secret
         key: RABBITMQ_PASSWORD
     labels:
@@ -296,11 +299,11 @@ configmaps:
   ca-certificates-configmap: |
     ca-cert.pem: |{{ .Values.global.nexeedCACerts | nindent 2 }}
   rabbitmq-configmap-ab:
-    NEXEED_ARCHIVINGBRIDGE_MessageQueue__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    NEXEED_ARCHIVINGBRIDGE_MessageQueue__VirtualHost: "{{ .Values.global.modules.archivingbridge.messaging.archivingbridge.vhost }}"
-    NEXEED_ARCHIVINGBRIDGE_MessageQueue__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    NEXEED_ARCHIVINGBRIDGE_MessageQueue__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
-    NEXEED_ARCHIVINGBRIDGE_MessageQueue__SslVersion: TLS12
+    NEXEED_ARCHIVINGBRIDGE_Messaging__Connector__Hostname: "{{ include \"utility-toolkit.serverInstanceHost\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_Messaging__Connector__VirtualHost: "{{ .Values.global.modules.archivingbridge.messaging.archivingbridge.vhost }}"
+    NEXEED_ARCHIVINGBRIDGE_Messaging__Connector__Port: "{{ include \"utility-toolkit.serverInstancePort\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_Messaging__Connector__SslEnabled: "{{ include \"utility-toolkit.serverInstanceSSL\" (list . .Values.global.modules.archivingbridge.messaging.archivingbridge) }}"
+    NEXEED_ARCHIVINGBRIDGE_Messaging__Connector__SslVersion: TLS12
 
   nginx-configmap: "{{ tpl (.Files.Glob \"files/svr_nginx.conf.template\").AsConfig . }}"
 

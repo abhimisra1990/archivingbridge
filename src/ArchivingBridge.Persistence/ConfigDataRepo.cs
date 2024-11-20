@@ -42,7 +42,6 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     var item = from m in _dbContext.ConfigSettings
                where m.ModuleId.Equals(moduleId) && m.TenantId.Equals(Guid.Parse(tenantId))
                select m;
-    //_dbContext.ConfigSettings.FirstOrDefault(i => i.ModuleId.Equals(moduleId) && i.TenantId.Equals(tenantId));
 
     if (!item.Any()) return null;
 
@@ -58,7 +57,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     if (!await _dbContext.ConfigSettings.AnyAsync()) return new List<ModuleConfig?>();
 
     var res = new List<ModuleConfig?>();
-    //foreach (var cs in _dbContext.ConfigSettings.AsQueryable())
+
     foreach (var cs in (from m in _dbContext.ConfigSettings select m).OrderByDescending(x => x.LastChanged))
     {
       res.Add(new ModuleConfig()
@@ -83,7 +82,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
   /// <returns></returns>
   public async Task<List<ModuleConfig>> GetConfigurationData(string moduleId, string tenantId)
   {
-    List<ConfigSetting> configSettings = await _dbContext.ConfigSettings
+    var configSettings = await _dbContext.ConfigSettings
         .Where(cs => cs.ModuleId == moduleId && cs.TenantId.Equals(Guid.Parse(tenantId)))
         .ToListAsync();
 
@@ -173,7 +172,7 @@ public class ConfigDataRepo : DataRepoBase<IConfigSettingsDbContext>, IConfigDat
     item.AdapterType = newItem.AdapterType;
     item.ConfigData = JsonSerializer.Serialize(newItem.Settings);
     if (newItem.Settings != null && newItem.Settings.TryGetValue(ADAPTER, out var adaperJsonDocument)
-      && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out JsonElement archiveRouteParameters))
+      && adaperJsonDocument.RootElement.TryGetProperty(ARCHIVE_ROUTE_PARAMETERS, out var archiveRouteParameters))
     {
       item.ModuleConfig = JsonSerializer.Serialize(archiveRouteParameters);
     }

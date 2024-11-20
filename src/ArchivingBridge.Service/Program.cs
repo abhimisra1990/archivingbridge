@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
+using System.Diagnostics.CodeAnalysis;
 using Bosch.Foundation.Abstractions.Defaults;
 using Bosch.Foundation.Diagnostics;
 using Bosch.Foundation.ErrorHandling;
@@ -10,6 +11,7 @@ using Bosch.Foundation.SCS.PortalRegistration;
 using Bosch.Foundation.Security.Api;
 using Bosch.Foundation.ServiceClient;
 using Bosch.Foundation.Tenant;
+using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Repository;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
 using Bosch.Nexeed.ArchivingBridge.Contracts;
@@ -26,7 +28,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Set logging to IAS logging (unless in development)
 builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
-
 
 if (builder.Environment.IsDevelopment())
 {
@@ -50,6 +51,7 @@ var sHeaderOpt = new RecommendedSecurityHeaderOptions();
 
 // Just use essential config if migrating only
 var migrateOnly = builder.Configuration.GetSection("Migrate").Value?.ToLower() == "true";
+var messagingEnabled = builder.Configuration.GetSection("MessagingEnabled").Value?.ToLower() == "true";
 if (!migrateOnly)
 {
   // ### Configure general runtime settings
@@ -176,10 +178,23 @@ else
 
   // Swagger
   app.UseFoundationSwagger();
+  InitializeMessaging(app, messagingEnabled);
 
   app.Run();
 }
 
+static void InitializeMessaging(WebApplication app, bool messagingEnabled)
+{
+  if (messagingEnabled)
+  {
+    var brokeService = app.Services.GetService<IRmqMessageBroker>();
+    var initResult = brokeService?.Init()?.GetAwaiter().GetResult();
+    if (initResult?.IsSuccessful == false)
+    {
+      app.Logger.LogError("Messaging initialization failed: {0}", initResult.ErrorMessage);
+    }
+  }
+}
 static void AddPortalConfiguration(IConfigurationBuilder builder)
 {
   var additionalSettingsFile = Path.Combine(Environment.CurrentDirectory, "appsettings.Portal.json");
