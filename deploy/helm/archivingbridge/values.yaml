@@ -179,10 +179,10 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__TenantId: "{{ .Values.global.nexeedMacmaTenant0Id }}"
       NEXEED_ARCHIVINGBRIDGE_OIDC__ValidateIdentityAuthority: "false"
       
-      NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__Usage: "ConfigurationFirst"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__DiscoveryEndpoint: "auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__IntrospectionEndpoint: "access-management/v1/openid-connect/introspect"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__UserInfoEndpoint: "access-management/v1/openid-connect/userinfo"
+      #NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__Usage: "ConfigurationFirst"
+      #NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__DiscoveryEndpoint: "auth/realms/{{ .Values.global.nexeedMacmaTenant0Id }}"
+      #NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__IntrospectionEndpoint: "access-management/v1/openid-connect/introspect"
+      #NEXEED_ARCHIVINGBRIDGE_OIDC__Configuration__UserInfoEndpoint: "access-management/v1/openid-connect/userinfo"
 
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__DefaultTokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/auth/realms/{tenantId}/protocol/openid-connect/token"
       #NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PortalClient__BaseAddress: '{{ include "utility-toolkit.moduleUrl"  (list . "portal") }}'
@@ -197,7 +197,7 @@ deployments:
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__qdab_client__Scopes__0: "aud:$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__TokenEndpoint: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}/access-management/v1/tenants/{{ .Values.global.nexeedMacmaTenant0Id }}/openid-connect/token"
-      NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__BaseAddress: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
+      #NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__MacmaClient__BaseAddress: "{{ include \"utility-toolkit.moduleUrl\"  (list . \"macma\") }}"
 
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability__ClientId: "$(archivingbridge_CLIENT_ID)"
       NEXEED_ARCHIVINGBRIDGE_OIDC__NamedHttpClients__Clients__PartTraceability__ClientSecret: "$(archivingbridge_CLIENT_SECRET)"
