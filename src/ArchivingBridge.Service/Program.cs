@@ -103,9 +103,10 @@ if (!migrateOnly)
 
   // ### Health checks
   builder.Services.AddFoundationHealth(builder.Configuration);
-
-  builder.SetupSwagger(builder.Configuration);
-
+  if (builder.Environment.IsDevelopment())
+  {
+    builder.SetupSwagger(builder.Configuration);
+  }
   // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
   builder.Services.AddEndpointsApiExplorer();
 
@@ -180,7 +181,10 @@ else
   app.MapControllers();
 
   // Swagger
-  app.UseFoundationSwagger();
+  if (builder.Environment.IsDevelopment())
+  {
+    app.UseFoundationSwagger();
+  }
   InitializeMessaging(app, messagingEnabled);
 
   app.Run();
