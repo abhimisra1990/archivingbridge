@@ -24,7 +24,7 @@ public static class ServiceExtensions
   public static void SetupSwagger(this WebApplicationBuilder app, IConfiguration configuration)
   {
     var services = app.Services;
-    if (app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       var scopes = new Dictionary<string, string>
       {
@@ -73,7 +73,7 @@ public static class ServiceExtensions
 
   public static WebApplication UseFoundationSwagger(this WebApplication app)
   {
-    if (app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue(GlobalConst.AppSettings.SWAGGER_ENABLED, false))
     {
       app.UseSwagger(options =>
       {
