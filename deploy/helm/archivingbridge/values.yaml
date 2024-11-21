@@ -18,7 +18,7 @@ export:
   iasHelmSchemaVersion: 2.3
   contextPath: archiving-api
   namespaceSuffix: archivingbridge
-  swaggerEnabled: "true"
+  swaggerEnabled: "false"
   enabled: true
   
   #PAQ are they really necessary ?
