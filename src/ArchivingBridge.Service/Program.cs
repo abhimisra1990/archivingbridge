@@ -103,9 +103,10 @@ if (!migrateOnly)
 
   // ### Health checks
   builder.Services.AddFoundationHealth(builder.Configuration);
-
-  builder.SetupSwagger(builder.Configuration);
-
+  if (builder.Environment.IsDevelopment())
+  {
+    builder.SetupSwagger(builder.Configuration);
+  }
   // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
   builder.Services.AddEndpointsApiExplorer();
 
@@ -114,6 +115,8 @@ if (!migrateOnly)
 
   // ### Export Data Handling
   builder.Services.AddDataExportHandling(builder.Configuration);
+
+  builder.Services.AddPortalAPIsAndStartRegistration(builder.Configuration);
 
   builder.Services.AddMvc().AddValidationResponseHandler();
   builder.Services.AddExceptionHandlerContainer();
@@ -160,7 +163,8 @@ else
   app.UseHttpCommunicationExceptionHandler();
 
   app.UseResponseCaching();
-  app.UseStaticFilesWithFileExtensionWhiteList();
+  app.UseDefaultFiles();
+  app.UseStaticFilesWithFileExtensionWhiteList(); // added in program.cs line 163
   app.UseContextPathFromPortalConfig(app.Configuration, logger);
   app.UseRouting();
   app.UseTenantMiddleware();
@@ -177,7 +181,10 @@ else
   app.MapControllers();
 
   // Swagger
-  app.UseFoundationSwagger();
+  if (builder.Environment.IsDevelopment())
+  {
+    app.UseFoundationSwagger();
+  }
   InitializeMessaging(app, messagingEnabled);
 
   app.Run();

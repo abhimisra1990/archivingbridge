@@ -1,5 +1,6 @@
 ﻿// Copyright (C) 2022 Robert Bosch Manufacturing Solutions GmbH, Germany. All rights reserved.
 
+using Bosch.Foundation.Shared.Logger;
 using Bosch.Nexeed.ArchivingBridge.Abstraction;
 using Bosch.Nexeed.ArchivingBridge.Abstraction.Messaging;
 using Bosch.Nexeed.ArchivingBridge.Configuration;
@@ -179,7 +180,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
   public async Task<ProcResult> ProcessRequestAsync(WorkItem<ArchivingExportRequest> request)
   {
     var finalRes = new ProcResult();
-
+    _logger.LogWarning("ProcessRequestAsync before initialized : " + _initialized);
     if (!_initialized)
     {
       _logger.LogWarning("ExportMessageProcessor is not initialized. Export request.Context messages cannot be processed. Message from sender [ {sender} ] skipped.", request.Context.MsgSender);
@@ -204,7 +205,7 @@ public class ExportMessageProcessor : IExportMessageProcessor
       modWorker = _moduleWorkers.Find(m => m.Item1.ModuleId.Equals(request.Context.MsgSender, StringComparison.InvariantCultureIgnoreCase)
                     && m.Item1.RouteParams == null);
     }
-
+    _logger.LogWarning("ProcessRequestAsync before modWorker MsgSender : " + request.Context.MsgSender);
     if (modWorker == null)
     {
       _logger.LogWarning($"Received message [ {request.Context.MsgId} ] from unknown sender [ {request.Context.MsgSender} ] or no module configuration defined.");
