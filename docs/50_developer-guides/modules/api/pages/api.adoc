@@ -1,9 +1,11 @@
-= API
+= HTTP API documentation
 :page-layout: notitle-max
 
 ++++
-    <div class="paragraph">
-        <redoc spec-url="_attachments/apidoc.json" scroll-y-offset="h1.page"></redoc>
-        <script src="https://portal.bosch-nexeed.com/redoc.standalone.js"></script>
-    </div>
+<div id="redoc-container"></div>
+<script src="/_/js/vendor/redoc.standalone.js"></script>
+<script src="/_/js/redoc-custom-startup.js"></script>
+<script>
+initCustomRedoc('_attachments/apidoc.json')
+</script>
 ++++
