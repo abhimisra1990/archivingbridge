@@ -1,4 +1,0 @@
-== Introduction
-
-Just describe shortly the module, the content and purpose of this document for the target audience.
-

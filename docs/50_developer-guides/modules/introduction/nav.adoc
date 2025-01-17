@@ -1,1 +1,1 @@
-* xref:introduction.adoc[Introduction]
+include::partial$nav.adoc[]
