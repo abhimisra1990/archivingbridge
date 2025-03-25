@@ -1,1 +1,1 @@
-include::partial$nav.adoc[]
+* xref:api:api.adoc[API documentation]
