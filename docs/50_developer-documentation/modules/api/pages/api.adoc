@@ -1,0 +1,3 @@
+= HTTP API documentation
+:page-layout: apidoc
+:page-file-to-load: _attachments/apidoc.json

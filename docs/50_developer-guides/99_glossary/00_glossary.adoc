@@ -1,7 +1,0 @@
-== Glossary
-
-// Please put every entry in dedicated file, so it can be easily picked up due to e.g. automated consolidations at system level.
-
-[glossary]
-
-include::../../99_glossary/example.adoc[]
